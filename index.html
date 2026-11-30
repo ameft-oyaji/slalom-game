@@ -224,6 +224,12 @@ input[type=text]{width:9em}
 .note{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
 .howto{font-size:13px;line-height:1.7;color:#C9D2E3;margin:0;padding-left:1.2em}
 .howto b{color:#fff}
+.keycfg details{border:1px solid var(--board-3);border-radius:6px;padding:6px 10px;margin:0 0 12px;background:rgba(255,255,255,.03)}
+.keycfg summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+.keyrow{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.keyname{font-weight:700;font-size:13px}.keylist{display:flex;flex-wrap:wrap;gap:6px}
+.keychip{display:inline-flex;align-items:center;gap:2px;background:var(--board-2);border-radius:4px;padding:2px 2px 2px 0}
+.keydel{border:0;background:transparent;color:#F87171;font-weight:700;font-size:15px;cursor:pointer;padding:0 6px;line-height:1}
 kbd{font-family:var(--f-num);font-weight:700;background:var(--board-2);border-radius:3px;padding:0 6px;color:#fff;font-size:14px}
 
 .cal{display:flex;flex-direction:column}
@@ -568,7 +574,7 @@ body.nightrace .ev-label,body.nightrace .ev-label *,body.nightrace #keys,body.ni
     <div class="cb-row"><button type="button" data-ch="がんばれ！">がんばれ！</button><button type="button" data-ch="いけー！">いけー！</button><button type="button" data-ch="ナイス！">ナイス！</button><button type="button" data-ch="おしい！">おしい！</button><button type="button" data-ch="👏👏👏">👏👏👏</button></div>
     <form class="cb-row" id="cheerForm"><input type="text" id="cheerTxt" maxlength="24" placeholder="エールを書く（24文字まで）" autocomplete="off"><button type="submit">送る</button><button type="button" id="cheerLeave">部屋に戻る</button></form>
   </div>
-  <div class="keys" id="keys" hidden><span><kbd>Q</kbd> <kbd>[</kbd> ターン</span><span><kbd>A</kbd>/<kbd>:</kbd>/<kbd>Space</kbd> クローチ</span><span><kbd>Esc</kbd> 棄権</span></div>
+  <div class="keys" id="keys" hidden><span><kbd>Q</kbd> <kbd>[</kbd> ターン</span><span><kbd>A</kbd> クローチ</span><span><kbd>Esc</kbd> 棄権</span></div>
   <div class="insp" id="insp" hidden>
     <div class="insp-t"><b>インスペクション（コースの下見）</b><span id="inspInfo"></span></div>
     <div class="btns"><button class="btn small" type="button" id="inspSpd">自動で進む</button><button class="btn small hot" type="button" id="inspEnd">下見を終える</button></div>
@@ -1590,7 +1596,7 @@ function applyCtrlLabels(){
   $('#padR').innerHTML = outer ? '<b>右足</b><small>左へ曲がる</small>' : '<b>▶</b><small>右へ曲がる</small>';
   $('#padL').setAttribute('aria-label', outer ? '左足に乗る（右へ曲がる）' : '左へ曲がる');
   $('#padR').setAttribute('aria-label', outer ? '右足に乗る（左へ曲がる）' : '右へ曲がる');
-  $('#keys').innerHTML = (outer ? '<span><kbd>Q</kbd> 左足 → 右ターン</span><span><kbd>[</kbd> 右足 → 左ターン</span>' : '<span><kbd>Q</kbd> 左 <kbd>[</kbd> 右</span>') + '<span><kbd>Q</kbd>+<kbd>[</kbd> スタート／ストックで漕ぐ</span><span><kbd>A</kbd>/<kbd>:</kbd>/<kbd>Space</kbd> クローチ</span><span><kbd>C</kbd> 操作切替</span><span><kbd>Esc</kbd> 棄権</span>';
+  $('#keys').innerHTML = (outer ? `<span>${keyKbd1('left')} 左足 → 右ターン</span><span>${keyKbd1('right')} 右足 → 左ターン</span>` : `<span>${keyKbd1('left')} 左 ${keyKbd1('right')} 右</span>`) + `<span>${keyKbd1('left')}+${keyKbd1('right')} スタート／ストックで漕ぐ</span><span>${keyKbd('down')} クローチ</span><span><kbd>C</kbd> 操作切替</span><span><kbd>Esc</kbd> 棄権</span>`;
   $('#ctrl').value = ctrl;
   $('#bCtrl').textContent = outer ? '操作：外足' : '操作：方向';
 }
@@ -2105,13 +2111,56 @@ function updateWind(){
 // =====================================================================
 // Input
 // =====================================================================
-const KEYMAP = { ArrowLeft:'left', KeyQ:'left', ArrowRight:'right', ArrowDown:'down', KeyA:'down', Space:'down' };
-// "[" and ":" sit on different keys on Japanese and US keyboards, so those two are matched by the character they type
-const KEYCHAR = { '[': 'right', ':': 'down', '*': 'down' };
-const keyAct = e => KEYMAP[e.code] || KEYCHAR[e.key] || (e.code === 'BracketLeft' && !/^[@`]$/.test(e.key) ? 'right' : null);
+// The keys for each action (left, right, crouch). Each binding is a physical key (code) or, for "[" and ":" in the
+// defaults, the character typed (they sit on different keys on Japanese and US keyboards). The player can change them
+// in 「ルールと操作」→「キー設定」; they are kept in slalomwc-keys
+const KEY_ACTS = [['left', '左'], ['right', '右'], ['down', 'クローチ']];
+const KEY_DEFAULT = {
+  left: [{ code: 'KeyQ', label: 'Q' }, { code: 'ArrowLeft', label: '←' }],
+  right: [{ key: '[', label: '[' }, { code: 'ArrowRight', label: '→' }],
+  down: [{ code: 'KeyA', label: 'A' }, { key: ':', label: ':' }, { code: 'Space', label: 'スペース' }, { code: 'ArrowDown', label: '↓' }],
+};
+const KEY_RESERVED = ['Escape', 'Enter', 'NumpadEnter', 'Tab', 'KeyC', 'MetaLeft', 'MetaRight', 'F5', 'F12'];   // 棄権・決定・操作切替など
+let KEYBIND = (() => {
+  const k = load('slalomwc-keys');
+  const ok = list => Array.isArray(list) && list.every(b => b && typeof b.label === 'string' && (typeof b.code === 'string' || typeof b.key === 'string'));
+  return k && KEY_ACTS.every(([a]) => ok(k[a])) ? k : JSON.parse(JSON.stringify(KEY_DEFAULT));
+})();
+const keyMatch = (b, e) => (b.code && b.code === e.code) || (b.key && b.key === e.key);
+const keyAct = e => { for (const [a] of KEY_ACTS) if (KEYBIND[a].some(b => keyMatch(b, e))) return a; return null; };
+const keyKbd = a => KEYBIND[a].length ? KEYBIND[a].map(b => `<kbd>${esc(b.label)}</kbd>`).join('・') : '<i>なし</i>';
+const keyKbd1 = a => KEYBIND[a].length ? `<kbd>${esc(KEYBIND[a][0].label)}</kbd>` : '<i>なし</i>';
+// a readable name for a key the player pressed
+function keyLabel(e){
+  const N = { Space: 'スペース', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ShiftLeft: '左Shift', ShiftRight: '右Shift',
+    ControlLeft: '左Ctrl', ControlRight: '右Ctrl', AltLeft: '左Alt', AltRight: '右Alt', Backspace: 'BS', Delete: 'Del', CapsLock: 'Caps',
+    Convert: '変換', NonConvert: '無変換', KanaMode: 'かな', Lang1: 'かな', Lang2: '英数', Backquote: '半/全', IntlRo: 'ろ', IntlYen: '¥' };
+  if (N[e.code]) return N[e.code];
+  if (/^Numpad/.test(e.code)) return 'テンキー' + e.code.slice(6).replace('Add', '+').replace('Subtract', '−').replace('Multiply', '*').replace('Divide', '/').replace('Decimal', '.');
+  if (e.key && e.key.length === 1) return e.key.toUpperCase();
+  return e.key || e.code;
+}
+function saveKeys(){ save('slalomwc-keys', KEYBIND); applyCtrlLabels(); }
+let KEYCAP = null;                   // waiting for the key to add: the action
 const KEYDOWN = new Map();          // which action each held key started (the character may change with Shift)
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+  if (KEYCAP){                       // キー設定: this press is the new key
+    e.preventDefault(); e.stopPropagation();
+    const a = KEYCAP; KEYCAP = null;
+    if (e.code === 'Escape'){ renderKeyCfg(); return; }
+    if (KEY_RESERVED.includes(e.code)){ renderKeyCfg(`<b>${esc(keyLabel(e))}</b> はゲームの操作（棄権・決定・操作切替など）で使うため、割り当てられません。`); return; }
+    const nb = { code: e.code, label: keyLabel(e) };
+    let moved = '';
+    for (const [b, name] of KEY_ACTS){                                   // one key does one thing: take it off the others
+      const before = KEYBIND[b].length;
+      KEYBIND[b] = KEYBIND[b].filter(x => !keyMatch(x, e));
+      if (b !== a && KEYBIND[b].length < before) moved = `（「${name}」から移しました）`;
+    }
+    KEYBIND[a].push(nb); saveKeys();
+    refreshRules(`<b>${esc(nb.label)}</b> を「${KEY_ACTS.find(x => x[0] === a)[1]}」に割り当てました${moved}。`);
+    return;
+  }
   const act = keyAct(e), racing = state === 'run' || state === 'countdown' || state === 'gate' || state === 'finished';
   if (act){ keys[act] = true; KEYDOWN.set(e.code, act); if (racing) e.preventDefault(); }
   if (!e.repeat && act === 'left') registerTap('L');
@@ -5644,7 +5693,7 @@ function renderTab(){
   else if (tab === 'battle'){ body.innerHTML = battleTabHTML(); bindBattleTab(body); }
   else if (tab === 'dual'){ body.innerHTML = dualTabHTML(); bindDualTab(body); }
   else if (tab === 'gear'){ body.innerHTML = gearEditorHTML(); bindGear(body); }
-  else body.innerHTML = rulesHTML();
+  else { body.innerHTML = rulesHTML(); renderKeyCfg(); }
   body.querySelectorAll('[data-race]').forEach(b => b.onclick = () => enterRace(slRaces(gender)[+b.dataset.race], b.dataset.mode || 'career'));
   body.querySelectorAll('[data-top10]').forEach(b => b.onclick = () => showTaTop10(slRaces(gender)[+b.dataset.top10]));
   body.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => { if (b.dataset.armed){ showSkipped(slRaces(gender)[+b.dataset.skip]); } else { b.dataset.armed = '1'; b.textContent = '欠場を確定'; } });
@@ -5967,14 +6016,33 @@ function showTaTop10(r){
   $('#t10Go').onclick = () => enterRace(r, 'ta');
   $('#t10Back').onclick = () => showMenu('ta');
 }
+// キー設定 (computers): the keys for left, right and crouch, each with its own list; any key can be added or removed
+function renderKeyCfg(msg){
+  const box = $('#keyCfg'); if (!box) return;
+  const touchOnly = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  let h = `<details${KEYCAP || msg ? ' open' : ''}${touchOnly ? '' : ' open'}><summary>⌨ キー設定（パソコン）</summary>`;
+  h += `<p class="note">キーボードで遊ぶときのキーを自由に変えられます。「＋キーを追加」を押してから、使いたいキーを押してください（Esc でやめる）。1つの動きに何個でも割り当てられます。</p>`;
+  h += KEY_ACTS.map(([a, name]) => `<div class="keyrow"><span class="keyname">${name}</span><span class="keylist">${KEYBIND[a].map((b, i) => `<span class="keychip"><kbd>${esc(b.label)}</kbd><button type="button" class="keydel" data-kdel="${a}:${i}" aria-label="${esc(b.label)} を外す">×</button></span>`).join('') || '<span class="note">なし</span>'}</span><button type="button" class="btn small${KEYCAP === a ? ' hot' : ''}" data-kadd="${a}">${KEYCAP === a ? 'キーを押してください…' : '＋キーを追加'}</button></div>`).join('');
+  h += `<p class="note">左右を同時に押すとストックで漕ぎます。<kbd>Esc</kbd> 棄権・<kbd>Enter</kbd> 決定・<kbd>C</kbd> 操作切替は変えられません。</p>`;
+  if (msg) h += `<p class="conn ok">${msg}</p>`;
+  if (KEY_ACTS.some(([a]) => !KEYBIND[a].length)) h += `<p class="conn">キーが1つもない動きがあります。キーボードではその動きができません。</p>`;
+  h += `<div class="btns"><button type="button" class="btn small" id="keyReset">最初の設定に戻す</button></div></details>`;
+  box.innerHTML = h;
+  box.querySelectorAll('[data-kadd]').forEach(b => b.onclick = () => { KEYCAP = KEYCAP === b.dataset.kadd ? null : b.dataset.kadd; b.blur(); renderKeyCfg(); });
+  box.querySelectorAll('[data-kdel]').forEach(b => b.onclick = () => { const [a, i] = b.dataset.kdel.split(':'); KEYBIND[a].splice(+i, 1); KEYCAP = null; saveKeys(); refreshRules('キーを外しました。'); });
+  $('#keyReset').onclick = () => { KEYBIND = JSON.parse(JSON.stringify(KEY_DEFAULT)); KEYCAP = null; saveKeys(); refreshRules('最初の設定（左 Q・← ／ 右 [・→ ／ クローチ A・:・スペース・↓）に戻しました。'); };
+}
+// the rules text names the keys too, so it is redrawn with them
+function refreshRules(msg){ if (tab === 'rules' && $('#keyCfg')){ const y = $('#menu') ? $('#menu').scrollTop : 0; $('#tabBody').innerHTML = rulesHTML(); renderKeyCfg(msg); if ($('#menu')) $('#menu').scrollTop = y; } else renderKeyCfg(msg); }
 function rulesHTML(){
-  return `<ul class="howto">
+  return `<div id="keyCfg" class="keycfg"></div>
+  <ul class="howto">
     ${ctrl === 'outer'
-      ? `<li><b>外足に乗って曲がります</b>（実際のスキーと同じ感覚）。左に曲がるときは右足＝<kbd>[</kbd>（または <kbd>→</kbd>）、右に曲がるときは左足＝<kbd>Q</kbd>（または <kbd>←</kbd>）</li>
+      ? `<li><b>外足に乗って曲がります</b>（実際のスキーと同じ感覚）。左に曲がるときは右足＝${keyKbd('right')}、右に曲がるときは左足＝${keyKbd('left')}</li>
     <li>スマホ・タブレットは画面下の <b>左足／右足</b> ボタン（または画面の左半分／右半分）を押すと、その足に乗って反対側へ曲がります</li>`
-      : `<li>パソコンは <kbd>Q</kbd> で左、<kbd>[</kbd> で右（矢印キー <kbd>←</kbd><kbd>→</kbd> でも可）。押した方向へ曲がります。スマホは画面下の ◀ ▶ ボタン（または画面の左右）</li>`}
+      : `<li>パソコンは ${keyKbd('left')} で左、${keyKbd('right')} で右。押した方向へ曲がります。スマホは画面下の ◀ ▶ ボタン（または画面の左右）</li>`}
     <li><b>左右を同時に押すとストックで漕ぎます</b>（スタート直後や緩斜面で加速。速くなるほど効きが弱まり、約50km/hで効かなくなります）。押し出しの強さは選んだストックで変わります</li>
-    <li><kbd>A</kbd>・<kbd>:</kbd>・<kbd>スペース</kbd>（または <kbd>↓</kbd>）、スマホはクローチボタンでクローチング（速いが曲がりにくい）、<kbd>Esc</kbd> で棄権。縦でも横でも遊べます</li>
+    <li>${keyKbd('down')}、スマホはクローチボタンでクローチング（速いが曲がりにくい）、<kbd>Esc</kbd> で棄権。縦でも横でも遊べます</li>
     <li>操作方法はメニュー上部の「操作」で「押した方向へ曲がる」にも切り替えられます。レース中も左上の「操作」ボタン（パソコンは <kbd>C</kbd> キー）でいつでも切り替えられます</li>
     <li>スキーヤーは画面の下側にいて、コースは上から近づいてきます</li>
   </ul>
@@ -7310,6 +7378,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.1', d: '2026.12.01', items: ['「ルールと操作」に「キー設定（パソコン）」を追加：左・右・クローチのキーを自由に追加・削除できる（1つの動きにいくつでも）。最初の設定にも戻せる。ルールの説明やレース中のキー案内も、自分の設定どおりに表示'] },
   { v: '5.0.0', d: '2026.12.01', items: ['バージョン5.0：ワールドカップの種目が「回転・大回転・スーパーG・滑降」の4つ＋デュアルにそろいました。どの種目もシーズン・タイムアタック・FISポイントリストに対応'] },
   { v: '4.7.1', d: '2026.12.01', items: ['スーパーGと滑降にもタイムアタックを追加：1本のタイムで競う（ランキング・歴代ベスト10も1本のタイム）。大会で出したタイムも「大会」の記録として残る', 'パソコンのキー操作を変更：Q＝左、[＝右、A・:・スペース＝クローチ（矢印キーもこれまでどおり使えます）'] },
   { v: '4.7.0', d: '2026.11.28', items: ['ワールドカップに「スーパーG（スーパー大回転）」を追加：シーズンのスーパーGレース（男子・女子とも10戦）を転戦してクリスタルグローブを目指す。本物どおり1本勝負、プレジャンプ1か所', '男子のスーパーGライバルはスーパーGのFISポイント順（伝説の選手も参加）', 'トップ画面・メニューの種目を「回転・大回転・スーパーG・滑降・デュアル」の5つに（スマホの縦向きでも1列に収まるように）'] },
@@ -7368,7 +7437,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.0', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.1', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
