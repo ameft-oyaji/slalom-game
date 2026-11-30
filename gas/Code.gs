@@ -134,7 +134,8 @@ function ta_submit_(q) {
   if (!name) return { ok: false, error: 'auth' };
   const course = String(q.course || ''), t = Number(q.t), r1 = Number(q.r1), r2 = Number(q.r2);
   if (!/^(men|women)_\d{4}-\d{2}-\d{2}(_race)?$/.test(course)) return { ok: false, error: 'course' };   // _race: the best two-run total from the World Cup race itself
-  if (!(t > 15 && t < 400 && r1 > 5 && r2 > 5)) return { ok: false, error: 'time' };
+  // two runs, or one (super-G and downhill: r2 is 0 and the time is the run)
+  if (!(t > 15 && t < 400 && r1 > 5 && (r2 > 5 || (r2 === 0 && Math.abs(t - r1) < .02)))) return { ok: false, error: 'time' };
   const s = ta_(), v = s.getDataRange().getValues();
   // the course record before this one (time attack and race records together); a first-ever record is not news
   const base = course.replace(/_race$/, '');

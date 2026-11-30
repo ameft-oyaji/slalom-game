@@ -568,7 +568,7 @@ body.nightrace .ev-label,body.nightrace .ev-label *,body.nightrace #keys,body.ni
     <div class="cb-row"><button type="button" data-ch="がんばれ！">がんばれ！</button><button type="button" data-ch="いけー！">いけー！</button><button type="button" data-ch="ナイス！">ナイス！</button><button type="button" data-ch="おしい！">おしい！</button><button type="button" data-ch="👏👏👏">👏👏👏</button></div>
     <form class="cb-row" id="cheerForm"><input type="text" id="cheerTxt" maxlength="24" placeholder="エールを書く（24文字まで）" autocomplete="off"><button type="submit">送る</button><button type="button" id="cheerLeave">部屋に戻る</button></form>
   </div>
-  <div class="keys" id="keys" hidden><span><kbd>←</kbd> <kbd>→</kbd> ターン</span><span><kbd>↓</kbd> クローチ</span><span><kbd>Esc</kbd> 棄権</span></div>
+  <div class="keys" id="keys" hidden><span><kbd>Q</kbd> <kbd>[</kbd> ターン</span><span><kbd>A</kbd>/<kbd>:</kbd>/<kbd>Space</kbd> クローチ</span><span><kbd>Esc</kbd> 棄権</span></div>
   <div class="insp" id="insp" hidden>
     <div class="insp-t"><b>インスペクション（コースの下見）</b><span id="inspInfo"></span></div>
     <div class="btns"><button class="btn small" type="button" id="inspSpd">自動で進む</button><button class="btn small hot" type="button" id="inspEnd">下見を終える</button></div>
@@ -1590,7 +1590,7 @@ function applyCtrlLabels(){
   $('#padR').innerHTML = outer ? '<b>右足</b><small>左へ曲がる</small>' : '<b>▶</b><small>右へ曲がる</small>';
   $('#padL').setAttribute('aria-label', outer ? '左足に乗る（右へ曲がる）' : '左へ曲がる');
   $('#padR').setAttribute('aria-label', outer ? '右足に乗る（左へ曲がる）' : '右へ曲がる');
-  $('#keys').innerHTML = (outer ? '<span><kbd>←</kbd> 左足 → 右ターン</span><span><kbd>→</kbd> 右足 → 左ターン</span>' : '<span><kbd>←</kbd> <kbd>→</kbd> ターン</span>') + '<span><kbd>←</kbd>+<kbd>→</kbd> スタート／ストックで漕ぐ</span><span><kbd>↓</kbd> クローチ</span><span><kbd>C</kbd> 操作切替</span><span><kbd>Esc</kbd> 棄権</span>';
+  $('#keys').innerHTML = (outer ? '<span><kbd>Q</kbd> 左足 → 右ターン</span><span><kbd>[</kbd> 右足 → 左ターン</span>' : '<span><kbd>Q</kbd> 左 <kbd>[</kbd> 右</span>') + '<span><kbd>Q</kbd>+<kbd>[</kbd> スタート／ストックで漕ぐ</span><span><kbd>A</kbd>/<kbd>:</kbd>/<kbd>Space</kbd> クローチ</span><span><kbd>C</kbd> 操作切替</span><span><kbd>Esc</kbd> 棄権</span>';
   $('#ctrl').value = ctrl;
   $('#bCtrl').textContent = outer ? '操作：外足' : '操作：方向';
 }
@@ -2105,13 +2105,18 @@ function updateWind(){
 // =====================================================================
 // Input
 // =====================================================================
-const KEYMAP = { ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', ArrowDown:'down', KeyS:'down' };
+const KEYMAP = { ArrowLeft:'left', KeyQ:'left', ArrowRight:'right', ArrowDown:'down', KeyA:'down', Space:'down' };
+// "[" and ":" sit on different keys on Japanese and US keyboards, so those two are matched by the character they type
+const KEYCHAR = { '[': 'right', ':': 'down', '*': 'down' };
+const keyAct = e => KEYMAP[e.code] || KEYCHAR[e.key] || (e.code === 'BracketLeft' && !/^[@`]$/.test(e.key) ? 'right' : null);
+const KEYDOWN = new Map();          // which action each held key started (the character may change with Shift)
 addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-  if (KEYMAP[e.code]){ keys[KEYMAP[e.code]] = true; if (state === 'run' || state === 'countdown' || state === 'gate') e.preventDefault(); }
-  if (!e.repeat && (e.code === 'ArrowLeft' || e.code === 'KeyA')) registerTap('L');
-  if (!e.repeat && (e.code === 'ArrowRight' || e.code === 'KeyD')) registerTap('R');
-  if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !(document.activeElement && document.activeElement.tagName === 'BUTTON')){
+  const act = keyAct(e), racing = state === 'run' || state === 'countdown' || state === 'gate' || state === 'finished';
+  if (act){ keys[act] = true; KEYDOWN.set(e.code, act); if (racing) e.preventDefault(); }
+  if (!e.repeat && act === 'left') registerTap('L');
+  if (!e.repeat && act === 'right') registerTap('R');
+  if ((e.code === 'Enter' || (e.code === 'Space' && !racing)) && !e.repeat && !(document.activeElement && document.activeElement.tagName === 'BUTTON')){
     const b = !$('#sheet').hidden ? $('#sheet .btn.primary') : null;
     if (b){ b.click(); e.preventDefault(); }
   }
@@ -2119,7 +2124,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && state === 'inspect') endInspection();
   if (e.code === 'KeyC' && !e.repeat && (state === 'run' || state === 'countdown' || state === 'gate')) toggleCtrl();
 });
-addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+addEventListener('keyup', e => { const act = KEYDOWN.get(e.code) || keyAct(e); KEYDOWN.delete(e.code); if (act && ![...KEYDOWN.values()].includes(act)) keys[act] = false; });
+addEventListener('blur', () => { KEYDOWN.clear(); keys.left = keys.right = keys.down = false; });
 const padState = new Map();
 addEventListener('blur', () => { keys.left = keys.right = keys.down = false; touches.clear(); padState.clear(); document.querySelectorAll('#pad button').forEach(b => { b.classList.remove('on'); if (b._held) b._held.clear(); }); });
 const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -4947,7 +4953,7 @@ function showActHint(on){
   el.hidden = true; return;   // hidden commands: never shown on screen
   if (!on){ el.hidden = true; return; }
   const touch = document.body.classList.contains('touch');
-  el.innerHTML = touch ? '右足2回：急停止　左足2回：ガッツポーズ　両方同時に2回：バンザイ' : '<kbd>→</kbd><kbd>→</kbd> 急停止　<kbd>←</kbd><kbd>←</kbd> ガッツポーズ　<kbd>←</kbd>+<kbd>→</kbd> 2回 バンザイ';
+  el.innerHTML = touch ? '右足2回：急停止　左足2回：ガッツポーズ　両方同時に2回：バンザイ' : '<kbd>[</kbd><kbd>[</kbd> 急停止　<kbd>Q</kbd><kbd>Q</kbd> ガッツポーズ　<kbd>Q</kbd>+<kbd>[</kbd> 2回 バンザイ';
   el.hidden = false;
 }
 
@@ -5462,7 +5468,7 @@ function showFinal(){
   if (me){
     html += `<div><span class="big">${me.rank}位</span> ${me.rank === 1 ? '<span class="badge">優勝</span>' : me.rank <= 3 ? '<span class="badge">表彰台</span>' : ''}</div>`;
     html += `<dl class="rows">${race.oneRun ? `<dt>タイム</dt><dd>${fmt(me.t)}</dd>` : `<dt>合計タイム</dt><dd>${fmt(me.t)}</dd><dt>1本目 / 2本目</dt><dd>${fmt(me.r1)} / ${fmt(me.r2)}</dd>`}<dt>優勝との差</dt><dd>${me.rank === 1 ? '優勝' : fmtDiff(me.t - best)}</dd><dt>獲得ポイント</dt><dd>${race.mode === 'exh' ? '対象外' : me.pts + ' pt'}</dd><dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}${race.oneRun ? "" : waxRow(2)}</dl>`;
-    if ((race.mode === 'career' || race.mode === 'exh') && !race.oneRun) html += `<p class="conn" id="raceRecSend">このタイムを大会の記録として、タイムアタックのランキングにも残しています…</p>`;
+    if (race.mode === 'career' || race.mode === 'exh') html += `<p class="conn" id="raceRecSend">このタイムを大会の記録として、タイムアタックのランキングにも残しています…</p>`;
   } else {
     const why = race.run1.you == null ? `${race.oneRun ? '' : '1本目 '}${race.playerDsq[0] === 'DNF' ? '途中棄権（DNF）' : '失格（DSQ）'}` : !race.qualified ? `1本目 ${rankOf(race.run1, 'you')}位で2本目に進めず` : `2本目 ${race.playerDsq[1] === 'DNF' ? '途中棄権（DNF）' : '失格（DSQ）'}`;
     html += `<div><span class="big" style="font-size:40px">${why.includes('DSQ') ? 'DSQ' : why.includes('DNF') ? 'DNF' : '2本目進めず'}</span></div><p class="note">${why}。ポイントは0です。</p>`;
@@ -5485,7 +5491,7 @@ function showFinal(){
   $('#toStand').onclick = () => { race = null; showMenu('stand'); };
   $('#toCal').onclick = () => { race = null; showMenu('cal'); };
   // the two-run total from the race is kept as this course's race record (beside the time-attack record)
-  if (me && (race.mode === 'career' || race.mode === 'exh') && !race.oneRun) saveRaceRec(race, me);
+  if (me && (race.mode === 'career' || race.mode === 'exh')) saveRaceRec(race, me);
   // on the podium yourself: the ceremony starts straight away
   if (me && me.rank <= 3 && res.length >= 3 && !race.ceremonyShown){ race.ceremonyShown = true; setTimeout(() => showCeremony('race', r3, ev), 400); }
 }
@@ -5493,7 +5499,7 @@ async function showTaResult(){
   state = 'sheet';
   const ev = race.ev;
   const tt = race.taTimes[race.run - 1];
-  if (race.run === 1 && tt != null){
+  if (race.run === 1 && tt != null && !race.oneRun){
     const ld = race.leader;
     let html = `<div><span class="big">${fmt(tt)}</span></div><dl class="rows"><dt>1本目</dt><dd>${fmt(tt)}</dd>${ld ? `<dt>コースレコードの1本目との差</dt><dd>${fmtDiff(tt - ld.r1)}</dd>` : ''}<dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}</dl>`;
     html += `<div class="btns"><button class="btn primary" type="button" id="taNext">2本目へ</button><button class="btn" type="button" id="taRetry">1本目からやり直す</button></div>`;
@@ -5504,17 +5510,17 @@ async function showTaResult(){
   }
   let html = '';
   let res = null;
-  if (race.taTimes[0] != null && race.taTimes[1] != null){
-    const total = trunc(race.taTimes[0] + race.taTimes[1]);
-    html += `<div><span class="big">${fmt(total)}</span> <span class="badge" id="taBadge" hidden>自己ベスト</span></div><dl class="rows"><dt>1本目 / 2本目</dt><dd>${fmt(race.taTimes[0])} / ${fmt(race.taTimes[1])}</dd><dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}${waxRow(2)}</dl><p class="conn" id="taSend">記録を送信中…</p>`;
-    res = { t: total, r1: race.taTimes[0], r2: race.taTimes[1], at: new Date().toISOString().slice(0, 10) };
+  if (race.taTimes[0] != null && (race.oneRun || race.taTimes[1] != null)){
+    const total = race.oneRun ? race.taTimes[0] : trunc(race.taTimes[0] + race.taTimes[1]);
+    html += `<div><span class="big">${fmt(total)}</span> <span class="badge" id="taBadge" hidden>自己ベスト</span></div><dl class="rows">${race.oneRun ? '' : `<dt>1本目 / 2本目</dt><dd>${fmt(race.taTimes[0])} / ${fmt(race.taTimes[1])}</dd>`}<dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}${race.oneRun ? '' : waxRow(2)}</dl><p class="conn" id="taSend">記録を送信中…</p>`;
+    res = { t: total, r1: race.taTimes[0], r2: race.oneRun ? 0 : race.taTimes[1], at: new Date().toISOString().slice(0, 10) };
   } else {
     const which = race.taTimes[0] == null ? 1 : 2;
     html += `<div><span class="big">${race.playerDsq[which - 1] || 'DSQ'}</span></div><p class="note">${which}本目で${race.playerDsq[which - 1] === 'DNF' ? '途中棄権' : ((race.dsqWhy && race.dsqWhy[which - 1]) || '旗門不通過により失格')}。記録は残りません。</p>`;
   }
   html += `<h3>${JP[ev.venue]}（${gender === 'men' ? '男子' : '女子'}コース）ランキング</h3><div id="taTable">${taTableHTML(race.key)}</div>`;
   html += `<div class="btns"><button class="btn primary" type="button" id="taAgain">もう一度挑戦</button><button class="btn" type="button" id="taBack">コース一覧</button></div>`;
-  openSheet('Time Attack · Results', `${JP[ev.venue]} 2本合計`, html);
+  openSheet('Time Attack · Results', `${JP[ev.venue]} ${race.oneRun ? 'タイム' : '2本合計'}`, html);
   const key = race.key;
   $('#taAgain').onclick = () => enterRace(ev, 'ta');
   $('#taBack').onclick = () => { race = null; showMenu('ta'); };
@@ -5532,7 +5538,7 @@ async function showTaResult(){
 }
 async function saveRaceRec(rc, me){
   const key = taKey(gender, rc.ev.date) + RACE_SUF, el = () => $('#raceRecSend');
-  if (!rc.recOut) rc.recOut = await taSubmit(key, { t: me.t, r1: me.r1, r2: me.r2, at: new Date().toISOString().slice(0, 10) });
+  if (!rc.recOut) rc.recOut = await taSubmit(key, { t: me.t, r1: me.r1, r2: me.r2 != null ? me.r2 : 0, at: new Date().toISOString().slice(0, 10) });
   const out = rc.recOut, e = el(); if (!e) return;
   if (out.shared){ e.className = 'conn ok'; e.textContent = out.improved ? 'このコースの大会の自己ベストとして、タイムアタックのランキングに載りました（「大会」の印）。' : 'このコースの大会の自己ベストのほうが速いため、記録の更新はありません。'; }
   else e.textContent = out.needLogin ? '大会の記録はこの端末に残しました。ユーザー登録すると、タイムアタックのランキングにも載ります。' : '大会の記録はこの端末に残しました。';
@@ -5542,7 +5548,8 @@ function taTableHTML(key){
   const rows = taBoard(key);
   if (!rows.length) return '<p class="note">まだ記録がありません。最初のコースレコードを狙いましょう。</p>';
   const best = rows[0].t;
-  return table(['順位','名前','1本目','2本目','合計','差'], rows.slice(0, 100).map(r => `<tr class="${r.me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${esc(r.handle)}${r.me ? '（あなた）' : ''}${recKind(r)}</td><td class="r">${fmt(r.r1)}</td><td class="r">${fmt(r.r2)}</td><td class="n">${fmt(r.t)}</td><td class="r">${r.rank === 1 ? '' : fmtDiff(r.t - best)}</td></tr>`));
+  const one = rows.every(r => !r.r2);
+  return table(one ? ['順位','名前','タイム','差'] : ['順位','名前','1本目','2本目','合計','差'], rows.slice(0, 100).map(r => `<tr class="${r.me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${esc(r.handle)}${r.me ? '（あなた）' : ''}${recKind(r)}</td>${one ? '' : `<td class="r">${fmt(r.r1)}</td><td class="r">${fmt(r.r2)}</td>`}<td class="n">${fmt(r.t)}</td><td class="r">${r.rank === 1 ? '' : fmtDiff(r.t - best)}</td></tr>`));
 }
 function sheetFinalsBlocked(ev){
   state = 'demo';
@@ -5613,9 +5620,7 @@ function showMenu(which){
   const dualM = playMode === 'DUAL';
   if (dualM && !['dual', 'gear', 'rules'].includes(tab)) tab = 'dual';
   if (!dualM && tab === 'dual') tab = 'cal';
-  const oneRunM = playMode === 'DH' || playMode === 'SG';
-  if (oneRunM && tab === 'ta') tab = 'cal';                            // downhill and super-G: no time attack (one run)
-  for (const [id, k] of TABS) $('#' + id).hidden = dualM ? !['dual', 'gear', 'rules'].includes(k) : k === 'dual' || (oneRunM && k === 'ta');
+  for (const [id, k] of TABS) $('#' + id).hidden = dualM ? !['dual', 'gear', 'rules'].includes(k) : k === 'dual';
   $('#level').hidden = tab === 'ta' || tab === 'free' || dualM;
   // the rivals' strength is fixed once a season has started, until its last race
   const locked = seasonInProgress();
@@ -5932,7 +5937,8 @@ function showFreeResult(){
 function taListHTML(){
   const races = seasonSL();
   const conn = { connecting: '共有ランキングに接続中…', slow: '共有ランキングにまだつながりません。表示が古い可能性があります。', ok: '共有ランキングに接続しています。', off: '共有ランキングはこの表示では使えません。この端末の自己ベストだけを記録します。', error: '共有ランキングとの接続が切れました。' }[TA.status];
-  let html = `<p class="note">ワールドカップ${discJP()}の${races.length}会場のコースで、このゲームを遊ぶ人どうしが2本合計の最速タイムを競います。コースはシーズンモードの同じ大会と同じセットです。</p><p class="conn ${TA.status === 'ok' ? 'ok' : ''}">${conn}</p><div class="cal">`;
+  const one = disc === 'SG' || disc === 'DH';
+  let html = `<p class="note">ワールドカップ${discJP()}の${races.length}会場のコースで、このゲームを遊ぶ人どうしが${one ? '1本勝負' : '2本合計'}の最速タイムを競います。コースはシーズンモードの同じ大会と同じセットです。</p><p class="conn ${TA.status === 'ok' ? 'ok' : ''}">${conn}</p><div class="cal">`;
   for (const r of races){
     const key = taKey(gender, r.date);
     const b = taBoard(key);
@@ -5954,7 +5960,7 @@ function showTaTop10(r){
   const line = x => `<tr class="${x.me ? 'me' : ''}"><td class="n">${x.rank}</td><td>${esc(x.handle)}${x.me ? '（あなた）' : ''}${recKind(x)}</td><td class="n">${fmt(x.t)}</td><td class="r">${x.rank === 1 ? '' : fmtDiff(x.t - best)}</td><td class="r">${taDay(x.at)}</td></tr>`;
   let html = `<p class="note">${discJP(r.disc)}・${gender === 'men' ? '男子' : '女子'}・${JP[r.venue]}（${flagH(r.nat)}${r.nat}）のコース。2本合計タイムの歴代上位10件です。タイムアタックの自己ベストと、ワールドカップの大会で出した自己ベスト（「大会」の印）が、1人1つずつ載ります。</p>`;
   html += rows.length
-    ? table(['順位', '名前', '合計タイム', '差', '記録した日'], rows.slice(0, 10).map(line).concat(mine && mine.rank > 10 ? [`<tr><td class="r">…</td><td></td><td></td><td></td><td></td></tr>`, line(mine)] : []))
+    ? table(['順位', '名前', r.disc === 'SG' || r.disc === 'DH' ? 'タイム' : '合計タイム', '差', '記録した日'], rows.slice(0, 10).map(line).concat(mine && mine.rank > 10 ? [`<tr><td class="r">…</td><td></td><td></td><td></td><td></td></tr>`, line(mine)] : []))
     : '<p class="note">まだ記録がありません。最初のコースレコードを狙いましょう。</p>';
   html += `<div class="btns"><button class="btn primary" type="button" id="t10Go">このコースに挑戦</button><button class="btn" type="button" id="t10Back">コース一覧に戻る</button></div>`;
   openSheet('Time Attack · All-time Top 10', `${JP[r.venue]} 歴代ベスト10`, html);
@@ -5964,11 +5970,11 @@ function showTaTop10(r){
 function rulesHTML(){
   return `<ul class="howto">
     ${ctrl === 'outer'
-      ? `<li><b>外足に乗って曲がります</b>（実際のスキーと同じ感覚）。左に曲がるときは右足＝<kbd>→</kbd>/<kbd>D</kbd>、右に曲がるときは左足＝<kbd>←</kbd>/<kbd>A</kbd></li>
+      ? `<li><b>外足に乗って曲がります</b>（実際のスキーと同じ感覚）。左に曲がるときは右足＝<kbd>[</kbd>（または <kbd>→</kbd>）、右に曲がるときは左足＝<kbd>Q</kbd>（または <kbd>←</kbd>）</li>
     <li>スマホ・タブレットは画面下の <b>左足／右足</b> ボタン（または画面の左半分／右半分）を押すと、その足に乗って反対側へ曲がります</li>`
-      : `<li><kbd>←</kbd><kbd>→</kbd> または <kbd>A</kbd><kbd>D</kbd> で押した方向へ曲がります。スマホは画面下の ◀ ▶ ボタン（または画面の左右）</li>`}
+      : `<li>パソコンは <kbd>Q</kbd> で左、<kbd>[</kbd> で右（矢印キー <kbd>←</kbd><kbd>→</kbd> でも可）。押した方向へ曲がります。スマホは画面下の ◀ ▶ ボタン（または画面の左右）</li>`}
     <li><b>左右を同時に押すとストックで漕ぎます</b>（スタート直後や緩斜面で加速。速くなるほど効きが弱まり、約50km/hで効かなくなります）。押し出しの強さは選んだストックで変わります</li>
-    <li><kbd>↓</kbd>/<kbd>S</kbd> またはクローチボタンでクローチング（速いが曲がりにくい）、<kbd>Esc</kbd> で棄権。縦でも横でも遊べます</li>
+    <li><kbd>A</kbd>・<kbd>:</kbd>・<kbd>スペース</kbd>（または <kbd>↓</kbd>）、スマホはクローチボタンでクローチング（速いが曲がりにくい）、<kbd>Esc</kbd> で棄権。縦でも横でも遊べます</li>
     <li>操作方法はメニュー上部の「操作」で「押した方向へ曲がる」にも切り替えられます。レース中も左上の「操作」ボタン（パソコンは <kbd>C</kbd> キー）でいつでも切り替えられます</li>
     <li>スキーヤーは画面の下側にいて、コースは上から近づいてきます</li>
   </ul>
@@ -6012,8 +6018,8 @@ function applyDisc(){
 function setDisc(d){ if (playMode === d) return; playMode = d; if (d !== 'DUAL'){ disc = d; FIELDS.men = buildField('men', disc); } savePrefs(); applyDisc(); startDemo(); }
 $('#dSL').onclick = () => { setDisc('SL'); showMenu(tab === 'dual' ? 'cal' : null); };
 $('#dGS').onclick = () => { setDisc('GS'); showMenu(tab === 'dual' ? 'cal' : null); };
-$('#dSG').onclick = () => { setDisc('SG'); showMenu(tab === 'dual' || tab === 'ta' ? 'cal' : null); };
-$('#dDH').onclick = () => { setDisc('DH'); showMenu(tab === 'dual' || tab === 'ta' ? 'cal' : null); };
+$('#dSG').onclick = () => { setDisc('SG'); showMenu(tab === 'dual' ? 'cal' : null); };
+$('#dDH').onclick = () => { setDisc('DH'); showMenu(tab === 'dual' ? 'cal' : null); };
 $('#dDual').onclick = () => { setDisc('DUAL'); showMenu('dual'); };
 $('#tdSL').onclick = () => setDisc('SL');
 $('#tdGS').onclick = () => setDisc('GS');
@@ -7304,6 +7310,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '4.7.1', d: '2026.12.01', items: ['スーパーGと滑降にもタイムアタックを追加：1本のタイムで競う（ランキング・歴代ベスト10も1本のタイム）。大会で出したタイムも「大会」の記録として残る', 'パソコンのキー操作を変更：Q＝左、[＝右、A・:・スペース＝クローチ（矢印キーもこれまでどおり使えます）'] },
   { v: '4.7.0', d: '2026.11.28', items: ['ワールドカップに「スーパーG（スーパー大回転）」を追加：シーズンのスーパーGレース（男子・女子とも10戦）を転戦してクリスタルグローブを目指す。本物どおり1本勝負、プレジャンプ1か所', '男子のスーパーGライバルはスーパーGのFISポイント順（伝説の選手も参加）', 'トップ画面・メニューの種目を「回転・大回転・スーパーG・滑降・デュアル」の5つに（スマホの縦向きでも1列に収まるように）'] },
   { v: '4.6.0', d: '2026.11.28', items: ['ワールドカップに「滑降（ダウンヒル）」を追加：シーズンの滑降レースを転戦してクリスタルグローブを目指す。本物どおり1本勝負', '滑降のコース：全部赤の旗門、48〜64m間隔の高速コース、ジャンプが男子3か所・女子2か所（速いほど遠くへ飛ぶ）。最高速度は時速130km前後', 'レースの前に「公式トレーニング」（練習滑走）を2回まで。ライバルのトレーニングタイムと比べられる（成績には関係なし）', '男子の滑降ライバルは滑降のFISポイント順（伝説の選手も参加）。FISポイントリストにも「滑降」を追加'] },
   { v: '4.5.2', d: '2026.11.28', items: ['シーズン日程の「実際の結果」を自動で更新：本物のワールドカップの表彰台（1〜3位）を2時間ごとに読み込んで表示（全種目・男女）'] },
@@ -7360,7 +7367,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '4.7.0', APP_DATE = '2026.11.28';
+const APP_VERSION = '4.7.1', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
