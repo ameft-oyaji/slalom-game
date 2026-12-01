@@ -7137,6 +7137,11 @@ function drawSkier(){
     blockO = cross ? bs === s : bs !== s;      // handO sits on side -s, handI on side s
     if (blockO) handO = { x: handO.x + (target.x - handO.x)*be, y: handO.y + (target.y - handO.y)*be };
     else handI = { x: handI.x + (target.x - handI.x)*be, y: handI.y + (target.y - handI.y)*be };
+    if (cross){                                                                         // 逆手: the free hand out by its own hip
+      const free = { x: hip.x - bs * (3.4 + incl * .8), y: hip.y + .4 };
+      if (blockO) handI = { x: handI.x + (free.x - handI.x)*be, y: handI.y + (free.y - handI.y)*be };
+      else handO = { x: handO.x + (free.x - handO.x)*be, y: handO.y + (free.y - handO.y)*be };
+    }
   }
   const act = sk.act && (state === 'finished') ? sk.act : null;
   const actUp = act && (act.type === 'guts' || act.type === 'banzai');
@@ -7169,6 +7174,13 @@ function drawSkier(){
     const ty = reach > .5 ? -1.4 : 2.6 - reach * 3, tx = 1 + (1 - reach) * 1.2;
     ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s*tx, ty);
     ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s*tx, ty);
+  }
+  else if (bl && bl.mode === 'cross' && be > .12){
+    // cross-block (逆手): the outside hand comes across in front of the chest and its pole sticks out level past the
+    // body toward the gate; the other hand stays low by its hip, the pole trailing back and down
+    const hb = blockO ? handO : handI, ho = blockO ? handI : handO;
+    ctx.moveTo(hb.x, hb.y); ctx.lineTo(hb.x + bs * (4.2 + 2.4 * be), hb.y + 1.4 - be * .4);
+    ctx.moveTo(ho.x, ho.y); ctx.lineTo(ho.x - bs * 1.4, Math.max(.4, ho.y + 3.8));
   }
   else if (gsPose){
     // outside pole held out level toward the outside of the turn, inside pole trailing up behind the low hand
@@ -7391,6 +7403,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.7', d: '2026.12.02', items: ['逆手（ターン外側の手）でポールを倒すときの構えを修正：外側の手が胸の前を横切り、そのストックはゲート側へ水平に突き出る。もう一方の手は腰の横に下げ、ストックは斜め後ろ下へ'] },
   { v: '5.0.6', d: '2026.12.02', items: ['ターン内側の手の構えを修正：深く倒れたときやポールを払うとき、内側の手が横へ大きく伸びていたのを、実際の選手のように体の前（腰〜肩の前）で肘を曲げて構え、ストックは斜め後ろ下へ流れる形に（回転・大回転）'] },
   { v: '5.0.5', d: '2026.12.02', items: ['選手の見え方を修正：後ろから見たとき手袋（白い丸）がそでの上に重なっていたのを、そでが手前になるように（手袋はそでの先から少しのぞく）'] },
   { v: '5.0.4', d: '2026.12.02', items: ['「実際の結果」の自動更新を修正：一部の選手（コルトゥーリなど）の名前が読み取れず、表彰台から抜けたりレースごと消えたりしていた。中止になったレースは「中止」と表示'] },
@@ -7455,7 +7468,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.6', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.7', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
