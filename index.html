@@ -2351,6 +2351,11 @@ function step(dt){
   // in the air: no steering, the body keeps the crouch it had
   const inAir = sk.air > 0;
   const net = physStep(sk, inAir ? { inp: 0, tuck: sk.tuck } : ctl, dt, state === 'finished');
+  if (state === 'finished' && course){                                     // the back fence of the finish corral
+    const lim = course.finishY + finishRunout() + 205;
+    if (sk.y > lim - 70) sk.v *= Math.pow(.15, dt);
+    if (sk.y > lim){ sk.y = lim; sk.v = 0; }
+  }
   if (inAir){
     sk.air -= dt;
     if (sk.air <= 0){ sk.air = 0; if (!quiet){ tone(110, .08, 'sine', .08); thwack(.08); } burst(sk.x, sk.y, 0, 6); }   // landing
@@ -4717,12 +4722,13 @@ function onPlayerFinish(rank){
 function collectCrowd(sprites, yNear, yFar){
   if (!course) return;
   const fy = course.finishY;
-  if (fy - 200 > yFar || fy + 120 < yNear) return;
+  const ro = finishRunout();
+  if (fy - 200 > yFar || fy + ro + 120 < yNear) return;
   const now = performance.now() / 1000, ex = CROWD.excite;
   const natCols = NAT[myNat] ? [NAT[myNat].suit, NAT[myNat].trim] : ['#C8102E', '#fff'];
   for (const side of [-1, 1]){
     for (let row = 0; row < 4; row++){
-      for (let y = fy - 190; y <= fy + 70; y += 13){
+      for (let y = fy - 190; y <= fy + 70 + ro; y += 13){
         const h = hash2(Math.round(y) + row * 977, side * 31);
         const x = side * (W / 2 + 16 + row * 15 + (h & 7));
         const yy = y + ((h >>> 3) & 7);
@@ -5016,7 +5022,8 @@ function arenaFor(){
   const ev = race && race.ev;
   const nat = ev ? ev.nat : 'AUT';
   const seed = hashStr('arena|' + (ev ? ev.venue + ev.date : 'demo'));
-  if (ARENA_CACHE.seed === seed && ARENA_CACHE.fy === course.finishY) return ARENA_CACHE;
+  const ro = finishRunout();
+  if (ARENA_CACHE.seed === seed && ARENA_CACHE.fy === course.finishY && ARENA_CACHE.ro === ro) return ARENA_CACHE;
   const r = rng(seed), theme = ARENA_THEME[nat] || 'tyrol';
   const fy = course.finishY;
   const fill = .35 + r() * .6;                                   // how full the grandstand is today
@@ -5025,25 +5032,29 @@ function arenaFor(){
   const props = [];
   // buildings behind the stand and along both sides
   const kinds = { nordic: ['falu', 'falu', 'kota', 'falu'], tyrol: ['chalet', 'chalet', 'onion', 'chalet'], swiss: ['chaletDark', 'chaletDark', 'chaletDark', 'chapel'], italy: ['stone', 'campanile', 'stone', 'stone'], france: ['stoneChalet', 'spire', 'stoneChalet', 'stoneChalet'], slovenia: ['chalet', 'spire', 'chalet', 'chalet'], pyrenees: ['stone', 'romanesque', 'stone', 'stone'], usa: ['lodge', 'barn', 'lodge', 'lodge'] }[theme];
-  for (let i = 0; i < 7; i++) props.push({ kind: kinds[i % kinds.length], x: -W / 2 - 40 + i * ((W + 80) / 6) + (r() - .5) * 30, y: fy + 360 + r() * 90, s: .85 + r() * .4, h: (r() * 1e9) | 0 });
+  for (let i = 0; i < 7; i++) props.push({ kind: kinds[i % kinds.length], x: -W / 2 - 40 + i * ((W + 80) / 6) + (r() - .5) * 30, y: fy + ro + 360 + r() * 90, s: .85 + r() * .4, h: (r() * 1e9) | 0 });
   for (const side of [-1, 1]) for (let i = 0; i < 4; i++) props.push({ kind: kinds[(i + (side > 0 ? 1 : 2)) % kinds.length], x: side * (W / 2 + 120 + r() * 160), y: fy - 260 + i * 130 + r() * 50, s: .8 + r() * .4, h: (r() * 1e9) | 0 });
   // flags of the host nation along the back fence, plus reindeer in the north
-  for (let i = 0; i < 6; i++) props.push({ kind: 'flag', x: -W / 2 + 30 + i * ((W - 60) / 5), y: fy + 236, s: 1, nat });
+  for (let i = 0; i < 6; i++) props.push({ kind: 'flag', x: -W / 2 + 30 + i * ((W - 60) / 5), y: fy + ro + 236, s: 1, nat });
   if (theme === 'nordic') for (let i = 0; i < 4; i++) props.push({ kind: 'reindeer', x: (i % 2 ? 1 : -1) * (W / 2 + 60 + r() * 120), y: fy - 120 + r() * 300, s: 1, h: (r() * 1e9) | 0 });
-  if (theme === 'swiss' || theme === 'usa') for (let i = 0; i < 3; i++) props.push({ kind: 'flag', x: (i - 1) * 140, y: fy + 470, s: 1.4, nat });
-  Object.assign(ARENA_CACHE, { seed, fy, theme, nat, fill, seats, props, venue: ev ? ev.venue : 'SLALOM' });
+  if (theme === 'swiss' || theme === 'usa') for (let i = 0; i < 3; i++) props.push({ kind: 'flag', x: (i - 1) * 140, y: fy + ro + 470, s: 1.4, nat });
+  Object.assign(ARENA_CACHE, { seed, fy, ro, theme, nat, fill, seats, props, venue: ev ? ev.venue : 'SLALOM' });
   return ARENA_CACHE;
 }
 const ARENA_CACHE = {};
+// the finish corral is longer for the fast events: the racers cross the line faster and need more room to stop
+// (10 units = 1 m: the back fence is 23 m after the line in slalom, about 35 m in giant slalom, 49 m in super-G, 65 m in downhill)
+function finishRunout(){ return ({ GS: 120, SG: 260, DH: 420 })[course && course.disc] || 0; }
 function collectArena(sprites, yNear, yFar){
   if (!course || !race || !race.ev) return;
   const A = arenaFor(), fy = course.finishY;
-  if (fy + 500 < yNear || fy - 320 > yFar) return;
+  const ro = finishRunout();
+  if (fy + ro + 500 < yNear || fy - 320 > yFar) return;
   const now = performance.now() / 1000, ex = CROWD.excite;
   const natCols = NAT[A.nat] ? [NAT[A.nat].suit, NAT[A.nat].trim] : ['#C8102E', '#fff'];
   const myCols = NAT[myNat] ? [NAT[myNat].suit, NAT[myNat].trim] : natCols;
   // back fence of the finish corral (advertising-style boards in the host colours)
-  const fenceY = fy + 230;
+  const fenceY = fy + ro + 230;
   if (fenceY > yNear - 20 && fenceY < yFar + 40) sprites.push({ y: fenceY, d: () => drawBackFence(fenceY, A, natCols) });
   // finish house (timing booth) and finish referees at both ends of the line
   if (fy + 40 > yNear - 30 && fy - 30 < yFar){
@@ -5053,7 +5064,7 @@ function collectArena(sprites, yNear, yFar){
   }
   // grandstand tiers, each with its fans
   for (let tier = 5; tier >= 0; tier--){
-    const ty = fy + 252 + tier * 13;
+    const ty = fy + ro + 252 + tier * 13;
     if (ty < yNear - 20 || ty > yFar + 40) continue;
     sprites.push({ y: ty, d: () => {
       drawStandTier(ty, tier);
@@ -6644,7 +6655,7 @@ function render(){
   else if (!dsq) cd.textContent = '';
 }
 function drawNets(yNear, yFar){
-  const top = Math.min(yFar, course.finishY + 600), bot = Math.max(yNear, -260);
+  const top = Math.min(yFar, course.finishY + finishRunout() + 600), bot = Math.max(yNear, -260);
   if (top < bot) return;
   for (const s of [-1, 1]){
     const a = proj(s*W/2, bot), b = proj(s*W/2, top);
@@ -7449,6 +7460,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.13', d: '2026.12.02', items: ['ゴールエリアを種目ごとに長く：奥の柵まで回転23m・大回転約35m・スーパーG約49m・滑降約65m（観客席もその分うしろへ）。スピードが出たままゴールしても観客席にはみ出さず、柵の手前で必ず止まる'] },
   { v: '5.0.12', d: '2026.12.02', items: ['スキー板の描き方を一新：カービングスキーの形（先端と後端が広く、真ん中がくびれる）。くびれは回転が一番深く、大回転・スーパーG・滑降の順にまっすぐに', 'スキーの長さを種目ごとに：回転165cm・大回転193cm・スーパーG210cm・滑降218cm（女子は155・188・205・210cm）の比率で描く', '道具で選んだスキーのデザイン（本体の色・先端と後端の差し色・ロゴの帯）を、滑っているスキーにも反映'] },
   { v: '5.0.11', d: '2026.12.02', items: ['逆手・順手の手の構えは回転（スラローム）だけに。大回転・スーパーG・滑降の手の動きは以前のまま。手袋（手の白い丸）を少し大きく'] },
   { v: '5.0.10', d: '2026.12.02', items: ['ポールを倒すときの両手の構えを、逆手・順手それぞれ1組のセットに（混ざらないように）。逆手：外側の手が胸の前でブロック・ゲート側の手は低く外へ開く。順手：ゲート側の手を肩の高さに上げてブロック・もう一方の手は胸の前。ストックの向きもそれぞれに合わせた'] },
@@ -7519,7 +7531,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.12', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.13', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
