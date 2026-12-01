@@ -28,7 +28,8 @@ def short_name(full):
 def podium_cell(cell):
     """every racer in a podium cell (ties put two or more): [[name, NAT], ...]"""
     out = []
-    for m in re.finditer(r'\{\{flagicon\|([A-Z]{3})[^}]*\}\}(?:&nbsp;|\s)*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', cell):
+    # between the flag and the name there may be spaces, &nbsp; or small templates such as {{nnbsp}}
+    for m in re.finditer(r'\{\{flagicon\|([A-Z]{3})[^}]*\}\}(?:&nbsp;|\s|\{\{[^}]*\}\})*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]', cell):
         out.append([short_name(m.group(3) or m.group(2)), m.group(1)])
     return out
 
@@ -54,9 +55,12 @@ def calendar(section):
         if k is None:
             continue
         d = re.search(r'\|\s*(' + '|'.join(DISCS) + r')\b', lines[k]).group(1)
+        if re.search(r'cancel', row, re.I):            # called off (snow, wind…): kept so the game can say so
+            races.setdefault(date, []).append({'d': d, 'p': [], 'cnx': True})
+            continue
         pod = [podium_cell(c) for c in lines[k + 1:k + 4]]
         if not pod or not pod[0]:
-            continue                                   # not raced yet (or cancelled)
+            continue                                   # not raced yet
         races.setdefault(date, []).append({'d': d, 'p': pod})
     return races
 
