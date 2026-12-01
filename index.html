@@ -7103,11 +7103,11 @@ function drawSkier(){
   // hands: upright they are wide and forward; laid over, the inside hand skims the snow and the outside hand drives forward across the body
   const lerpP = (p0, p1, f) => ({ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f });
   // crouch (as in a downhill tuck): both hands together out in front of the face
-  let handI = tuck ? { x: sh.x + s*.8, y: sh.y - 1.7 } : lerpP({ x: shI.x + s*2.6, y: shI.y + 4.4 }, { x: hip.x + s*(3.4 + incl*2.2), y: -1.2 }, wI);
+  let handI = tuck ? { x: sh.x + s*.8, y: sh.y - 1.7 } : lerpP({ x: shI.x + s*2.6, y: shI.y + 4.4 }, { x: hip.x + s*(2.3 + incl*1.1), y: hip.y + .7 }, wI);   // laid over: still in front of the inside hip
   let handO = tuck ? { x: sh.x - s*.8, y: sh.y - 1.7 } : lerpP({ x: shO.x - s*2.6, y: shO.y + 4.6 }, { x: sh.x + s*1.4, y: sh.y + 2.2 }, wI);
   const gsPose = gsT && !inGate && !skating && !(sk.pushT > 0) && wI > .05;
   if (gsPose){
-    handI = lerpP(handI, { x: hip.x + s * (3 + incl * 2.4), y: hip.y + 2.2 }, wI);       // inside hand low, reaching toward the snow ahead of the knee
+    handI = lerpP(handI, { x: hip.x + s * (2.4 + incl * 1.3), y: hip.y + 1.1 }, wI);     // inside hand forward by the inside hip, elbow bent
     handO = lerpP(handO, { x: sh.x + s * .4, y: sh.y + 2.6 }, wI);                       // outside hand across in front of the chest
   }
   if (inGate){
@@ -7133,7 +7133,7 @@ function drawSkier(){
     const cross = bl.mode === 'cross';
     // cross-block: the far hand punches across the chest; brush: the near hand sweeps out and slightly up
     const target = cross ? { x: sh.x + bs*(2.2 + 1.3*be), y: sh.y + 1.4 - be*.7 } :   // cross-block: the far hand only comes across in front of the chest
-      { x: sh.x + bs*(6.4 + 3.4*be), y: sh.y + 2.6 - be*1.2 };
+      { x: sh.x + bs*(3.2 + 1.2*be), y: sh.y + 2.0 - be*.5 };                         // brush: the inside hand clears the pole just in front of the shoulder
     blockO = cross ? bs === s : bs !== s;      // handO sits on side -s, handI on side s
     if (blockO) handO = { x: handO.x + (target.x - handO.x)*be, y: handO.y + (target.y - handO.y)*be };
     else handI = { x: handI.x + (target.x - handI.x)*be, y: handI.y + (target.y - handI.y)*be };
@@ -7173,10 +7173,10 @@ function drawSkier(){
   else if (gsPose){
     // outside pole held out level toward the outside of the turn, inside pole trailing up behind the low hand
     ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s * (4 + 4 * wI), handO.y + 1.2 - wI * .6);
-    ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x - s * 1.2 * wI, handI.y - 5.5 * wI + (1 - wI) * 4);
+    ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s * (.7 + .9 * wI), handI.y + 3.8);   // trailing back and down
   }
   else {
-    ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s*(1.6 + a), .4);              // inside pole swinging toward the plant
+    ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s*(.9 + a * .6), Math.max(.4, handI.y + 3.6));   // inside pole: back and down toward the plant
     ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s*2.4, .8);
   }
   ctx.stroke();
@@ -7391,6 +7391,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.6', d: '2026.12.02', items: ['ターン内側の手の構えを修正：深く倒れたときやポールを払うとき、内側の手が横へ大きく伸びていたのを、実際の選手のように体の前（腰〜肩の前）で肘を曲げて構え、ストックは斜め後ろ下へ流れる形に（回転・大回転）'] },
   { v: '5.0.5', d: '2026.12.02', items: ['選手の見え方を修正：後ろから見たとき手袋（白い丸）がそでの上に重なっていたのを、そでが手前になるように（手袋はそでの先から少しのぞく）'] },
   { v: '5.0.4', d: '2026.12.02', items: ['「実際の結果」の自動更新を修正：一部の選手（コルトゥーリなど）の名前が読み取れず、表彰台から抜けたりレースごと消えたりしていた。中止になったレースは「中止」と表示'] },
   { v: '5.0.3', d: '2026.12.02', items: ['選手の見え方を修正：後ろから見たとき腕が背中の上に重なっていたのを、腕が体の向こう側（背中が手前）になるように。ストックで漕いで腕を後ろへ押し切った瞬間だけは腕が手前'] },
@@ -7454,7 +7455,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.5', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.6', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
