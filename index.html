@@ -7232,7 +7232,10 @@ function drawSkier(){
   if (bibTxt){ ctx.fillStyle = COL.ink; ctx.font = `800 ${tuck ? 2.9 : 3.5}px 'Barlow Condensed', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(bibTxt, 0, -torsoLen + .8 + .7 + (bibH - .7) / 2 + .1); }
   ctx.restore();
   };
+  // the gloves: from behind they are at the far end of the sleeves, so the sleeves cover them (unless the arms are pushed back toward us)
+  const drawHands = () => { ctx.fillStyle = '#F2F4F8'; ctx.beginPath(); ctx.arc(handO.x, handO.y, 1.1, 0, 7); ctx.moveTo(handI.x + 1.1, handI.y); ctx.arc(handI.x, handI.y, 1.1, 0, 7); ctx.fill(); };
   const drawArms = () => {
+  if (!armsBack) drawHands();
   // arms
   ctx.strokeStyle = LK ? LK.arm : look.suit; ctx.lineWidth = 1.7;
   const eI = elbow(shI, handI, s), eO = elbow(shO, handO, -s);
@@ -7243,7 +7246,7 @@ function drawSkier(){
     if (LK.armStripe){ ctx.save(); ctx.setLineDash([.55, .55]); ctx.strokeStyle = LK.armStripe; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(shO.x, shO.y); ctx.lineTo(eO.x, eO.y); ctx.lineTo(handO.x, handO.y); ctx.moveTo(shI.x, shI.y); ctx.lineTo(eI.x, eI.y); ctx.lineTo(handI.x, handI.y); ctx.stroke(); ctx.restore(); }
     ctx.fillStyle = LK.cuff; for (const [e, hd] of [[eO, handO], [eI, handI]]){ ctx.beginPath(); ctx.arc(e.x + (hd.x - e.x) * .8, e.y + (hd.y - e.y) * .8, .75, 0, 7); ctx.fill(); }
   }
-  ctx.fillStyle = '#F2F4F8'; ctx.beginPath(); ctx.arc(handO.x, handO.y, .95, 0, 7); ctx.arc(handI.x, handI.y, .95, 0, 7); ctx.fill();
+  if (armsBack) drawHands();
   // slalom pole guard on the blocking hand
   if (bl && be > .15){
     const hd = blockO ? handO : handI;
@@ -7388,6 +7391,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.5', d: '2026.12.02', items: ['選手の見え方を修正：後ろから見たとき手袋（白い丸）がそでの上に重なっていたのを、そでが手前になるように（手袋はそでの先から少しのぞく）'] },
   { v: '5.0.4', d: '2026.12.02', items: ['「実際の結果」の自動更新を修正：一部の選手（コルトゥーリなど）の名前が読み取れず、表彰台から抜けたりレースごと消えたりしていた。中止になったレースは「中止」と表示'] },
   { v: '5.0.3', d: '2026.12.02', items: ['選手の見え方を修正：後ろから見たとき腕が背中の上に重なっていたのを、腕が体の向こう側（背中が手前）になるように。ストックで漕いで腕を後ろへ押し切った瞬間だけは腕が手前'] },
   { v: '5.0.2', d: '2026.12.01', items: ['不具合を修正：ゴール後に「スキーを掲げる」「バンザイ」などのアクションをすると、次のレースでスタートしても進めなくなることがあった'] },
@@ -7450,7 +7454,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.4', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.5', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
