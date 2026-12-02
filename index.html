@@ -7238,7 +7238,7 @@ function drawSkier(){
   const lerpP = (p0, p1, f) => ({ x: p0.x + (p1.x - p0.x) * f, y: p0.y + (p1.y - p0.y) * f });
   // crouch (as in a downhill tuck): both hands together out in front of the face
   let handI = tuck ? { x: sh.x + s*.8, y: sh.y - 1.7 } : lerpP({ x: shI.x + s*(slHands ? 4.1 : 2.6), y: shI.y + 4.2 }, slHands ? { x: hip.x + s*(2.3 + incl*1.1), y: hip.y + .7 } : { x: hip.x + s*(3.4 + incl*2.2), y: -1.2 }, wI);   // laid over (slalom): still in front of the inside hip
-  let handO = tuck ? { x: sh.x - s*.8, y: sh.y - 1.7 } : lerpP({ x: shO.x - s*(slHands ? 4.1 : 2.6), y: shO.y + (slHands ? 4.2 : 4.6) }, slHands ? { x: (sh.x + hip.x) / 2 - s*6.8, y: (sh.y + hip.y) / 2 + 1 } : { x: sh.x + s*1.4, y: sh.y + 2.2 }, wI);   // slalom: the outside arm stays open out to the side through the turn   // slalom: hands wider when running straight
+  let handO = tuck ? { x: sh.x - s*.8, y: sh.y - 1.7 } : lerpP({ x: shO.x - s*(slHands ? 4.1 : 2.6), y: shO.y + (slHands ? 4.2 : 4.6) }, slHands ? { x: shO.x - s*6.4, y: shO.y + .9 } : { x: sh.x + s*1.4, y: sh.y + 2.2 }, wI);   // slalom: the outside arm stays open out to the side through the turn   // slalom: hands wider when running straight
   const gsPose = gsT && !inGate && !skating && !(sk.pushT > 0) && wI > .05;
   if (gsPose){
     handI = lerpP(handI, { x: hip.x + s * (3 + incl * 2.4), y: hip.y + 2.2 }, wI);       // inside hand low, reaching toward the snow ahead of the knee
@@ -7287,7 +7287,8 @@ function drawSkier(){
       gT = { x: mid.x + bs * 6, y: hip.y + .5 };                                 //        the gate-side hand drops wide and low
     } else {
       gT = { x: mid.x + bs * .3, y: mid.y };                                     // 順手: the gate-side hand right in front of the body
-      fT = { x: mid.x - bs * 6.8, y: mid.y + 1 };                                //        the outside arm open straight out to the side
+      const fs = gateIsI ? shO : shI;                                            //        the outside arm straight out from its shoulder,
+      fT = { x: fs.x - bs * 6.4, y: fs.y + .9 };                                 //        level with the ground
     }
     if (gateIsI){ handI = mix(handI, gT); handO = mix(handO, fT); } else { handO = mix(handO, gT); handI = mix(handI, fT); }
     gateHand = gateIsI ? 'I' : 'O'; farHand = gateIsI ? 'O' : 'I';
@@ -7558,6 +7559,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.26', d: '2026.12.02', items: ['回転のターン中と順手のとき、外側の腕を肩の高さで体の横へまっすぐ（地面と水平に）開くように'] },
   { v: '5.0.25', d: '2026.12.02', items: ['回転のターン中、外側の手を胸の前に寄せず、体の横へ大きく開いたままに（右ターンなら左手、左ターンなら右手）'] },
   { v: '5.0.24', d: '2026.12.02', items: ['回転の順手を修正：倒すゲートのある側を内側とし、内側の手は体の正面、外側の手は体の横へ水平に大きく開く（体が傾いていても手を挙げたように見えない）。逆手も同じくゲートの側で決める'] },
   { v: '5.0.23', d: '2026.12.02', items: ['回転の順手・逆手の手の位置を、傾いた上半身（肩の線）に沿って決めるように修正：大きく倒れても、順手の外側の腕は肩から外へ開いたまま、内側の手は体の前。順手・逆手はターンの内側・外側で決める'] },
@@ -7641,7 +7643,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.25', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.26', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
