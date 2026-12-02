@@ -278,7 +278,7 @@ tr.cut td{border-bottom:2px solid var(--amber)}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
 .gcard{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;background:var(--board-2);border:2px solid transparent;border-radius:6px;padding:6px;color:#fff;cursor:pointer;font-family:var(--f-body)}
 .gcard svg{display:block;border-radius:4px}
-.slstyle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.slstyle{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:4px 0 6px}
 .slcard{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--board-2);border:2px solid transparent;border-radius:6px;padding:6px;color:#fff;font-family:var(--f-body)}
 button.slcard{cursor:pointer}.slcard.on{border-color:var(--amber)}
 .slcard svg{display:block;border-radius:4px}.slcard b{font-size:14px}.slcard small{font-size:12px;line-height:1.5;color:#C9D2E3}
@@ -5654,34 +5654,52 @@ function gearCard(cat, it){
   const bars = Object.entries(it.stats).map(([k, v]) => `<span class="gstat"><i>${k}</i><em>${'<b></b>'.repeat(v)}${'<s></s>'.repeat(5 - v)}</em></span>`).join('');
   return `<button type="button" class="gcard${on ? ' on' : ''}" data-cat="${cat}" data-id="${it.id}" aria-pressed="${on}">${itemSVG(cat, it)}<span class="gname">${it.name}</span><span class="gorg">${it.org ? `<span class="flag sm" style="background:${FLAG[it.org]}"></span>${NAT[it.org].jp}製 · ` : ''}${it.model}</span><span class="gstats">${bars}</span></button>`;
 }
-// 順手 / 逆手, drawn from behind as in the game: a left turn, the slalom pole on the left (the inside)
+// 順手 / 逆手, seen from the front: the poses taken from two race photos the player sent (positions only, an original drawing)
 function slStyleSVG(kind){
   const near = kind === 'near';
-  const suit = '#2B4F8E', arm = '#4B6FC8', skin = '#F2F4F8', guard = '#D7263D', pole = '#AEB6C4';
-  const front = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFC93C" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 3"/>`;
-  const armL = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${arm}" stroke-width="6" stroke-linecap="round"/>`;
-  let h = `<svg viewBox="0 0 170 150" width="100%" role="img" aria-label="${near ? '順手' : '逆手'}の構え（後ろから見た図）">
-    <rect width="170" height="150" fill="#E6EEF8"/><rect y="118" width="170" height="32" fill="#F4F8FC"/>
-    <line x1="58" y1="30" x2="70" y2="126" stroke="#D7263D" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <circle cx="58" cy="30" r="3" fill="#fff"/>
-    <line x1="104" y1="140" x2="118" y2="86" stroke="#1B2A4A" stroke-width="6" stroke-linecap="round"/>
-    <line x1="118" y1="142" x2="132" y2="88" stroke="#1B2A4A" stroke-width="6" stroke-linecap="round"/>
-    <path d="M110 128 L92 100 M124 128 L96 98" stroke="${suit}" stroke-width="9" stroke-linecap="round"/>
-    <rect x="104" y="124" width="11" height="8" fill="#22252B"/><rect x="118" y="124" width="11" height="8" fill="#22252B"/>`;
-  h += `<path d="M84 102 L70 66 L92 58 L100 96 Z" fill="${suit}"/>
-    <rect x="76" y="70" width="14" height="13" rx="2" fill="#fff" transform="rotate(-18 83 76)"/>
-    <text x="83" y="80" font-size="9" font-weight="800" text-anchor="middle" fill="#13213A" transform="rotate(-18 83 76)">8</text>
-    <circle cx="76" cy="50" r="10" fill="#D7263D"/><rect x="66" y="49" width="20" height="3" fill="#2B5FD0" transform="rotate(-18 76 50)"/>`;
-  // the arm that goes in front of the body: dashed over it (it is hidden behind the body from here)
-  if (near) h += front(70, 64, 86, 86) + `<ellipse cx="84" cy="84" rx="4.5" ry="6.5" fill="${guard}" stroke="#fff" stroke-width="1"/>`;
-  else h += front(94, 60, 76, 78) + `<ellipse cx="73" cy="77" rx="4.5" ry="6.5" fill="${guard}" stroke="#fff" stroke-width="1"/>`;
+  const suit = '#F2F4F8', trim = '#2B4F8E', leg = '#2B4F8E', skin = '#F2D2B6', pole = '#4A5670';
+  const L = (a, b, w, c, extra = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  const P = (pts, c) => `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${c}"/>`;
+  let h = `<svg viewBox="0 0 200 140" width="100%" role="img" aria-label="${near ? '順手' : '逆手'}の構え（正面から見た図）"><rect width="200" height="140" fill="#DCE6F2"/><rect y="112" width="200" height="28" fill="#F6F9FC"/>`;
   if (near){
-    h += armL(94, 60, 140, 60) + `<circle cx="141" cy="60" r="3.5" fill="${skin}"/><line x1="141" y1="60" x2="150" y2="104" stroke="${pole}" stroke-width="2"/>`;
+    // gate pole crossing in front of the racer's right side
+    const gate = [[102, 2], [121, 130]];
+    // skis and legs
+    h += L([28, 133], [104, 128], 4, '#1B2A4A') + L([62, 136], [128, 124], 4, '#1B2A4A');
+    h += L([116, 92], [94, 104], 10, leg) + L([94, 104], [64, 126], 9, leg);           // near leg
+    h += L([146, 94], [118, 98], 10, leg) + L([118, 98], [90, 124], 9, leg);           // far leg
+    h += `<circle cx="94" cy="104" r="5" fill="#D7263D"/><circle cx="118" cy="98" r="5" fill="#D7263D"/>`;
+    h += P([[60, 127], [72, 121], [74, 131], [60, 133]], '#C9362F') + P([[86, 125], [98, 119], [100, 129], [86, 131]], '#C9362F');
+    // the hand in front of the body (inside hand) and its pole, out to the right and down
+    h += L([96, 74], [194, 112], 1.8, pole);
+    // torso
+    h += P([[104, 40], [152, 44], [150, 92], [112, 94]], suit) + `<rect x="133" y="50" width="12" height="9" fill="${trim}" transform="rotate(20 139 54)"/>`;
+    h += L([152, 46], [150, 70], 8, suit) + L([150, 70], [98, 75], 7, suit) + `<circle cx="96" cy="74" r="4.5" fill="${skin}"/>`;
+    // the open arm: out to the side at shoulder height, pole down to the left
+    h += L([106, 42], [86, 40], 8, suit) + `<circle cx="82" cy="42" r="4.5" fill="${skin}"/>` + L([82, 42], [10, 122], 1.8, pole);
+    // head
+    h += `<circle cx="135" cy="24" r="11" fill="#1F3E8F"/><rect x="124" y="21" width="22" height="7" rx="3" fill="#E7F23A"/><circle cx="135" cy="11" r="3" fill="#D7263D"/>`;
+    h += L(gate[0], gate[1], 3.2, '#2B4FBF');
+    h += `<text x="56" y="30" font-size="8.5" font-weight="700" fill="#13213A" text-anchor="middle">外側の手：大きく開く</text>`;
+    h += `<text x="62" y="86" font-size="8.5" font-weight="700" fill="#D7263D" text-anchor="middle">内側の手：体の前</text>`;
   } else {
-    h += armL(70, 66, 40, 98) + `<circle cx="39" cy="99" r="3.5" fill="${skin}"/><line x1="39" y1="99" x2="30" y2="126" stroke="${pole}" stroke-width="2"/>`;
+    const gate = [[137, 0], [137, 130]];
+    h += L([12, 116], [82, 120], 4, '#1B2A4A') + L([56, 118], [104, 122], 4, '#1B2A4A');
+    h += L([104, 73], [65, 99], 11, '#22252B') + L([65, 99], [28, 114], 10, '#22252B');   // near leg, stretched out
+    h += L([130, 78], [117, 90], 11, '#22252B') + L([117, 90], [80, 114], 10, '#22252B');  // far leg, folded
+    h += P([[22, 110], [34, 108], [34, 118], [20, 118]], '#E8E8EC') + P([[74, 110], [86, 108], [86, 118], [72, 118]], '#E8E8EC');
+    // the blocking hand: across in front of the chest, its long pole trailing back and out to the left
+    h += L([117, 40], [16, 84], 1.8, pole) + `<circle cx="16" cy="84" r="2" fill="#E7F23A"/>`;
+    h += P([[112, 30], [170, 44], [132, 80], [100, 74]], suit) + `<text x="138" y="62" font-size="9" font-weight="800" fill="#13213A" text-anchor="middle">5</text>`;
+    h += L([114, 32], [104, 40], 8, suit) + L([104, 40], [118, 41], 7, suit) + `<circle cx="119" cy="40" r="4.5" fill="#E7F23A"/>`;
+    // the other hand: low and out by the hip, pole down to the right
+    h += L([168, 45], [180, 70], 8, suit) + L([180, 70], [182, 84], 7, '#D7263D') + `<circle cx="182" cy="86" r="4.5" fill="#E7F23A"/>` + L([182, 86], [198, 104], 1.8, pole);
+    h += `<circle cx="153" cy="20" r="11" fill="#1F4FA8"/><rect x="143" y="18" width="20" height="7" rx="3" fill="#F2F4F8"/>`;
+    h += L(gate[0], gate[1], 3.2, '#2B4FBF');
+    h += `<text x="60" y="30" font-size="8.5" font-weight="700" fill="#D7263D" text-anchor="middle">外側の手：胸の前でブロック</text>`;
+    h += `<text x="196" y="132" font-size="8.5" font-weight="700" fill="#13213A" text-anchor="end">内側の手：低く開く</text>`;
   }
-  h += `<text x="6" y="14" font-size="11" font-weight="800" fill="#13213A">${near ? '順手' : '逆手'}</text>
-    <text x="164" y="14" font-size="9" text-anchor="end" fill="#4A5670">左ターン・後ろから</text></svg>`;
+  h += `<text x="5" y="11" font-size="9" font-weight="800" fill="#13213A">${near ? '順手' : '逆手'}</text><text x="5" y="138" font-size="7" fill="#4A5670">正面から見た図</text></svg>`;
   return h;
 }
 const SL_STYLE_TXT = {
@@ -7620,6 +7638,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.32', d: '2026.12.02', items: ['順手・逆手の説明イラストを、実際の回転の選手の写真の構えをもとにした正面からの絵に描き直し（どちらの手で何をしているかを図中に表示）。スマホ縦画面では1枚ずつ大きく表示'] },
   { v: '5.0.31', d: '2026.12.02', items: ['「選手・用具」に「回転のスタイル」を追加：順手重視・逆手重視から選べる（選んだほうでポールを約9割倒す。見た目だけでタイムには影響なし）', '順手と逆手の説明をイラスト付きで（「選手・用具」と「ルールと操作」）'] },
   { v: '5.0.30', d: '2026.12.02', items: ['滑降のスピードを調整：クローチで滑るのを前提に、最高時速130km前後・平均時速115〜120kmに。CPライバルのタイムもクローチで滑ったときを基準にそろえた（人がクローチで滑ってちょうど互角）'] },
   { v: '5.0.29', d: '2026.12.02', items: ['滑降の観戦モードで、選手（CP）がほぼずっとクローチで滑るように（大きく向きを直すときだけ体を起こす）'] },
@@ -7709,7 +7728,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.31', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.32', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
