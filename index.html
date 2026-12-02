@@ -278,6 +278,10 @@ tr.cut td{border-bottom:2px solid var(--amber)}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
 .gcard{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;background:var(--board-2);border:2px solid transparent;border-radius:6px;padding:6px;color:#fff;cursor:pointer;font-family:var(--f-body)}
 .gcard svg{display:block;border-radius:4px}
+.slstyle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.slcard{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--board-2);border:2px solid transparent;border-radius:6px;padding:6px;color:#fff;font-family:var(--f-body)}
+button.slcard{cursor:pointer}.slcard.on{border-color:var(--amber)}
+.slcard svg{display:block;border-radius:4px}.slcard b{font-size:14px}.slcard small{font-size:12px;line-height:1.5;color:#C9D2E3}
 .gcard.on{border-color:var(--amber);background:var(--board-3)}
 .gcard:hover{filter:brightness(1.1)}
 .gname{font-family:var(--f-num);font-weight:700;font-size:16px;letter-spacing:.04em;margin-top:2px}
@@ -1587,13 +1591,14 @@ function refRun(course){
 // =====================================================================
 // Career storage
 // =====================================================================
+let slStyle = 'cross';   // 回転のスタイル: 'near' 順手重視 / 'cross' 逆手重視 (looks only, no effect on the time)
 let disc = 'SL', gender = 'men', level = 'ec', pname = 'あなた', ctrl = 'dir', myNat = 'JPN', myGear = Object.assign({}, DEFAULT_GEAR), setupDone = false;
 const prefs = load('slalomwc-prefs');
-if (prefs){ gender = prefs.gender || gender; level = LEVEL_K[prefs.level] ? prefs.level : (prefs.level === 'jr' ? 'jpn' : level); pname = prefs.pname || pname; ctrl = prefs.ctrl || ctrl; myNat = NAT[prefs.nat] ? prefs.nat : myNat; myGear = Object.assign({}, DEFAULT_GEAR, prefs.gear || {}); for (const c of Object.keys(DEFAULT_GEAR)) if (!GEAR[c].items.some(i => i.id === myGear[c])) myGear[c] = DEFAULT_GEAR[c]; setupDone = !!prefs.setupDone; disc = ['GS', 'SG', 'DH'].includes(prefs.disc) ? prefs.disc : 'SL'; }
+if (prefs){ slStyle = prefs.slStyle === 'near' ? 'near' : 'cross'; gender = prefs.gender || gender; level = LEVEL_K[prefs.level] ? prefs.level : (prefs.level === 'jr' ? 'jpn' : level); pname = prefs.pname || pname; ctrl = prefs.ctrl || ctrl; myNat = NAT[prefs.nat] ? prefs.nat : myNat; myGear = Object.assign({}, DEFAULT_GEAR, prefs.gear || {}); for (const c of Object.keys(DEFAULT_GEAR)) if (!GEAR[c].items.some(i => i.id === myGear[c])) myGear[c] = DEFAULT_GEAR[c]; setupDone = !!prefs.setupDone; disc = ['GS', 'SG', 'DH'].includes(prefs.disc) ? prefs.disc : 'SL'; }
 FIELDS.men = buildField('men', disc);
 // what the title screen and menu are set to: slalom, giant slalom, or the online dual race (which keeps disc as it was)
 let playMode = prefs && ['SL', 'GS', 'SG', 'DH', 'DUAL'].includes(prefs.pmode) ? prefs.pmode : disc;
-function savePrefs(){ save('slalomwc-prefs', { disc, pmode: playMode, gender, level, pname, ctrl, nat: INCOL_SWAP ? INCOL_SWAP.nat : myNat, gear: myGear, setupDone }); }
+function savePrefs(){ save('slalomwc-prefs', { disc, pmode: playMode, gender, level, pname, ctrl, nat: INCOL_SWAP ? INCOL_SWAP.nat : myNat, gear: myGear, setupDone, slStyle }); }
 function applyCtrlLabels(){
   const outer = ctrl === 'outer';
   $('#padL').innerHTML = outer ? '<b>左足</b><small>右へ曲がる</small>' : '<b>◀</b><small>左へ曲がる</small>';
@@ -2419,7 +2424,8 @@ function step(dt){
         const deep = Math.abs(sk.th) >= .3 || Math.abs(sk.lean) >= .55;
         const pCross = inside ? (deep ? 1 : clamp(.45 + Math.abs(sk.th) * 1.2 + Math.abs(sk.lean) * .4, 0, .85)) : .15;
         // some racers have their own habit: Marc Girardelli cleared slalom gates with the inside hand (順手) 95% of the time
-        const rn = racerName(), habit = { 'GIRARDELLI Marc': .05 }[WC_ORIG[rn] || rn];
+        const rn = racerName(), own = !(race && (race.spectate || race.watch)) && rn === pname;
+        const habit = own ? (slStyle === 'near' ? .1 : .9) : { 'GIRARDELLI Marc': .05 }[WC_ORIG[rn] || rn];
         const mode = !course.gh && Math.random() < (habit != null ? habit : pCross) ? 'cross' : 'near';
         sk.block = { t: 0, dur: clamp(gy / Math.max(60, sk.v) + .18, .26, .5), side: Math.sign(ddx), gi: i, k, mode };
       }
@@ -5648,6 +5654,43 @@ function gearCard(cat, it){
   const bars = Object.entries(it.stats).map(([k, v]) => `<span class="gstat"><i>${k}</i><em>${'<b></b>'.repeat(v)}${'<s></s>'.repeat(5 - v)}</em></span>`).join('');
   return `<button type="button" class="gcard${on ? ' on' : ''}" data-cat="${cat}" data-id="${it.id}" aria-pressed="${on}">${itemSVG(cat, it)}<span class="gname">${it.name}</span><span class="gorg">${it.org ? `<span class="flag sm" style="background:${FLAG[it.org]}"></span>${NAT[it.org].jp}製 · ` : ''}${it.model}</span><span class="gstats">${bars}</span></button>`;
 }
+// 順手 / 逆手, drawn from behind as in the game: a left turn, the slalom pole on the left (the inside)
+function slStyleSVG(kind){
+  const near = kind === 'near';
+  const suit = '#2B4F8E', arm = '#4B6FC8', skin = '#F2F4F8', guard = '#D7263D', pole = '#AEB6C4';
+  const front = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFC93C" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 3"/>`;
+  const armL = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${arm}" stroke-width="6" stroke-linecap="round"/>`;
+  let h = `<svg viewBox="0 0 170 150" width="100%" role="img" aria-label="${near ? '順手' : '逆手'}の構え（後ろから見た図）">
+    <rect width="170" height="150" fill="#E6EEF8"/><rect y="118" width="170" height="32" fill="#F4F8FC"/>
+    <line x1="58" y1="30" x2="70" y2="126" stroke="#D7263D" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <circle cx="58" cy="30" r="3" fill="#fff"/>
+    <line x1="104" y1="140" x2="118" y2="86" stroke="#1B2A4A" stroke-width="6" stroke-linecap="round"/>
+    <line x1="118" y1="142" x2="132" y2="88" stroke="#1B2A4A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M110 128 L92 100 M124 128 L96 98" stroke="${suit}" stroke-width="9" stroke-linecap="round"/>
+    <rect x="104" y="124" width="11" height="8" fill="#22252B"/><rect x="118" y="124" width="11" height="8" fill="#22252B"/>`;
+  h += `<path d="M84 102 L70 66 L92 58 L100 96 Z" fill="${suit}"/>
+    <rect x="76" y="70" width="14" height="13" rx="2" fill="#fff" transform="rotate(-18 83 76)"/>
+    <text x="83" y="80" font-size="9" font-weight="800" text-anchor="middle" fill="#13213A" transform="rotate(-18 83 76)">8</text>
+    <circle cx="76" cy="50" r="10" fill="#D7263D"/><rect x="66" y="49" width="20" height="3" fill="#2B5FD0" transform="rotate(-18 76 50)"/>`;
+  // the arm that goes in front of the body: dashed over it (it is hidden behind the body from here)
+  if (near) h += front(70, 64, 86, 86) + `<ellipse cx="84" cy="84" rx="4.5" ry="6.5" fill="${guard}" stroke="#fff" stroke-width="1"/>`;
+  else h += front(94, 60, 76, 78) + `<ellipse cx="73" cy="77" rx="4.5" ry="6.5" fill="${guard}" stroke="#fff" stroke-width="1"/>`;
+  if (near){
+    h += armL(94, 60, 140, 60) + `<circle cx="141" cy="60" r="3.5" fill="${skin}"/><line x1="141" y1="60" x2="150" y2="104" stroke="${pole}" stroke-width="2"/>`;
+  } else {
+    h += armL(70, 66, 40, 98) + `<circle cx="39" cy="99" r="3.5" fill="${skin}"/><line x1="39" y1="99" x2="30" y2="126" stroke="${pole}" stroke-width="2"/>`;
+  }
+  h += `<text x="6" y="14" font-size="11" font-weight="800" fill="#13213A">${near ? '順手' : '逆手'}</text>
+    <text x="164" y="14" font-size="9" text-anchor="end" fill="#4A5670">左ターン・後ろから</text></svg>`;
+  return h;
+}
+const SL_STYLE_TXT = {
+  near: ['順手重視', 'ターン<b>内側の手</b>を体の前に出してポールを倒す。外側の腕は体の横へ水平に開いたまま。'],
+  cross: ['逆手重視', 'ターン<b>外側の手</b>を体の前に出してポールをブロックする。内側の手は低く外へ開く。'],
+};
+function slStyleCards(pick){
+  return `<div class="slstyle" role="group" aria-label="回転のスタイル">${['near', 'cross'].map(k => `<${pick ? 'button type="button"' : 'div'} class="slcard${pick && slStyle === k ? ' on' : ''}"${pick ? ` data-slstyle="${k}" aria-pressed="${slStyle === k}"` : ''}>${slStyleSVG(k)}<b>${SL_STYLE_TXT[k][0]}</b><small>${SL_STYLE_TXT[k][1]}</small></${pick ? 'button' : 'div'}>`).join('')}</div>`;
+}
 function gearEditorHTML(){
   const opts = NATIONS.map(n => `<option value="${n[0]}"${n[0] === myNat ? ' selected' : ''}>${n[1]}（${n[0]}）</option>`).join('');
   return `<div class="gear">
@@ -5655,6 +5698,8 @@ function gearEditorHTML(){
     <div class="g-who"><label class="note" for="gName">選手名</label><input type="text" id="gName" maxlength="14" value="${esc(pname)}" autocomplete="off">
       <label class="note" for="gNat">国</label><span class="flag big" id="gFlag"></span><select id="gNat">${opts}</select></div>
     <p class="note">国を選ぶと、レースのウェアの色と中継画面の国旗が変わります。</p>
+    <h3>回転のスタイル（ポールの倒し方）</h3>${slStyleCards(true)}
+    <p class="note">回転でポールを倒すとき、どちらの手を多く使うかの好みです（選んだほうを約9割）。見た目だけで、タイムには影響しません。</p>
     ${Object.entries(GEAR).map(([cat, g]) => `<h3>${g.label}</h3><div class="gcards" role="group" aria-label="${g.label}">${g.items.map(it => gearCard(cat, it)).join('')}</div>`).join('')}
     <div class="gsum"><b>この組み合わせの性能</b><span id="gSum">${gearSummary() || '標準'}</span></div>
     <p class="note">ブランド名・ロゴはすべてこのゲームのための架空のデザインです。性能差は数％の小さなもので、組み合わせで乗り味が変わります。</p>
@@ -5662,6 +5707,10 @@ function gearEditorHTML(){
 }
 function bindGear(root){
   bindAccount(root);
+  root.querySelectorAll('[data-slstyle]').forEach(b => b.onclick = () => {
+    slStyle = b.dataset.slstyle; savePrefs();
+    root.querySelectorAll('[data-slstyle]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  });
   root.querySelectorAll('.gcard').forEach(b => b.onclick = () => {
     myGear[b.dataset.cat] = b.dataset.id; savePrefs();
     root.querySelectorAll(`.gcard[data-cat="${b.dataset.cat}"]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -6065,6 +6114,8 @@ function rulesHTML(){
     <li>操作方法はメニュー上部の「操作」で「押した方向へ曲がる」にも切り替えられます。レース中も左上の「操作」ボタン（パソコンは <kbd>C</kbd> キー）でいつでも切り替えられます</li>
     <li>スキーヤーは画面の下側にいて、コースは上から近づいてきます</li>
   </ul>
+  <h3>順手と逆手（回転でポールを倒す手）</h3>${slStyleCards(false)}
+  <p class="note">どちらを多く使うかは「選手・用具」の「回転のスタイル」で選べます（タイムには影響しません）。</p>
   <h3>2つのモード</h3>
   <ul class="howto">
     <li><b>シーズン</b>：ランキング${START_RANK}位の選手としてシーズン開幕。2026/27の実際の日程どおりに回転の全レースを転戦し、ポイントを積み上げて上位を目指します</li>
@@ -7569,6 +7620,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.31', d: '2026.12.02', items: ['「選手・用具」に「回転のスタイル」を追加：順手重視・逆手重視から選べる（選んだほうでポールを約9割倒す。見た目だけでタイムには影響なし）', '順手と逆手の説明をイラスト付きで（「選手・用具」と「ルールと操作」）'] },
   { v: '5.0.30', d: '2026.12.02', items: ['滑降のスピードを調整：クローチで滑るのを前提に、最高時速130km前後・平均時速115〜120kmに。CPライバルのタイムもクローチで滑ったときを基準にそろえた（人がクローチで滑ってちょうど互角）'] },
   { v: '5.0.29', d: '2026.12.02', items: ['滑降の観戦モードで、選手（CP）がほぼずっとクローチで滑るように（大きく向きを直すときだけ体を起こす）'] },
   { v: '5.0.28', d: '2026.12.02', items: ['深いターンでスキーが真横を向いて体（腰）の下を横切り、すり抜けて見えていたのを修正：スキーの向きは斜め前までにとどめ、体の外側に収まるように'] },
@@ -7657,7 +7709,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.30', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.31', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
