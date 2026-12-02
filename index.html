@@ -1561,12 +1561,13 @@ function aiAim(b, course, early, tight){
   }
   return { x: g.x - (Math.sign(g.x) || 1) * tight, y: g.y };
 }
+const a0Turn = c => Math.abs(c.err || 0) > .32;
 function aiCtl(b, course){
   const a = aiAim(b, course, course.gh ? .34 : .22, 0);
   const tx = a ? a.x : 0, ty = a ? a.y : course.finishY;
   const want = Math.atan2(tx - b.x, Math.max(a && course.gates[b.ng] && course.gates[b.ng].cl ? 14 : 30, ty - b.y));
   const d = want - b.th;
-  return { inp: Math.abs(d) < .05 ? 0 : Math.sign(d), tuck: !a };
+  return { inp: Math.abs(d) < .05 ? 0 : Math.sign(d), tuck: !a, err: d };
 }
 // Reference run: a clean robot run that sets the pace of the simulated field
 function refRun(course){
@@ -2197,6 +2198,7 @@ function playerInput(){
     if (state === 'gate') return { inp: 0, tuck: false, push: gateT < START_WINDOW - .55 };   // leaves just after the long tone
     if (state !== 'run') return { inp: 0, tuck: false };
     const c = aiCtl(sk, course);
+    if (course.disc === 'DH') c.tuck = !a0Turn(c);                           // downhill: tucked nearly all the way, up only for a real correction
     if (sk.y < 0 && sk.v < 60 && !(sk.pushCd > 0)) c.push = true;                         // poles out of the start
     return c;
   }
@@ -7565,6 +7567,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.29', d: '2026.12.02', items: ['滑降の観戦モードで、選手（CP）がほぼずっとクローチで滑るように（大きく向きを直すときだけ体を起こす）'] },
   { v: '5.0.28', d: '2026.12.02', items: ['深いターンでスキーが真横を向いて体（腰）の下を横切り、すり抜けて見えていたのを修正：スキーの向きは斜め前までにとどめ、体の外側に収まるように'] },
   { v: '5.0.27', d: '2026.12.02', items: ['ターン中の体とスキーの位置関係をスピードで変えるように：遅いターンではスキーが体のほぼ真下（重力の方向）、速いターンでは遠心力でスキーが体から外へ遠く押し出され、体はより内側へ傾く（全種目）'] },
   { v: '5.0.26', d: '2026.12.02', items: ['回転のターン中と順手のとき、外側の腕を肩の高さで体の横へまっすぐ（地面と水平に）開くように'] },
@@ -7651,7 +7654,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.28', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.29', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
