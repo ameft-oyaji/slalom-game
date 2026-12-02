@@ -6654,6 +6654,71 @@ function render(){
   else if (goT > 0){ cd.className = 'cd go side r'; cd.textContent = race && race.dual ? 'GO!' : 'GO'; }
   else if (!dsq) cd.textContent = '';
 }
+// ---- sponsor banners on the safety nets ----
+// The list comes from sponsors.json beside the game (so the ads can be changed without touching the game); until it
+// loads, or where it cannot be read, these stand in. Each entry: { text, sub, bg, fg } for a lettered banner, or
+// { img: 'ads/name.png', bg } for a picture (any size: it is fitted into the banner, 8:1 looks best)
+let SPONSORS = [
+  { text: 'SLALOM WORLD CUP', sub: 'スマホで本格アルペンスキー', bg: '#0E1A2E', fg: '#FFFFFF' },
+  { text: 'LINE  アルペンレーサー', sub: '友だち追加で最新情報', bg: '#06C755', fg: '#FFFFFF' },
+  { text: 'YOUR AD HERE', sub: '広告募集中', bg: '#FFC93C', fg: '#13213A' },
+  { text: 'FIS POINTS LIST', sub: '毎週月曜 発表', bg: '#D7263D', fg: '#FFFFFF' },
+];
+const NET_H = 14;                 // the safety nets: 1.4 m high
+const AD_EVERY = 160;             // a sponsor board every 16 m on each side
+const AD_TEX = new Map();
+function adTexture(i){
+  const ad = SPONSORS.length ? SPONSORS[((i % SPONSORS.length) + SPONSORS.length) % SPONSORS.length] : null;
+  if (!ad) return null;
+  const key = JSON.stringify(ad);
+  if (AD_TEX.has(key)) return AD_TEX.get(key);
+  const c = document.createElement('canvas'); c.width = 640; c.height = 80;
+  const g = c.getContext('2d');
+  const paint = () => {
+    g.fillStyle = ad.bg || '#13213A'; g.fillRect(0, 0, 640, 80);
+    if (ad.img && ad.im && ad.im.complete && ad.im.naturalWidth){
+      const k = Math.min(632 / ad.im.naturalWidth, 72 / ad.im.naturalHeight), w = ad.im.naturalWidth * k, h = ad.im.naturalHeight * k;
+      g.drawImage(ad.im, (640 - w) / 2, (80 - h) / 2, w, h);
+    } else if (ad.text){
+      g.fillStyle = ad.fg || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `italic 800 ${ad.sub ? 40 : 50}px 'Barlow Condensed', 'Noto Sans JP', sans-serif`;
+      g.fillText(String(ad.text).slice(0, 28), 320, ad.sub ? 30 : 42, 620);
+      if (ad.sub){ g.font = `700 22px 'Noto Sans JP', sans-serif`; g.fillText(String(ad.sub).slice(0, 30), 320, 64, 620); }
+    }
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 0, 640, 3); g.fillRect(0, 77, 640, 3);
+  };
+  if (ad.img && !ad.im){ ad.im = new Image(); ad.im.onload = () => { paint(); }; ad.im.src = ad.img; }
+  paint();
+  AD_TEX.set(key, c);
+  return c;
+}
+fetch('sponsors.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+  const list = j && Array.isArray(j.sponsors) ? j.sponsors.filter(a => a && (a.text || a.img)) : null;
+  if (list && list.length){ SPONSORS = list; AD_TEX.clear(); }
+}).catch(() => {});
+// one sponsor board standing at the net on side s at y: angled out from the net toward the camera, like the boards along
+// a World Cup piste, so its face reads from the course. The picture is laid on in thin slices to follow the perspective
+const AD_W = 60, AD_BACK = 0, AD_BOT = .6, AD_TOP = 13.6;    // 6 m wide boards, 1.3 m high, facing straight up the course
+function drawNetAd(s, y, tex){
+  // straddling the net (a third inside, two thirds outside) so the face stays on screen
+  const P = { x: s * (W / 2 - AD_W / 3), y }, Q = { x: s * (W / 2 - AD_W / 3 + Math.sqrt(AD_W * AD_W - AD_BACK * AD_BACK)), y: y - AD_BACK };
+  const pa = proj(P.x, P.y), pb = proj(Q.x, Q.y); if (!pa || !pb) return;
+  const ltr = pa.X <= pb.X;                                   // read left to right on screen
+  const N = 16;
+  // the posts and the board's shadow on the snow
+  ctx.fillStyle = COL.shadow; ctx.beginPath(); ctx.moveTo(pa.X, pa.Y); ctx.lineTo(pb.X, pb.Y); ctx.lineTo(pb.X + 6 * pb.k, pb.Y + 2 * pb.k); ctx.lineTo(pa.X + 6 * pa.k, pa.Y + 2 * pa.k); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < N; i++){
+    const f0 = i / N, f1 = (i + 1) / N;
+    const qa = proj(P.x + (Q.x - P.x) * f0, P.y + (Q.y - P.y) * f0), qb = proj(P.x + (Q.x - P.x) * f1, P.y + (Q.y - P.y) * f1);
+    if (!qa || !qb) continue;
+    const u0 = ltr ? f0 : 1 - f1, u1 = ltr ? f1 : 1 - f0;
+    const x0 = Math.min(qa.X, qb.X), w = Math.abs(qb.X - qa.X) + .7;
+    const kk = (qa.k + qb.k) / 2, yb = (qa.Y + qb.Y) / 2;
+    ctx.drawImage(tex, u0 * tex.width, 0, (u1 - u0) * tex.width, tex.height, x0, yb - AD_TOP * kk, w, (AD_TOP - AD_BOT) * kk);
+  }
+  ctx.fillStyle = COL.ink;
+  for (const q of [pa, pb]) ctx.fillRect(q.X - .7 * q.k, q.Y - AD_TOP * q.k, 1.4 * q.k, AD_TOP * q.k);
+}
 function drawNets(yNear, yFar){
   const top = Math.min(yFar, course.finishY + finishRunout() + 600), bot = Math.max(yNear, -260);
   if (top < bot) return;
@@ -6668,12 +6733,18 @@ function drawNets(yNear, yFar){
       const g = course.prof && y0 > -20 && y0 < course.finishY ? gradAt(course.prof, (y0 + y1) / 2) : -1;
       const c = g < 0 ? '240,122,26' : g >= 50 ? '217,58,63' : g >= 40 ? '224,138,0' : g >= 25 ? '47,111,224' : '30,158,87';
       ctx.fillStyle = `rgba(${c},.62)`;
-      ctx.beginPath(); ctx.moveTo(pa.X, pa.Y); ctx.lineTo(pb.X, pb.Y); ctx.lineTo(pb.X, pb.Y - 9*pb.k); ctx.lineTo(pa.X, pa.Y - 9*pa.k); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(pa.X, pa.Y); ctx.lineTo(pb.X, pb.Y); ctx.lineTo(pb.X, pb.Y - NET_H*pb.k); ctx.lineTo(pa.X, pa.Y - NET_H*pa.k); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = Math.max(1.2, 1.8*pa.k);
-      ctx.beginPath(); ctx.moveTo(pa.X, pa.Y - 9*pa.k); ctx.lineTo(pb.X, pb.Y - 9*pb.k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pa.X, pa.Y - NET_H*pa.k); ctx.lineTo(pb.X, pb.Y - NET_H*pb.k); ctx.stroke();
+    }
+    // sponsor banners hung on the net
+    for (let y = Math.ceil(bot / AD_EVERY) * AD_EVERY + (s > 0 ? AD_EVERY / 2 : 0); y < top; y += AD_EVERY){
+      if (y < 60) continue;
+      const tex = adTexture(Math.round(y / AD_EVERY) * 2 + (s > 0 ? 1 : 0)); if (!tex) break;
+      drawNetAd(s, y, tex);
     }
     ctx.fillStyle = COL.ink;
-    for (let y = Math.ceil(bot/36)*36; y < top; y += 36){ const p = proj(s*W/2, y); if (p) ctx.fillRect(p.X - .6*p.k, p.Y - 10*p.k, 1.2*p.k, 10*p.k); }
+    for (let y = Math.ceil(bot/36)*36; y < top; y += 36){ const p = proj(s*W/2, y); if (p) ctx.fillRect(p.X - .6*p.k, p.Y - (NET_H + 1)*p.k, 1.2*p.k, (NET_H + 1)*p.k); }
   }
 }
 function banner(y, text, colA, colB){
@@ -7481,6 +7552,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.19', d: '2026.12.02', items: ['コース両側のネットを高く（0.9m → 1.4m）', 'コース脇に広告看板を追加：16mおきに、ネットの位置にコースの上へ向いた看板（幅6m）。中身は公開サイトの sponsors.json で差し替えられる（文字でも画像でも）。いまは「広告募集中」とゲームの宣伝'] },
   { v: '5.0.18', d: '2026.12.02', items: ['回転で、ターンしていないとき（まっすぐ滑っているとき）の両手を、もう少し外側へ広げた構えに'] },
   { v: '5.0.17', d: '2026.12.02', items: ['ターン中のスキーの動きを最初の自然な動きに戻し、靴（足）のほうをスキーの位置に合わせるように。スキーは雪面を滑り、脚がスキーにつながり、体はスキーの内側へ倒れる'] },
   { v: '5.0.16', d: '2026.12.02', items: ['回転のスキー板の先端と後端を、本物の回転用スキーのように幅いっぱいで角を丸めた形に'] },
@@ -7557,7 +7629,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.18', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.19', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
