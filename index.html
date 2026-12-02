@@ -7276,19 +7276,21 @@ function drawSkier(){
     else handI = { x: handI.x + (target.x - handI.x)*be, y: handI.y + (target.y - handI.y)*be };
   }
   if (bl && !pushing && slHands){
-    const cross = bl.mode === 'cross', gateIsI = bs === s;        // handI sits on side s, handO on side -s; the gate is on side bs
+    // placed in the frame of the leaning upper body (along the shoulder line and down the torso), so an arm that is
+    // "open" stays open however far the racer is laid over. Inside = side s, the side of the turn the gate is on
+    const cross = bl.mode === 'cross';
+    const dn = { x: -Math.sin(ang), y: Math.cos(ang) };
+    const T = (base, side, down) => ({ x: base.x + side * perpX + down * dn.x, y: base.y + side * perpY + down * dn.y });
     const mix = (h, t) => ({ x: h.x + (t.x - h.x) * be, y: h.y + (t.y - h.y) * be });
-    let gT, fT;
     if (cross){
-      fT = { x: sh.x + bs * (.9 + .7 * be), y: sh.y + 1.3 - be * .4 };           // outside hand: the block, in front of the chest
-      gT = { x: hip.x + bs * (5 + incl * 1.2), y: hip.y + .5 };                  // gate-side hand: wide and low past the gate
+      handO = mix(handO, T(sh, s * (.9 + .7 * be), 1.3));      // 逆手: the outside hand blocks in front of the chest
+      handI = mix(handI, T(shI, s * 3.6, 4));                  //        the inside hand drops wide and low
     } else {
-      gT = { x: sh.x + bs * (.9 + .5 * be), y: sh.y + 1.7 };                      // inside hand: forward in front of the body, clearing the pole
-      fT = { x: sh.x - bs * 7.2, y: sh.y + 4.2 };                                 // outside arm: left open where it is when running straight
+      handI = mix(handI, T(sh, s * (.9 + .5 * be), 1.7));      // 順手: the inside hand forward in front of the body, clearing the pole
+      handO = mix(handO, T(shO, -s * 3.9, 2.6));               //        the outside arm stays open, out from the shoulder
     }
-    if (gateIsI){ handI = mix(handI, gT); handO = mix(handO, fT); } else { handO = mix(handO, gT); handI = mix(handI, fT); }
-    gateHand = gateIsI ? 'I' : 'O'; farHand = gateIsI ? 'O' : 'I';
-    blockO = (cross ? farHand : gateHand) === 'O';                               // which hand wears the pole guard
+    gateHand = 'I'; farHand = 'O';
+    blockO = cross;                                            // the pole guard: the outside hand in 逆手, the inside one in 順手
   }
   const act = sk.act && (state === 'finished') ? sk.act : null;
   const actUp = act && (act.type === 'guts' || act.type === 'banzai');
@@ -7323,13 +7325,12 @@ function drawSkier(){
     ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s*tx, ty);
   }
   else if (bl && be > .12 && gateHand){
-    const gh = gateHand === 'I' ? handI : handO, fh = farHand === 'I' ? handI : handO;
     if (bl.mode === 'cross'){
-      ctx.moveTo(fh.x, fh.y); ctx.lineTo(fh.x - bs * (4.2 + 1.2 * be), fh.y + 2.8);      // blocking hand: pole back toward the outside
-      ctx.moveTo(gh.x, gh.y); ctx.lineTo(gh.x + bs * 1.8, gh.y + 2.8);                   // wide hand: pole down beside it
+      ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s * (4.2 + 1.2 * be), handO.y + 2.8);   // blocking hand: pole back toward the outside
+      ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s * 1.8, handI.y + 2.8);                // wide inside hand: pole down beside it
     } else {
-      ctx.moveTo(gh.x, gh.y); ctx.lineTo(gh.x + bs * 3, gh.y + 4.6);                     // blocking hand: pole back and down on the gate side
-      ctx.moveTo(fh.x, fh.y); ctx.lineTo(fh.x - bs * 2.4, Math.max(.8, fh.y + 3.8));     // the open outside arm: its pole as when running straight
+      ctx.moveTo(handI.x, handI.y); ctx.lineTo(handI.x + s * 3, handI.y + 4.6);                  // blocking hand: pole back and down on the inside
+      ctx.moveTo(handO.x, handO.y); ctx.lineTo(handO.x - s * 2.4, Math.max(.8, handO.y + 3.8));  // the open outside arm: its pole as when running straight
     }
   }
   else if (gsPose){
@@ -7413,7 +7414,8 @@ function drawSkier(){
   // slalom pole guard on the blocking hand
   if (bl && be > .15){
     const hd = blockO ? handO : handI;
-    ctx.fillStyle = look.pole.c2; ctx.beginPath(); ctx.ellipse(hd.x + bs*.9, hd.y - .6, 1.2, 2.1, bs*.5, 0, 7); ctx.fill();
+    const gs = slHands ? s : bs;
+    ctx.fillStyle = look.pole.c2; ctx.beginPath(); ctx.ellipse(hd.x + gs*.9, hd.y - .6, 1.2, 2.1, gs*.5, 0, 7); ctx.fill();
   }
   };
   const armsBack = pushing && reach < .3;
@@ -7554,6 +7556,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.23', d: '2026.12.02', items: ['回転の順手・逆手の手の位置を、傾いた上半身（肩の線）に沿って決めるように修正：大きく倒れても、順手の外側の腕は肩から外へ開いたまま、内側の手は体の前。順手・逆手はターンの内側・外側で決める'] },
   { v: '5.0.22', d: '2026.12.02', items: ['回転の順手の構えを修正：ターン内側の手を体の前に出してポールを倒し、外側の腕はまっすぐ滑っているときの開いた位置のまま'] },
   { v: '5.0.21', d: '2026.12.02', items: ['回転の順手の構えを修正：ゲート側（内側）の手を肩の高さに上げてポールを倒し、外側の手は胸の前ではなく体の外側へ大きく開く'] },
   { v: '5.0.20', d: '2026.12.02', items: ['マーク・ジラルデリ（ゲーム内では少し変えた名前）は、回転でポールを倒すとき95%を順手（ターン内側の手）で'] },
@@ -7634,7 +7637,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.22', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.23', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
