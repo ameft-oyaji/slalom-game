@@ -2414,7 +2414,9 @@ function step(dt){
         const inside = Math.sign(ddx) === turnSide;
         const deep = Math.abs(sk.th) >= .3 || Math.abs(sk.lean) >= .55;
         const pCross = inside ? (deep ? 1 : clamp(.45 + Math.abs(sk.th) * 1.2 + Math.abs(sk.lean) * .4, 0, .85)) : .15;
-        const mode = !course.gh && Math.random() < pCross ? 'cross' : 'near';
+        // some racers have their own habit: Marc Girardelli cleared slalom gates with the inside hand (順手) 95% of the time
+        const rn = racerName(), habit = { 'GIRARDELLI Marc': .05 }[WC_ORIG[rn] || rn];
+        const mode = !course.gh && Math.random() < (habit != null ? habit : pCross) ? 'cross' : 'near';
         sk.block = { t: 0, dur: clamp(gy / Math.max(60, sk.v) + .18, .26, .5), side: Math.sign(ddx), gi: i, k, mode };
       }
       const mine = sk.block && sk.block.gi === i && sk.block.k === k;
@@ -7552,6 +7554,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.0.20', d: '2026.12.02', items: ['マーク・ジラルデリ（ゲーム内では少し変えた名前）は、回転でポールを倒すとき95%を順手（ターン内側の手）で'] },
   { v: '5.0.19', d: '2026.12.02', items: ['コース両側のネットを高く（0.9m → 1.4m）', 'コース脇に広告看板を追加：16mおきに、ネットの位置にコースの上へ向いた看板（幅6m）。中身は公開サイトの sponsors.json で差し替えられる（文字でも画像でも）。いまは「広告募集中」とゲームの宣伝'] },
   { v: '5.0.18', d: '2026.12.02', items: ['回転で、ターンしていないとき（まっすぐ滑っているとき）の両手を、もう少し外側へ広げた構えに'] },
   { v: '5.0.17', d: '2026.12.02', items: ['ターン中のスキーの動きを最初の自然な動きに戻し、靴（足）のほうをスキーの位置に合わせるように。スキーは雪面を滑り、脚がスキーにつながり、体はスキーの内側へ倒れる'] },
@@ -7629,7 +7632,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.0.19', APP_DATE = '2026.12.01';
+const APP_VERSION = '5.0.20', APP_DATE = '2026.12.01';
 function showTop(){
   incolLeave();
   $('#menu').hidden = true; $('#sheet').hidden = true; $('#lock').hidden = true;
