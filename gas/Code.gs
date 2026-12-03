@@ -38,11 +38,20 @@ function userByToken_(token) {
   return null;
 }
 
+// how many players have registered (test accounts zz- left out); only the number, nothing about anyone
+function count_() {
+  const v = users_().getDataRange().getValues();
+  let n = 0;
+  for (let i = 1; i < v.length; i++) { const nm = String(v[i][0]); if (nm && !/^zz-/.test(nm)) n++; }
+  return { ok: true, n: n };
+}
+
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.action) || '';
   if (a === 'board') return out_(board_());
   if (a === 'players') return out_(players_());
   if (a === 'fislist') return out_(fislist_());
+  if (a === 'count') return out_(count_());
   return out_({ ok: true, app: 'slalom' });
 }
 
