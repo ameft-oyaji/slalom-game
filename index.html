@@ -486,6 +486,26 @@ body.watching.nocheer .cheers{display:none}
 .free-form select{width:100%;min-width:0}
 .conn{font-size:12px;color:var(--muted)}
 .rk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.rkf{margin:6px 0 4px}.rkf-seg{display:flex;flex-wrap:nowrap;margin:0 0 6px}.rkf-seg button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px;white-space:nowrap}
+.rkf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rkf-row .rkf-seg{flex:1 1 140px;margin:0}
+.rkf-lv{display:flex;align-items:center;gap:6px;font-size:12px;color:#C9D2E3;flex:1 1 180px}.rkf-lv select{flex:1;min-width:0;font:600 13px var(--f-body);padding:6px;border-radius:6px;background:var(--board-2);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.rkg-h{margin:14px 0 6px;font-size:13px;color:#C9D2E3;letter-spacing:.06em}
+.rkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rkt-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--board-2);border:1px solid rgba(255,255,255,.12);border-top:3px solid var(--amber);border-radius:8px;padding:9px 10px 8px;color:#fff;cursor:pointer;min-width:0;font-family:var(--f-body)}
+.rkt-card:hover{border-color:rgba(255,255,255,.35)}
+.rkt-name{font-size:12px;font-weight:700;color:#C9D2E3}
+.rkt-lead{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkt-lead i{font-style:normal;margin-right:3px}
+.rkt-val{font:700 18px var(--f-num)}
+.rkt-none{font-size:12px;color:#8C97AB;line-height:1.5;min-height:3em}
+.rkt-me{margin-top:2px;font-size:12px;color:#FFC93C}.rkt-me b{font:800 15px var(--f-num)}
+.rkd-head{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.rkd-head b{font-size:17px;display:block}.rkd-head small{font-size:12px;color:#C9D2E3}
+.rkr-list{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}
+.rkr{display:grid;grid-template-columns:2.2em 1fr auto;grid-template-rows:auto 4px;column-gap:8px;align-items:center;padding:5px 6px 4px;border-radius:5px;background:rgba(255,255,255,.03)}
+.rkr.me{background:rgba(255,201,60,.16)}
+.rkr-n{font:700 15px var(--f-num);text-align:center;grid-row:1/3}
+.rkr-w{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkr-w small{font-size:11px;color:#8C97AB;margin-left:6px}
+.rkr-v{font:700 15px var(--f-num);text-align:right}
+.rkr-bar{grid-column:2/4;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.rkr-bar i{display:block;height:100%;background:var(--amber);opacity:.7}
 .rk-tab{border:1px solid rgba(255,255,255,.18);background:var(--board-2);color:inherit;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer}
 .rk-tab.on{background:var(--amber);color:#1A1300;border-color:var(--amber)}
 .rkgear{margin:10px 0}.rkgear h4{margin:6px 0;font-size:14px}
@@ -3577,7 +3597,7 @@ async function loadFisList(force){
   FISL.status = 'loading';
   try { const r = await (await fetch(CLOUD.url + '?action=fislist')).json(); if (r.ok){ FISL.data = r; FISL.status = 'ok'; FISL.at = performance.now(); } else FISL.status = 'error'; }
   catch(e){ FISL.status = 'error'; }
-  if (tab === 'players' && RK === 'fis' && !$('#menu').hidden){ $('#tabBody').innerHTML = playersHTML(); bindRkTabs($('#tabBody')); }
+  if (tab === 'players' && (RK === 'fis' || !RK) && !$('#menu').hidden){ $('#tabBody').innerHTML = playersHTML(); bindRkTabs($('#tabBody')); }
   if (RKS.open && !$('#sheet').hidden && $('#shTitle').textContent === 'プレーヤーランキング') showRanking();
 }
 function fisDay(ms){ const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; }
@@ -3612,98 +3632,187 @@ function fisRulesHTML(){
     <li>クラス（実力ポイントで決まります）：${FIS_CLASS.map(c => `<span class="fcls ${c[2]}">${c[1]}</span>${isFinite(c[0]) ? ` ${c[0]}未満` : ''}`).join('　')}</li>
     <li>公式リストは毎週月曜に発表。1位はLINE公式アカウントでお知らせします。オンラインのインカレでは、ポイントの良い人ほど前のスタート順になります（上位7人・15人はそれぞれの中で抽選）。</li></ul></details>`;
 }
-// Rankings hub: many leaderboards between registered players (season results, speed, time attack, gear, nations)
-let RK = 'fis';
-const RK_TABS = [['fis','FISポイント'], ['pts','シーズン総合'], ['wins','優勝回数'], ['podiums','表彰台'], ['top10','トップ10'], ['best','最高順位'], ['avg','平均順位'], ['vmax','最高速度'], ['races','出場レース'], ['ta','タイムアタック'], ['gear','使用マテリアル'], ['wingear','上位選手の用具'], ['nat','国別']];
+// みんなの順位 — a ranking board: one tile per leaderboard showing its leader (and your place); tap a tile for the full board.
+// Its own filters (discipline / men-women / rival strength) only change what is shown here, not the game's settings.
+let RK = null;                                   // null: the board of tiles; otherwise the leaderboard being looked at
+const RKF = { d: null, g: null, lv: null };
+const RK_GROUPS = [
+  ['実力', [['fis', 'FISポイント', '小さいほど強い実力の指標']]],
+  ['シーズンの成績', [['pts', 'シーズン総合', 'ワールドカップのポイント'], ['wins', '優勝回数', ''], ['podiums', '表彰台', '3位以内の回数'], ['top10', 'トップ10', '10位以内の回数'], ['best', '最高順位', ''], ['avg', '平均順位', '完走したレースの平均'], ['races', '出場レース', '']]],
+  ['スピード・タイム', [['vmax', '最高速度', 'レースで出した最高速度'], ['ta', 'タイムアタック', 'コースごとの順位の合計']]],
+  ['用具・国', [['gear', '人気の用具', 'みんなが使っている用具'], ['wingear', '上位選手の用具', 'シーズン上位10人の用具'], ['nat', '国別', '国ごとのポイント合計']]],
+];
+const RK_NAME = Object.fromEntries(RK_GROUPS.flatMap(([, xs]) => xs.map(x => [x[0], x[1]])));
+function rkf(){
+  if (!RKF.d) RKF.d = playMode === 'DUAL' ? 'SL' : disc;
+  if (!RKF.g) RKF.g = gender;
+  if (!RKF.lv) RKF.lv = level;
+  return RKF;
+}
+function rkSeasonId(){ const f = rkf(); return `${f.g}-${f.lv}` + (f.d === 'GS' ? '-gs' : f.d === 'DH' ? '-dh' : f.d === 'SG' ? '-sg' : ''); }
+function rkNat(name){ if (CLOUD.name && name === CLOUD.name) return myNat; return ((PLAYERS.who || {})[name] || {}).nat || 'JPN'; }
+// one leaderboard as a ranked list: { items: [{ rank, name, nat, v, txt, sub, me }], low (smaller is better), note, wait }
+function rkBoard(k){
+  const f = rkf(), me = CLOUD.name || '';
+  const out = { items: [], note: '', wait: '' };
+  if (!CLOUD.url){ out.wait = 'ランキングは、公開サイト（ユーザー登録あり）で表示されます。'; return out; }
+  const rankBy = (xs, val, low) => {
+    xs = xs.filter(x => val(x) > 0).sort((a, b) => low ? val(a) - val(b) : val(b) - val(a));
+    xs.forEach(x => { x.rank = 1 + xs.filter(y => low ? val(y) < val(x) : val(y) > val(x)).length; });
+    return xs;
+  };
+  if (k === 'fis'){
+    if (!FISL.data){ out.wait = FISL.status === 'error' ? 'ランキングを読み込めませんでした。' : '読み込み中…'; return out; }
+    const key = f.g + '-' + f.d, live = FISL.data.live && (FISL.data.live[key] || []).length;
+    const rows = ((live ? FISL.data.live : FISL.data.list) || {})[key] || [];
+    out.low = true;
+    out.items = rows.map(r => ({ rank: r.rank, name: r.name, nat: r.nat || 'JPN', v: r.p, txt: fisF(r.p), sub: fisBadge(r.raw), me: me && r.name === me }));
+    out.note = `${live ? '速報（いまの結果まで）' : `公式リスト ${fisDay(FISL.data.cut)}（月）`}。ポイントは小さいほど強い。最近8週間の良い2レースの平均です。`;
+    return out;
+  }
+  if (k === 'ta'){
+    const keep = disc; disc = f.d;                     // the time attack courses of the discipline shown here
+    let ov = []; try { ov = taOverall(f.g); } finally { disc = keep; }
+    out.items = ov.map(o => ({ rank: o.rank, name: o.handle, nat: rkNat(o.handle), v: o.pts, txt: o.pts + ' pt', sub: `${o.courses}コース${o.wins ? `・1位${o.wins}` : ''}`, me: o.me }));
+    out.note = '各コースの順位に、ワールドカップと同じポイント（1位100・2位80・3位60…）を付けて合計しています。';
+    return out;
+  }
+  if (!PLAYERS.rows){ out.wait = PLAYERS.status === 'error' ? 'ランキングを読み込めませんでした。' : '読み込み中…'; return out; }
+  const rows = PLAYERS.rows.filter(r => r.key === rkSeasonId()).map(r => Object.assign({}, r));
+  const S = {
+    pts:     [r => r.pts, false, v => v + ' pt', r => `優勝${r.wins || 0}・表彰台${r.podiums || 0}`],
+    wins:    [r => r.wins, false, v => v + '回', r => `${r.races}レース`],
+    podiums: [r => r.podiums, false, v => v + '回', r => `${r.races}レース`],
+    top10:   [r => r.top10 || 0, false, v => v + '回', r => `${r.races}レース`],
+    best:    [r => r.best, true, v => v + '位', r => `${r.races}レース`],
+    avg:     [r => r.avg || 0, true, v => v.toFixed(1) + '位', r => `${r.races}レース`],
+    races:   [r => r.races, false, v => v + 'レース', r => `優勝${r.wins || 0}`],
+    vmax:    [r => r.vmax || 0, false, v => v + ' km/h', r => `${r.races}レース`],
+  }[k];
+  const xs = rankBy(rows, S[0], S[1]);
+  out.low = S[1];
+  out.items = xs.map(r => ({ rank: r.rank, name: r.name, nat: rkNat(r.name), v: S[0](r), txt: S[2](S[0](r)), sub: S[3](r), me: me && r.name === me }));
+  out.note = k === 'pts' ? 'いまのシーズンのワールドカップ・ポイントです。' : 'リセットする前のシーズンも含めた通算です。';
+  return out;
+}
+// 人気の用具 / 上位選手の用具 / 国別: shares rather than one value per player, drawn as bars
+function rkShareHTML(k){
+  const youName = CLOUD.name || '';
+  if (!CLOUD.url) return `<p class="note">ランキングは、公開サイト（ユーザー登録あり）で表示されます。</p>`;
+  if (!PLAYERS.rows) return `<p class="conn">${PLAYERS.status === 'error' ? 'ランキングを読み込めませんでした。' : '読み込み中…'}</p>`;
+  const who = Object.assign({}, PLAYERS.who || {});
+  if (youName) who[youName] = { nat: myNat, gear: myGear };
+  let html = '';
+  if (k === 'nat'){
+    const cnt = {}; for (const n of Object.keys(who)){ const c = who[n].nat || 'JPN'; cnt[c] = (cnt[c] || 0) + 1; }
+    const pts = {}; for (const r of PLAYERS.rows.filter(r => r.key === rkSeasonId())){ const c = (who[r.name] || {}).nat || 'JPN'; pts[c] = (pts[c] || 0) + r.pts; }
+    const nats = Object.keys(cnt).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || cnt[b] - cnt[a]);
+    const maxP = Math.max(1, ...nats.map(c => pts[c] || 0));
+    html += `<p class="note">登録した国ごとの、シーズン獲得ポイントの合計と人数です。</p>`;
+    return html + (nats.length ? nats.map((c, i) => rkBar(`<b>${i + 1}</b> ${flagH(c)}${esc((NAT[c] || {}).jp || c)}`, pts[c] || 0, maxP, `${pts[c] || 0} pt・${cnt[c]}人`, c === myNat)).join('') : `<p class="note">まだデータがありません。</p>`);
+  }
+  let names = Object.keys(who);
+  if (k === 'wingear'){
+    const top = PLAYERS.rows.filter(r => r.key === rkSeasonId() && r.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 10).map(r => r.name);
+    names = names.filter(n => top.includes(n));
+    html += `<p class="note">シーズンのポイント上位10人が選んでいる用具です。</p>`;
+  } else html += `<p class="note">登録プレーヤー ${names.length}人がいま使っている用具です。黄色があなたの用具。</p>`;
+  if (!names.length) return html + `<p class="note">まだデータがありません。</p>`;
+  for (const [cat, grp] of Object.entries(GEAR)){
+    const cnt = {}; for (const n of names){ const id = (who[n].gear || {})[cat] || DEFAULT_GEAR[cat]; cnt[id] = (cnt[id] || 0) + 1; }
+    const items = grp.items.map(it => ({ it, n: cnt[it.id] || 0 })).sort((a, b) => b.n - a.n);
+    const max = Math.max(1, ...items.map(x => x.n));
+    html += `<div class="rkgear"><h4>${grp.label}</h4>${items.map((x, i) => rkBar(`<b>${i + 1}</b> ${flagH(x.it.org)}${esc(x.it.name)} <small>${esc(x.it.model)}</small>`, x.n, max, `${x.n}人・${Math.round(x.n / names.length * 100)}%`, myGear[cat] === x.it.id)).join('')}</div>`;
+  }
+  return html;
+}
+// the leader of a share board, for its tile
+function rkShareTop(k){
+  if (!CLOUD.url || !PLAYERS.rows) return null;
+  const who = Object.assign({}, PLAYERS.who || {}); if (CLOUD.name) who[CLOUD.name] = { nat: myNat, gear: myGear };
+  if (k === 'nat'){
+    const pts = {}; for (const n of Object.keys(who)) pts[who[n].nat || 'JPN'] = pts[who[n].nat || 'JPN'] || 0;
+    for (const r of PLAYERS.rows.filter(r => r.key === rkSeasonId())){ const c = (who[r.name] || {}).nat || 'JPN'; pts[c] = (pts[c] || 0) + r.pts; }
+    const c = Object.keys(pts).sort((a, b) => pts[b] - pts[a])[0];
+    return c ? { lead: `${flagH(c)}${esc((NAT[c] || {}).jp || c)}`, val: `${pts[c]} pt` } : null;
+  }
+  let names = Object.keys(who);
+  if (k === 'wingear'){ const top = PLAYERS.rows.filter(r => r.key === rkSeasonId() && r.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 10).map(r => r.name); names = names.filter(n => top.includes(n)); }
+  if (!names.length) return null;
+  const cnt = {}; for (const n of names){ const id = (who[n].gear || {}).ski || DEFAULT_GEAR.ski; cnt[id] = (cnt[id] || 0) + 1; }
+  const id = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], it = GEAR.ski.items.find(x => x.id === id);
+  return it ? { lead: `${flagH(it.org)}${esc(it.name)}`, val: `スキー ${Math.round(cnt[id] / names.length * 100)}%` } : null;
+}
 function rkBar(label, n, max, extra, me){
   const w = max ? Math.max(3, n / max * 100) : 0;
   return `<div class="rkb${me ? ' me' : ''}"><span class="rkl">${label}</span><span class="rkt"><i style="width:${w}%"></i></span><span class="rkn">${extra}</span></div>`;
 }
+function rkFiltersHTML(noLv){
+  const f = rkf();
+  const seg = (key, items, cur) => `<div class="seg rkf-seg" role="group">${items.map(([k, l]) => `<button type="button" data-rkf="${key}" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  return `<div class="rkf">${seg('d', [['SL', '回転'], ['GS', '大回転'], ['SG', 'スーパーG'], ['DH', '滑降']], f.d)}`
+    + `<div class="rkf-row">${seg('g', [['men', '男子'], ['women', '女子']], f.g)}`
+    + (noLv ? '' : `<label class="rkf-lv">ライバルの強さ <select data-rkf="lv">${Object.entries(LEVEL_NAME).map(([k, l]) => `<option value="${k}"${f.lv === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`) + `</div></div>`;
+}
 function playersHTML(){
-  const g = gender, seasonId = `${gender}-${level}` + (disc === 'GS' ? '-gs' : disc === 'DH' ? '-dh' : disc === 'SG' ? '-sg' : '');
-  let html = `<p class="note">登録したプレーヤーどうしのランキングです。シーズンの項目は、上の「回転／大回転」「男子／女子」「ライバルの強さ」の組み合わせごとです。</p>`;
-  html += `<div class="rk-tabs" role="tablist">${RK_TABS.map(([k, l]) => `<button type="button" role="tab" class="rk-tab${RK === k ? ' on' : ''}" data-rk="${k}" aria-selected="${RK === k}">${l}</button>`).join('')}</div>`;
-  const youName = CLOUD.name || '';
-  const rowCls = n => youName && n === youName ? 'me' : '';
-  const you = n => youName && n === youName ? '（あなた）' : '';
-  const needCloud = () => !CLOUD.url ? `<p class="note">プレーヤーランキングは、公開サイト（ユーザー登録あり）で表示されます。</p>` : !PLAYERS.rows ? `<p class="conn">${PLAYERS.status === 'error' ? 'ランキングを読み込めませんでした。時間をおいて開き直してください。' : '読み込み中…'}</p>` : '';
-  const seasonRows = () => (PLAYERS.rows || []).filter(r => r.key === seasonId);
-  const ranked = (list, val, desc = true, fmtV = v => v) => {
-    const xs = list.filter(r => val(r) > 0).sort((a, b) => desc ? val(b) - val(a) : val(a) - val(b));
-    xs.forEach(r => { r._rk = 1 + xs.filter(x => desc ? val(x) > val(r) : val(x) < val(r)).length; });
-    return xs;
-  };
-  const statTable = (title, unit, val, desc = true, fmtV = v => v, note = '') => {
-    html += `<h3>${title}（${discJP()}・${gender === 'men' ? '男子' : '女子'}・${LEVEL_NAME[level]}）</h3>${note ? `<p class="note">${note}</p>` : ''}`;
-    const w = needCloud(); if (w){ html += w; return; }
-    const xs = ranked(seasonRows(), val, desc);
-    if (!xs.length){ html += `<p class="note">まだ記録がありません。</p>`; return; }
-    html += `<p class="note">リセットする前のシーズンの記録も含めた通算です（Ptはいまのシーズン）。</p>`;
-    html += table(['順位', 'プレーヤー', unit, 'レース', 'Pt'], xs.slice(0, 100).map(r => `<tr class="${rowCls(r.name)}"><td class="n">${r._rk}</td><td>${esc(r.name)}${you(r.name)}</td><td class="n">${fmtV(val(r))}</td><td class="r">${r.races}</td><td class="r">${r.pts}</td></tr>`));
-  };
-  if (RK === 'fis') html += fisListHTML();
-  else if (RK === 'pts'){
-    html += `<h3>シーズン総合（${discJP()}・${gender === 'men' ? '男子' : '女子'}・${LEVEL_NAME[level]}）</h3>`;
-    const w = needCloud();
-    if (w) html += w;
+  const f = rkf();
+  let html = '';
+  if (!RK){
+    // the board: every leaderboard at a glance
+    html += `<p class="note rk-lead">登録プレーヤーどうしのランキングボードです。カードを押すと、その順位表が開きます。</p>`;
+    html += rkFiltersHTML();
+    for (const [gname, xs] of RK_GROUPS){
+      html += `<h3 class="rkg-h">${gname}</h3><div class="rkg">`;
+      for (const [k, label, hint] of xs){
+        let lead = '', val = '', mine = '';
+        if (k === 'gear' || k === 'wingear' || k === 'nat'){
+          const t = rkShareTop(k); if (t){ lead = t.lead; val = t.val; }
+        } else {
+          const B = rkBoard(k), top = B.items[0], m = B.items.find(x => x.me);
+          if (top){ lead = `${flagH(top.nat)}${esc(top.name)}`; val = top.txt; }
+          if (m) mine = `あなた <b>${m.rank}</b>位`;
+          else if (B.items.length) mine = `${B.items.length}人`;
+        }
+        html += `<button type="button" class="rkt-card" data-rk="${k}"><span class="rkt-name">${label}</span>`
+          + (lead ? `<span class="rkt-lead"><i>👑</i>${lead}</span><span class="rkt-val">${val}</span>` : `<span class="rkt-none">${hint || 'まだ記録がありません'}</span>`)
+          + (mine ? `<span class="rkt-me">${mine}</span>` : '') + `</button>`;
+      }
+      html += `</div>`;
+    }
+  } else {
+    // one leaderboard
+    const share = RK === 'gear' || RK === 'wingear' || RK === 'nat';
+    const ctx = RK === 'gear' ? '' : RK === 'fis' ? `${DISC[f.d]}・${f.g === 'men' ? '男子' : '女子'}` : RK === 'ta' ? `${DISC[f.d]}・${f.g === 'men' ? '男子' : '女子'}コース` : `${DISC[f.d]}・${f.g === 'men' ? '男子' : '女子'}・${LEVEL_NAME[f.lv]}`;
+    html += `<div class="rkd-head"><button type="button" class="btn small" data-rkback>‹ ボード一覧</button><div><b>${RK_NAME[RK]}</b>${ctx ? `<small>${ctx}</small>` : ''}</div></div>`;
+    if (RK !== 'gear') html += rkFiltersHTML(RK === 'fis' || RK === 'ta');
+    if (share) html += rkShareHTML(RK);
     else {
-      const list = seasonRows().map(r => Object.assign({}, r, r.now || {})).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.podiums - a.podiums);
-      list.forEach(r => { r.rank = 1 + list.filter(x => x.pts > r.pts || (x.pts === r.pts && (x.wins > r.wins || (x.wins === r.wins && x.podiums > r.podiums)))).length; });
-      if (!list.length) html += `<p class="note">この組み合わせで遊んでいる登録プレーヤーはまだいません。</p>`;
-      else html += table(['順位','プレーヤー','Pt','レース','優勝','表彰台','最高'], list.slice(0, 100).map(r => `<tr class="${rowCls(r.name)}"><td class="n">${r.rank}</td><td>${esc(r.name)}${you(r.name)}</td><td class="n">${r.pts}</td><td class="r">${r.races}</td><td class="r">${r.wins || ''}</td><td class="r">${r.podiums || ''}</td><td class="r">${r.best ? r.best + '位' : '—'}</td></tr>`));
+      const B = rkBoard(RK);
+      if (B.wait) html += `<p class="conn">${B.wait}</p>`;
+      else if (!B.items.length) html += `<p class="rks-empty">まだ記録がありません。<br>最初の1人になろう！</p>`;
+      else {
+        const m = B.items.find(x => x.me);
+        if (m) html += `<div class="rks-me"><div class="rks-mel">あなた</div><div class="rks-mev"><b>${m.rank}</b>位 <span class="rks-of">/ ${B.items.length}人</span></div><div class="rks-mep">${m.txt}</div></div>`;
+        else if (CLOUD.name) html += `<div class="rks-me"><div class="rks-mes">あなた（${esc(CLOUD.name)}）はまだこの順位表に載っていません。</div></div>`;
+        html += `<div class="rks-pod">${B.items.slice(0, 3).map(r => `<div class="p${Math.min(r.rank, 3)}${r.me ? ' me' : ''}"><i>${r.rank === 1 ? '👑' : r.rank}</i><span class="rks-pn">${flagH(r.nat)}${esc(r.name)}</span><b>${r.txt}</b><small>${r.sub}</small></div>`).join('')}</div>`;
+        const rest = B.items.slice(3, 100);
+        const lead = B.items[0].v, worst = B.items[B.items.length - 1].v;
+        const w = v => B.low ? (worst > lead ? 100 - (v - lead) / (worst - lead) * 80 : 100) : (lead ? v / lead * 100 : 0);
+        if (rest.length) html += `<div class="rkr-list">${rest.map(r => `<div class="rkr${r.me ? ' me' : ''}"><span class="rkr-n">${r.rank}</span><span class="rkr-w">${flagH(r.nat)}${esc(r.name)}${r.me ? '（あなた）' : ''}<small>${r.sub}</small></span><span class="rkr-v">${r.txt}</span><span class="rkr-bar"><i style="width:${Math.max(4, w(r.v))}%"></i></span></div>`).join('')}</div>`;
+      }
+      if (B.note) html += `<p class="note">${B.note}</p>`;
+      if (RK === 'fis') html += fisRulesHTML();
     }
-  }
-  else if (RK === 'wins') statTable('優勝回数', '優勝', r => r.wins);
-  else if (RK === 'podiums') statTable('表彰台の回数', '表彰台', r => r.podiums);
-  else if (RK === 'top10') statTable('トップ10入りの回数', 'トップ10', r => r.top10 || 0);
-  else if (RK === 'best') statTable('最高順位', '最高', r => r.best, false, v => v + '位');
-  else if (RK === 'avg') statTable('平均順位', '平均', r => r.avg || 0, false, v => v.toFixed(1) + '位', '完走したレースの順位の平均です。小さいほど上位。');
-  else if (RK === 'vmax') statTable('最高速度', 'km/h', r => r.vmax || 0, true, v => v + ' km/h', 'シーズンのレースで出した最高速度です（この機能を入れた後のレースから記録されます）。');
-  else if (RK === 'races') statTable('出場レース数', 'レース', r => r.races);
-  else if (RK === 'ta'){
-    const ov = taOverall(g);
-    html += `<h3>タイムアタック総合（${discJP()}・${gender === 'men' ? '男子' : '女子'}コース）</h3><p class="note">各コースのプレーヤー順位に、ワールドカップと同じポイント（1位100・2位80・3位60…30位1）を付けて合計しています。</p>`;
-    if (!ov.length) html += `<p class="note">まだタイムアタックの記録がありません。</p>`;
-    else html += table(['順位','プレーヤー','Pt','コース','1位'], ov.slice(0, 100).map(o => `<tr class="${o.me ? 'me' : ''}"><td class="n">${o.rank}</td><td>${esc(o.handle)}${o.me ? '（あなた）' : ''}</td><td class="n">${o.pts}</td><td class="r">${o.courses}</td><td class="r">${o.wins || ''}</td></tr>`));
-  }
-  else if (RK === 'gear' || RK === 'wingear'){
-    // who uses what: all registered players, or the gear of the current top 10 in season points
-    const w = needCloud(); if (w) html += w;
-    const who = Object.assign({}, PLAYERS.who || {});
-    if (youName) who[youName] = { nat: myNat, gear: myGear };                // your own, always up to date
-    let names = Object.keys(who);
-    if (RK === 'wingear'){
-      const top = (PLAYERS.rows || []).filter(r => r.key === seasonId && r.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 10).map(r => r.name);
-      names = names.filter(n => top.includes(n));
-      html += `<h3>上位選手の用具（${discJP()}・${gender === 'men' ? '男子' : '女子'}・${LEVEL_NAME[level]}・ポイント上位10人）</h3><p class="note">勝っているプレーヤーがどのブランドを選んでいるかです。</p>`;
-    } else html += `<h3>使用マテリアル人気ランキング</h3><p class="note">登録プレーヤー ${names.length} 人がいま使っている用具です。黄色の行があなたの用具です。</p>`;
-    if (!names.length) html += `<p class="note">まだデータがありません。</p>`;
-    else for (const [cat, grp] of Object.entries(GEAR)){
-      const cnt = {}; for (const n of names){ const id = (who[n].gear || {})[cat] || DEFAULT_GEAR[cat]; cnt[id] = (cnt[id] || 0) + 1; }
-      const items = grp.items.map(it => ({ it, n: cnt[it.id] || 0 })).sort((a, b) => b.n - a.n);
-      const max = Math.max(1, ...items.map(x => x.n));
-      html += `<div class="rkgear"><h4>${grp.label}</h4>${items.map((x, i) => rkBar(`<b>${i + 1}</b> <span class="flag sm" style="background:${FLAG[x.it.org] || '#ccc'}"></span>${esc(x.it.name)} <small>${esc(x.it.model)}</small>`, x.n, max, `${x.n}人・${Math.round(x.n / names.length * 100)}%`, myGear[cat] === x.it.id)).join('')}</div>`;
-    }
-  }
-  else if (RK === 'nat'){
-    const w = needCloud(); if (w) html += w;
-    const who = Object.assign({}, PLAYERS.who || {}); if (youName) who[youName] = { nat: myNat, gear: myGear };
-    const cnt = {}; for (const n of Object.keys(who)){ const c = who[n].nat || 'JPN'; cnt[c] = (cnt[c] || 0) + 1; }
-    // and the points each nation's players have scored this season
-    const pts = {}; for (const r of seasonRows()){ const c = (who[r.name] || {}).nat || 'JPN'; pts[c] = (pts[c] || 0) + r.pts; }
-    const nats = Object.keys(cnt).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || cnt[b] - cnt[a]);
-    const maxP = Math.max(1, ...nats.map(c => pts[c] || 0));
-    html += `<h3>国別ランキング（${discJP()}・${gender === 'men' ? '男子' : '女子'}・${LEVEL_NAME[level]}）</h3><p class="note">プレーヤーが登録した国ごとの、シーズン獲得ポイントの合計と人数です。</p>`;
-    if (!nats.length) html += `<p class="note">まだデータがありません。</p>`;
-    else html += nats.map((c, i) => rkBar(`<b>${i + 1}</b> <span class="flag sm" style="background:${FLAG[c] || '#ccc'}"></span>${esc((NAT[c] || {}).jp || c)}`, pts[c] || 0, maxP, `${pts[c] || 0} pt・${cnt[c]}人`, c === myNat)).join('');
   }
   if (CLOUD.url) html += `<div class="btns"><button class="btn small" type="button" onclick="this.disabled=true;(${'window.__slReloadPlayers'})()">最新にする</button></div>`;
   return html;
 }
 function bindRkTabs(root){
-  root.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { RK = b.dataset.rk; root.innerHTML = playersHTML(); bindRkTabs(root); if (RK === 'fis') loadFisList(); });
-  root.querySelectorAll('[data-fisd]').forEach(b => b.onclick = () => { FISV.d = b.dataset.fisd; root.innerHTML = playersHTML(); bindRkTabs(root); });
-  root.querySelectorAll('[data-fislive]').forEach(b => b.onclick = () => { FISV.live = b.dataset.fislive === '1'; root.innerHTML = playersHTML(); bindRkTabs(root); });
+  const redraw = () => { root.innerHTML = playersHTML(); bindRkTabs(root); };
+  root.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { RK = b.dataset.rk; redraw(); root.scrollIntoView({ block: 'start' }); if (RK === 'fis') loadFisList(); });
+  root.querySelectorAll('[data-rkback]').forEach(b => b.onclick = () => { RK = null; redraw(); });
+  root.querySelectorAll('button[data-rkf]').forEach(b => b.onclick = () => { RKF[b.dataset.rkf] = b.dataset.v; redraw(); });
+  root.querySelectorAll('select[data-rkf]').forEach(sel => sel.onchange = () => { RKF[sel.dataset.rkf] = sel.value; redraw(); });
 }
 window.__slReloadPlayers = () => loadPlayers(true);
 // =====================================================================
@@ -7641,6 +7750,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.1.7', d: '2026.12.04', items: ['「みんなの順位」をランキングボードに作り直し（項目ごとのカードに1位と自分の順位、押すと表彰台つきの順位表。種目・男女・ライバルの強さはこの画面の中で切り替え）'] },
   { v: '5.1.6', d: '2026.12.04', items: ['トップ画面は「プレーヤーランキング」ボタンだけにし、専用のランキング画面を新設（種目・男女・速報／公式の切り替え、自分の順位、上位3人の表彰台、4位以下の一覧）'] },
   { v: '5.1.5', d: '2026.12.03', items: ['トップ画面の観戦モードの下に、プレーヤーランキング（FISポイントの上位5人・男子／女子の切り替え）を表示'] },
   { v: '5.1.4', d: '2026.12.03', items: ['トップ画面に登録選手の人数を表示'] },
@@ -7738,7 +7848,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.1.6', APP_DATE = '2026.12.04';
+const APP_VERSION = '5.1.7', APP_DATE = '2026.12.04';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
