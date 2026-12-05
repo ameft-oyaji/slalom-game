@@ -3496,6 +3496,8 @@ $('#inspEnd').onclick = endInspection;
 //  - time attack overall: per course, players ranked by best 2-run time and given World Cup points; summed over courses
 // =====================================================================
 const PLAYERS = { rows: null, at: 0, status: '' };
+// a registered player's flag by name (their chosen country from the players list; yours from your settings)
+function flagName(name, me){ const n = me ? myNat : ((PLAYERS.who || {})[name] || {}).nat; return n ? flagH(n) : ''; }
 async function loadPlayers(force){
   if (!CLOUD.url) return;
   if (!force && PLAYERS.rows && performance.now() - PLAYERS.at < 30000) return;
@@ -4581,6 +4583,7 @@ function drawGhost(x, y, th, name, col){
 async function showBattleResult(){
   state = 'sheet';
   openSheet('Online Battle · Results', 'オンライン対戦の結果', '<div id="btRes"></div>');
+  if (!PLAYERS.who) loadPlayers().then(renderBattleResult);
   await sendBattlePos(true);
   renderBattleResult();
   clearInterval(BT.poll); BT.poll = setInterval(pollRoom, 2000);
@@ -4605,7 +4608,7 @@ function renderBattleResult(){
   let html = '';
   html += me && me.rank ? `<div><span class="big">${me.rank}位</span> ${me.rank === 1 && all && fin.length > 1 ? '<span class="badge">勝利！</span>' : ''}</div>` : `<div><span class="big" style="font-size:40px">${me && me.out ? me.out : '—'}</span></div>`;
   html += `<p class="conn ${all ? 'ok' : ''}">${all ? '全員の結果が出ました。' : 'まだ滑っている人がいます…（自動で更新します）'}</p>`;
-  html += table(['順位', 'プレーヤー', 'タイム', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="n">${r.t != null ? fmt(r.t) : r.out || '滑走中'}</td><td class="r">${r.rank > 1 ? fmtDiff(r.t - best) : ''}</td></tr>`));
+  html += table(['順位', 'プレーヤー', 'タイム', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${flagName(r.e.name, r.e.me)}${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="n">${r.t != null ? fmt(r.t) : r.out || '滑走中'}</td><td class="r">${r.rank > 1 ? fmtDiff(r.t - best) : ''}</td></tr>`));
   html += `<div class="btns">${host ? '<button class="btn primary" type="button" id="btAgain">もう一度（同じ部屋で）</button>' : ''}<button class="btn" type="button" id="btLobby">部屋に戻る</button><button class="btn" type="button" id="btLeave2">部屋を出る</button></div>`;
   if (!host) html += `<p class="note">ホストが「もう一度」を押すと、自動で次のレースが始まります。</p>`;
   box.innerHTML = html;
@@ -4639,8 +4642,8 @@ function renderDualResult(box){
   html += `<p class="conn ${all ? 'ok' : ''}">${all ? (run === 1 ? '1本目の結果が出そろいました。' : '全員の結果が出ました。') : 'まだ滑っている人がいます…（自動で更新します）'}</p>`;
   const cell = (t, o, running) => t != null ? fmt(t) : o || (running ? '滑走中' : '—');
   html += run === 1
-    ? table(['順位', 'プレーヤー', '1本目', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="n">${cell(r.r1, r.out, r.running)}</td><td class="r">${r.rank > 1 ? fmtDiff(r.val - best) : ''}</td></tr>`))
-    : table(['順位', 'プレーヤー', '1本目', '2本目', '合計', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="r">${cell(r.r1, r.out && !r.r1 ? r.out : '', false)}</td><td class="r">${cell(r.r2, '', r.running)}</td><td class="n">${r.val != null ? fmt(r.val) : r.out || (r.running ? '滑走中' : '—')}</td><td class="r">${r.rank > 1 ? fmtDiff(r.val - best) : ''}</td></tr>`));
+    ? table(['順位', 'プレーヤー', '1本目', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${flagName(r.e.name, r.e.me)}${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="n">${cell(r.r1, r.out, r.running)}</td><td class="r">${r.rank > 1 ? fmtDiff(r.val - best) : ''}</td></tr>`))
+    : table(['順位', 'プレーヤー', '1本目', '2本目', '合計', '差'], order.map(r => `<tr class="${r.e.me ? 'me' : ''}"><td class="n">${r.rank || '—'}</td><td><span class="dot" style="background:${r.e.col}"></span> ${flagName(r.e.name, r.e.me)}${esc(r.e.name)}${r.e.me ? '（あなた）' : ''}</td><td class="r">${cell(r.r1, r.out && !r.r1 ? r.out : '', false)}</td><td class="r">${cell(r.r2, '', r.running)}</td><td class="n">${r.val != null ? fmt(r.val) : r.out || (r.running ? '滑走中' : '—')}</td><td class="r">${r.rank > 1 ? fmtDiff(r.val - best) : ''}</td></tr>`));
   const dk = dualKeyParse(race.key);
   if (early) html += '<p class="note">どちらかがゴールしなかったので、2本目はなしでここで決着です。</p>';
   const fresh = !(run === 1 && !early);
@@ -5808,6 +5811,7 @@ async function showTaResult(){
   const key = race.key;
   $('#taAgain').onclick = () => enterRace(ev, 'ta');
   $('#taBack').onclick = () => { race = null; showMenu('ta'); };
+  if (!PLAYERS.who) loadPlayers().then(() => { if ($('#taTable')) $('#taTable').innerHTML = taTableHTML(key); });
   if (res){
     const out = await taSubmit(key, res);
     const sendEl = $('#taSend');
@@ -5833,7 +5837,7 @@ function taTableHTML(key){
   if (!rows.length) return '<p class="note">まだ記録がありません。最初のコースレコードを狙いましょう。</p>';
   const best = rows[0].t;
   const one = rows.every(r => !r.r2);
-  return table(one ? ['順位','名前','タイム','差'] : ['順位','名前','1本目','2本目','合計','差'], rows.slice(0, 100).map(r => `<tr class="${r.me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${esc(r.handle)}${r.me ? '（あなた）' : ''}${recKind(r)}</td>${one ? '' : `<td class="r">${fmt(r.r1)}</td><td class="r">${fmt(r.r2)}</td>`}<td class="n">${fmt(r.t)}</td><td class="r">${r.rank === 1 ? '' : fmtDiff(r.t - best)}</td></tr>`));
+  return table(one ? ['順位','名前','タイム','差'] : ['順位','名前','1本目','2本目','合計','差'], rows.slice(0, 100).map(r => `<tr class="${r.me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${flagName(r.handle, r.me)}${esc(r.handle)}${r.me ? '（あなた）' : ''}${recKind(r)}</td>${one ? '' : `<td class="r">${fmt(r.r1)}</td><td class="r">${fmt(r.r2)}</td>`}<td class="n">${fmt(r.t)}</td><td class="r">${r.rank === 1 ? '' : fmtDiff(r.t - best)}</td></tr>`));
 }
 function sheetFinalsBlocked(ev){
   state = 'demo';
@@ -6276,7 +6280,7 @@ function taDay(at){
 }
 function showTaTop10(r){
   const key = taKey(gender, r.date), rows = taBoard(key), best = rows.length ? rows[0].t : 0, mine = rows.find(x => x.me);
-  const line = x => `<tr class="${x.me ? 'me' : ''}"><td class="n">${x.rank}</td><td>${esc(x.handle)}${x.me ? '（あなた）' : ''}${recKind(x)}</td><td class="n">${fmt(x.t)}</td><td class="r">${x.rank === 1 ? '' : fmtDiff(x.t - best)}</td><td class="r">${taDay(x.at)}</td></tr>`;
+  const line = x => `<tr class="${x.me ? 'me' : ''}"><td class="n">${x.rank}</td><td>${flagName(x.handle, x.me)}${esc(x.handle)}${x.me ? '（あなた）' : ''}${recKind(x)}</td><td class="n">${fmt(x.t)}</td><td class="r">${x.rank === 1 ? '' : fmtDiff(x.t - best)}</td><td class="r">${taDay(x.at)}</td></tr>`;
   let html = `<p class="note">${discJP(r.disc)}・${gender === 'men' ? '男子' : '女子'}・${JP[r.venue]}（${flagH(r.nat)}${r.nat}）のコース。2本合計タイムの歴代上位10件です。タイムアタックの自己ベストと、ワールドカップの大会で出した自己ベスト（「大会」の印）が、1人1つずつ載ります。</p>`;
   html += rows.length
     ? table(['順位', '名前', r.disc === 'SG' || r.disc === 'DH' ? 'タイム' : '合計タイム', '差', '記録した日'], rows.slice(0, 10).map(line).concat(mine && mine.rank > 10 ? [`<tr><td class="r">…</td><td></td><td></td><td></td><td></td></tr>`, line(mine)] : []))
@@ -7823,6 +7827,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.2.5', d: '2026.12.05', items: ['タイムアタックの結果・コースの歴代上位10件、オンライン対戦の結果の順位表で、プレーヤーの名前の前に国旗を表示（大会の結果表は国の欄に表示済み）'] },
   { v: '5.2.4', d: '2026.12.05', items: ['観戦中の「暫定順位」ボードで、各選手の名前の前に国旗を表示'] },
   { v: '5.2.3', d: '2026.12.05', items: ['レースのFISポイントにペナルティの最低点を追加：大差で勝ってもペナルティはその大会のライバルの強さより小さくならない（ワールドカップ級は0）。前のルールで0点になったレースの記録はポイントから外しました'] },
   { v: '5.2.2', d: '2026.12.05', items: ['タイムアタックのポイントを見直し：コースレコードかワールドカップの優勝ペースの速いほうとのタイム差に10点を足して計算（0点にはならない）。2レースの平均に使えるタイムアタックは1つまで。前のルールのタイムアタックの記録はポイントから外しました'] },
@@ -7928,7 +7933,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.2.4', APP_DATE = '2026.12.05';
+const APP_VERSION = '5.2.5', APP_DATE = '2026.12.05';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
