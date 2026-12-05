@@ -1305,6 +1305,8 @@ function buildField(gender, d){
 const FIELDS = { men: buildField('men'), women: buildField('women') };
 // how much slower than the reference run the winner of the simulated field is (bigger = easier rivals)
 const LEVEL_K = { wc: 1.00, ec: 1.04, jpn: 1.075, incol: 1.11, kansai: 1.15, ih: 1.19 };
+const WC_SL_K = 0.95;          // slalom: the computer rivals are 5% quicker than the level alone gives (since 5.2.8)
+const discK = d => d === 'GS' ? WC_GS_K : d === 'SL' || !d ? WC_SL_K : 1;   // the rivals' pace factor for each discipline
 const WC_GS_K = 0.97 * 0.95;   // giant slalom: the computer rivals are quicker than the level alone gives (3%, then 5% more since 5.2.7;
                                // 5.2.6 tried 10%: players were beating the World Cup pace by about 10%)
 const LEVEL_NAME = { wc:'ワールドカップ級', ec:'ヨーロッパカップ級', jpn:'全日本選手権級', incol:'全国インカレ級', kansai:'関西インカレ級', ih:'インターハイ級' };
@@ -1993,7 +1995,7 @@ function makeRace(ev, mode){
     order.splice(myBib - 1, 0, meE);
   }
   const bib = new Map(order.map((e, i) => [e.id, i + 1]));
-  const k = LEVEL_K[level] * (ev.disc === 'GS' ? WC_GS_K : 1);
+  const k = LEVEL_K[level] * discK(ev.disc);
   const byId = new Map(FIELDS[g].map(a => [a.id, a]));
   const sim = (id, run) => {
     const a = byId.get(id);
@@ -2712,7 +2714,7 @@ function makeIncolRace(d){
   const order = [...shuffle(rivals.slice(0, 7), r), ...shuffle(rivals.slice(7, 15), r), ...rivals.slice(15)];
   order.splice(15 + Math.floor(r() * 30), 0, { id: 'you', name: pname, nat: myNat, me: true });   // your bib: drawn between 16 and 45
   const bib = new Map(order.map((e, i) => [e.id, i + 1]));
-  const k = LEVEL_K.incol * (d === 'GS' ? WC_GS_K : 1), byId = new Map(field.map(a => [a.id, a]));
+  const k = LEVEL_K.incol * discK(d), byId = new Map(field.map(a => [a.id, a]));
   const sim = (id, run) => {
     const a = byId.get(id);
     const pDnf = (run === 1 ? .1 : .07) + .08 * (1 - a.skill) + .05 * a.aggr;
@@ -2855,7 +2857,7 @@ function makeIncolOnline(room){
     order.splice(Math.min(order.length, at), 0, { id, name: p.name, nat: p.nat, me: id === 'you', fp: p.fp });
   }
   const bib = new Map(order.map((e, i) => [e.id, i + 1]));
-  const kk = LEVEL_K.incol * (d === 'GS' ? WC_GS_K : 1), byId = new Map(field.map(a => [a.id, a]));
+  const kk = LEVEL_K.incol * discK(d), byId = new Map(field.map(a => [a.id, a]));
   const sim = (id, run) => {
     const a = byId.get(id); if (!a) return null;
     const pDnf = (run === 1 ? .1 : .07) + .08 * (1 - a.skill) + .05 * a.aggr;
@@ -3617,7 +3619,7 @@ function taFisRecord(rc, total){
   const refT = rc.oneRun ? rc.refs[0].time : rc.refs[0].time + rc.refs[1].time;
   if (!F || !(refT > 0) || !(total > 0)) return null;
   const field = (gender === 'men' ? buildField('men', d) : FIELDS.women).slice(0, 80);
-  const k = d === 'GS' ? WC_GS_K : 1;
+  const k = discK(d);
   const wcT = field.map(a => trunc(refT * k * (1 + (a.rel != null ? a.rel : .065 * Math.pow(1 - a.skill, 1.1)))));
   const wcBest = Math.min(...wcT);
   const rows = taBoard(rc.key), rec = rows.length ? rows[0].t : null;
@@ -7828,6 +7830,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.2.8', d: '2026.12.05', items: ['回転のコンピューターのライバルを5%速く（ワールドカップ・インカレ・タイムアタックのワールドカップ優勝ペース）'] },
   { v: '5.2.7', d: '2026.12.05', items: ['大回転のコンピューターのライバルの速さを、5.2.6の「10%速く」から「5%速く」に戻しました'] },
   { v: '5.2.6', d: '2026.12.05', items: ['大回転のコンピューターのライバルを10%速く（ワールドカップ・インカレとも。タイムアタックのワールドカップ優勝ペースも同じく速く）'] },
   { v: '5.2.5', d: '2026.12.05', items: ['タイムアタックの結果・コースの歴代上位10件、オンライン対戦の結果の順位表で、プレーヤーの名前の前に国旗を表示（大会の結果表は国の欄に表示済み）'] },
@@ -7936,7 +7939,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.2.7', APP_DATE = '2026.12.05';
+const APP_VERSION = '5.2.8', APP_DATE = '2026.12.05';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
