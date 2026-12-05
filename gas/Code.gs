@@ -507,8 +507,9 @@ function fisResults_() {
     if (key !== 'slalomwc-fis') continue;
     try {
       const o = JSON.parse(v[i][2] || '{}');
-      res[name] = (o.res || []).filter(function (x) { return x && /^(men|women)$/.test(x.g) && FIS_MAX_[x.d] && isFinite(+x.p) && +x.p >= 0 && +x.at > 0; })
-        .map(function (x) { return { g: x.g, d: x.d, p: +x.p, at: +x.at }; });
+      // time attack: only entries made under the current rule (v), and only one of them counts (see fisListAt_)
+      res[name] = (o.res || []).filter(function (x) { return x && /^(men|women)$/.test(x.g) && FIS_MAX_[x.d] && isFinite(+x.p) && +x.p >= 0 && +x.at > 0 && (x.src !== 'ta' || x.v); })
+        .map(function (x) { return { g: x.g, d: x.d, p: +x.p, at: +x.at, ta: x.src === 'ta' }; });
     } catch (e) {}
   }
   return { res: res, nat: nat };
@@ -526,7 +527,10 @@ function fisListAt_(R, at) {
     ['men', 'women'].forEach(function (g) {
       const raw = {};
       ['SL', 'GS', 'SG', 'DH'].forEach(function (d) {
-        const ps = mine.filter(function (x) { return x.g === g && x.d === d; }).map(function (x) { return x.p; });
+        const sel = mine.filter(function (x) { return x.g === g && x.d === d; });
+        const ps = sel.filter(function (x) { return !x.ta; }).map(function (x) { return x.p; });
+        const tas = sel.filter(function (x) { return x.ta; }).map(function (x) { return x.p; });
+        if (tas.length) ps.push(Math.min.apply(null, tas));   // one time attack at most
         const val = fisVal_(ps);
         if (val == null) return;
         raw[d] = val;
