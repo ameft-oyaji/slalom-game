@@ -177,22 +177,69 @@ function checkLine() {
   Logger.log(r.getResponseCode() === 200 ? 'OK：' + JSON.parse(r.getContentText()).displayName + ' に接続できました' : 'トークンが違います（' + r.getResponseCode() + '）');
 }
 function fmtT_(t) { const m = Math.floor(t / 60), s = (t - m * 60).toFixed(2); return m + ':' + (s < 10 ? '0' : '') + s; }
+// A new course record is not sent at once: it waits in the script property recQueue (one entry per course; a course
+// beaten again the same day keeps the record from before the day), and dailyRecordNews sends them all together.
 function recordNews_(name, course, t, prev, label) {
   try {
     if (/^zz-/.test(name)) return;
-    const token = PropertiesService.getScriptProperties().getProperty('LINE_TOKEN');
-    if (!token) return;
     const where = String(label || '').replace(/[\r\n]/g, ' ').slice(0, 60) || course;
-    const text = '🏁 コースレコード更新！\n' + where + (/_race$/.test(course) ? '（大会）' : '（タイムアタック）') + '\n\n' +
-      fmtT_(t) + '　' + name + '\n' +
-      '（これまで ' + fmtT_(prev.t) + '　' + prev.name + '、' + (prev.t - t).toFixed(2) + '秒更新）\n\n' +
-      '▶ 挑戦する：https://ameft-oyaji.github.io/slalom-game/';
-    UrlFetchApp.fetch('https://api.line.me/v2/bot/message/broadcast', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + token },
-      payload: JSON.stringify({ messages: [{ type: 'text', text: text }] })
-    });
+    const base = course.replace(/_race$/, '');
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) return;
+    try {
+      const P = PropertiesService.getScriptProperties();
+      let q = [];
+      try { q = JSON.parse(P.getProperty('recQueue') || '[]'); } catch (e) { q = []; }
+      const old = q.filter(function (x) { return x.base === base; })[0];
+      const item = { base: base, where: where, race: /_race$/.test(course), t: t, name: name, pt: old ? old.pt : prev.t, pn: old ? old.pn : prev.name };
+      q = q.filter(function (x) { return x.base !== base; });
+      q.push(item);
+      P.setProperty('recQueue', JSON.stringify(q.slice(-30)));
+    } finally { lock.releaseLock(); }
   } catch (e) { /* the record itself is saved whatever happens here */ }
+}
+// Run by the daily trigger (19:00 Japan time): one LINE message with the course records set since the last one.
+// Nothing new: nothing is sent.
+function dailyRecordNews() {
+  const P = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let q = [];
+  try {
+    try { q = JSON.parse(P.getProperty('recQueue') || '[]'); } catch (e) { q = []; }
+    P.deleteProperty('recQueue');
+  } finally { lock.releaseLock(); }
+  if (!q.length) return;
+  const token = P.getProperty('LINE_TOKEN');
+  if (!token) return;
+  const lines = q.map(function (x) {
+    return '◆ ' + x.where + (x.race ? '（大会）' : '（タイムアタック）') + '\n' +
+      fmtT_(x.t) + '　' + x.name + '\n' +
+      '（これまで ' + fmtT_(x.pt) + '　' + x.pn + '、' + (x.pt - x.t).toFixed(2) + '秒更新）';
+  });
+  const text = '🏁 今日のコースレコード更新（' + q.length + '件）\n\n' + lines.join('\n\n') +
+    '\n\n▶ 挑戦する：https://ameft-oyaji.github.io/slalom-game/';
+  const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/broadcast', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify({ messages: [{ type: 'text', text: text.slice(0, 4900) }] })
+  });
+  if (r.getResponseCode() !== 200) {   // not sent: keep them for tomorrow (with anything that came in meanwhile)
+    lock.waitLock(20000);
+    try {
+      let now = [];
+      try { now = JSON.parse(P.getProperty('recQueue') || '[]'); } catch (e) { now = []; }
+      const keep = q.filter(function (x) { return !now.some(function (y) { return y.base === x.base; }); });
+      P.setProperty('recQueue', JSON.stringify(keep.concat(now).slice(-30)));
+    } finally { lock.releaseLock(); }
+  }
+}
+// Run this once from the editor (select "setupDailyNews" and press 実行): it sets the daily 19:00 trigger
+// (replacing an earlier one). Apps Script starts it within a few minutes of 19:00.
+function setupDailyNews() {
+  ScriptApp.getProjectTriggers().forEach(function (tr) { if (tr.getHandlerFunction() === 'dailyRecordNews') ScriptApp.deleteTrigger(tr); });
+  ScriptApp.newTrigger('dailyRecordNews').timeBased().everyDays(1).atHour(19).nearMinute(0).inTimezone('Asia/Tokyo').create();
+  Logger.log('OK：毎日19時に、その日のコースレコード更新をまとめてLINEに送ります（更新がない日は送りません）');
 }
 
 function board_() {
