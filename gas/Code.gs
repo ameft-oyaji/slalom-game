@@ -508,7 +508,7 @@ function fisResults_() {
     try {
       const o = JSON.parse(v[i][2] || '{}');
       // time attack: only entries made under the current rule (v), and only one of them counts (see fisListAt_)
-      res[name] = (o.res || []).filter(function (x) { return x && /^(men|women)$/.test(x.g) && FIS_MAX_[x.d] && isFinite(+x.p) && +x.p >= 0 && +x.at > 0 && (x.src !== 'ta' || x.v); })
+      res[name] = (o.res || []).filter(function (x) { return x && /^(men|women)$/.test(x.g) && FIS_MAX_[x.d] && isFinite(+x.p) && +x.p >= 0 && +x.at > 0 && (x.src === 'ta' ? x.v : (x.mp || +x.p > 0)); })   // old race 0s (before the minimum penalty) left out
         .map(function (x) { return { g: x.g, d: x.d, p: +x.p, at: +x.at, ta: x.src === 'ta' }; });
     } catch (e) {}
   }
