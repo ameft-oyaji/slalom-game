@@ -1305,7 +1305,8 @@ function buildField(gender, d){
 const FIELDS = { men: buildField('men'), women: buildField('women') };
 // how much slower than the reference run the winner of the simulated field is (bigger = easier rivals)
 const LEVEL_K = { wc: 1.00, ec: 1.04, jpn: 1.075, incol: 1.11, kansai: 1.15, ih: 1.19 };
-const WC_GS_K = 0.97;          // World Cup giant slalom: the rivals are 3% quicker than the level alone gives
+const WC_GS_K = 0.97 * 0.9;    // giant slalom: the computer rivals are quicker than the level alone gives (3%, then 10% more in 5.2.6:
+                               // players were beating the World Cup pace by about 10%)
 const LEVEL_NAME = { wc:'ワールドカップ級', ec:'ヨーロッパカップ級', jpn:'全日本選手権級', incol:'全国インカレ級', kansai:'関西インカレ級', ih:'インターハイ級' };
 
 // =====================================================================
@@ -2711,7 +2712,7 @@ function makeIncolRace(d){
   const order = [...shuffle(rivals.slice(0, 7), r), ...shuffle(rivals.slice(7, 15), r), ...rivals.slice(15)];
   order.splice(15 + Math.floor(r() * 30), 0, { id: 'you', name: pname, nat: myNat, me: true });   // your bib: drawn between 16 and 45
   const bib = new Map(order.map((e, i) => [e.id, i + 1]));
-  const k = LEVEL_K.incol, byId = new Map(field.map(a => [a.id, a]));
+  const k = LEVEL_K.incol * (d === 'GS' ? WC_GS_K : 1), byId = new Map(field.map(a => [a.id, a]));
   const sim = (id, run) => {
     const a = byId.get(id);
     const pDnf = (run === 1 ? .1 : .07) + .08 * (1 - a.skill) + .05 * a.aggr;
@@ -2854,7 +2855,7 @@ function makeIncolOnline(room){
     order.splice(Math.min(order.length, at), 0, { id, name: p.name, nat: p.nat, me: id === 'you', fp: p.fp });
   }
   const bib = new Map(order.map((e, i) => [e.id, i + 1]));
-  const kk = LEVEL_K.incol, byId = new Map(field.map(a => [a.id, a]));
+  const kk = LEVEL_K.incol * (d === 'GS' ? WC_GS_K : 1), byId = new Map(field.map(a => [a.id, a]));
   const sim = (id, run) => {
     const a = byId.get(id); if (!a) return null;
     const pDnf = (run === 1 ? .1 : .07) + .08 * (1 - a.skill) + .05 * a.aggr;
@@ -3587,7 +3588,7 @@ function fisRacePoints(rc, res){
   const B = (rc.entrants || []).map(e => pts(e.id)).sort((a, b) => a - b).slice(0, n).reduce((s, x) => s + x, 0);
   // the minimum penalty: about the points of the best rival this level puts on course (World Cup level: 0).
   // With registered players in the field (online インカレ) their points can bring it lower.
-  let minPen = Math.max(0, F * (K * (d === 'GS' && !rc.incol ? WC_GS_K : 1) - 1));
+  let minPen = Math.max(0, F * (K - 1));
   if (rc.humans && n) minPen = Math.min(minPen, B / n);
   const pen = n ? Math.max(minPen, (A + B - C) / (2 * n)) : 0;
   return { d, F, To, race: fis2(rp(me)), pen: fis2(pen), p: fis2(rp(me) + pen), rank: me.rank, minPen: fis2(minPen) };
@@ -7827,6 +7828,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.2.6', d: '2026.12.05', items: ['大回転のコンピューターのライバルを10%速く（ワールドカップ・インカレとも。タイムアタックのワールドカップ優勝ペースも同じく速く）'] },
   { v: '5.2.5', d: '2026.12.05', items: ['タイムアタックの結果・コースの歴代上位10件、オンライン対戦の結果の順位表で、プレーヤーの名前の前に国旗を表示（大会の結果表は国の欄に表示済み）'] },
   { v: '5.2.4', d: '2026.12.05', items: ['観戦中の「暫定順位」ボードで、各選手の名前の前に国旗を表示'] },
   { v: '5.2.3', d: '2026.12.05', items: ['レースのFISポイントにペナルティの最低点を追加：大差で勝ってもペナルティはその大会のライバルの強さより小さくならない（ワールドカップ級は0）。前のルールで0点になったレースの記録はポイントから外しました'] },
@@ -7933,7 +7935,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.2.5', APP_DATE = '2026.12.05';
+const APP_VERSION = '5.2.6', APP_DATE = '2026.12.05';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
