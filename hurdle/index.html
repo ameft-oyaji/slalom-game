@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>110mハードル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 陸上競技場のナイトレース前、張りつめた静けさと号砲
+   IDEA: 夜の決勝をスタンド上段から見下ろす中継カメラ
+   PICTURE: 斜め上45度から見下ろす横スクロールの8レーン、紫のトラックとハードル
+   COLOUR and TYPE: 紫のトラック #7a4fc4、夜のスタンド、白いライン／Dela Gothic One＋Zen Kaku Gothic New
+   LAYOUT: 上に小さな題、ゲーム画面がいちばん大きく、下にタッチボタンと操作説明 */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf2,#0e131b);--ink:light-dark(#141a23,#eef2f7);--sub:light-dark(#4d5866,#a9b3c0);--red:#6a3dc0;--panel:light-dark(#ffffff,#18202b);--line:light-dark(#cfd6de,#2a3442)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,10px) 40px}
+h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
+.lead{margin:0 0 14px;color:var(--sub);font-size:15px}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#0a0818;box-shadow:0 0 0 6px #1d1438,0 0 0 8px var(--red),0 18px 40px #0005;margin:8px}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0a22e0;color:#fff;padding:14px;overflow:auto}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);text-align:center}
+.card h2{font:400 clamp(24px,4vw,36px)/1.1 "Dela Gothic One",sans-serif;margin:0 0 8px}
+.card p{margin:6px 0;color:#c9d4e3;font-size:15px}
+.lv{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+button{font:700 16px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #fff3;background:#ffffff14;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.lv button[aria-pressed=true]{background:#fff;color:#1d1438;border-color:#fff}
+.go{background:var(--red);border-color:var(--red);font-size:19px;padding:10px 34px}
+.pb{font-size:14px;color:#ffd9cf}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+td,th{padding:4px 6px;border-bottom:1px solid #ffffff22;text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#6a3dc066;font-weight:700}
+.big{font:400 clamp(34px,6vw,54px)/1 "Dela Gothic One",sans-serif;margin:6px 0}
+.pad{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;margin:18px 8px 0}
+.pad button{min-height:74px;font-size:20px;border-radius:14px;background:var(--panel);color:var(--ink);border:2px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.j{background:var(--red);color:#fff;border-color:var(--red)}
+.pad button.on{transform:translateY(2px);filter:brightness(.9)}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 8px 0}
+.help div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.help b{display:block;font-size:16px;margin-bottom:2px}
+kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+@media(prefers-reduced-motion:reduce){.pad button.on{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>110mハードル</h1>
+<p class="lead">左右交互の連打で加速し、ハードルの手前でジャンプ。10台を越えてフィニッシュへ。</p>
+<div class="stage">
+<canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
+<div class="ov" id="menu"><div class="card">
+<h2>110mハードル</h2>
+<p>大会を選んでください</p>
+<div class="lv" id="lvs"></div>
+<p class="pb" id="pbline"></p>
+<button class="go" id="start">スタート</button>
+<p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
+</div></div>
+<div class="ov" id="res" hidden><div class="card" id="rescard"></div></div>
+</div>
+<div class="pad" id="pad">
+<button data-k="L">左</button><button data-k="R">右</button><button data-k="J" class="j">ジャンプ</button>
+</div>
+<div class="help">
+<div><b>走る</b><kbd>←</kbd><kbd>→</kbd> か <kbd>Z</kbd><kbd>X</kbd> を交互に連打。同じキーを続けると失速します。</div>
+<div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>。ハードルの約2メートル手前で踏み切るのが目安。早すぎても遅すぎてもバーに当たります。</div>
+<div><b>スタート</b>「位置について」→「用意」→ 号砲。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=960,H=540;
+const HURD=Array.from({length:10},(_,i)=>13.72+i*9.14),FIN=110,HH=1.067;
+const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,PL=4;
+const LV=[
+ {name:'高校総体',v:[7.3,7.95],hit:.2,re:[.15,.22]},
+ {name:'日本選手権',v:[8.45,8.85],hit:.12,re:[.13,.18]},
+ {name:'世界大会 決勝',v:[8.95,9.3],hit:.07,re:[.12,.16]}];
+const NAMES=[['佐藤','JPN'],['M.ロペス','ESP'],['K.オコロ','NGR'],['高橋','JPN'],['L.ベルナール','FRA'],['D.ハリス','USA'],['陳','CHN'],['A.ノヴァク','POL'],['R.シルバ','BRA'],['山本','JPN'],['T.ミラー','GBR'],['J.ブラウン','JAM']];
+const COLS=['#2f6fd6','#1f9e6e','#e0a21a','#7b4bc9','#d64a8a','#22a6c4','#6a7b2d','#c0602a'];
+const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
+let lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
+// 斜め上45度の正投影：奥行き（レーン）と高さはどちらも cos45° で縮む
+const S=56,CY=Math.SQRT1_2,LW=1.22*S*CY,TT=134,TB=TT+8*LW;
+const laneY=L=>TT+(8.5-L)*LW,ppm=()=>S,sx=x=>W*.3+(x-cam)*S;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+try{lv=+(localStorage.getItem('h110-lv')??1)}catch(e){}
+const best=i=>{try{return +localStorage.getItem('h110-best-'+i)||0}catch(e){return 0}};
+
+// ---- sound ----
+function snd(type){if(!ac)return;const n=ac.currentTime,len=type=='gun'?.5:.15,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,type=='gun'?6:3);
+ const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=type=='gun'?4000:type=='hit'?1800:900;
+ g.gain.value=type=='gun'?.9:type=='hit'?.6:.25;s.connect(f).connect(g).connect(ac.destination);s.start(n)}
+function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
+
+// ---- crowd backdrop ----
+function mkCrowd(){crowd=document.createElement('canvas');crowd.width=W;crowd.height=100;const c=crowd.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,100);g.addColorStop(0,'#16112e');g.addColorStop(1,'#2a2052');c.fillStyle=g;c.fillRect(0,0,W,100);
+ const cc=['#e8e2f7','#ffffff','#5aa0e8','#f2c14e','#c43a5a','#9b7be0','#2c3e8f','#f28f6b'];
+ for(let r=0;r<8;r++)for(let x=0;x<W;x+=6+r*.3){if(Math.random()<.12)continue;const y=8+r*11.5+Math.random()*2;c.fillStyle='#0a0718';c.fillRect(x,y+3,5,6);c.fillStyle=cc[Math.random()*cc.length|0];c.beginPath();c.arc(x+2.5,y+1.5,2.3,0,7);c.fill()}
+ for(let i=0;i<40;i++){c.fillStyle='#ffffffcc';c.fillRect(Math.random()*W,Math.random()*95,1.5,1.5)}}
+
+// ---- race setup ----
+function setup(){const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
+ for(let lane=1;lane<=8;lane++){const isMe=lane==PL,nm=pool[lane];
+  const r={lane,me:isMe,name:isMe?'あなた':nm[0],cc:isMe?'':nm[1],col:isMe?'#d2492f':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:Math.random()*6,
+   knock:new Set(),fin:null,react:isMe?null:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit,slow:0,pow:0,last:null,st:0,dq:false};
+  runners.push(r);if(isMe)me=r}
+ t=0;cam=0;floats=[];endT=0}
+function begin(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
+ setup();state='marks';timer=1.8;beep(660);hide('menu');hide('res')}
+const hide=id=>document.getElementById(id).hidden=true,show=id=>document.getElementById(id).hidden=false;
+
+// ---- input ----
+function press(k){if(state=='marks'||state=='set'){foul('フライング');return}
+ if(state!='race'||me.fin!=null)return;
+ if(k=='J'){if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
+ if(me.react==null){me.react=t;if(t<.1){foul('フライング（反応 '+t.toFixed(3)+'秒）');return}}
+ if(me.st>0||me.air)return;
+ if(k!=me.last){me.pow=Math.min(1,me.pow+.17);me.last=k}else me.pow=Math.max(0,me.pow-.06)}
+function foul(msg){state='dq';snd('gun');setTimeout(()=>snd('gun'),220);
+ document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
+ show('res');bindRes()}
+const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J'};
+addEventListener('keydown',e=>{if(e.code=='Enter'){if(state=='menu'||state=='result'||state=='dq'){e.preventDefault();begin()}return}
+ const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
+for(const b of document.querySelectorAll('#pad button')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');press(b.dataset.k)});
+ for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>b.classList.remove('on'))}
+
+// ---- update ----
+function update(dt){
+ if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=rnd(1.2,2.6);beep(880)}return}
+ if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
+ if(state!='race')return;t+=dt;const wf=1+wind*.006;
+ // player
+ const p=me,px=p.x;if(p.st>0)p.st-=dt;
+ p.pow-=p.pow*(p.air?.08:.75)*dt;
+ let tg=p.react!=null?VMAX*Math.pow(p.pow,.8)*wf:0;if(p.fin!=null)tg=Math.min(tg,p.v*.97);
+ p.v+=(tg-p.v)*Math.min(1,(tg>p.v?1.7:2.2)*dt);if(p.st>0)p.v*=1-1.4*dt;
+ p.x+=p.v*dt;p.ph+=(p.v*1.5+(p.v>.3?2.5:0))*dt;
+ if(p.air){p.y+=p.vy*dt;p.vy-=GR*dt;if(p.y<=0){p.y=0;p.air=false}}
+ HURD.forEach((hx,i)=>{if(px<hx&&p.x>=hx){
+  if(p.y>=HH){if(p.y>1.22)flt('ナイス！',hx,'#7dffb0')}
+  else if(p.y>=.55){p.knock.add(i);p.v*=.8;p.pow*=.8;snd('hit');flt('ガシャン',hx,'#ffd24a')}
+  else{p.knock.add(i);p.v*=.35;p.pow*=.25;p.st=.7;p.air=false;p.y=0;snd('hit');flt('つまずいた！',hx,'#ff8a70')}}});
+ if(p.fin==null&&p.x>=FIN){p.fin=t-(p.x-FIN)/Math.max(p.v,.1);endT=t}
+ // cpu
+ for(const c of runners){if(c.me)continue;const cxp=c.x;if(t<c.react)continue;
+  c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
+  c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
+  for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
+  HURD.forEach((hx,i)=>{if(cxp<hx&&c.x>=hx&&Math.random()<c.hit){c.knock.add(i);c.slow=.5;if(Math.abs(c.lane-PL)<2)snd('hit')}});
+  if(c.fin==null&&c.x>=FIN)c.fin=t-(c.x-FIN)/c.v}
+ cam+=(p.x-cam)*Math.min(1,8*dt);
+ for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
+ if(p.fin!=null&&(runners.every(r=>r.fin!=null)&&t-endT>1.2||t-endT>5))result()}
+function flt(txt,x,col){floats.push({txt,x,col,t:0})}
+
+function result(){state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+ const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem('h110-best-'+lv,me.fin.toFixed(2))}catch(e){}
+ const f=v=>v==null?'DNF':v.toFixed(2),w=(wind>=0?'+':'')+wind.toFixed(1);
+ document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
+ <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
+ <p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
+ <table><thead><tr><th>順位</th><th>レーン</th><th>選手</th><th class="n">記録</th><th class="n">反応</th></tr></thead><tbody>
+ ${rs.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.lane}</td><td>${r.name}${r.cc?' <small>'+r.cc+'</small>':''}</td><td class="n">${f(r.fin)}</td><td class="n">${r.react.toFixed(3)}</td></tr>`).join('')}
+ </tbody></table><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
+ show('res');bindRes()}
+function bindRes(){document.getElementById('again').onclick=begin;document.getElementById('back').onclick=()=>{state='menu';hide('res');menu();show('menu')}}
+
+// ---- drawing ----
+function fig(r,X,Y,k,pose){const ky=k*CY,P=(x,y)=>[X+x*k,Y-y*ky];let hip,sh,legs,arms;
+ const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
+ if(pose=='set'||pose=='marks'){const lo=pose=='marks';hip=[0,lo?.5:.74];sh=[.56,lo?.62:.8];
+  legs=[[[.38,lo?.32:.5],[.22,.03]],[[lo?-.1:-.05,lo?.05:.25],[-.45,.04]]];arms=[[[.58,.4],[.6,0]],[[.55,.4],[.56,0]]]}
+ else{let ta,ls,as;
+  if(pose=='air'){hip=[0,.93+r.y*.35];ta=.6;ls=[[1.5,1.55],[-.5,-1.9]];as=[[1.7,1.7],[-.6,.5]]}
+  else if(pose=='fall'){hip=[0,.75];ta=1.05;ls=[[.7+Math.sin(r.ph*2)*.4,.3],[-.6,-1.6]];as=[[1.4,2],[1,1.6]]}
+  else{const ph=r.ph;hip=[0,.92+.04*Math.abs(Math.cos(ph))];ta=r.v>.5?.22:.1;
+   ls=[0,1].map(i=>{const q=ph+i*Math.PI,a=.62*Math.sin(q);return[a,a-.2-1.5*Math.max(0,Math.cos(q-.3))]});
+   as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-.75*Math.sin(q);return[a,a+1.4]})}
+  sh=A(hip,Math.PI+ta,.6);sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6];
+  legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
+ const hd=[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02],ln=(pts,w,col)=>{cx.strokeStyle=col;cx.lineWidth=w*k;cx.beginPath();cx.moveTo(...P(...pts[0]));for(const q of pts.slice(1))cx.lineTo(...P(...q));cx.stroke()};
+ cx.lineCap='round';cx.lineJoin='round';const dk='#00000033';
+ const leg=(l,back)=>{ln([hip,l[0],l[1]],.12,r.skin);if(back)ln([hip,l[0],l[1]],.12,dk);ln([hip,[hip[0]+(l[0][0]-hip[0])*.45,hip[1]+(l[0][1]-hip[1])*.45]],.17,'#1b2333');cx.fillStyle='#f4f6fa';const f=P(...l[1]);cx.beginPath();cx.ellipse(f[0]+.04*k,f[1],.09*k,.05*k,0,0,7);cx.fill()};
+ const arm=(a,back)=>{ln([sh,a[0],a[1]],.09,r.skin);if(back)ln([sh,a[0],a[1]],.09,dk)};
+ arm(arms[1],1);leg(legs[1],1);ln([hip,sh],.24,r.col);
+ cx.fillStyle='#fff';cx.font=`700 ${Math.round(.11*k)}px sans-serif`;cx.textAlign='center';const mid=P((hip[0]+sh[0])/2,(hip[1]+sh[1])/2);cx.fillText(r.lane,mid[0],mid[1]+.04*k);
+ leg(legs[0]);arm(arms[0]);const h=P(...hd);cx.fillStyle=r.skin;cx.beginPath();cx.arc(h[0],h[1],.12*k,0,7);cx.fill();
+ cx.fillStyle='#1a1410';cx.beginPath();cx.arc(h[0]-.02*k,h[1]-.03*k,.115*k,Math.PI*.9,Math.PI*2.05);cx.fill()}
+function hurdle(x,L,knocked,part){const k=S,y=laneY(L),X=sx(x),d=LW*.4,top=HH*S*CY,far=y-d,near=y+d;
+ cx.lineCap='butt';
+ if(knocked){if(part=='far'){cx.strokeStyle='#8a8f99';cx.lineWidth=3;cx.beginPath();cx.moveTo(X,far);cx.lineTo(X+.85*k,far);cx.moveTo(X,near);cx.lineTo(X+.85*k,near);cx.stroke();
+  cx.lineWidth=.1*k;cx.strokeStyle='#fff';cx.beginPath();cx.moveTo(X+.9*k,far-3);cx.lineTo(X+.9*k,near-3);cx.stroke();
+  cx.strokeStyle='#141414';cx.setLineDash([.12*k,.12*k]);cx.stroke();cx.setLineDash([])}return}
+ const post=(py,col)=>{cx.strokeStyle=col;cx.lineWidth=Math.max(2,.05*k);cx.beginPath();cx.moveTo(X-.4*k,py);cx.lineTo(X+.06*k,py);cx.moveTo(X,py);cx.lineTo(X,py-top);cx.stroke()};
+ if(part=='far'){cx.fillStyle='#00000030';cx.fillRect(X+.15*k,far,.12*k,near-far);post(far,'#8a8f99');
+  cx.lineWidth=.12*k;cx.strokeStyle='#fff';cx.beginPath();cx.moveTo(X,far-top);cx.lineTo(X,near-top);cx.stroke();
+  cx.strokeStyle='#141414';cx.setLineDash([.11*k,.11*k]);cx.stroke();cx.setLineDash([])}
+ else post(near,'#b3b8c2')}
+function across(x,col,w){const X=sx(x);cx.fillStyle=col;cx.fillRect(X-w/2,TT,w,TB-TT)}
+function draw(){
+ // 夜のスタジアム：スタンドと照明
+ const sky=cx.createLinearGradient(0,0,0,100);sky.addColorStop(0,'#0c0a1f');sky.addColorStop(1,'#231a45');cx.fillStyle=sky;cx.fillRect(0,0,W,100);
+ if(!crowd)mkCrowd();const off=((cam*S*.5)%W+W)%W;cx.drawImage(crowd,-off,0);cx.drawImage(crowd,W-off,0);
+ for(let i=0;i<6;i++){const lx=((i*190-cam*S*.5)%1140+1140)%1140-90;const g=cx.createRadialGradient(lx,6,2,lx,6,70);g.addColorStop(0,'#ffffffaa');g.addColorStop(1,'#ffffff00');cx.fillStyle=g;cx.fillRect(lx-70,0,140,76)}
+ cx.fillStyle='#120d2a';cx.fillRect(0,96,W,30);cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';
+ for(let i=-1;i<7;i++){const bx=((i*220-cam*S)%1540+1540)%1540-220;cx.fillStyle=i%2?'#5b2fa8':'#e8e2f7';cx.fillRect(bx,100,210,22);cx.fillStyle=i%2?'#fff':'#2a1858';cx.fillText(i%2?'MEN’S 110m HURDLES':'FINAL　決勝',bx+12,116)}
+ cx.fillStyle='#4a3a78';cx.fillRect(0,126,W,TT-126);
+ // 紫のトラック（レーンごとに濃淡）
+ for(let L=1;L<=8;L++){cx.fillStyle=L%2?'#7a4fc4':'#7148ba';cx.fillRect(0,laneY(L)-LW/2,W,LW)}
+ const sh=cx.createLinearGradient(0,TT,0,TB);sh.addColorStop(0,'#ffffff10');sh.addColorStop(1,'#00000018');cx.fillStyle=sh;cx.fillRect(0,TT,W,TB-TT);
+ cx.fillStyle='#4b2c86';cx.fillRect(0,TB,W,H-TB);
+ cx.fillStyle='#ffffffd0';for(let L=.5;L<=8.6;L++)cx.fillRect(0,laneY(L)-1,W,2);
+ cx.font='700 13px sans-serif';cx.textAlign='center';
+ for(let m=10;m<=FIN+20;m+=10){if(m==FIN)continue;const X=sx(m);if(X<-40||X>W+40)continue;cx.fillStyle='#ffffffcc';cx.fillRect(X-1,TB-6,2,6);cx.fillText(m+'m',X,TB+15)}
+ across(0,'#fff',3);
+ {const X=sx(FIN);if(X>-90&&X<W+90){across(FIN,'#fff',6);cx.fillStyle='#fff';cx.fillRect(X-3,60,6,TT-60);cx.fillStyle='#0a0818';cx.fillRect(X-46,30,92,34);cx.strokeStyle='#5b2fa8';cx.lineWidth=2;cx.strokeRect(X-46,30,92,34);
+  cx.fillStyle='#ffd24a';cx.font='700 22px ui-monospace,monospace';cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),X,55)}}
+ for(let L=8;L>=1;L--){const r=runners[L-1],k=S,y=laneY(L);
+  {const X=sx(-1.4);if(X>-20){cx.fillStyle='#ffffffdd';cx.font='700 20px sans-serif';cx.textAlign='center';cx.fillText(L,X,y+7)}}
+  HURD.forEach((hx,i)=>{const X=sx(hx);if(X>-80&&X<W+80)hurdle(hx,L,r&&r.knock.has(i),'far')});
+  if(r){const X=sx(r.x);if(X>-60&&X<W+60){cx.fillStyle='#14082a55';cx.beginPath();cx.ellipse(X+.1*k,y+2,(.42-.15*Math.min(1,r.y))*k,.14*k,0,0,7);cx.fill();
+   const pose=(state=='marks')?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig(r,X,y,k,pose);
+   if(r.me){const my=y-(2.15+r.y*.35)*k*CY;cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(X,my);cx.lineTo(X-8,my-12);cx.lineTo(X+8,my-12);cx.fill();cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.fillText('あなた',X,my-17)}}}
+  HURD.forEach((hx,i)=>{const X=sx(hx);if(X>-80&&X<W+80)hurdle(hx,L,r&&r.knock.has(i),'near')})}
+ for(const f of floats){const X=sx(f.x),Y=laneY(PL)-2.6*S*CY-f.t*40;cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font='400 26px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#14082a';cx.strokeText(f.txt,X,Y);cx.fillText(f.txt,X,Y);cx.globalAlpha=1}
+ hud()}
+function hud(){if(state=='menu'||!me)return;cx.textAlign='left';
+ cx.fillStyle='#0a0818cc';cx.fillRect(12,12,250,84);cx.fillStyle='#fff';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';
+ const cleared=HURD.filter(h=>me.x>=h).length;cx.fillText(`ハードル ${cleared}/10　${Math.max(0,FIN-me.x).toFixed(0)}m`,24,36);
+ cx.fillStyle='#c9d4e3';cx.font='500 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s　${(me.v*3.6).toFixed(1)}km/h`,24,58);
+ cx.fillStyle='#0a0818cc';cx.fillRect(W-200,12,188,58);cx.fillStyle='#ffd24a';cx.font='400 38px "Dela Gothic One",sans-serif';cx.textAlign='right';
+ cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),W-24,56);
+ cx.fillStyle='#ffffff22';cx.fillRect(70,74,184,10);
+ cx.fillStyle=me.pow>.85?'#7dffb0':'#ffd24a';cx.fillRect(70,74,184*me.pow,10);cx.fillStyle='#fff';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';cx.fillText('ピッチ',24,84);
+ if(state=='race'&&me.fin==null){const nx=HURD.find(h=>h>me.x);if(nx!=null&&nx-me.x<6){const X=sx(nx-2.1),Y=laneY(PL)+8;cx.strokeStyle='#ffffff99';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(X,Y-6);cx.lineTo(X,Y+8);cx.stroke();cx.setLineDash([])}}
+ const msg=state=='marks'?'位置について':state=='set'?'用意…':state=='race'&&t<.8?'スタート！':'';
+ if(msg){cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#0b1424';cx.strokeStyle='#14082a';cx.strokeText(msg,W/2,170);cx.fillStyle='#fff';cx.fillText(msg,W/2,170)}}
+
+function menu(){document.getElementById('lvs').innerHTML=LV.map((l,i)=>`<button aria-pressed="${i==lv}" data-i="${i}">${l.name}</button>`).join('');
+ const b=best(lv);document.getElementById('pbline').textContent=b?`この大会の自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
+ for(const b of document.querySelectorAll('#lvs button'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem('h110-lv',lv)}catch(e){}menu()}}
+document.getElementById('start').onclick=begin;
+menu();setup();
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__h={get me(){return me},press,update,get runners(){return runners},begin,get state(){return state}};
+}
+</script>
+</body>
+</html>
