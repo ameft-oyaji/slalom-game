@@ -156,6 +156,13 @@ for(const b of document.querySelectorAll('.tc button')){b.addEventListener('poin
  b.addEventListener('contextmenu',e=>e.preventDefault());
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>b.classList.remove('on'))}
 
+// レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
+const racing=()=>state=='marks'||state=='set'||state=='race';
+for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
+try{history.pushState({h110:1},'')}catch(e){}
+addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
 function update(dt){
  if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=rnd(1.2,2.6);beep(880)}return}
