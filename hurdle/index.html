@@ -93,6 +93,20 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .sched td,.sched th{font-size:13px}.sched td:first-child{white-space:nowrap}.sched td{white-space:normal}
 .sched tr.cur td{background:#5b46d666;font-weight:700}
 .src{font-size:13px!important;color:#9aa6b8!important;text-align:left}
+.card.menu{width:min(640px,100%)}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#ffffff10;border-radius:12px;padding:5px 8px 5px 12px;margin:0 0 8px;text-align:left}
+.who .wn{font-size:14px;color:#c9d4e3;line-height:1.35}.who .wn b{color:#fff;font-size:16px;margin-right:6px}
+.who .wb{display:flex;gap:6px}.who .wb button{font-size:13px;min-height:34px;padding:2px 12px}
+.card.menu h2{margin:0 0 10px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.mgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;min-height:50px;line-height:1.15}
+.mgrid button small{font:500 11px "Zen Kaku Gothic New",sans-serif;color:#c9d4e3}
+.mgrid button[aria-pressed=true]{background:#fff;color:#1d1840;border-color:#fff}.mgrid button[aria-pressed=true] small{color:#5b5677}
+.mgrid .mx{border-color:#ffd24a88}.mgrid .mx small{color:#ffd24a}
+.mgrid .mh{grid-column:1/-1;font-size:12px;color:#9fb0c8;text-align:left;margin:2px 2px -2px}
+.msel{display:flex;align-items:center;gap:10px;background:#ffffff0c;border-radius:12px;padding:8px 10px;text-align:left}.msel .mt{flex:1;min-width:0}.msel p{margin:1px 0!important;font-size:13px!important}.msel .go{flex:none;padding:10px 26px}
+.mfoot{font-size:11px!important;opacity:.65;margin:6px 0 0!important}
+@media(max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
 .mode{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff25}
 @media(pointer:coarse){.tc{display:block}}
 @media(pointer:coarse) and (orientation:portrait){.rot{display:block}}
@@ -112,16 +126,11 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
 <div class="tc"><button data-k="L" class="tl">左</button><button data-k="J" class="tj">ジャンプ</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
-<div class="ov" id="menu" hidden><div class="card">
-<p id="who" style="font-size:14px;margin:0 0 6px"></p>
-<h2>110mハードル</h2>
-<p>モードを選んでください<br><span style="font-size:13px" id="modeNote"></span></p>
-<div class="lv" id="lvs"></div>
-<p class="pb" id="pbline"></p>
-<button class="go" id="start">スタート</button>
-<p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.9（2026-12-06）</p>
-<div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
+<div class="ov" id="menu" hidden><div class="card menu">
+<div id="who" class="who"></div>
+<div class="mgrid" id="lvs"></div>
+<div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
+<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.0（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1030,16 +1039,18 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){const el=document.getElementById('who');if(!el)return;const P=prof();
- el.innerHTML=`選手：<b>${esc(PKANJI())}</b> ${esc(PNAME())}${P.univ?'（'+esc(P.univ)+'・'+esc(CCN[PCC()])+'）':''}　<button id="wEdit" style="font-size:13px;padding:2px 10px">選手情報</button> <button id="wOut" style="font-size:13px;padding:2px 10px">ログアウト</button>`;
+ el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
-function menu(){whoLine();document.getElementById('lvs').innerHTML=ORDER.map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}</button>`).join('');
- document.getElementById('modeNote').textContent=LV[lv].solo?'ひとりで走ってタイムを測ります（ライバルなし）':'本大会と同じ組数・通過条件で、予選から決勝まで戦います';
- const b=best(lv);document.getElementById('pbline').textContent=b?`このモードの自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
- for(const b of document.querySelectorAll('#lvs button'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem(UK('h110-lv'),lv)}catch(e){}menu()}}
+function menu(){whoLine();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
+ document.getElementById('lvs').innerHTML=ORDER.filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
+  +ORDER.filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
+  +'<button class="mx" id="toSeason">シーズン<small>Road to LA ›</small></button><button class="mx" id="toOnline">オンライン対戦<small>最大8人で同時に ›</small></button>';
+ document.getElementById('toOnline').onclick=()=>{hide('menu');showOnline()};document.getElementById('toSeason').onclick=()=>{hide('menu');showSeason()};
+ document.getElementById('modeNote').innerHTML=`<b style="color:#fff">${LV[lv].name}</b>　`+(LV[lv].solo?'ひとりで走ってタイムを測ります（ライバルなし）':'本大会と同じ組数・通過条件で戦います');
+ const b=best(lv);document.getElementById('pbline').textContent=b?`自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
+ for(const b of document.querySelectorAll('#lvs button[data-i]'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem(UK('h110-lv'),lv)}catch(e){}menu()}}
 const tj=document.querySelector('.tc .tj');
 document.getElementById('start').onclick=freeRace;
-document.getElementById('toOnline').onclick=()=>{hide('menu');showOnline()};
-document.getElementById('toSeason').onclick=()=>{hide('menu');showSeason()};
 SEA=null;
 setup();showReg();
 let last=performance.now();
