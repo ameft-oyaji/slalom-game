@@ -115,7 +115,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.9（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.0（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -129,7 +129,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div><b>トルソー</b>最後のハードルを越えるとジャンプがトルソーに変わります。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
-<div><b>スタート</b>「On your mark」→「Set」（声でも合図）→ 号砲と「Go」。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
+<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
 </div>
 <script>
@@ -200,10 +200,12 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button><button id="back">大会を選ぶ</button>`:`<button class="go" id="again">もう一度（予選から）</button><button id="back">大会を選ぶ</button>`}</div>`;
  show('res');bindRes();const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');evRound()}}
-function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;u.pitch=.9;u.volume=vol??1;
+function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
  const v=sy.getVoices().find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||sy.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){}}
-function begin(opp){say(' ',0);if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
- setup(opp);state='marks';timer=1.8;beep(660);hide('menu');hide('res')}
+// スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
+const MARKS_T=6;
+function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
+ setup(opp);state='marks';timer=MARKS_T;say('On your mark');hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);el._lk=setTimeout(()=>el.style.pointerEvents='',800)}};
 
 // ---- input ----
@@ -234,7 +236,7 @@ try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
 function update(dt){
- if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=NET&&NET.setT?NET.setT:rnd(1.2,2.6);say('Set')}return}
+ if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
  if(state!='race')return;t+=dt;const wf=1+wind*.006;
  const p=me,px=p.x;if(p.st>0)p.st-=dt;
@@ -936,14 +938,14 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  <div class="lv">${host?`<button class="go" id="netStart" ${P.length<2?'disabled style="opacity:.5"':''}>スタート</button>`:''}<button id="netExit">部屋を出る</button></div>`);
  if(host){const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;
   const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,lane:NET_LANES[i]}));
-  const d={t:'go',players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.2,2.6)*100)/100,race:Date.now()};
+  const d={t:'go',players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
   NET.racing=true;hbcast(d);netGo(d)}}
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
 // レース
 function netGo(d){NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  BRD={a:'ONLINE MATCH　オンライン対戦',b:['ONLINE MATCH','オンライン対戦','TRACK & FIELD'],hud:'オンライン対戦'};
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
- begin({net:d});timer=1.8;NET.setT=d.set}
+ begin({net:d});NET.setT=d.set}
 function netFoul(){if(me.dq)return;me.dq=true;me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
 function netSend(force){if(!NET||!me)return;const d={t:'s',id:NET.id,race:NET.race,x:+me.x.toFixed(3),v:+me.v.toFixed(3),y:+me.y.toFixed(3),air:me.air,ph:+me.ph.toFixed(2),st:me.st,
   dipT:me.dipT,react:me.react,fin:me.fin,fo:me.fo,dq:me.dq,k:[...me.knock]};
