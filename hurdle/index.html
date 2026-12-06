@@ -118,7 +118,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.4（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.5（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -384,7 +384,15 @@ function fig3(r,pose){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=nu
  const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin;ln([J(sh,s*.19),J(a[0],s*(crouch?.22:.22)),J(a[1],s*hz)],.09,c);
   if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.07,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
- ln([J(hip,0),J(sh,0)],.32,r.col);
+ // 世界大会の日本代表は、朱色〜赤のグラデーションに赤い山形ラインのユニフォーム（胸に JAPAN）
+ if(FLAGS&&ccOf({me:r.me,c:r.cc})=='JPN'){const a=pr(...J(hip,0)),b=pr(...J(sh,0));
+  if(a&&b){const g=cx.createLinearGradient(a[0],a[1],b[0],b[1]);
+   for(const[o,c]of[[0,'#e60f2d'],[.28,'#e60f2d'],[.33,'#f4473a'],[.52,'#ea5b45'],[.57,'#e8102f'],[.66,'#e8102f'],[.71,'#ef7a66'],[1,'#f2876f']])g.addColorStop(o,c);
+   cx.strokeStyle=g;cx.lineWidth=.32*a[2];cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
+   const tx=a[0]+(b[0]-a[0])*.84,ty=a[1]+(b[1]-a[1])*.84,an=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,fs=.075*a[2];
+   if(fs>=5){cx.save();cx.translate(tx,ty);cx.rotate(an);cx.font=`italic 900 ${fs}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+    cx.lineWidth=fs*.25;cx.strokeStyle='#fff';cx.strokeText('JAPAN',0,0);cx.fillStyle='#1a1414';cx.fillText('JAPAN',0,0);cx.restore();cx.textBaseline='alphabetic'}}}
+ else ln([J(hip,0),J(sh,0)],.32,r.col);
  {const m=pr(...J([(hip[0]*.4+sh[0]*.6),(hip[1]*.4+sh[1]*.6)],.17));if(m){cx.fillStyle='#fff';cx.fillRect(m[0]-.09*m[2],m[1]-.07*m[2],.18*m[2],.14*m[2]);cx.fillStyle='#111';cx.font=`700 ${.11*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.lane,m[0],m[1]+.005*m[2]);cx.textBaseline='alphabetic'}}
  const h=pr(...J(hd,0));if(h){cx.fillStyle=r.skin;cx.beginPath();cx.arc(h[0],h[1],.12*h[2],0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(h[0]-.02*h[2],h[1]-.03*h[2],.115*h[2],Math.PI*.9,Math.PI*2.05);cx.fill()}
  leg(legs[0],1);arm(arms[0],1)}
