@@ -118,7 +118,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.2（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.3（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -182,7 +182,7 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
 const FREE=[null,{n:'日本選手権',R:'RJC',pool:'jc'},{n:'世界選手権',R:'R3W',pool:'world',world:1},{n:'全国インカレ',R:'RIC',pool:'ic'},null,{n:'関西インカレ',R:'RKS',pool:'ksic'}];
 let EV=null;
 function freeRace(){SEAR=false;FLAGS=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={a:'PRACTICE　練習',b:['PRACTICE','練習モード','TRACK & FIELD'],hud:'練習モード'};begin('solo');return}
- const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:0,field:[{me:1,n:PNAME(),c:PUNIV()||'JPN',T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
+ const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:0,field:[{me:1,n:PNAME(),k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
 function evRound(){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,others=shuffle(EV.field.filter(e=>!e.me));
  EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7);
  BRD={a:`${EV.F.n}　${R.n}`,b:[EV.F.n,R.n,EV.F.world?'WORLD CLASS':'TRACK & FIELD'],hud:`${EV.F.n}　${R.n}`};
@@ -283,7 +283,7 @@ function result(){if(NET){netResult();return}if(SEAR){seasonResult();return}if(E
  show('res');bindRes()}
 function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv),isPB=legal&&(!pb||t<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),t.toFixed(2))}catch(e){}
  const w=(wind>=0?'+':'')+wind.toFixed(1),k=me.knock.size;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],WR,NR],time:t.toFixed(2),rows:[{e:{n:me.name,c:PUNIV()||'JPN',me:1},t,r:me}]})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],WR,NR],time:t.toFixed(2),rows:[{e:{n:me.name,k:PKANJI(),c:PUNIV()||PCC(),me:1},t,r:me}]})}
  <p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${k}台${k?'（'+[...me.knock].sort((a,b)=>a-b).map(i=>i+1).join('・')+'台目）':''}・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  <div class="lv"><button class="go" id="again">もう一度</button><button id="back">モードを選ぶ</button></div>`;
@@ -317,7 +317,7 @@ function clockSVG(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)*30
 // RUS（中立選手）とTPE（チャイニーズタイペイ）は国旗を出さず国コードのみ
 const ISO={AUS:'au',AUT:'at',BEL:'be',BRA:'br',CAY:'ky',CHI:'cl',CHN:'cn',COL:'co',CUB:'cu',CYP:'cy',CZE:'cz',DOM:'do',ECU:'ec',EGY:'eg',ESP:'es',FRA:'fr',GBR:'gb',
  IND:'in',ITA:'it',JAM:'jm',JPN:'jp',MRI:'mu',NED:'nl',NOR:'no',PHI:'ph',POL:'pl',QAT:'qa',RSA:'za',SEN:'sn',SUI:'ch',USA:'us',GER:'de',GHA:'gh',KOR:'kr',NGR:'ng',UKR:'ua',VIE:'vn'};
-const ccOf=e=>e.me?'JPN':/^[A-Z]{3}$/.test(e.c||'')?e.c:'JPN';
+const ccOf=e=>e.me?PCC():/^[A-Z]{3}$/.test(e.c||'')?e.c:'JPN';
 const flagURL=cc=>ISO[cc]?`https://flagcdn.com/w40/${ISO[cc]}.png`:null;
 const FIMG={};function flagImg(cc){const u=flagURL(cc);if(!u)return null;if(!FIMG[cc]){const im=new Image();im.src=u;FIMG[cc]=im}return FIMG[cc].complete&&FIMG[cc].naturalWidth?FIMG[cc]:null}
 let FLAGS=false;
@@ -807,7 +807,7 @@ function elig(m){const r=m.req;if(!r)return[true,''];const R=SEA.res,y=m.y%100;
 const grade=y=>SEA.g0+(y-2027);
 const spd=()=>Math.round((SEA.vmax-9)*100);
 // ---- 大会とラウンドの進行 ----
-function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name,c:PUNIV()||'JPN',T:0},...poolFor(m)],direct:null};saveS();roundStart()}
+function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name,k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor(m)],direct:null};saveS();roundStart()}
 function roundStart(){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
  const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7);saveS();
  const nm=pick(m.n);BRD={a:`${nm}　${R.n}`,b:[nm,R.n,m.world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　${R.n}`};
@@ -883,47 +883,60 @@ const users=()=>{try{return JSON.parse(localStorage.getItem(USERS_K))||{}}catch(
 const saveUsers=u=>{try{localStorage.setItem(USERS_K,JSON.stringify(u))}catch(e){}};
 const prof=()=>USER?users()[USER]||{}:{};
 function PNAME(){const p=prof();return(p.name||USER||'YOU').toUpperCase().slice(0,16)}
-function PUNIV(){return prof().univ||''}
+function PKANJI(){return prof().kanji||PNAME()}
+function PCC(){const c=prof().cc;return/^[A-Z]{3}$/.test(c||'')?c:'JPN'}
+// 大学名は掲示板では短く（〇〇大学 → 〇〇大）
+function PUNIV(){const u=prof().univ||'';return u.replace(/大学$/,'大')}
+const CCN={JPN:'日本',USA:'アメリカ',JAM:'ジャマイカ',GBR:'イギリス',FRA:'フランス',ESP:'スペイン',ITA:'イタリア',GER:'ドイツ',NED:'オランダ',BEL:'ベルギー',SUI:'スイス',AUT:'オーストリア',POL:'ポーランド',CZE:'チェコ',NOR:'ノルウェー',UKR:'ウクライナ',CYP:'キプロス',
+ CHN:'中国',KOR:'韓国',PHI:'フィリピン',VIE:'ベトナム',IND:'インド',QAT:'カタール',AUS:'オーストラリア',CAY:'ケイマン諸島',CUB:'キューバ',DOM:'ドミニカ共和国',BRA:'ブラジル',COL:'コロンビア',ECU:'エクアドル',CHI:'チリ',
+ RSA:'南アフリカ',NGR:'ナイジェリア',GHA:'ガーナ',SEN:'セネガル',EGY:'エジプト',MRI:'モーリシャス'};
 async function pinHash(u,pin){const d=new TextEncoder().encode('h110:'+u.toLowerCase()+':'+pin);
  try{const h=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
  catch(e){let h=5381;for(const b of d)h=(h*33^b)>>>0;return'x'+h.toString(16)}}
-function loginDone(u){USER=u;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();hide('reg');menu();show('menu')}
+function loginDone(u){USER=u;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();const P=prof();
+ if(!P.kanji||!P.name||!P.univ||!P.cc)return showReg('edit','選手名（漢字・ローマ字）・国籍・大学を登録してください');hide('reg');menu();show('menu')}
 const uOK=v=>/^[A-Za-z0-9_\-]{3,16}$/.test(v),pOK=v=>/^\d{4}$/.test(v);
 function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');hide('res');
  const U=users(),has=Object.keys(U).length>0;mode=mode||(has?'login':'new');
  const inp=(id,label,attrs)=>`<p style="margin:8px 0"><label>${label}<br><input id="${id}" ${attrs} style="font-size:18px;padding:6px 10px;width:13em"></label></p>`;
  const pin=(id,label)=>inp(id,label,'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="数字4けた"');
+ const pf=P=>`${inp('rk','選手名（漢字）','maxlength="12" placeholder="山田　太郎" value="'+esc(P.kanji||'')+'"')}${inp('rn','選手名（ローマ字）','maxlength="16" autocapitalize="off" placeholder="Taro YAMADA" value="'+esc(P.name||'')+'"')}
+  <p style="margin:8px 0"><label>国籍<br><select id="rc" style="font-size:18px;padding:6px 10px;width:13em">${Object.entries(CCN).map(([c,n])=>`<option value="${c}"${c==(P.cc||'JPN')?' selected':''}>${n}（${c}）</option>`).join('')}</select></label></p>
+  ${inp('rv','大学','maxlength="14" value="'+esc(P.univ??'立命館大学')+'"')}`;
  let h;
  if(mode=='login')h=`<h2>ログイン</h2>${inp('ru','ユーザー名','maxlength="16" autocomplete="username" autocapitalize="off" value="'+esc(localStorage.getItem(CUR_K)||'')+'"')}${pin('rp','PW（数字4けた）')}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">ログイン</button></div>
   <p style="font-size:14px">はじめての人は <button id="rnew">選手登録</button></p>`;
  else if(mode=='new')h=`<h2>選手登録</h2><p style="font-size:14px">はじめに選手登録をしてください。記録やシーズンはユーザーごとに保存されます。</p>
   ${inp('ru','ユーザー名（半角英数字3〜16文字）','maxlength="16" autocomplete="username" autocapitalize="off" placeholder="taro01"')}${pin('rp','PW（数字4けた）')}${pin('rp2','PW（確認のため、もう一度）')}
-  <p style="font-size:13px;margin-top:14px;color:#c9d4e3">ここから下は任意です（あとで変えられます）</p>
-  ${inp('rn','選手名（ローマ字）','maxlength="16" placeholder="Taro YAMADA"')}${inp('rv','大学','maxlength="14" placeholder="〇〇大"')}
+  <p style="font-size:13px;margin-top:14px;color:#c9d4e3">選手情報（あとで変えられます）</p>${pf({})}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">登録してはじめる</button></div>
   ${has?'<p style="font-size:14px"><button id="rback">ログインにもどる</button></p>':''}`;
- else{const P=prof();h=`<h2>選手情報</h2><p>ユーザー名：${esc(USER)}</p>${inp('rn','選手名（ローマ字・任意）','maxlength="16" value="'+esc(P.name||'')+'"')}${inp('rv','大学（任意）','maxlength="14" value="'+esc(P.univ||'')+'"')}
-  <p class="pb" id="rmsg"></p><div class="lv"><button class="go" id="rgo">保存</button><button id="rback">もどる</button></div>`}
+ else{const P=prof();h=`<h2>選手情報</h2><p>ユーザー名：${esc(USER)}</p>${pf(P)}
+  <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">保存</button>${msg?'':'<button id="rback">もどる</button>'}</div>`}
  document.getElementById('regcard').innerHTML=h;show('reg');
  const $=id=>document.getElementById(id),say2=m=>{$('rmsg').textContent=m};
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
- for(const id of['ru','rp','rp2','rn','rv'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
+ for(const id of['ru','rp','rp2','rk','rn','rv'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
  $('rgo').onclick=async()=>{
-  if(mode=='edit'){const U=users();U[USER]={...U[USER],name:$('rn').value.trim().replace(/[^A-Za-z0-9 .\-']/g,'').slice(0,16),univ:$('rv').value.trim().slice(0,14)};saveUsers(U);hide('reg');menu();show('menu');return}
+  const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=$('rv').value.trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
+   if(!kanji)return say2('選手名（漢字）を入れてください');
+   if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
+   if(!univ)return say2('大学を入れてください');return{kanji,name,univ,cc}};
+  if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v};saveUsers(U);hide('reg');menu();show('menu');return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){if(!key)return say2('そのユーザー名は登録されていません');if(!pOK(pw))return say2('PWは数字4けたです');
    if(await pinHash(key,pw)!=U[key].h)return say2('PWがちがいます');loginDone(key);return}
   if(!uOK(u))return say2('ユーザー名は半角英数字3〜16文字にしてください');if(key)return say2('そのユーザー名はもう使われています');
   if(!pOK(pw))return say2('PWは数字4けたにしてください');if(pw!=$('rp2').value.trim())return say2('確認のPWが一致しません');
-  const first=Object.keys(U).length==0;
-  U[u]={h:await pinHash(u,pw),name:$('rn').value.trim().replace(/[^A-Za-z0-9 .\-']/g,'').slice(0,16),univ:$('rv').value.trim().slice(0,14),at:Date.now()};saveUsers(U);
+  const v=pv();if(!v)return;const first=Object.keys(U).length==0;
+  U[u]={h:await pinHash(u,pw),...v,at:Date.now()};saveUsers(U);
   // はじめての登録のときは、登録前のこの端末の記録（自己ベスト・シーズン）を引き継ぐ
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){const el=document.getElementById('who');if(!el)return;const P=prof();
- el.innerHTML=`選手：<b>${esc(PNAME())}</b>${P.univ?'（'+esc(P.univ)+'）':''}　<button id="wEdit" style="font-size:13px;padding:2px 10px">選手情報</button> <button id="wOut" style="font-size:13px;padding:2px 10px">ログアウト</button>`;
+ el.innerHTML=`選手：<b>${esc(PKANJI())}</b> ${esc(PNAME())}${P.univ?'（'+esc(P.univ)+'・'+esc(CCN[PCC()])+'）':''}　<button id="wEdit" style="font-size:13px;padding:2px 10px">選手情報</button> <button id="wOut" style="font-size:13px;padding:2px 10px">ログアウト</button>`;
  document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 function menu(){whoLine();document.getElementById('lvs').innerHTML=ORDER.map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}</button>`).join('');
  document.getElementById('modeNote').textContent=LV[lv].solo?'ひとりで走ってタイムを測ります（ライバルなし）':'本大会と同じ組数・通過条件で、予選から決勝まで戦います';
