@@ -118,7 +118,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.3（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.4（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -152,6 +152,8 @@ const LV=[
 const NAMES=[['K. SATO','JPN'],['M. LOPEZ','ESP'],['K. OKORO','NGR'],['R. TAKAHASHI','JPN'],['L. BERNARD','FRA'],['D. HARRIS','USA'],['W. CHEN','CHN'],['A. NOWAK','POL'],['R. SILVA','BRA'],['Y. YAMAMOTO','JPN'],['T. MILLER','GBR'],['J. BROWN','JAM']];
 const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a','#1d2a5c'];
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
+const SKINS=['#f6d7bd','#f0c9a4','#e0b08a','#d9a074','#c68a5e','#b87a52','#9c6a46','#8a5a3c','#6b4228','#4a2c1a'];
+const okSkin=c=>SKINS.includes(c)?c:null;
 let PL=4,NET=null,dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let USER=null;const UK=k=>USER?k+'@'+USER:k;
@@ -168,12 +170,12 @@ function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 // ---- race setup ----
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
-   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0;dust=[]}
@@ -884,6 +886,7 @@ const saveUsers=u=>{try{localStorage.setItem(USERS_K,JSON.stringify(u))}catch(e)
 const prof=()=>USER?users()[USER]||{}:{};
 function PNAME(){const p=prof();return(p.name||USER||'YOU').toUpperCase().slice(0,16)}
 function PKANJI(){return prof().kanji||PNAME()}
+function PSKIN(){return okSkin(prof().skin)}
 function PCC(){const c=prof().cc;return/^[A-Z]{3}$/.test(c||'')?c:'JPN'}
 // 大学名は掲示板では短く（〇〇大学 → 〇〇大）
 function PUNIV(){const u=prof().univ||'';return u.replace(/大学$/,'大')}
@@ -902,7 +905,8 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  const pin=(id,label)=>inp(id,label,'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="数字4けた"');
  const pf=P=>`${inp('rk','選手名（漢字）','maxlength="12" placeholder="山田　太郎" value="'+esc(P.kanji||'')+'"')}${inp('rn','選手名（ローマ字）','maxlength="16" autocapitalize="off" placeholder="Taro YAMADA" value="'+esc(P.name||'')+'"')}
   <p style="margin:8px 0"><label>国籍<br><select id="rc" style="font-size:18px;padding:6px 10px;width:13em">${Object.entries(CCN).map(([c,n])=>`<option value="${c}"${c==(P.cc||'JPN')?' selected':''}>${n}（${c}）</option>`).join('')}</select></label></p>
-  ${inp('rv','大学','maxlength="14" value="'+esc(P.univ??'立命館大学')+'"')}`;
+  ${inp('rv','大学','maxlength="14" value="'+esc(P.univ??'立命館大学')+'"')}
+  <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>`;
  let h;
  if(mode=='login')h=`<h2>ログイン</h2>${inp('ru','ユーザー名','maxlength="16" autocomplete="username" autocapitalize="off" value="'+esc(localStorage.getItem(CUR_K)||'')+'"')}${pin('rp','PW（数字4けた）')}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">ログイン</button></div>
@@ -917,13 +921,14 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  document.getElementById('regcard').innerHTML=h;show('reg');
  const $=id=>document.getElementById(id),say2=m=>{$('rmsg').textContent=m};
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
+ if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
  for(const id of['ru','rp','rp2','rk','rn','rv'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
  $('rgo').onclick=async()=>{
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=$('rv').value.trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2('大学を入れてください');return{kanji,name,univ,cc}};
+   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,skin:sb&&okSkin(sb.dataset.skin)||''}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v};saveUsers(U);hide('reg');menu();show('menu');return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){if(!key)return say2('そのユーザー名は登録されていません');if(!pOK(pw))return say2('PWは数字4けたです');
@@ -977,7 +982,7 @@ function onMsg(m){const el=document.getElementById('onMsg');if(el)el.textContent
 function netLeave(){if(NET){try{NET.peer.destroy()}catch(e){}}NET=null}
 function netHost(name){onMsg('部屋を作っています…');
  loadPeer().then(()=>{const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
-  NET={host:true,code,peer,id:'H',name,players:[{id:'H',name}],conns:{},n:0};
+  NET={host:true,code,peer,id:'H',name,players:[{id:'H',name,skin:PSKIN()}],conns:{},n:0};
   peer.on('open',()=>lobby());
   peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください')}});
   peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
@@ -986,7 +991,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');
  loadPeer().then(()=>{const peer=new Peer();NET={host:false,code,peer,id:null,name,players:[]};
   peer.on('open',()=>{const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
    const to=setTimeout(()=>{if(NET&&!NET.id){netLeave();showOnline('部屋が見つかりませんでした。番号を確かめてください')}},9000);
-   c.on('open',()=>c.send({t:'hi',name}));
+   c.on('open',()=>c.send({t:'hi',name,skin:PSKIN()}));
    c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
    c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
   peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）')})})
@@ -995,7 +1000,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');
 function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
 function hostData(c,d){if(!NET)return;
  if(d.t=='hi'){if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
-  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14)});c.send({t:'welcome',id});sendLobby();return}
+  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14),skin:okSkin(d.skin)});c.send({t:'welcome',id});sendLobby();return}
  if(d.t=='s'){netApply(d);hbcast(d,d.id)}}
 function hostDrop(c){if(!NET||!c.pid)return;delete NET.conns[c.pid];NET.players=NET.players.filter(q=>q.id!=c.pid);
  const r=runners.find(r=>r.pid==c.pid);if(r&&r.fin==null)r.dq=true;sendLobby()}
@@ -1015,7 +1020,7 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  <p class="pb">${esc(msg||'')}</p>
  <div class="lv">${host?`<button class="go" id="netStart" ${P.length<2?'disabled style="opacity:.5"':''}>スタート</button>`:''}<button id="netExit">部屋を出る</button></div>`);
  if(host){const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;
-  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,lane:NET_LANES[i]}));
+  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,lane:NET_LANES[i]}));
   const d={t:'go',players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
   NET.racing=true;hbcast(d);netGo(d)}}
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
