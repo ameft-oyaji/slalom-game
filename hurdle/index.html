@@ -53,6 +53,10 @@ tr.me td{background:#5b46d666;font-weight:700}
 .tc .tl{left:8px;width:17%;height:46%}.tc .tr{right:8px;width:17%;height:46%}
 .tc .tj{left:50%;transform:translateX(-50%);width:34%;height:27%;background:#5b46d699;border-color:#ffffffaa}
 .tc .tt{left:50%;transform:translateX(-50%);bottom:calc(27% + 16px);width:34%;height:19%;background:#d9a40f88;border-color:#ffd24aaa}
+/* ボタン配置：b1 縦（ジャンプが上）、b2 横（ジャンプが左）、b3 横（トルソーが左） */
+.tc.b1 .tj{bottom:calc(19% + 16px);height:27%}.tc.b1 .tt{bottom:8px;height:19%}
+.tc.b2 .tj,.tc.b3 .tj,.tc.b2 .tt,.tc.b3 .tt{transform:none;bottom:8px;width:27%;height:30%}
+.tc.b2 .tj{left:21%}.tc.b2 .tt{left:auto;right:21%}.tc.b3 .tt{left:21%}.tc.b3 .tj{left:auto;right:21%}
 .tc button.on{background:#ffffff55}
 .rot{display:none;margin:12px 8px 0;font-size:14px;color:var(--sub)}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 8px 0}
@@ -131,7 +135,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.5（2026-12-06）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.6（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1058,7 +1062,10 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
 function whoLine(){const el=document.getElementById('who');if(!el)return;const P=prof();
  el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
-function menu(){whoLine();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
+const BLAY=['縦・ジャンプが下','縦・トルソーが下','横・ジャンプが左','横・トルソーが左'];
+function btnLay(){let b=0;try{b=+(localStorage.getItem(UK('h110-btn'))||0)}catch(e){}if(!BLAY[b])b=0;const tc=document.querySelector('.tc');tc.classList.remove('b1','b2','b3');if(b)tc.classList.add('b'+b);
+ const el=document.getElementById('btnLay');if(el){el.textContent='スマホのボタン：'+BLAY[b];el.onclick=()=>{try{localStorage.setItem(UK('h110-btn'),(b+1)%BLAY.length)}catch(e){}btnLay()}}}
+function menu(){whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
  document.getElementById('lvs').innerHTML=ORDER.filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +ORDER.filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +'<button class="mx" id="toSeason">シーズン<small>Road to LA ›</small></button><button class="mx" id="toOnline">オンライン対戦<small>最大8人で同時に ›</small></button>';
