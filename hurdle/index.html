@@ -78,6 +78,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div class="help">
 <div><b>走る</b><kbd>←</kbd><kbd>→</kbd> か <kbd>Z</kbd><kbd>X</kbd> を交互に連打。スマホは画面の左端と右端を交互にタップ。同じ側を続けると失速します。</div>
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは中央のジャンプ。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
+<div><b>トルソー</b>最後のハードルを越えるとジャンプがトルソーに変わります。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>スタート</b>「位置について」→「用意」→ 号砲。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
 </div>
@@ -85,7 +86,9 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 {
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=960,H=540;
 const HURD=Array.from({length:10},(_,i)=>13.72+i*9.14),FIN=110,HH=1.067;
-const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,PL=4;
+const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,PL=4,DIP=.45,LAST=13.72+9*9.14;
+// トルソー：フィニッシュで胸を突き出す。胸の位置 = x + dipOff（最大0.4m）
+const dipOff=r=>r.dipT==null?0:.4*Math.sin(Math.PI*Math.min(1,r.dipT/DIP));
 const LV=[
  {name:'高校総体',v:[7.3,7.95],hit:.2,re:[.15,.22]},
  {name:'日本選手権',v:[8.45,8.85],hit:.12,re:[.13,.18]},
@@ -109,7 +112,7 @@ function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 function setup(){const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){const isMe=lane==PL,nm=pool[lane];
   const r={lane,me:isMe,name:isMe?'あなた':nm[0],cc:isMe?'':nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:Math.random()*6,
-   knock:new Set(),fin:null,react:isMe?null:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit,slow:0,pow:0,last:null,st:0};
+   knock:new Set(),fin:null,react:isMe?null:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0}
 function begin(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
@@ -119,7 +122,8 @@ const hide=id=>document.getElementById(id).hidden=true,show=id=>document.getElem
 // ---- input ----
 function press(k){if(state=='marks'||state=='set'){foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
- if(k=='J'){if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
+ if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
+  if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
  if(me.react==null){me.react=t;if(t<.1){foul('フライング（反応 '+t.toFixed(3)+'秒）');return}}
  if(me.st>0||me.air)return;
  if(k!=me.last){me.pow=Math.min(1,me.pow+.17);me.last=k}else me.pow=Math.max(0,me.pow-.06)}
@@ -148,13 +152,16 @@ function update(dt){
   if(p.y>=HH){if(p.y>1.22)flt('ナイス！',hx,'#7dffb0')}
   else if(p.y>=.55){p.knock.add(i);p.v*=.8;p.pow*=.8;snd('hit');flt('ガシャン',hx,'#ffd24a')}
   else{p.knock.add(i);p.v*=.35;p.pow*=.25;p.st=.7;p.air=false;p.y=0;snd('hit');flt('つまずいた！',hx,'#ff8a70')}}});
- if(p.fin==null&&p.x>=FIN){p.fin=t-(p.x-FIN)/Math.max(p.v,.1);endT=t}
+ if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70')}}}
+ {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;
+  if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0');else if(o>.1)flt('トルソー！',FIN,'#ffd24a')}}
  for(const c of runners){if(c.me)continue;const cxp=c.x;if(t<c.react)continue;
   c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
   c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
   for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
   HURD.forEach((hx,i)=>{if(cxp<hx&&c.x>=hx&&Math.random()<c.hit){c.knock.add(i);c.slow=.5;if(Math.abs(c.lane-PL)<2)snd('hit')}});
-  if(c.fin==null&&c.x>=FIN)c.fin=t-(c.x-FIN)/c.v}
+  if(c.dipT==null&&!c.dipDone&&c.x>=c.dipAt){c.dipT=0;c.dipDone=true}if(c.dipT!=null){c.dipT+=dt;if(c.dipT>DIP)c.dipT=null}
+  {const o=dipOff(c);if(c.fin==null&&c.x+o>=FIN){c.fin=t-(c.x+o-FIN)/c.v;c.fo=o}}}
  cam+=(p.x-cam)*Math.min(1,6*dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
  if(p.fin!=null&&(runners.every(r=>r.fin!=null)&&t-endT>1.2||t-endT>5))result()}
@@ -162,9 +169,10 @@ function flt(txt,x,col){floats.push({txt,x,col,t:0})}
 
 function result(){state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem('h110-best-'+lv,me.fin.toFixed(2))}catch(e){}
- const f=v=>v==null?'DNF':v.toFixed(2),w=(wind>=0?'+':'')+wind.toFixed(1);
+ const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
- <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
+ <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
+ ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}
  <p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <table><thead><tr><th>順位</th><th>レーン</th><th>選手</th><th class="n">記録</th><th class="n">反応</th></tr></thead><tbody>
  ${rs.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.lane}</td><td>${r.name}${r.cc?' <small>'+r.cc+'</small>':''}</td><td class="n">${f(r.fin)}</td><td class="n">${r.react.toFixed(3)}</td></tr>`).join('')}
@@ -202,7 +210,8 @@ function fig3(r,pose){let hip,sh,legs,arms;
   else if(pose=='fall'){hip=[0,.75];ta=1.05;ls=[[.7+Math.sin(r.ph*2)*.4,.3],[-.6,-1.6]];as=[[1.4,2],[1,1.6]]}
   else{const ph=r.ph;hip=[0,.92+.04*Math.abs(Math.cos(ph))];ta=r.v>.5?.22:.1;
    ls=[0,1].map(i=>{const q=ph+i*Math.PI,a=.62*Math.sin(q);return[a,a-.2-1.5*Math.max(0,Math.cos(q-.3))]});
-   as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-.75*Math.sin(q);return[a,a+1.4]})}
+   as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-.75*Math.sin(q);return[a,a+1.4]});
+   const dk=dipOff(r)/.4;if(dk>0){ta+=dk*.6;as=as.map(([a,b])=>[a*(1-dk)-1.3*dk,b*(1-dk)-.7*dk])}}
   sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6];
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
  const air=pose=='air',z0=ZL(r.lane),X=r.x,hd=[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
@@ -258,7 +267,9 @@ function draw(){setCam();cx.lineCap='butt';
   if(X0<0){const p=poly([[-1.3,0,z0-.28],[-1.3,0,z0+.28],[-1.3,.5,z0+.28],[-1.3,.5,z0-.28]],'#4b3fc4');if(p)txt(L,-1.3,.25,z0,.36,'#fff')}
   const hs=HURD.map((hx,i)=>[hx,i]).filter(([hx])=>hx>X0&&hx<X1);
   for(const [hx,i] of hs)if(hx<r.x)hurdle3(hx,L,r.knock.has(i));
-  if(r.me&&state=='race'&&me.fin==null){const nx=HURD.find(h=>h>me.x);if(nx!=null&&nx-me.x<7){cx.setLineDash([5,5]);seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');cx.setLineDash([])}}
+  if(r.me&&state=='race'&&me.fin==null){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
+   if(nx!=null&&nx-me.x<7)seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');
+   else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
   if(r.x>X0&&r.x<X1){const g=pr(r.x,0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
    const pose=(state=='marks')?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose);
    if(r.me){const m=pr(r.x,2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText('あなた',m[0],m[1]-18);cx.fillText('あなた',m[0],m[1]-18)}}}
@@ -274,18 +285,22 @@ function hud(){if(state=='menu'||!me)return;cx.textAlign='left';cx.lineCap='butt
  cx.fillStyle='#0b0a1acc';cx.fillRect(W-200,12,188,58);cx.fillStyle='#ffd24a';cx.font='400 38px "Dela Gothic One",sans-serif';cx.textAlign='right';
  cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),W-24,56);
  cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,212,24);cx.fillStyle='#1b1030';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';cx.fillText('110m HURDLES | FINAL',20,H-19);
+ const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
+ if(tj.textContent!=(dipTime?'トルソー':'ジャンプ'))tj.textContent=dipTime?'トルソー':'ジャンプ';
+ if(dipTime&&FIN-me.x<12){cx.textAlign='center';cx.font='400 30px "Dela Gothic One",sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText('黄色い線でトルソー！',W/2,130);cx.fillStyle='#ffd24a';cx.fillText('黄色い線でトルソー！',W/2,130)}
  const msg=state=='marks'?'位置について':state=='set'?'用意…':state=='race'&&t<.8?'スタート！':'';
  if(msg){cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,150);cx.fillStyle='#fff';cx.fillText(msg,W/2,150)}}
 
 function menu(){document.getElementById('lvs').innerHTML=LV.map((l,i)=>`<button aria-pressed="${i==lv}" data-i="${i}">${l.name}</button>`).join('');
  const b=best(lv);document.getElementById('pbline').textContent=b?`この大会の自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
  for(const b of document.querySelectorAll('#lvs button'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem('h110-lv',lv)}catch(e){}menu()}}
+const tj=document.querySelector('.tc .tj');
 document.getElementById('start').onclick=begin;
 menu();setup();
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__h={get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V};
+window.__h={get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw};
 }
 </script>
 </body>
