@@ -118,7 +118,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.5（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.6（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -209,13 +209,13 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
 function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
  const v=sy.getVoices().find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||sy.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
-const MARKS_T=6;
+const MARKS_T=6,PRE_T=4.5;let PT=0;
 function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
- setup(opp);state='marks';timer=MARKS_T;say('On your mark');hide('menu');hide('res')}
+ setup(opp);state='pre';timer=PRE_T;PT=0;try{speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);el._lk=setTimeout(()=>el.style.pointerEvents='',800)}};
 
 // ---- input ----
-function press(k){if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'))){netFoul();return}
+function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'))){netFoul();return}
  if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
@@ -234,7 +234,7 @@ for(const b of document.querySelectorAll('.tc button')){b.addEventListener('poin
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>b.classList.remove('on'))}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
-const racing=()=>state=='marks'||state=='set'||state=='race';
+const racing=()=>state=='pre'||state=='marks'||state=='set'||state=='race';
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -242,7 +242,8 @@ try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
 function update(dt){
- if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
+ if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
+ if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
  if(state!='race')return;t+=dt;const wf=1+wind*.006;
  const p=me,px=p.x;if(p.st>0)p.st-=dt;
@@ -353,15 +354,23 @@ function mkCrowd(){crowd=document.createElement('canvas');crowd.width=W;crowd.he
   if(Math.random()<.45){c.fillStyle='#d9a074';c.beginPath();c.arc(x+5,y+3,2.6,0,7);c.fill();c.fillStyle=ppl[Math.random()*ppl.length|0];c.fillRect(x+1.5,y+5,7,6)}}}
 
 // ---- 人物（関節を3Dに置いて投影）----
-function fig3(r,pose){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
+function fig3(r,pose,mu){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
+ const calc=pose=>{
  if(pose=='set'||pose=='marks'){const lo=pose=='marks';
   // 位置について：後ろ膝を地面につき、腰は肩と同じくらいの高さ／用意：腰を肩より高く上げ、前膝90度・後ろ膝を浮かす
   hip=lo?[-.56,.5]:[-.46,.84];sh=lo?[.02,.6]:[.09,.62];
   legs=lo?[[[-.2,.26],[-.6,.07]],[[-.46,.04],[-.93,.1]]]:[[[-.255,.43],[-.57,.08]],[[-.575,.37],[-.95,.11]]];
   arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]]}
  else{let ta,ls,as;
-  if(pose=='air'){hip=[0,.93+r.y*.35];ta=.6;ls=[[1.5,1.55],[-.5,-1.9]];as=[[1.7,1.7],[-.6,.5]]}
+  if(pose=='stand'||pose=='walk'||pose=='stand0'){const k=pose=='walk'?-1:pose=='stand0'?0:routine(r),T=PT+r.rp,S=Math.sin;hip=[0,.98];ta=.04;ls=[[.04,.04],[-.04,-.04]];as=[[.12,.25],[-.1,0]];
+   if(k==-1){const q=T*7;ls=[0,1].map(i=>{const a=.38*S(q+i*Math.PI);return[a,a-.35*Math.max(0,Math.cos(q+i*Math.PI-.3))]});as=[0,1].map(i=>{const a=-.3*S(q+i*Math.PI);return[a,a+.35]});hip=[0,.97+.015*Math.abs(Math.cos(q))]}
+   else if(k==1){const q=T*9;ls=[0,1].map(i=>{const l=Math.max(0,S(q+i*Math.PI));return[1.1*l,1.1*l-1.9*l]});as=[0,1].map(i=>{const a=-.7*S(q+i*Math.PI);return[a,a+1.4]});hip=[0,.96+.05*Math.abs(S(q))]}
+   else if(k==2){const u=(T*1.6)%1,j=S(Math.PI*u),bend=Math.max(0,1-j*3);hip=[0,.9+.45*j+.06*(1-bend)];ls=[[.35*bend,.35*bend-.75*bend],[.3*bend,.3*bend-.7*bend]];as=[[2.7*j-.3*bend,2.7*j-.1],[2.6*j-.3*bend,2.6*j]]}
+   else if(k==3){const q=S(T*4.5);ls=[[.95*q,.95*q-.15],[-.05,-.05]];as=[[1.5,1.5],[-1.4,-1.4]];ta=-.05*q}
+   else if(k==4){const q=S(T*22);ls=[[.06+.06*q,.06],[-.06-.06*q,-.06]];as=[[.15*q,.15*q+.1],[-.15*q,-.15*q-.05]];hip=[0,.98+.01*q]}
+   else if(k==5){const q=(S(T*1.2)+1)/2;hip=[0,.98-.32*q];ta=.12+.35*q;ls=[[.9*q,.9*q-1*q],[-.5*q,-.5*q-.15*q]];as=[[.4+.5*q,.5+.5*q],[.3+.5*q,.4+.5*q]]}}
+  else if(pose=='air'){hip=[0,.93+r.y*.35];ta=.6;ls=[[1.5,1.55],[-.5,-1.9]];as=[[1.7,1.7],[-.6,.5]]}
   // ブロックを蹴る瞬間：前足（右）は後ろへ伸びきり、後ろ足（左）の膝が前へ。右腕を前へ突き出し、左腕は後ろ上へ振り上げる。胴体は地面と35〜45度
   else if(pose=='block'){const u=Math.min(1,tau0/.22);hip=[0,.7+.08*u];ta=1.02-.1*u;ls=[[-.72-.1*u,-.8-.1*u],[.7+.45*u,-.35]];as=[[1.2+.4*u,1.55+.3*u],[-1.7-.5*u,-1.9-.5*u]]}
   else if(pose=='fall'){hip=[0,.75];ta=1.05;ls=[[.7+Math.sin(r.ph*2)*.4,.3],[-.6,-1.6]];as=[[1.4,2],[1,1.6]]}
@@ -372,7 +381,10 @@ function fig3(r,pose){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=nu
    const dk=dipOff(r)/.4;if(dk>0){ta+=dk*.6;as=as.map(([a,b])=>[a*(1-dk)-1.3*dk,b*(1-dk)-.7*dk])}}
   sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6];
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
- const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
+ return[hip,sh,legs,arms]};
+ if(pose=='tomarks'){const P=calc('stand0'),Q=calc('marks'),u=mu*mu*(3-2*mu),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q);pose=u>.55?'marks':'stand'}
+ else[hip,sh,legs,arms]=calc(pose);
+ const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
   crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
@@ -384,19 +396,55 @@ function fig3(r,pose){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=nu
  const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin;ln([J(sh,s*.19),J(a[0],s*(crouch?.22:.22)),J(a[1],s*hz)],.09,c);
   if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.07,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
- // 世界大会の日本代表は、朱色〜赤のグラデーションに赤い山形ラインのユニフォーム（胸に JAPAN）
- if(FLAGS&&ccOf({me:r.me,c:r.cc})=='JPN'){const a=pr(...J(hip,0)),b=pr(...J(sh,0));
-  if(a&&b){const g=cx.createLinearGradient(a[0],a[1],b[0],b[1]);
-   for(const[o,c]of[[0,'#e60f2d'],[.28,'#e60f2d'],[.33,'#f4473a'],[.52,'#ea5b45'],[.57,'#e8102f'],[.66,'#e8102f'],[.71,'#ef7a66'],[1,'#f2876f']])g.addColorStop(o,c);
+ // ユニフォーム：世界大会は国旗の色、国内の大会は大学のスクールカラー（わからない所属はレーンの色）
+ const U=uniOf(r);if(U){const a=pr(...J(hip,0)),b=pr(...J(sh,0));
+  if(a&&b){const g=cx.createLinearGradient(a[0],a[1],b[0],b[1]);for(const[o,c]of U.g)g.addColorStop(Math.min(1,o),c);
    cx.strokeStyle=g;cx.lineWidth=.32*a[2];cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();
-   const tx=a[0]+(b[0]-a[0])*.84,ty=a[1]+(b[1]-a[1])*.84,an=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,fs=.075*a[2];
-   if(fs>=5){cx.save();cx.translate(tx,ty);cx.rotate(an);cx.font=`italic 900 ${fs}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
-    cx.lineWidth=fs*.25;cx.strokeStyle='#fff';cx.strokeText('JAPAN',0,0);cx.fillStyle='#1a1414';cx.fillText('JAPAN',0,0);cx.restore();cx.textBaseline='alphabetic'}}}
+   const tx=a[0]+(b[0]-a[0])*.85,ty=a[1]+(b[1]-a[1])*.85,an=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,fs=a[2]*Math.min(.13,.45/U.t.length);
+   if(fs>=4){cx.save();cx.translate(tx,ty);cx.rotate(an);cx.font=`${U.i?'italic ':''}900 ${fs}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+    if(U.k){cx.lineWidth=fs*.25;cx.strokeStyle=U.k;cx.strokeText(U.t,0,0)}cx.fillStyle=U.tc;cx.fillText(U.t,0,0);cx.restore();cx.textBaseline='alphabetic'}}}
  else ln([J(hip,0),J(sh,0)],.32,r.col);
  {const m=pr(...J([(hip[0]*.4+sh[0]*.6),(hip[1]*.4+sh[1]*.6)],.17));if(m){cx.fillStyle='#fff';cx.fillRect(m[0]-.09*m[2],m[1]-.07*m[2],.18*m[2],.14*m[2]);cx.fillStyle='#111';cx.font=`700 ${.11*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.lane,m[0],m[1]+.005*m[2]);cx.textBaseline='alphabetic'}}
  const h=pr(...J(hd,0));if(h){cx.fillStyle=r.skin;cx.beginPath();cx.arc(h[0],h[1],.12*h[2],0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(h[0]-.02*h[2],h[1]-.03*h[2],.115*h[2],Math.PI*.9,Math.PI*2.05);cx.fill()}
  leg(legs[0],1);arm(arms[0],1)}
+
+// ---- ユニフォーム ----
+function routine(r){if(r.rp==null)pre0(r);const n=Math.floor((PT+r.rp)/r.rl);let h=(r.lane*7919+n*104729)%997;return r.rr[h%r.rr.length]}
+function pre0(r){r.rp=Math.random()*3;r.rl=2+Math.random()*1.2;r.so=2.1+Math.random()*.9;r.md=Math.random()*.9;r.wk=1.3+Math.random()*.4;
+ const all=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}r.rr=[0,...all.slice(0,3)]}
 const shCache={};function shade(c){return shCache[c]||(shCache[c]=c.replace(/\w\w/g,h=>Math.round(parseInt(h,16)*.78).toString(16).padStart(2,'0')))}
+// HS：下から順に同じ幅の横じま、BD：地の色＋胸の下に細いライン
+const HS=(...cs)=>cs.flatMap((c,i)=>[[i/cs.length,c],[(i+1)/cs.length,c]]);
+const BD=(base,...cs)=>{const w=.06,s0=.5,o=[[0,shade(base)],[s0,base]];cs.forEach((c,i)=>o.push([s0+i*w,c],[s0+(i+1)*w,c]));o.push([s0+cs.length*w,base],[1,base]);return o};
+// 国：国旗の色から
+const NAT={JPN:{g:[[0,'#e60f2d'],[.28,'#e60f2d'],[.33,'#f4473a'],[.52,'#ea5b45'],[.57,'#e8102f'],[.66,'#e8102f'],[.71,'#ef7a66'],[1,'#f2876f']],t:'JAPAN',tc:'#1a1414',k:'#fff',i:1},
+ USA:{g:BD('#1c2a5a','#ffffff','#b22234'),t:'USA',tc:'#fff'},JAM:{g:BD('#fed100','#009b3a','#111111'),t:'JAM',tc:'#009b3a'},FRA:{g:BD('#1d3c8f','#ffffff','#e1000f'),t:'FRA',tc:'#fff'},
+ CHN:{g:BD('#de2910','#ffde00'),t:'CHN',tc:'#ffde00'},RSA:{g:BD('#007749','#ffb612'),t:'RSA',tc:'#fff'},BEL:{g:HS('#ef3340','#fdda24','#1a1a1a'),t:'BEL',tc:'#fdda24'},
+ BRA:{g:BD('#fedd00','#009c3b','#002776'),t:'BRA',tc:'#009c3b'},ESP:{g:HS('#c60b1e','#ffc400','#c60b1e'),t:'ESP',tc:'#ffc400'},CUB:{g:BD('#002a8f','#ffffff','#cf142b','#ffffff'),t:'CUB',tc:'#fff'},
+ POL:{g:HS('#dc143c','#ffffff'),t:'POL',tc:'#dc143c'},GBR:{g:BD('#012169','#ffffff','#c8102e','#ffffff'),t:'GBR',tc:'#fff'},NED:{g:BD('#ff6a00'),t:'NED',tc:'#fff'},
+ CZE:{g:BD('#11457e','#ffffff','#d7141a'),t:'CZE',tc:'#fff'},SUI:{g:BD('#da291c','#ffffff'),t:'SUI',tc:'#fff'},AUT:{g:HS('#ed2939','#ffffff','#ed2939'),t:'AUT',tc:'#fff'},
+ ITA:{g:BD('#0067c6','#009246','#ffffff','#ce2b37'),t:'ITA',tc:'#fff'},ECU:{g:HS('#ed1c24','#034ea2','#ffdd00','#ffdd00'),t:'ECU',tc:'#034ea2'},CYP:{g:BD('#ffffff','#d57800','#4e5b31'),t:'CYP',tc:'#d57800'},
+ CAY:{g:BD('#012169','#c8102e'),t:'CAY',tc:'#fff'},CHI:{g:BD('#d52b1e','#ffffff','#0039a6'),t:'CHI',tc:'#fff'},EGY:{g:HS('#1a1a1a','#ffffff','#ce1126'),t:'EGY',tc:'#fff'},
+ COL:{g:HS('#ce1126','#003893','#fcd116','#fcd116'),t:'COL',tc:'#003893'},QAT:{g:BD('#8a1538','#ffffff'),t:'QAT',tc:'#fff'},NOR:{g:BD('#ba0c2f','#ffffff','#00205b','#ffffff'),t:'NOR',tc:'#fff'},
+ SEN:{g:HS('#00853f','#fdef42','#e31b23'),t:'SEN',tc:'#fff'},IND:{g:HS('#138808','#ffffff','#ff9933'),t:'IND',tc:'#000080'},MRI:{g:HS('#00a551','#ffd500','#1a206d','#ea2839'),t:'MRI',tc:'#fff'},
+ PHI:{g:HS('#ce1126','#0038a8'),t:'PHI',tc:'#fff'},AUS:{g:BD('#00843d','#ffcd00'),t:'AUS',tc:'#ffcd00'},DOM:{g:BD('#002d62','#ffffff','#ce1126'),t:'DOM',tc:'#fff'},
+ GER:{g:BD('#1a1a1a','#dd0000','#ffce00'),t:'GER',tc:'#fff'},GHA:{g:HS('#006b3f','#fcd116','#ce1126'),t:'GHA',tc:'#fff'},KOR:{g:BD('#ffffff','#cd2e3a','#0047a0'),t:'KOR',tc:'#0047a0'},
+ NGR:{g:BD('#008751','#ffffff'),t:'NGR',tc:'#fff'},UKR:{g:HS('#ffd700','#0057b7'),t:'UKR',tc:'#ffd700'},VIE:{g:BD('#da251d','#ffff00'),t:'VIE',tc:'#ffff00'}};
+// 大学：スクールカラー（Wikipedia「スクールカラー」より。載っていない大学は推定）
+const UC=(base,band,t,tc)=>({g:band?BD(base,band):BD(base),t,tc:tc||'#fff'});
+const UNIF={'立命館大':UC('#7b1f2f',null,'R','#f4f1ee'),'京都産業大':UC('#223070',null,'KSU'),'関西学院大':UC('#1d3f8f','#f5c400','KG'),'同志社大':UC('#5b2c83',null,'D'),
+ '関西福祉大':UC('#2a6fb5',null,'KUSW'),'大阪体育大':UC('#4fa8de',null,'OUHS'),'大阪大':UC('#7fc4e8',null,'OU','#16325c'),'神戸大':UC('#a4473a',null,'K'),
+ '大阪公立大':UC('#c9a53a','#b8bcc2','OMU'),'近畿大':UC('#0068b7',null,'KINDAI'),'近畿大工業高専':UC('#0068b7',null,'KINDAI'),'中央大':UC('#cf0100','#1e3c96','C'),
+ '法政大':UC('#f08300','#1a2c5b','H','#1a2c5b'),'早稲田大':UC('#8e1b30',null,'W'),'順天堂大':UC('#5f4c8c',null,'J'),'東洋大':UC('#17254a',null,'T'),
+ 'びわスポ大':UC('#2e8b57',null,'BSU'),'びわこスポーツ大':UC('#2e8b57',null,'BSU'),'龍谷大':UC('#c8161d',null,'RYU'),'関西大':UC('#3b2a6e',null,'K'),
+ '大阪教育大':UC('#8a2433',null,'OKU'),'摂南大':UC('#ee7800',null,'S'),'国際武道大':UC('#1e3a8a',null,'IBU'),'筑波大':UC('#6f3f97',null,'T'),'天理大':UC('#6a3d9a',null,'T'),
+ '京都教育大':UC('#6c4a9c',null,'KUE'),'びわ学大':UC('#3f7fbf',null,'B'),'大阪国際大':UC('#c9302c',null,'OIU'),'桃山学院大':UC('#8a2433',null,'M'),
+ '明治国際医療大':UC('#1f6f4a',null,'MUIM'),'北翔大':UC('#0d6e8a',null,'H'),'新潟医療福祉大':UC('#e06a1b',null,'NUHW'),'愛知工業大':UC('#1a4c8b',null,'AIT'),
+ '岩手大':UC('#2f7d32',null,'I'),'中京大':UC('#8a2433',null,'C'),'日本大':UC('#d3381c',null,'N'),'日本福祉大':UC('#2b8c6a',null,'NFU'),'成蹊大':UC('#1f3fa8',null,'S'),
+ '熊本大':UC('#3b2a6e','#f0b323','K'),'東海大北海道':UC('#1b5fad',null,'T'),'広島大':UC('#1f7a4c','#1b5fad','H'),'日本体育大':UC('#f2f2f2','#2b6cb0','N','#2b6cb0'),
+ '山形大':UC('#007b43',null,'Y'),'山梨学院大':UC('#0072bc',null,'Y'),'福岡大':UC('#8a2433',null,'F')};
+function uniOf(r){if(FLAGS)return NAT[ccOf({me:r.me,c:r.cc})]||null;const u=r.me?PUNIV():r.cc||'';return UNIF[u]||null}
+
 
 // ---- ハードル ----
 function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
@@ -441,8 +489,9 @@ function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,
   if(r.me&&state=='race'&&me.fin==null){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
    if(nx!=null&&nx-me.x<7)seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');
    else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
-  if(r.x>X0&&r.x<X1){const g=pr(r.x,0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
-   const pose=(state=='marks')?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose);
+  if(r.x>X0&&r.x<X1){const g=pr(r.x-(r.off||0),0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
+   let mu=0;r.off=0;if(r.rp==null)pre0(r);
+   let pose=state=='pre'?(r.off=r.so,'stand'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+1){mu=e-r.wk;return'tomarks'}return'marks'})():(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
    if(r.me){const m=pr(r.x,2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText('あなた',m[0],m[1]-18);cx.fillText('あなた',m[0],m[1]-18)}}}
   for(const [hx,i] of hs)if(hx>=r.x)hurdle3(hx,L,r.knock.has(i))}
  for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
@@ -1001,7 +1050,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');
    const to=setTimeout(()=>{if(NET&&!NET.id){netLeave();showOnline('部屋が見つかりませんでした。番号を確かめてください')}},9000);
    c.on('open',()=>c.send({t:'hi',name,skin:PSKIN()}));
    c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
-   c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
+   c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='pre'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
   peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）')})})
  .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'))}
 // ホスト側
