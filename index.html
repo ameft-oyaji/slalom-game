@@ -6406,7 +6406,7 @@ $('#bCtrl').onclick = e => { toggleCtrl(); e.currentTarget.blur(); };
 $('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? '音 OFF' : '音 ON'; ac(); updateWind(); opBgmSync(); };
 // opening music (「Alpine Momentum」): loops while the title screen is up and the sound is on. Browsers let sound start
 // only after a tap, so it begins with the first tap or key; leaving the title screen stops it and rewinds it.
-const OPBGM = new Audio('bgm-opening.m4a');
+const OPBGM = new Audio('bgm-opening.mp4');
 OPBGM.loop = true; OPBGM.preload = 'none'; OPBGM.volume = .5;
 function opBgmSync(){
   const onTop = !$('#top').hidden;
