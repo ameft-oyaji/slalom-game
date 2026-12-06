@@ -137,7 +137,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.8（2026-12-06）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.9（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -251,8 +251,9 @@ const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){audioOn();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
  DIAG={gap:0,where:'',err:''};setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
- // 結果が出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
- const un=()=>{const n=performance.now();if(n-t0>1800&&n-lastTap>1300)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
+ // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
+ // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
+ const un=()=>{const n=performance.now();if(id!='res'?n-t0>400:(n-t0>1800&&n-lastTap>1300||n-t0>3000))el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
 
 // ---- input ----
 function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
