@@ -108,7 +108,7 @@ const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,PL=4,BRD0={a:'110m HURDLES　FINAL',b
 // トルソー：フィニッシュで胸を突き出す。胸の位置 = x + dipOff（最大0.4m）
 const dipOff=r=>r.dipT==null?0:.4*Math.sin(Math.PI*Math.min(1,r.dipT/DIP));
 const LV=[
- {name:'高校総体',v:[7.3,7.95],hit:.2,re:[.15,.22]},
+ null,
  {name:'日本選手権',v:[8.45,8.85],hit:.12,re:[.13,.18]},
  {name:'世界大会 決勝',v:[8.95,9.3],hit:.07,re:[.12,.16]}];
 const NAMES=[['K. SATO','JPN'],['M. LOPEZ','ESP'],['K. OKORO','NGR'],['R. TAKAHASHI','JPN'],['L. BERNARD','FRA'],['D. HARRIS','USA'],['W. CHEN','CHN'],['A. NOWAK','POL'],['R. SILVA','BRA'],['Y. YAMAMOTO','JPN'],['T. MILLER','GBR'],['J. BROWN','JAM']];
@@ -116,7 +116,7 @@ const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
 let dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-try{lv=+(localStorage.getItem('h110-lv')??1)}catch(e){}
+try{lv=+(localStorage.getItem('h110-lv')??1)}catch(e){}if(!LV[lv])lv=1;
 const best=i=>{try{return +localStorage.getItem('h110-best-'+i)||0}catch(e){return 0}};
 
 // ---- sound ----
@@ -646,7 +646,7 @@ function showSeason(){SEAR=false;state='menu';BRD=BRD0;hide('menu');hide('res');
  document.getElementById('toMenu').onclick=()=>{hide('sea');menu();show('menu')};
  show('sea')}
 
-function menu(){document.getElementById('lvs').innerHTML=LV.map((l,i)=>`<button aria-pressed="${i==lv}" data-i="${i}">${l.name}</button>`).join('');
+function menu(){document.getElementById('lvs').innerHTML=LV.map((l,i)=>!l?'':`<button aria-pressed="${i==lv}" data-i="${i}">${l.name}</button>`).join('');
  const b=best(lv);document.getElementById('pbline').textContent=b?`この大会の自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
  for(const b of document.querySelectorAll('#lvs button'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem('h110-lv',lv)}catch(e){}menu()}}
 const tj=document.querySelector('.tc .tj');
