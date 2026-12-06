@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>110mハードル</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -22,7 +22,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#e9edf2,#0e131b);--ink:light-dark(#141a23,#eef2f7);--sub:light-dark(#4d5866,#a9b3c0);--acc:#5b46d6;--panel:light-dark(#ffffff,#18202b);--line:light-dark(#cfd6de,#2a3442)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{overscroll-behavior:none}
+html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stage,.stage canvas,.tc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ov input,.ov select,.ov textarea{-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,10px) 40px}
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
@@ -118,7 +120,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.8（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.9（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -137,7 +139,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 </div>
 <script>
 {
-const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=960,H=540;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d',{alpha:false}),W=960,H=540;
 const HURD=Array.from({length:10},(_,i)=>13.72+i*9.14),FIN=110,HH=1.067;
 const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,BRD0={a:'110m HURDLES　FINAL',b:['110m HURDLES','FINAL 決勝','TRACK & FIELD'],hud:'110m HURDLES | FINAL'},DIP=.45,LAST=13.72+9*9.14;
 // トルソー：フィニッシュで胸を突き出す。胸の位置 = x + dipOff（最大0.4m）
@@ -161,8 +163,9 @@ function loadLv(){try{lv=+(localStorage.getItem(UK('h110-lv'))??1)}catch(e){}if(
 const best=i=>{try{return +localStorage.getItem(UK('h110-best-'+i))||0}catch(e){return 0}};
 
 // ---- sound ----
-function snd(type){if(!ac)return;const n=ac.currentTime,len=type=='gun'?.5:.15,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,type=='gun'?6:3);
+const SBUF={};
+function snd(type){if(!ac)return;const n=ac.currentTime,kk=type=='gun'?'gun':'s';let b=SBUF[kk];
+ if(!b){const len=kk=='gun'?.5:.15;b=SBUF[kk]=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kk=='gun'?6:3)}
  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=type=='gun'?4000:type=='hit'?1800:900;
  g.gain.value=type=='gun'?.9:type=='hit'?.6:.25;s.connect(f).connect(g).connect(ac.destination);s.start(n)}
 function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
@@ -206,12 +209,14 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button><button id="back">大会を選ぶ</button>`:`<button class="go" id="again">もう一度（予選から）</button><button id="back">大会を選ぶ</button>`}</div>`;
  show('res');bindRes();const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');evRound()}}
-function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
- const v=sy.getVoices().find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||sy.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){}}
+let VOICE;function pickVoice(){const sy=window.speechSynthesis;if(!sy)return;const vs=sy.getVoices();if(!vs.length)return;VOICE=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
+try{pickVoice();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;if(sy.speaking||sy.pending)sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
+ if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
- setup(opp);state='pre';timer=PRE_T;PT=0;try{speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
+ setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果が出てから1.2秒、かつ最後に画面を叩いてから0.9秒たつまではボタンが効かない（連打の指で押してしまわないように）
  const un=()=>{const n=performance.now();if(n-t0>1200&&n-lastTap>900)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
@@ -240,6 +245,8 @@ const racing=()=>state=='pre'||state=='marks'||state=='set'||state=='race';
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()||state=='result'||state=='dq')lastTap=performance.now();if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(racing())e.preventDefault()});
 try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
@@ -1036,7 +1043,8 @@ document.getElementById('toSeason').onclick=()=>{hide('menu');showSeason()};
 SEA=null;
 setup();showReg();
 let last=performance.now();
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;try{update(dt)}catch(e){console.error(e)}try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+function loop(n){const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;try{update(dt)}catch(e){console.error(e)}try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 // ---- オンライン対戦（PeerJS の公開サーバーで相手を見つけ、端末どうしを直接つなぐ）----
