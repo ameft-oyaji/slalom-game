@@ -124,13 +124,13 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="lead">左右交互の連打で加速し、ハードルの手前でジャンプ。10台を越えてフィニッシュへ。</p>
 <div class="stage">
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
-<div class="tc"><button data-k="L" class="tl">左</button><button data-k="J" class="tj">ジャンプ</button><button data-k="R" class="tr">右</button></div>
+<div class="tc"><button data-k="L" class="tl">左</button><button data-k="J" class="tj">ジャンプ<br><small style="font-size:12px;opacity:.8">最後はトルソー</small></button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.0（2026-12-06）</span></p>
+<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.1（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -220,12 +220,14 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  show('res');bindRes();const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');evRound()}}
 let VOICE;function pickVoice(){const sy=window.speechSynthesis;if(!sy)return;const vs=sy.getVoices();if(!vs.length)return;VOICE=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
 try{pickVoice();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;if(sy.speaking||sy.pending)sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
+let SPK=false;function unlockSpeech(){if(SPK)return;try{const sy=window.speechSynthesis;if(!sy)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';sy.speak(u);SPK=true}catch(e){}}
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlockSpeech,{capture:true});
+function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;if(sy.speaking||sy.pending)sy.cancel();try{sy.resume()}catch(e){}const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=.85;u.volume=vol??1;
  if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
- setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
+ DIAG={gap:0,where:'',err:''};setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果が出てから1.2秒、かつ最後に画面を叩いてから0.9秒たつまではボタンが効かない（連打の指で押してしまわないように）
  const un=()=>{const n=performance.now();if(n-t0>1200&&n-lastTap>900)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
@@ -543,8 +545,8 @@ function hud(){if(state=='menu'||!me)return;cx.textAlign='left';cx.lineCap='butt
  cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),W-24,56);
  cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19);
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
- if(tj.textContent!=(dipTime?'トルソー':'ジャンプ'))tj.textContent=dipTime?'トルソー':'ジャンプ';
  if(dipTime&&FIN-me.x<12){cx.textAlign='center';cx.font='400 30px "Dela Gothic One",sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText('黄色い線でトルソー！',W/2,130);cx.fillStyle='#ffd24a';cx.fillText('黄色い線でトルソー！',W/2,130)}
+ if(DIAG.gap>250||DIAG.err){cx.textAlign='right';cx.font='500 12px sans-serif';cx.fillStyle='#ffd24acc';cx.fillText((DIAG.gap>250?`止まり ${(DIAG.gap/1000).toFixed(1)}秒（${DIAG.where}）`:'')+(DIAG.err?'　エラー：'+DIAG.err:''),W-14,H-14)}
  const msg=state=='marks'?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
  if(msg){cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,150);cx.fillStyle='#fff';cx.fillText(msg,W/2,150)}}
 
@@ -1055,7 +1057,14 @@ SEA=null;
 setup();showReg();
 let last=performance.now();
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
-function loop(n){const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;try{update(dt)}catch(e){console.error(e)}try{draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+try{const T='0123456789.:+-/m秒 On your mark Set Go 黄色い線でトルソー！完璧ナイスガシャンつまずいた早すぎフライング失格ハードル風ピッチ km/h あなた';
+ for(const f of['400 30px "Dela Gothic One"','700 16px "Zen Kaku Gothic New"','500 14px "Zen Kaku Gothic New"'])document.fonts&&document.fonts.load(f,T+BRD_ALL()).catch(()=>{})}catch(e){}
+function BRD_ALL(){try{return Object.values(LV).map(l=>l&&l.name||'').join('')+'関西インカレ全国インカレ日本選手権世界選手権予選準決勝決勝練習モード'}catch(e){return''}}
+// 止まりの記録：レース中に0.25秒以上コマが止まったら、いつ・どこでかを覚えて画面の右下に出す
+let DIAG={gap:0,where:'',err:''};
+function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;
+ if(gap>250&&gap>DIAG.gap&&racing()&&document.visibilityState=='visible')DIAG={...DIAG,gap,where:({pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中'}[state]||state)+(me&&state=='race'?' '+me.x.toFixed(0)+'m':'')};
+ try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 // ---- オンライン対戦（PeerJS の公開サーバーで相手を見つけ、端末どうしを直接つなぐ）----
