@@ -137,7 +137,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.7（2026-12-06）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.8（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -233,9 +233,12 @@ const VWAV={marks:'UklGRpiOAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YXSOAAAAA
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==',VEL={};
 function unlockEl(){for(const k in VWAV){let el=VEL[k];if(!el){el=VEL[k]=new Audio();el.preload='auto';el.setAttribute('playsinline','')}
- if(el._ok||el._try)continue;el._try=1;try{el.src=SILENT;const p=el.play();if(p&&p.then)p.then(()=>{el._ok=1;el._try=0;el.src='data:audio/wav;base64,'+VWAV[k];el.load()}).catch(()=>{el._try=0});else{el._ok=1;el._try=0}}catch(e){el._try=0}}}
-function audioOn(){unlockEl();if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}}try{ac.resume&&ac.resume()}catch(e){}
- for(const k in VWAV)if(!VBUF[k]){VBUF[k]=1;try{const bin=Uint8Array.from(atob(VWAV[k]),c=>c.charCodeAt(0));ac.decodeAudioData(bin.buffer,b=>{VBUF[k]=b},()=>{delete VBUF[k]})}catch(e){delete VBUF[k]}}}
+ if(el._ok||el._try||(el._n|0)>=3)continue;el._n=(el._n|0)+1;el._try=1;try{el.src=SILENT;const p=el.play();if(p&&p.then)p.then(()=>{el._ok=1;el._try=0;el.src='data:audio/wav;base64,'+VWAV[k];el.load()}).catch(()=>{el._try=0});else{el._ok=1;el._try=0}}catch(e){el._try=0}}}
+// 連打のたびに声のデータを読み直すとスマホが重くなり、ページごと読み込み直される（＝トップ画面に戻る）ことがあるので、
+// 音がもう使える・レース中・試し終わった ときは何もしない
+let AUD_N=0;function audioOn(){const run=ac&&ac.state=='running';if(run&&(racing()||AUD_N>=3||Object.keys(VWAV).every(k=>VBUF[k]&&VBUF[k]!==1&&VEL[k]&&VEL[k]._ok)))return;AUD_N++;
+ if(!racing())unlockEl();if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}}try{ac.resume&&ac.resume()}catch(e){}
+ for(const k in VWAV)if(!VBUF[k]&&(VBUF['_n'+k]|0)<2){VBUF['_n'+k]=(VBUF['_n'+k]|0)+1;VBUF[k]=1;try{const bin=Uint8Array.from(atob(VWAV[k]),c=>c.charCodeAt(0));ac.decodeAudioData(bin.buffer,b=>{VBUF[k]=b},()=>{delete VBUF[k]})}catch(e){delete VBUF[k]}}}
 function playVoice(k,vol){const el=VEL[k];if(el&&el._ok){try{el.volume=Math.min(1,vol??1);el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>playVoiceWA(k,vol));return true}catch(e){}}return playVoiceWA(k,vol)}
 function playVoiceWA(k,vol){const b=VBUF[k];if(!ac||!b||b===1)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=k=='marks'?.9:.92;g.gain.value=1.3*(vol??1);s.connect(g).connect(ac.destination);s.start();return true}catch(e){return false}}
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,audioOn,{capture:true});
@@ -245,7 +248,7 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
  if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
-function begin(opp){audioOn();
+function begin(opp){audioOn();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
  DIAG={gap:0,where:'',err:''};setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果が出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
@@ -262,7 +265,7 @@ function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state
  if(me.react==null){me.react=t;if(t<.1){foul('フライング（反応 '+t.toFixed(3)+'秒）');return}}
  if(me.st>0||me.air)return;
  if(k!=me.last){me.pow=Math.min(1,me.pow+.17);me.last=k}else me.pow=Math.max(0,me.pow-.06)}
-function foul(msg){state='dq';snd('gun');setTimeout(()=>snd('gun'),220);if(SEAR){seasonFoul(msg);return}
+function foul(msg){try{sessionStorage.removeItem('h110-racing')}catch(e){}state='dq';snd('gun');setTimeout(()=>snd('gun'),220);if(SEAR){seasonFoul(msg);return}
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
@@ -323,7 +326,7 @@ function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a
 function pickRx(pl){const R=a=>a[Math.random()*a.length|0];return pl==1?[6,7,6]:pl<=3?[R([7,10,0]),R([9,10,7])]:[R([8,9,10,0,8]),R([10,0,9,8])]}
 function flt(txt,x,col){floats.push({txt,x,col,t:0})}
 
-function result(){if(NET){netResult();return}if(SEAR){seasonResult();return}if(EV){evResult();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){try{sessionStorage.removeItem('h110-racing')}catch(e){}if(NET){netResult();return}if(SEAR){seasonResult();return}if(EV){evResult();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -1070,7 +1073,8 @@ function whoLine(){const el=document.getElementById('who');if(!el)return;const P
 const BLAY=['縦・ジャンプが下','縦・トルソーが下','横・ジャンプが左','横・トルソーが左'];
 function btnLay(){let b=0;try{b=+(localStorage.getItem(UK('h110-btn'))||0)}catch(e){}if(!BLAY[b])b=0;const tc=document.querySelector('.tc');tc.classList.remove('b1','b2','b3');if(b)tc.classList.add('b'+b);
  const el=document.getElementById('btnLay');if(el){el.textContent='スマホのボタン：'+BLAY[b];el.onclick=()=>{try{localStorage.setItem(UK('h110-btn'),(b+1)%BLAY.length)}catch(e){}btnLay()}}}
-function menu(){whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
+let RELOADED=false;try{const v=+sessionStorage.getItem('h110-racing');if(v&&Date.now()-v<10*60e3)RELOADED=true;sessionStorage.removeItem('h110-racing')}catch(e){}
+function menu(){if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('pbline');if(e)e.innerHTML+='<br><span style="color:#ffd24a">さっきのレース中に、スマホがページを読み込み直しました（メモリ不足など）。ほかのアプリやタブを閉じると起きにくくなります。</span>'},0)}whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
  document.getElementById('lvs').innerHTML=ORDER.filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +ORDER.filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +'<button class="mx" id="toSeason">シーズン<small>Road to LA ›</small></button><button class="mx" id="toOnline">オンライン対戦<small>最大8人で同時に ›</small></button>';
