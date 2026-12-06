@@ -112,7 +112,7 @@ const LV=[
 const NAMES=[['K. SATO','JPN'],['M. LOPEZ','ESP'],['K. OKORO','NGR'],['R. TAKAHASHI','JPN'],['L. BERNARD','FRA'],['D. HARRIS','USA'],['W. CHEN','CHN'],['A. NOWAK','POL'],['R. SILVA','BRA'],['Y. YAMAMOTO','JPN'],['T. MILLER','GBR'],['J. BROWN','JAM']];
 const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a','#1d2a5c'];
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
-let PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
+let dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 try{lv=+(localStorage.getItem('h110-lv')??1)}catch(e){}
 const best=i=>{try{return +localStorage.getItem('h110-best-'+i)||0}catch(e){return 0}};
@@ -127,10 +127,10 @@ function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 // ---- race setup ----
 function setup(opp){const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:'YOU'):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:Math.random()*6,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:'YOU'):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
- t=0;cam=0;floats=[];endT=0}
+ t=0;cam=0;floats=[];endT=0;dust=[]}
 function freeRace(){SEAR=false;PV=VMAX;BRD=BRD0;begin()}
 function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
  setup(opp);state='marks';timer=1.8;beep(660);hide('menu');hide('res')}
@@ -179,6 +179,8 @@ function update(dt){
   HURD.forEach((hx,i)=>{if(cxp<hx&&c.x>=hx&&Math.random()<c.hit){c.knock.add(i);c.slow=.5;if(Math.abs(c.lane-PL)<2)snd('hit')}});
   if(c.dipT==null&&!c.dipDone&&c.x>=c.dipAt){c.dipT=0;c.dipDone=true}if(c.dipT!=null){c.dipT+=dt;if(c.dipT>DIP)c.dipT=null}
   {const o=dipOff(c);if(c.fin==null&&c.x+o>=FIN){c.fin=t-(c.x+o-FIN)/c.v;c.fo=o}}}
+ for(const r of runners)if(r.react!=null&&!r.pf&&t>=r.react){r.pf=1;for(let k=0;k<8;k++)dust.push({x:rnd(-1.05,-.5),z:ZL(r.lane)+rnd(-.25,.25),y:.04,vx:rnd(-1.8,-.3),vy:rnd(.5,1.7),l:0})}
+ for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
  cam+=(p.x-cam)*Math.min(1,6*dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
  if(p.fin!=null&&(runners.every(r=>r.fin!=null)&&t-endT>1.2||t-endT>5))result()}
@@ -218,7 +220,7 @@ function mkCrowd(){crowd=document.createElement('canvas');crowd.width=W;crowd.he
   if(Math.random()<.45){c.fillStyle='#d9a074';c.beginPath();c.arc(x+5,y+3,2.6,0,7);c.fill();c.fillStyle=ppl[Math.random()*ppl.length|0];c.fillRect(x+1.5,y+5,7,6)}}}
 
 // ---- 人物（関節を3Dに置いて投影）----
-function fig3(r,pose){let hip,sh,legs,arms;
+function fig3(r,pose){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
  if(pose=='set'||pose=='marks'){const lo=pose=='marks';
   // 位置について：後ろ膝を地面につき、腰は肩と同じくらいの高さ／用意：腰を肩より高く上げ、前膝90度・後ろ膝を浮かす
@@ -227,14 +229,17 @@ function fig3(r,pose){let hip,sh,legs,arms;
   arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]]}
  else{let ta,ls,as;
   if(pose=='air'){hip=[0,.93+r.y*.35];ta=.6;ls=[[1.5,1.55],[-.5,-1.9]];as=[[1.7,1.7],[-.6,.5]]}
+  // ブロックを蹴る瞬間：前足（右）は後ろへ伸びきり、後ろ足（左）の膝が前へ。右腕を前へ突き出し、左腕は後ろ上へ振り上げる。胴体は地面と35〜45度
+  else if(pose=='block'){const u=Math.min(1,tau0/.22);hip=[0,.7+.08*u];ta=1.02-.1*u;ls=[[-.72-.1*u,-.8-.1*u],[.7+.45*u,-.35]];as=[[1.2+.4*u,1.55+.3*u],[-1.7-.5*u,-1.9-.5*u]]}
   else if(pose=='fall'){hip=[0,.75];ta=1.05;ls=[[.7+Math.sin(r.ph*2)*.4,.3],[-.6,-1.6]];as=[[1.4,2],[1,1.6]]}
-  else{const ph=r.ph,dr=Math.max(0,1-r.x/9);hip=[0,.92+.04*Math.abs(Math.cos(ph))-.14*dr];ta=.22+.62*dr;
-   ls=[0,1].map(i=>{const q=ph+i*Math.PI,a=.62*Math.sin(q);return[a,a-.2-1.5*Math.max(0,Math.cos(q-.3))]});
-   as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-.75*Math.sin(q);return[a,a+1.4]});
+  else{const ph=r.ph,dr=Math.max(0,1-r.x/12),amp=.62+.35*dr,fold=1.5*(1-.45*dr),aa=.75+.8*dr;
+   hip=[0,.92+.04*Math.abs(Math.cos(ph))-.2*dr];ta=.22+.88*dr;
+   ls=[0,1].map(i=>{const q=ph+i*Math.PI,a=amp*Math.sin(q)+.12*dr;return[a,a-.2-fold*Math.max(0,Math.cos(q-.3))]});
+   as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-aa*Math.sin(q);return[a,a+(a<0?1.4-.9*dr:1.4)]});
    const dk=dipOff(r)/.4;if(dk>0){ta+=dk*.6;as=as.map(([a,b])=>[a*(1-dk)-1.3*dk,b*(1-dk)-.7*dk])}}
   sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6];
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
- const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(pose=='run'&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
+ const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
   crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
@@ -260,7 +265,7 @@ function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
  if(p){cx.strokeStyle='#ffffffcc';cx.lineWidth=1;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.stroke()}
  post(zb)}
 
-function draw(){setCam();cx.lineCap='butt';
+function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
  const far=pr(X0,0,-6),topY=far?far[1]:120;
@@ -298,6 +303,7 @@ function draw(){setCam();cx.lineCap='butt';
    const pose=(state=='marks')?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose);
    if(r.me){const m=pr(r.x,2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText('あなた',m[0],m[1]-18);cx.fillText('あなた',m[0],m[1]-18)}}}
   for(const [hx,i] of hs)if(hx>=r.x)hurdle3(hx,L,r.knock.has(i))}
+ for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
  for(const f of floats){const p=pr(f.x,2.7,ZL(PL));if(!p)continue;cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font='400 28px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(f.txt,p[0],p[1]-f.t*40);cx.fillText(f.txt,p[0],p[1]-f.t*40);cx.globalAlpha=1}
  hud()}
 function hud(){if(state=='menu'||!me)return;cx.textAlign='left';cx.lineCap='butt';
