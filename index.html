@@ -6404,37 +6404,50 @@ $('#tabR').onclick = () => { $('#tabBar').scrollLeft += 140; };
 $('#bQuit').onclick = abandon;
 $('#bCtrl').onclick = e => { toggleCtrl(); e.currentTarget.blur(); };
 $('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? '音 OFF' : '音 ON'; ac(); updateWind(); opBgmSync(); };
-// opening music (「Alpine Momentum」): loops while the title screen is up and the sound is on. Browsers let sound start
-// only after a tap, so it begins with the first tap or key. Leaving the title screen fades it out (then it stops and
-// rewinds). The level goes through a Web Audio gain, since iPhones ignore an audio element's own volume.
-const OPBGM = new Audio('bgm-opening.mp4');
-OPBGM.loop = true; OPBGM.preload = 'none';
-const OP_VOL = .5, OP_FADE = 1.6;          // level, fade-out seconds
-let opGain = null, opFadeT = null;
-function opLevel(v, sec){
-  if (!opGain && actx){ try { opGain = actx.createGain(); opGain.gain.value = OPBGM.volume * OP_VOL; actx.createMediaElementSource(OPBGM).connect(opGain).connect(actx.destination); OPBGM.volume = 1; } catch(e){ opGain = null; } }
-  if (opGain){
-    const g = opGain.gain, t = actx.currentTime;
+// opening music: 「Alpine Momentum」 on the World Cup title screen, 「仲間とともに」 (cut to start with the singing) on the
+// 学連 one. Each loops while the title screen is up and the sound is on; switching between ワールドカップ and 学連
+// cross-fades from one to the other, and leaving the title screen fades the music out (then it stops and rewinds).
+// Browsers let sound start only after a tap, so it begins with the first tap or key. The level goes through a Web
+// Audio gain, since iPhones ignore an audio element's own volume.
+const OP_VOL = .5, OP_FADE = 1.6, OP_XF = 1.5;     // level, fade-out seconds, cross-fade seconds
+const OPT = { wc: { src: 'bgm-opening.mp4' }, gk: { src: 'bgm-gakuren.mp4' } };
+for (const tr of Object.values(OPT)){ tr.el = new Audio(tr.src); tr.el.loop = true; tr.el.preload = 'none'; tr.g = null; tr.up = false; tr.stopT = null; }
+const OPBGM = OPT.wc.el;
+function opLevel(tr, v, sec){
+  if (!tr.g && actx){ try { clearInterval(tr.fi); tr.g = actx.createGain(); tr.g.gain.value = tr.el.paused ? 0 : tr.el.volume; actx.createMediaElementSource(tr.el).connect(tr.g).connect(actx.destination); tr.el.volume = 1; } catch(e){ tr.g = null; } }
+  if (tr.g){
+    const g = tr.g.gain, t = actx.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
     if (sec) g.linearRampToValueAtTime(v, t + sec); else g.setValueAtTime(v, t);
   } else {                                   // no Web Audio: step the element's own volume
-    clearInterval(OPBGM._fi);
-    if (!sec){ OPBGM.volume = v; return; }
-    const from = OPBGM.volume, t0 = performance.now();
-    OPBGM._fi = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); OPBGM.volume = from + (v - from) * k; if (k >= 1) clearInterval(OPBGM._fi); }, 50);
+    clearInterval(tr.fi);
+    if (!sec){ tr.el.volume = v; return; }
+    const from = tr.el.volume, t0 = performance.now();
+    tr.fi = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / (sec * 1000)); tr.el.volume = from + (v - from) * k; if (k >= 1) clearInterval(tr.fi); }, 50);
   }
 }
 function opBgmSync(){
-  const onTop = !$('#top').hidden;
-  if (!muted && onTop && !document.hidden){
-    if (opFadeT){ clearTimeout(opFadeT); opFadeT = null; }
-    opLevel(OP_VOL, OPBGM.paused ? 0 : .4);
-    if (OPBGM.paused) OPBGM.play().catch(() => {});
-  } else if (!OPBGM.paused && !opFadeT){
-    if (!onTop && !muted && !document.hidden){          // the screen changed: fade out, then stop and rewind
-      opLevel(0, OP_FADE);
-      opFadeT = setTimeout(() => { opFadeT = null; OPBGM.pause(); OPBGM.currentTime = 0; }, OP_FADE * 1000 + 60);
-    } else OPBGM.pause();                               // sound off / app in the background: stop at once
+  const onTop = !$('#top').hidden, live = !muted && !document.hidden, want = GK.on ? 'gk' : 'wc';
+  const upNow = Object.entries(OPT).filter(([, t]) => t.up).map(([k2]) => k2);   // before this pass changes anything
+  const others = k => upNow.some(k2 => k2 !== k);
+  for (const [k, tr] of Object.entries(OPT)){
+    if (live && onTop && k === want){
+      if (tr.stopT){ clearTimeout(tr.stopT); tr.stopT = null; }
+      if (!tr.up){
+        const sec = others(k) ? OP_XF : tr.el.paused ? .3 : .4;      // cross-fade in when the other one is playing
+        if (tr.el.paused){ opLevel(tr, 0, 0); tr.el.play().catch(() => {}); }
+        opLevel(tr, OP_VOL, sec); tr.up = true;
+      }
+    } else if (!live){                                          // sound off / app in the background: stop at once
+      if (tr.stopT){ clearTimeout(tr.stopT); tr.stopT = null; }
+      if (!tr.el.paused) tr.el.pause();
+      tr.up = false;
+    } else if (tr.up){                                          // the other one was chosen, or the screen changed: fade out
+      tr.up = false;
+      const sec = onTop ? OP_XF : OP_FADE;
+      opLevel(tr, 0, sec);
+      tr.stopT = setTimeout(() => { tr.stopT = null; tr.el.pause(); tr.el.currentTime = 0; }, sec * 1000 + 60);
+    }
   }
 }
 new MutationObserver(opBgmSync).observe($('#top'), { attributes: true, attributeFilter: ['hidden'] });
@@ -7866,6 +7879,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.3.2', d: '2026.12.06', items: ['学連に切り替えると、オープニングのBGMが「仲間とともに」（歌から始まる）にクロスフェードで変わり、ワールドカップに戻すと元の曲にクロスフェードで戻るように'] },
   { v: '5.3.1', d: '2026.12.06', items: ['オープニングのBGMは、画面が切り替わると約1.6秒でフェードアウトしてから止まるように（iPhoneでも音量が下がるように）'] },
   { v: '5.3.0', d: '2026.12.06', items: ['オープニング画面（タイトル画面）でBGM「Alpine Momentum」をくり返し流すように（最初に画面をタップすると始まり、レースに入ると止まる。「音 OFF」で消せる）'] },
   { v: '5.2.9', d: '2026.12.05', items: ['大回転のコンピューターのライバルをさらに2%速く（5.2.7の「5%速く」から「7%速く」に）'] },
@@ -7978,7 +7992,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.3.1', APP_DATE = '2026.12.06';
+const APP_VERSION = '5.3.2', APP_DATE = '2026.12.06';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
@@ -8057,8 +8071,8 @@ function showTop(){
   $('#tgIncol').onclick = () => { GK.mode = 'incol'; saveGK(); applyDisc(); };
   $('#tgDual').onclick = () => { GK.mode = 'dual'; saveGK(); applyDisc(); };
   $('#topWatch').onclick = () => { $('#top').hidden = true; ac(); showSpectPick(); };
-  $('#orgWC').onclick = () => { if (!GK.on) return; GK.on = false; saveGK(); showTop(); };
-  $('#orgGK').onclick = () => { if (GK.on) return; GK.on = true; saveGK(); showTop(); };
+  $('#orgWC').onclick = () => { if (!GK.on) return; GK.on = false; saveGK(); showTop(); opBgmSync(); };
+  $('#orgGK').onclick = () => { if (GK.on) return; GK.on = true; saveGK(); showTop(); opBgmSync(); };
 }
 // the TOP button on every menu and result screen: leave any online room, stop whatever was showing, back to the title
 function goTop(){
