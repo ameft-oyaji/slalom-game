@@ -115,10 +115,10 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.4（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.5（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
-<p id="onlineNote" style="font-size:13px" hidden>オンライン対戦モードは準備中です。</p>
 </div></div>
+<div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
 <div class="ov" id="res" hidden><div class="card bdwrap" id="rescard"></div></div>
 </div>
@@ -127,6 +127,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div><b>走る</b><kbd>←</kbd><kbd>→</kbd> か <kbd>Z</kbd><kbd>X</kbd> を交互に連打。スマホは画面の左端と右端を交互にタップ。同じ側を続けると失速します。</div>
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは中央のジャンプ。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
 <div><b>トルソー</b>最後のハードルを越えるとジャンプがトルソーに変わります。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
+<div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
 <div><b>スタート</b>「On your mark」→「Set」（声でも合図）→ 号砲と「Go」。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
@@ -135,7 +136,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 {
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=960,H=540;
 const HURD=Array.from({length:10},(_,i)=>13.72+i*9.14),FIN=110,HH=1.067;
-const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,PL=4,BRD0={a:'110m HURDLES　FINAL',b:['110m HURDLES','FINAL 決勝','TRACK & FIELD'],hud:'110m HURDLES | FINAL'},DIP=.45,LAST=13.72+9*9.14;
+const GR=59,AIR=0.42,VY0=GR*AIR/2,VMAX=9.7,BRD0={a:'110m HURDLES　FINAL',b:['110m HURDLES','FINAL 決勝','TRACK & FIELD'],hud:'110m HURDLES | FINAL'},DIP=.45,LAST=13.72+9*9.14;
 // トルソー：フィニッシュで胸を突き出す。胸の位置 = x + dipOff（最大0.4m）
 const dipOff=r=>r.dipT==null?0:.4*Math.sin(Math.PI*Math.min(1,r.dipT/DIP));
 const LV=[
@@ -147,7 +148,7 @@ const LV=[
 const NAMES=[['K. SATO','JPN'],['M. LOPEZ','ESP'],['K. OKORO','NGR'],['R. TAKAHASHI','JPN'],['L. BERNARD','FRA'],['D. HARRIS','USA'],['W. CHEN','CHN'],['A. NOWAK','POL'],['R. SILVA','BRA'],['Y. YAMAMOTO','JPN'],['T. MILLER','GBR'],['J. BROWN','JAM']];
 const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a','#1d2a5c'];
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
-let dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
+let PL=4,NET=null,dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 try{lv=+(localStorage.getItem('h110-lv')??1)}catch(e){}if(!LV[lv])lv=1;
 const best=i=>{try{return +localStorage.getItem('h110-best-'+i)||0}catch(e){return 0}};
@@ -160,7 +161,12 @@ function snd(type){if(!ac)return;const n=ac.currentTime,len=type=='gun'?.5:.15,b
 function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
 
 // ---- race setup ----
-function setup(opp){const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
+function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
+  for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
+   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+    knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
+   runners.push(r);if(isMe)me=r}
+  t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
   const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:'YOU'):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
@@ -200,7 +206,8 @@ function begin(opp){say(' ',0);if(!ac){try{ac=new(window.AudioContext||window.we
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);el._lk=setTimeout(()=>el.style.pointerEvents='',800)}};
 
 // ---- input ----
-function press(k){if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
+function press(k){if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'))){netFoul();return}
+ if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
   if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
@@ -226,7 +233,7 @@ try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
 function update(dt){
- if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=rnd(1.2,2.6);say('Set')}return}
+ if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=NET&&NET.setT?NET.setT:rnd(1.2,2.6);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
  if(state!='race')return;t+=dt;const wf=1+wind*.006;
  const p=me,px=p.x;if(p.st>0)p.st-=dt;
@@ -242,7 +249,7 @@ function update(dt){
  if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70')}}}
  {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;
   if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0');else if(o>.1)flt('トルソー！',FIN,'#ffd24a')}}
- for(const c of runners){if(c.me)continue;const cxp=c.x;if(t<c.react)continue;
+ for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}const cxp=c.x;if(t<c.react)continue;
   c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
   c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
   for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
@@ -253,10 +260,10 @@ function update(dt){
  for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
  cam+=(p.x-cam)*Math.min(1,6*dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
- if(p.fin!=null&&(runners.every(r=>r.fin!=null)&&t-endT>1.2||t-endT>5))result()}
+ const dn=r=>r.fin!=null||r.dq;if(NET)netTick(dt);if(dn(p)&&(runners.every(dn)&&t-endT>1.2||t-endT>(p.dq?25:NET?8:5)))result()}
 function flt(txt,x,col){floats.push({txt,x,col,t:0})}
 
-function result(){if(SEAR){seasonResult();return}if(EV){evResult();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){if(NET){netResult();return}if(SEAR){seasonResult();return}if(EV){evResult();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem('h110-best-'+lv,me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -741,14 +748,104 @@ function menu(){document.getElementById('lvs').innerHTML=ORDER.map(i=>`<button a
  for(const b of document.querySelectorAll('#lvs button'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem('h110-lv',lv)}catch(e){}menu()}}
 const tj=document.querySelector('.tc .tj');
 document.getElementById('start').onclick=freeRace;
-document.getElementById('toOnline').onclick=()=>{document.getElementById('onlineNote').hidden=false};
+document.getElementById('toOnline').onclick=()=>{hide('menu');showOnline()};
 document.getElementById('toSeason').onclick=()=>{hide('menu');showSeason()};
 SEA=loadS();
 menu();setup();
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__h={get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT};
+
+// ---- オンライン対戦（PeerJS の公開サーバーで相手を見つけ、端末どうしを直接つなぐ）----
+// 部屋を作った人（ホスト）が中継役。全員が自分の走りを1秒に15回送り、ホストが他の全員へ配る。
+const NET_LANES=[4,5,3,6,2,7,1,8];
+let peerLib=null;
+function loadPeer(){if(window.Peer)return Promise.resolve();if(peerLib)return peerLib;
+ peerLib=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>{peerLib=null;ng(new Error('load'))};document.head.appendChild(sc)});return peerLib}
+const myName=()=>{try{return localStorage.getItem('h110-name')||''}catch(e){return''}};
+function onlineHTML(inner){document.getElementById('oncard').innerHTML=`<h2>オンライン対戦</h2>${inner}`;show('online')}
+function showOnline(msg){state='menu';BRD=BRD0;
+ if(NET&&NET.peer){lobby(msg);return}
+ onlineHTML(`<p>同じ部屋に入った人（最大8人）と同時に走ります。</p>
+ <p><label>名前（ローマ字）<br><input id="nmIn" maxlength="14" value="${esc(myName())}" placeholder="TARO" style="font-size:18px;padding:6px 10px;width:12em;text-transform:uppercase"></label></p>
+ <div class="lv"><button class="go" id="mkRoom">部屋を作る</button></div>
+ <p style="margin-top:14px">部屋に入るときは、作った人から聞いた4けたの番号を入れてください</p>
+ <div class="lv"><input id="codeIn" inputmode="numeric" maxlength="4" placeholder="1234" style="font-size:22px;padding:6px 10px;width:5em;text-align:center;letter-spacing:.2em"><button class="go" id="joinRoom">部屋に入る</button></div>
+ <p class="pb" id="onMsg">${esc(msg||'')}</p>
+ <div class="lv"><button id="onBack">モードを選ぶ</button></div>`);
+ const nm=()=>{const v=(document.getElementById('nmIn').value||'').trim().toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').slice(0,14)||'PLAYER';try{localStorage.setItem('h110-name',v)}catch(e){}return v};
+ document.getElementById('mkRoom').onclick=()=>netHost(nm());
+ document.getElementById('joinRoom').onclick=()=>{const c=(document.getElementById('codeIn').value||'').replace(/\D/g,'');if(c.length!=4){document.getElementById('onMsg').textContent='4けたの番号を入れてください';return}netJoin(nm(),c)};
+ document.getElementById('onBack').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
+function onMsg(m){const el=document.getElementById('onMsg');if(el)el.textContent=m}
+function netLeave(){if(NET){try{NET.peer.destroy()}catch(e){}}NET=null}
+function netHost(name){onMsg('部屋を作っています…');
+ loadPeer().then(()=>{const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
+  NET={host:true,code,peer,id:'H',name,players:[{id:'H',name}],conns:{},n:0};
+  peer.on('open',()=>lobby());
+  peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください')}});
+  peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
+ .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'))}
+function netJoin(name,code){onMsg('部屋に入っています…');
+ loadPeer().then(()=>{const peer=new Peer();NET={host:false,code,peer,id:null,name,players:[]};
+  peer.on('open',()=>{const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
+   const to=setTimeout(()=>{if(NET&&!NET.id){netLeave();showOnline('部屋が見つかりませんでした。番号を確かめてください')}},9000);
+   c.on('open',()=>c.send({t:'hi',name}));
+   c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
+   c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
+  peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）')})})
+ .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'))}
+// ホスト側
+function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
+function hostData(c,d){if(!NET)return;
+ if(d.t=='hi'){if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
+  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14)});c.send({t:'welcome',id});sendLobby();return}
+ if(d.t=='s'){netApply(d);hbcast(d,d.id)}}
+function hostDrop(c){if(!NET||!c.pid)return;delete NET.conns[c.pid];NET.players=NET.players.filter(q=>q.id!=c.pid);
+ const r=runners.find(r=>r.pid==c.pid);if(r&&r.fin==null)r.dq=true;sendLobby()}
+function sendLobby(){hbcast({t:'lobby',players:NET.players});if(state=='menu'&&!document.getElementById('online').hidden)lobby()}
+// 参加者側
+function guestData(d){if(!NET)return;
+ if(d.t=='welcome'){NET.id=d.id;lobby()}
+ else if(d.t=='full'){const w=d.why;netLeave();showOnline(w)}
+ else if(d.t=='lobby'){NET.players=d.players;if(state=='menu'||state=='result')lobby(null,true)}
+ else if(d.t=='go')netGo(d)
+ else if(d.t=='s')netApply(d)}
+function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res').hidden)return;
+ const P=NET.players,host=NET.host;
+ onlineHTML(`<p>部屋の番号</p><p class="big" style="letter-spacing:.2em">${NET.code}</p>
+ <p>${host?'この番号を相手に伝えてください。そろったら「スタート」。':'部屋を作った人がスタートするのを待っています。'}</p>
+ <table><tbody>${P.map((q,i)=>`<tr class="${q.id==NET.id?'me':''}"><td>${i+1}</td><td>${esc(q.name)}${q.id=='H'?' <small>（部屋を作った人）</small>':''}</td></tr>`).join('')}</tbody></table>
+ <p class="pb">${esc(msg||'')}</p>
+ <div class="lv">${host?`<button class="go" id="netStart" ${P.length<2?'disabled style="opacity:.5"':''}>スタート</button>`:''}<button id="netExit">部屋を出る</button></div>`);
+ if(host){const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;
+  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,lane:NET_LANES[i]}));
+  const d={t:'go',players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.2,2.6)*100)/100,race:Date.now()};
+  NET.racing=true;hbcast(d);netGo(d)}}
+ document.getElementById('netExit').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
+// レース
+function netGo(d){NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
+ BRD={a:'ONLINE MATCH　オンライン対戦',b:['ONLINE MATCH','オンライン対戦','TRACK & FIELD'],hud:'オンライン対戦'};
+ SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
+ begin({net:d});timer=1.8;NET.setT=d.set}
+function netFoul(){if(me.dq)return;me.dq=true;me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
+function netSend(force){if(!NET||!me)return;const d={t:'s',id:NET.id,race:NET.race,x:+me.x.toFixed(3),v:+me.v.toFixed(3),y:+me.y.toFixed(3),air:me.air,ph:+me.ph.toFixed(2),st:me.st,
+  dipT:me.dipT,react:me.react,fin:me.fin,fo:me.fo,dq:me.dq,k:[...me.knock]};
+ if(NET.host)hbcast(d);else if(NET.conn)try{NET.conn.send(d)}catch(e){}}
+function netTick(dt){NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/15;netSend()}}
+function netApply(d){if(!NET||d.race!=NET.race)return;const r=runners.find(r=>r.pid==d.id);if(!r)return;r.ns=d;r.nsAt=performance.now();
+ r.y=d.y;r.air=d.air;r.st=d.st;r.dipT=d.dipT;r.react=d.react==null?99:d.react;r.fo=d.fo;r.dq=d.dq;if(d.fin!=null)r.fin=d.fin;r.knock=new Set(d.k);r.ph=d.ph}
+function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performance.now()-c.nsAt)/1000),tx=d.x+(d.fin==null?d.v*age:0);
+ c.v=d.v;c.x+=c.v*dt;c.x+=(tx-c.x)*Math.min(1,8*dt);c.ph+=(c.v*1.5+(c.v>.3?2.5:0))*dt}
+function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(true);
+ const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;
+ const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
+ const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:['ONLINE','STADIUM'],round:'決勝',recs:[['WR','12.80'],['NR','12.92']],time:me.dq?'DQ':f(t0??99),rows,f})}
+ <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
+ <div class="lv"><button class="go" id="toLobby">部屋に戻る</button></div>`;
+ show('res');document.getElementById('toLobby').onclick=()=>{hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
+window.__h={get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT};
 }
 </script>
 </body>
