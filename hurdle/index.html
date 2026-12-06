@@ -222,9 +222,9 @@ function fig3(r,pose){let hip,sh,legs,arms;
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
  if(pose=='set'||pose=='marks'){const lo=pose=='marks';
   // 位置について：後ろ膝を地面につき、腰は肩と同じくらいの高さ／用意：腰を肩より高く上げ、前膝90度・後ろ膝を浮かす
-  hip=lo?[-.56,.5]:[-.5,.82];sh=lo?[0,.58]:[.06,.6];
+  hip=lo?[-.56,.5]:[-.46,.84];sh=lo?[.02,.6]:[.09,.62];
   legs=lo?[[[-.2,.26],[-.6,.07]],[[-.46,.04],[-.93,.1]]]:[[[-.255,.43],[-.57,.08]],[[-.575,.37],[-.95,.11]]];
-  arms=[[[sh[0]-.01,.3],[-.03,0]],[[sh[0]-.02,.3],[-.05,0]]]}
+  arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]]}
  else{let ta,ls,as;
   if(pose=='air'){hip=[0,.93+r.y*.35];ta=.6;ls=[[1.5,1.55],[-.5,-1.9]];as=[[1.7,1.7],[-.6,.5]]}
   else if(pose=='fall'){hip=[0,.75];ta=1.05;ls=[[.7+Math.sin(r.ph*2)*.4,.3],[-.6,-1.6]];as=[[1.4,2],[1,1.6]]}
@@ -235,7 +235,7 @@ function fig3(r,pose){let hip,sh,legs,arms;
   sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6];
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(pose=='run'&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
-  hd=pose=='set'||pose=='marks'?[sh[0]+.16,sh[1]-.07]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
+  crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
  cx.lineCap='round';cx.lineJoin='round';
@@ -243,7 +243,8 @@ function fig3(r,pose){let hip,sh,legs,arms;
  const leg=(l,s,tr)=>{const kz=s*.11+(tr?-.32:0),fz=s*.11+(tr?-.2:0),pts=[J(hip,s*.1),J(l[0],kz),J(l[1],fz)];
   ln(pts,.13,s<0?shade(r.skin):r.skin);ln([pts[0],J([hip[0]+(l[0][0]-hip[0])*.45,hip[1]+(l[0][1]-hip[1])*.45],s*.1+(tr?-.14:0))],.19,'#1b2333');
   ln([J(l[1],fz),J([l[1][0]+.13,l[1][1]+.01],fz)],.09,'#e6f03c')};
- const arm=(a,s)=>ln([J(sh,s*.19),J(a[0],s*.22),J(a[1],s*.2)],.09,s<0?shade(r.skin):r.skin);
+ const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin;ln([J(sh,s*.19),J(a[0],s*(crouch?.22:.22)),J(a[1],s*hz)],.09,c);
+  if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.07,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
  ln([J(hip,0),J(sh,0)],.32,r.col);
  {const m=pr(...J([(hip[0]*.4+sh[0]*.6),(hip[1]*.4+sh[1]*.6)],.17));if(m){cx.fillStyle='#fff';cx.fillRect(m[0]-.09*m[2],m[1]-.07*m[2],.18*m[2],.14*m[2]);cx.fillStyle='#111';cx.font=`700 ${.11*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.lane,m[0],m[1]+.005*m[2]);cx.textBaseline='alphabetic'}}
