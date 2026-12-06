@@ -36,6 +36,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .card{width:min(560px,100%);text-align:center}
 .card h2{font:400 clamp(24px,4vw,36px)/1.1 "Dela Gothic One",sans-serif;margin:0 0 8px}
 .card p{margin:6px 0;color:#c9d4e3;font-size:15px}
+/* 結果画面の［大会を選ぶ］は右上に小さく（連打の指が届く下の真ん中から離す） */
+#rescard{position:relative;padding-top:40px}#rescard #back{position:absolute;top:0;right:0;font-size:13px;min-height:34px;padding:2px 12px;opacity:.85}
 .lv{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 button{font:700 16px "Zen Kaku Gothic New",sans-serif;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid #fff3;background:#ffffff14;color:#fff;cursor:pointer}
 button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
@@ -135,7 +137,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.6（2026-12-06）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.7（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -246,8 +248,8 @@ const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){audioOn();
  DIAG={gap:0,where:'',err:''};setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
- // 結果が出てから1.2秒、かつ最後に画面を叩いてから0.9秒たつまではボタンが効かない（連打の指で押してしまわないように）
- const un=()=>{const n=performance.now();if(n-t0>1200&&n-lastTap>900)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
+ // 結果が出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
+ const un=()=>{const n=performance.now();if(n-t0>1800&&n-lastTap>1300)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
 
 // ---- input ----
 function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
@@ -379,7 +381,10 @@ function boardHTML(o){const f=o.f||(v=>v>=99?'DNF':v.toFixed(2));
  <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
  <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?1:x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${f(x.t)}</td><td class="q">${x.q||''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
-function bindRes(){const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;document.getElementById('back').onclick=()=>{state='menu';hide('res');menu();show('menu')}}
+function bindRes(){const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
+ // 2回押して戻る：1回目で「もう一度押すと戻る」に変わり、0.4秒あと〜3秒以内にもう一度押したら戻る
+ bk.onclick=()=>{const n=performance.now();if(arm&&n-arm>400&&n-arm<3000){state='menu';hide('res');menu();show('menu');return}
+  if(!arm||n-arm>=3000){arm=n;bk.textContent='もう一度押すと戻る';clearTimeout(bk._t);bk._t=setTimeout(()=>{arm=0;bk.textContent=lbl},3000)}}}
 
 // ---- 中継カメラ（前方・外側レーン寄りの上から見下ろす透視投影）----
 // x：走る方向、y：高さ、z：レーンを横切る向き（1レーン=0側、カメラは8レーンの外側）
