@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e9edf2,#0e131b);--ink:light-dark(#141a23,#eef2f7);--sub:light-dark(#4d5866,#a9b3c0);--acc:#5b46d6;--panel:light-dark(#ffffff,#18202b);--line:light-dark(#cfd6de,#2a3442)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,10px) 40px}
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
@@ -65,7 +66,8 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 @media(pointer:coarse) and (orientation:portrait){.rot{display:block}}
 @media(pointer:coarse) and (orientation:landscape){
  body{overflow:hidden;background:#000}.wrap{padding:0;max-width:none}h1,.lead,.help,.rot{display:none}
- .stage{position:fixed;inset:0;margin:0;border-radius:0;box-shadow:none;display:grid;place-items:center;background:#000}
+ .stage{position:fixed;inset:0;margin:0;border-radius:0;box-shadow:none;display:grid;place-items:center;background:#000;touch-action:none}
+ .ov{touch-action:pan-y;overscroll-behavior:contain}
  canvas{width:auto;height:100svh;max-width:100vw;max-height:100svh;object-fit:contain}
  .tc .tl,.tc .tr{width:13%;height:62%;bottom:10px}.tc .tl{left:max(8px,env(safe-area-inset-left))}.tc .tr{right:max(8px,env(safe-area-inset-right))}}
 </style>
@@ -134,7 +136,7 @@ function setup(opp){const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5)
 function freeRace(){SEAR=false;PV=VMAX;BRD=BRD0;begin()}
 function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
  setup(opp);state='marks';timer=1.8;beep(660);hide('menu');hide('res')}
-const hide=id=>document.getElementById(id).hidden=true,show=id=>document.getElementById(id).hidden=false;
+const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);el._lk=setTimeout(()=>el.style.pointerEvents='',800)}};
 
 // ---- input ----
 function press(k){if(state=='marks'||state=='set'){foul('フライング');return}
