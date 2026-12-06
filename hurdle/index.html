@@ -51,7 +51,8 @@ tr.me td{background:#5b46d666;font-weight:700}
 .tc{display:none}
 .tc button{position:absolute;z-index:2;bottom:8px;border-radius:18px;background:#0b0a1a40;color:#fff;border:2px solid #ffffff60;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
 .tc .tl{left:8px;width:17%;height:46%}.tc .tr{right:8px;width:17%;height:46%}
-.tc .tj{left:50%;transform:translateX(-50%);width:28%;height:26%;background:#5b46d699;border-color:#ffffffaa}
+.tc .tj{left:21%;width:27%;height:30%;background:#5b46d699;border-color:#ffffffaa}
+.tc .tt{right:21%;width:27%;height:30%;background:#d9a40f88;border-color:#ffd24aaa}
 .tc button.on{background:#ffffff55}
 .rot{display:none;margin:12px 8px 0;font-size:14px;color:var(--sub)}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 8px 0}
@@ -124,13 +125,13 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="lead">左右交互の連打で加速し、ハードルの手前でジャンプ。10台を越えてフィニッシュへ。</p>
 <div class="stage">
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
-<div class="tc"><button data-k="L" class="tl">左</button><button data-k="J" class="tj">ジャンプ<br><small style="font-size:12px;opacity:.8">最後はトルソー</small></button><button data-k="R" class="tr">右</button></div>
+<div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.3（2026-12-06）</span></p>
+<p class="mfoot">号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 3.4（2026-12-06）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -139,8 +140,8 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="rot">スマホは横向きにすると全画面で遊べます。</p>
 <div class="help">
 <div><b>走る</b><kbd>←</kbd><kbd>→</kbd> か <kbd>Z</kbd><kbd>X</kbd> を交互に連打。スマホは画面の左端と右端を交互にタップ。同じ側を続けると失速します。</div>
-<div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは中央のジャンプ。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
-<div><b>トルソー</b>最後のハードルを越えるとジャンプがトルソーに変わります。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
+<div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは中央左の［ジャンプ］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
+<div><b>トルソー</b>最後のハードルを越えたら、スマホは中央右の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
 <div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
@@ -245,9 +246,11 @@ const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=docume
  const un=()=>{const n=performance.now();if(n-t0>1200&&n-lastTap>900)el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
 
 // ---- input ----
-function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'))){netFoul();return}
+function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
  if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
+ if(k=='T'){if(me.x>LAST+1.8&&!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
+ if(k=='JB'){if(me.react!=null&&!me.air&&me.st<=0&&me.x<=LAST+1.8){me.air=true;me.vy=VY0;snd('step')}return}
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
   if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
  if(me.react==null){me.react=t;if(t<.1){foul('フライング（反応 '+t.toFixed(3)+'秒）');return}}
@@ -256,7 +259,7 @@ function press(k){if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state
 function foul(msg){state='dq';snd('gun');setTimeout(()=>snd('gun'),220);if(SEAR){seasonFoul(msg);return}
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
-const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J'};
+const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
 addEventListener('keydown',e=>{if(e.code=='Enter'){if(state=='menu'||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
 for(const b of document.querySelectorAll('.tc button')){b.addEventListener('pointerdown',e=>{e.preventDefault();lastTap=performance.now();b.classList.add('on');press(b.dataset.k)});
