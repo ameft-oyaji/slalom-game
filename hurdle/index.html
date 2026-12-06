@@ -115,7 +115,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.5（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.6（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -294,7 +294,7 @@ function boardHTML(o){const f=o.f||(v=>v>=99?'DNF':v.toFixed(2));
  return`<div class="board"><div class="vn"><b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i></div>
  <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
- <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?1:bibOf(x.e.n)}</td><td>${esc(x.e.n)}</td><td class="af">${esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${f(x.t)}</td><td class="q">${x.q||''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
+ <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?1:x.e.bib||bibOf(x.e.n)}</td><td>${esc(x.e.n)}</td><td class="af">${esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${f(x.t)}</td><td class="q">${x.q||''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 function bindRes(){const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;document.getElementById('back').onclick=()=>{state='menu';hide('res');menu();show('menu')}}
 
 // ---- 中継カメラ（前方・外側レーン寄りの上から見下ろす透視投影）----
@@ -624,6 +624,57 @@ Hayate HASUKA|20050703|996
 Yuma SATO|20030612|996`.split('\n').map((l,i)=>{const[n,b,s]=l.split('|');return{jp:i+1,n,c:'JPN',b:+b,T:Math.round((12.98+(1449-s)*.0019)*100)/100}});
 // 大学生の年代（生年月日から推定）：Y年度の大学1〜4年は (Y-22)年4月2日〜(Y-18)年4月1日生まれ
 const stuAge=(a,y)=>a.b>=(y-22)*10000+402&&a.b<=(y-18)*10000+401;
+// 関西インカレ2026（第103回）男子110mH エントリー（1部・2部）：名前|学年(2026年度)|大学|ナンバー|資格記録|部
+// 出典：関西学連「103rd関西インカレ エントリーリスト（訂正版）」2026/04/26
+const KSIC=`Koki TANAKA|4|関西学院大|150|13.81|1
+Seigo OGATA|3|びわスポ大|345|14.06|1
+Ryota SHIMADO|4|京都産業大|109|14.16|1
+Eita IMANISHI|1|同志社大|333|14.21|1
+Kazuki YAMADA|2|立命館大|92|14.34|1
+Hayate HASUKA|3|同志社大|310|14.37|1
+Ayuki HARASHINA|2|関西学院大|177|14.38|1
+Shota NAKAI|4|立命館大|53|14.41|1
+Sora MARUYAMA|2|びわスポ大|374|14.41|1
+Shunsuke MAKI|4|関西学院大|152|14.46|1
+Iharu OKA|3|大阪体育大|210|14.46|1
+Toshihito HIDAKA|1|立命館大|103|14.46|1
+Hiroki TSUBOTA|1|龍谷大|445|14.46|1
+Yuma OKADA|3|関西大|19|14.49|1
+Eiji ADACHI|2|大阪教育大|249|14.56|1
+Hinata KAWANO|2|大阪体育大|225|14.65|1
+Shunya UEDA|4|天理大|392|14.67|1
+Kanato KITAKURA|1|大阪教育大|261|14.67|1
+Koshiro YANAGISE|2|大阪大|470|14.71|1
+Hayato NOGAMI|2|京都産業大|133|14.75|1
+Rentaro YAGI|1|京都産業大|141|14.77|1
+Haruki FUKUMOTO|3|関西大|18|14.81|1
+Kanato TSUJI|2|大阪大|469|14.81|1
+Hayato EGUCHI|4|大阪体育大|202|14.90|1
+Teruki HAMAMORI|3|大阪大|463|15.05|1
+Daiki YAMADA|1|同志社大|335|15.15|1
+Marui AKIOKA|2|龍谷大|428|15.16|1
+Taku SUEMORI|M1|神戸大|566|14.33|2
+Koki FUJIMOTO|2|関西福祉大|671|14.39|2
+Kanata IDO|1|京都教育大|775|14.47|2
+Rin YAMAMOTO|4|神戸大|568|14.66|2
+Haruku YAMADA|3|大阪公立大|695|14.76|2
+Masanari YAMAUCHI|3|摂南大|525|14.86|2
+Shun TANABE|3|関西福祉大|662|14.89|2
+Rinsuke MAEDA|2|近畿大|501|15.02|2
+Shotaro ICHIMORI|2|大阪公立大|700|15.09|2
+Yuma HIROTA|3|近畿大|492|15.10|2
+Genta HANAZOME|4|びわ学大|822|15.18|2
+Yuga KAWAKAMI|1|大阪国際大|620|15.23|2
+Haku SUSEHARA|3|関西福祉大|661|15.29|2
+Rinsei NAKAJIMA|4|近畿大|490|15.48|2
+Masanori ADACHI|3|桃山学院大|830|15.68|2
+Takumi HANAOKA|1|摂南大|548|15.75|2
+Koki NOZAKI|2|大阪公立大|704|15.76|2
+Takato ISHIDA|2|神戸大|583|15.85|2
+Kaito NAKAGAWA|4|明治国際医療大|630|15.99|2`.split('\n').map(l=>{const[n,g,u,b,r,d]=l.split('|');return{n,g,u,bib:+b,rec:+r,div:+d}});
+const KSN=Object.fromEntries(KSIC.map(a=>[a.n,a]));
+// Y年度の関西の大学生（2026年度の学年から進級、4年・M2を過ぎたら卒業）。実力はランキングがあればそちら、なければ資格記録
+function kansaiFor(y){const up=y-2026;return KSIC.filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib}}).sort((a,b)=>a.T-b.T)}
 const UNI=[['L. DURAND','FRA'],['M. ROSSETTI','ITA'],['K. OSEI','GHA'],['J. PARK','KOR'],['T. HOANG','VIE'],['H. WEBER','GER'],['D. NOVOTNY','CZE'],['R. SOUZA','BRA'],['A. KOVALENKO','UKR'],['S. WALKER','USA'],['C. ZHAO','CHN'],['P. LEE','TPE'],['E. JANSEN','NED'],['O. ADEYEMI','NGR'],['B. HARRIS','AUS'],['F. MORENO','ESP']].map(([n,c],i)=>({n,c,T:+(13.36+i*.038).toFixed(2)}));
 const RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}];
 const ROG=[{n:'予選',qn:3,qx:1,rep:1},{n:'敗者復活',qn:2,qx:2},{n:'準決勝',qn:2,qx:2},{n:'決勝'}];
@@ -655,7 +706,7 @@ let CPU_OFF=.12;
 function loadS(){try{return JSON.parse(localStorage.getItem('h110-season'))}catch(e){return null}}
 function saveS(){try{localStorage.setItem('h110-season',JSON.stringify(SEA))}catch(e){}}
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function poolFor(m){const E=a=>({n:a.n,c:a.c,T:a.T}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
+function poolFor(m){const E=a=>({n:a.n,c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
  switch(m.pool){
   case 'world':{const cnt={JPN:1},o=[];for(const a of RANK){if((cnt[a.c]||0)>=3)continue;cnt[a.c]=(cnt[a.c]||0)+1;o.push(E(a));if(o.length==39)break}return o}
   case 'ggp':return[...shuffle(RANK.filter(a=>a.c!='JPN'&&a.rk<=40)).slice(0,4),...JRANK.slice(0,3)].map(E);
@@ -663,7 +714,8 @@ function poolFor(m){const E=a=>({n:a.n,c:a.c,T:a.T}),stu=JRANK.filter(a=>stuAge(
   case 'jc':return JRANK.slice(0,31).map(E);
   case 'stu':return stu.slice(0,23);
   case 'ic':return stu.slice(0,39);
-  case 'reg':{const R=rng(SEA.seed+m.y),o=stu.slice();for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,23)}
+  case 'reg':{if(SEA.reg=='kansai'){const k=kansaiFor(m.y).slice(0,23),R=rng(SEA.seed+m.y),o=stu.filter(a=>!k.some(x=>x.n==a.n));for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return[...k,...o].slice(0,23)}
+   const R=rng(SEA.seed+m.y),o=stu.slice();for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,23)}
   case 'uni':return[...UNI,...stu.slice(0,7)]}}
 function elig(m){const r=m.req;if(!r)return[true,''];const R=SEA.res,y=m.y%100;
  if(r.pb)return[(SEA.pb||99)<=r.pb,r.t];
@@ -845,7 +897,7 @@ function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(tr
  <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
  <div class="lv"><button class="go" id="toLobby">部屋に戻る</button></div>`;
  show('res');document.getElementById('toLobby').onclick=()=>{hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
-window.__h={get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT};
+window.__h={kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT};
 }
 </script>
 </body>
