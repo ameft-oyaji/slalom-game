@@ -118,7 +118,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.7（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 2.8（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -459,6 +459,10 @@ const UNIF={'立命館大':UC('#7b1f2f',null,'R','#f4f1ee'),'京都産業大':UC
  '岩手大':UC('#2f7d32',null,'I'),'中京大':UC('#8a2433',null,'C'),'日本大':UC('#d3381c',null,'N'),'日本福祉大':UC('#2b8c6a',null,'NFU'),'成蹊大':UC('#1f3fa8',null,'S'),
  '熊本大':UC('#3b2a6e','#f0b323','K'),'東海大北海道':UC('#1b5fad',null,'T'),'広島大':UC('#1f7a4c','#1b5fad','H'),'日本体育大':UC('#f2f2f2','#2b6cb0','N','#2b6cb0'),
  '山形大':UC('#007b43',null,'Y'),'山梨学院大':UC('#0072bc',null,'Y'),'福岡大':UC('#8a2433',null,'F')};
+const UNIV_KS=['立命館大学','京都産業大学','関西学院大学','同志社大学','関西大学','近畿大学','大阪体育大学','関西福祉大学','大阪大学','神戸大学','大阪公立大学','龍谷大学','大阪教育大学','摂南大学','天理大学','京都教育大学','びわこ成蹊スポーツ大学','びわこ学院大学','大阪国際大学','桃山学院大学','明治国際医療大学'];
+const UNIV_ALL=['早稲田大学','中央大学','法政大学','順天堂大学','東洋大学','筑波大学','日本大学','日本体育大学','東海大学','国際武道大学','成蹊大学','山梨学院大学','山形大学','岩手大学','新潟医療福祉大学','中京大学','愛知工業大学','日本福祉大学','広島大学','福岡大学','熊本大学','北翔大学'];
+// 選んだ大学の名前とユニフォームの対応（正式名→掲示板の略称）
+Object.assign(UNIF,{'びわこ成蹊スポーツ大':UNIF['びわスポ大'],'びわこ学院大':UNIF['びわ学大'],'東海大':UNIF['東海大北海道']});
 function uniOf(r){if(FLAGS)return NAT[ccOf({me:r.me,c:r.cc})]||null;const u=r.me?PUNIV():r.cc||'';return UNIF[u]||null}
 
 
@@ -978,7 +982,11 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  const pin=(id,label)=>inp(id,label,'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="数字4けた"');
  const pf=P=>`${inp('rk','選手名（漢字）','maxlength="12" placeholder="山田　太郎" value="'+esc(P.kanji||'')+'"')}${inp('rn','選手名（ローマ字）','maxlength="16" autocapitalize="off" placeholder="Taro YAMADA" value="'+esc(P.name||'')+'"')}
   <p style="margin:8px 0"><label>国籍<br><select id="rc" style="font-size:18px;padding:6px 10px;width:13em">${Object.entries(CCN).map(([c,n])=>`<option value="${c}"${c==(P.cc||'JPN')?' selected':''}>${n}（${c}）</option>`).join('')}</select></label></p>
-  ${inp('rv','大学','maxlength="14" value="'+esc(P.univ??'立命館大学')+'"')}
+  ${(()=>{const cur=P.univ??'立命館大学',known=[...UNIV_KS,...UNIV_ALL].includes(cur),o=n=>`<option${n==cur?' selected':''}>${n}</option>`;
+   return`<p style="margin:8px 0"><label>大学<br><select id="rv" style="font-size:18px;padding:6px 10px;width:13em">
+   <optgroup label="関西">${UNIV_KS.map(o).join('')}</optgroup><optgroup label="関東・そのほか">${UNIV_ALL.map(o).join('')}</optgroup>
+   <option value="__other"${known?'':' selected'}>その他（入力する）</option></select></label></p>
+   <p id="rvo" style="margin:4px 0 8px;${known?'display:none':''}"><input id="rvx" maxlength="14" placeholder="〇〇大学" value="${known?'':esc(cur)}" style="font-size:18px;padding:6px 10px;width:13em"></p>`})()}
   <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>`;
  let h;
  if(mode=='login')h=`<h2>ログイン</h2>${inp('ru','ユーザー名','maxlength="16" autocomplete="username" autocapitalize="off" value="'+esc(localStorage.getItem(CUR_K)||'')+'"')}${pin('rp','PW（数字4けた）')}
@@ -996,9 +1004,10 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
  if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
- for(const id of['ru','rp','rp2','rk','rn','rv'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
+ if($('rv'))$('rv').onchange=()=>{$('rvo').style.display=$('rv').value=='__other'?'':'none';if($('rv').value=='__other')$('rvx').focus()};
+ for(const id of['ru','rp','rp2','rk','rn','rvx'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
  $('rgo').onclick=async()=>{
-  const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=$('rv').value.trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
+  const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=($('rv').value=='__other'?$('rvx').value:$('rv').value).trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
    if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,skin:sb&&okSkin(sb.dataset.skin)||''}};
