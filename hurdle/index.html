@@ -115,7 +115,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.3（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.4（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 <p id="onlineNote" style="font-size:13px" hidden>オンライン対戦モードは準備中です。</p>
 </div></div>
@@ -128,7 +128,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは中央のジャンプ。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
 <div><b>トルソー</b>最後のハードルを越えるとジャンプがトルソーに変わります。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
-<div><b>スタート</b>「位置について」→「用意」→ 号砲。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
+<div><b>スタート</b>「On your mark」→「Set」（声でも合図）→ 号砲と「Go」。号砲が鳴ってから走り出します。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
 </div>
 <script>
@@ -193,12 +193,14 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button><button id="back">大会を選ぶ</button>`:`<button class="go" id="again">もう一度（予選から）</button><button id="back">大会を選ぶ</button>`}</div>`;
  show('res');bindRes();const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');evRound()}}
-function begin(opp){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
+function say(w,vol){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;u.pitch=.9;u.volume=vol??1;
+ const v=sy.getVoices().find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||sy.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;sy.speak(u)}catch(e){}}
+function begin(opp){say(' ',0);if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}ac&&ac.resume&&ac.resume();
  setup(opp);state='marks';timer=1.8;beep(660);hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);el._lk=setTimeout(()=>el.style.pointerEvents='',800)}};
 
 // ---- input ----
-function press(k){if(state=='marks'||state=='set'){foul('フライング');return}
+function press(k){if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
   if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
@@ -224,7 +226,7 @@ try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
 // ---- update ----
 function update(dt){
- if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=rnd(1.2,2.6);beep(880)}return}
+ if(state=='marks'){timer-=dt;if(timer<=0){state='set';timer=rnd(1.2,2.6);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
  if(state!='race')return;t+=dt;const wf=1+wind*.006;
  const p=me,px=p.x;if(p.st>0)p.st-=dt;
@@ -407,7 +409,7 @@ function hud(){if(state=='menu'||!me)return;cx.textAlign='left';cx.lineCap='butt
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
  if(tj.textContent!=(dipTime?'トルソー':'ジャンプ'))tj.textContent=dipTime?'トルソー':'ジャンプ';
  if(dipTime&&FIN-me.x<12){cx.textAlign='center';cx.font='400 30px "Dela Gothic One",sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText('黄色い線でトルソー！',W/2,130);cx.fillStyle='#ffd24a';cx.fillText('黄色い線でトルソー！',W/2,130)}
- const msg=state=='marks'?'位置について':state=='set'?'用意…':state=='race'&&t<.8?'スタート！':'';
+ const msg=state=='marks'?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
  if(msg){cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,150);cx.fillStyle='#fff';cx.fillText(msg,W/2,150)}}
 
 // ===== シーズンモード（2027年春〜2028年ロサンゼルス五輪） =====
