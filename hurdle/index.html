@@ -115,7 +115,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.6（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.7（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -672,9 +672,54 @@ Takumi HANAOKA|1|摂南大|548|15.75|2
 Koki NOZAKI|2|大阪公立大|704|15.76|2
 Takato ISHIDA|2|神戸大|583|15.85|2
 Kaito NAKAGAWA|4|明治国際医療大|630|15.99|2`.split('\n').map(l=>{const[n,g,u,b,r,d]=l.split('|');return{n,g,u,bib:+b,rec:+r,div:+d}});
-const KSN=Object.fromEntries(KSIC.map(a=>[a.n,a]));
+// 日本インカレ2026（第95回・日産スタジアム）男子110mH 出場42人：名前|学年(2026年度)|大学|ナンバー|資格記録
+// 出典：日本学連「第95回日本学生陸上競技対校選手権大会 番組編成」
+const NIC=`Eita IMANISHI|1|同志社大|751|14.18
+Shion OE|1|中央大|286|14.05
+Yuki ISHIKAWA|2|北翔大|20|14.52
+Hijiri IGARASHI|3|新潟医療福祉大|584|14.31
+Masaya YOKOYAMA|3|法政大|451|13.87
+Kota NAKASHIMA|3|愛知工業大|635|14.14
+Daisuke SAKAI|1|早稲田大|498|13.98
+Haruto KUDO|4|国際武道大|527|14.07
+Rikuto NITANAI|M1|岩手大|35|13.56
+Ryota SHIMADO|4|京都産業大|734|13.96
+Daigo SAKAI|1|中京大|640|14.23
+Harushi AIBA|1|早稲田大|500|14.01
+Hiroto MIYAMOTO|3|順天堂大|214|13.70
+Taiga MATSUMAE|2|筑波大|81|14.08
+Ato HIROTOMI|4|国際武道大|526|13.60
+Keita TESHIMA|1|日本大|387|14.10
+Koki FUJIMOTO|2|関西福祉大|877|14.24
+Keita SAKAMOTO|1|日本福祉大|684|14.11
+Mukai FUKAZAWA|4|成蹊大|251|14.20
+Yuya NISHIMURA|2|熊本大|972|14.07
+Shuma HAMAZAKI|1|早稲田大|499|14.01
+Ryusei MIYATA|4|東海大北海道|28|14.28
+Aoba OGUCHI|2|法政大|452|13.60
+Koki TANAKA|4|関西学院大|850|13.76
+Koki FUJIHARA|M2|東洋大|356|13.98
+Keito FUJISHIMA|M2|広島大|899|14.03
+Takafumi OTANI|4|東洋大|357|14.24
+Kaisei UCHIDA|4|順天堂大|213|13.67
+Taichi KUBO|4|近畿大工業高専|687|14.10
+Seira ASAI|2|法政大|453|13.70
+Shoma TATEYAMA|3|中央大|285|14.04
+Hayato KAWATA|3|京都産業大|735|14.21
+Toma KAWAKITA|4|日本体育大|419|14.09
+Jeremy KOGA|1|順天堂大|215|13.40
+Shota NAKAI|4|立命館大|774|14.06
+Riku GOTO|3|山形大|47|14.32
+Atsuki USHIYAMA|3|山梨学院大|516|14.18
+Riku NISHIGAKI|2|中央大|287|14.18
+Seigo OGATA|3|びわこスポーツ大|881|14.06
+Haru SOTONO|4|筑波大|80|13.92
+Yuto KANAZAWA|2|福岡大|1002|14.47
+Kaito KUROIWA|2|東洋大|358|13.95`.split('\n').map(l=>{const[n,g,u,b,r]=l.split('|');return{n,g,u,bib:+b,rec:+r}});
+const KSN=Object.fromEntries([...KSIC,...NIC].map(a=>[a.n,a]));
+const NICN=Object.fromEntries(NIC.map(a=>[a.n,a]));
 // Y年度の関西の大学生（2026年度の学年から進級、4年・M2を過ぎたら卒業）。実力はランキングがあればそちら、なければ資格記録
-function kansaiFor(y){const up=y-2026;return KSIC.filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib}}).sort((a,b)=>a.T-b.T)}
+function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib}}).sort((a,b)=>a.T-b.T)}
 const UNI=[['L. DURAND','FRA'],['M. ROSSETTI','ITA'],['K. OSEI','GHA'],['J. PARK','KOR'],['T. HOANG','VIE'],['H. WEBER','GER'],['D. NOVOTNY','CZE'],['R. SOUZA','BRA'],['A. KOVALENKO','UKR'],['S. WALKER','USA'],['C. ZHAO','CHN'],['P. LEE','TPE'],['E. JANSEN','NED'],['O. ADEYEMI','NGR'],['B. HARRIS','AUS'],['F. MORENO','ESP']].map(([n,c],i)=>({n,c,T:+(13.36+i*.038).toFixed(2)}));
 const RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}];
 const ROG=[{n:'予選',qn:3,qx:1,rep:1},{n:'敗者復活',qn:2,qx:2},{n:'準決勝',qn:2,qx:2},{n:'決勝'}];
@@ -685,7 +730,7 @@ const MEETS=[
  {id:'reg27',y:2027,d:{kanto:'2027年5月18〜21日',kansai:'2027年5月（予定）'},n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:{kanto:'相模原ギオンスタジアム',kansai:'日程未発表（例年は大阪・長居）'},pool:'reg',R:R3},
  {id:'jc27',y:2027,d:'2027年6月11〜13日',n:'日本選手権',v:'大阪・ヤンマースタジアム長居（世界陸上の代表選考会）',pool:'jc',R:RJC,req:{pb:13.95,t:'参加標準の目安：13.95（ゲーム上の想定）'}},
  {id:'uni27',y:2027,d:'2027年8月1〜12日',n:'ワールドユニバーシティゲームズ',v:'韓国・忠清地域',pool:'uni',R:R3,req:{k:'uni',t:'学生個人か地区インカレで優勝、または日本選手権8位以内'}},
- {id:'ic27',y:2027,d:'2027年9月上旬（予定）',n:'日本インカレ',v:'日程・会場未発表（2026年は9月5〜7日・横浜）',pool:'stu',R:R3},
+ {id:'ic27',y:2027,d:'2027年9月上旬（予定）',n:'日本インカレ',v:'日程・会場未発表（2026年は9月5〜7日・横浜）',pool:'ic',R:RIC},
  {id:'wc27',y:2027,d:'2027年9月10〜19日',n:'世界陸上 北京',v:'北京・国家体育場',pool:'world',R:R3W,world:1,req:{k:'wc',t:'日本選手権3位以内＋2027年に13.27以内（標準記録は東京2025と同じと想定）'}},
  {id:'gk28',y:2028,d:'2028年4月下旬（予定）',n:'日本学生個人選手権',v:'日程・会場未発表',pool:'stu',R:R3},
  {id:'oda28',y:2028,d:'2028年4月29日（予定）',n:'織田幹雄記念国際',v:'広島（予定）',pool:'jp',R:R2},
@@ -713,7 +758,7 @@ function poolFor(m){const E=a=>({n:a.n,c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a
   case 'jp':return JRANK.slice(0,15).map(E);
   case 'jc':return JRANK.slice(0,31).map(E);
   case 'stu':return stu.slice(0,23);
-  case 'ic':return stu.slice(0,39);
+  case 'ic':{const k=kansaiFor(m.y,NIC).map(a=>({...a,bib:NICN[a.n].bib})).slice(0,39);return[...k,...stu.filter(a=>!k.some(x=>x.n==a.n))].slice(0,39)}
   case 'reg':{if(SEA.reg=='kansai'){const k=kansaiFor(m.y).slice(0,23),R=rng(SEA.seed+m.y),o=stu.filter(a=>!k.some(x=>x.n==a.n));for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return[...k,...o].slice(0,23)}
    const R=rng(SEA.seed+m.y),o=stu.slice();for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,23)}
   case 'uni':return[...UNI,...stu.slice(0,7)]}}
