@@ -115,7 +115,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="pb" id="pbline"></p>
 <button class="go" id="start">スタート</button>
 <p style="font-size:13px">号砲の前に動くとフライングで失格です（反応0.100秒未満も失格）。</p>
-<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.8（2026-12-06）</p>
+<p style="font-size:11px;opacity:.6;margin:6px 0 0">ver 1.9（2026-12-06）</p>
 <div class="mode"><button id="toOnline">オンライン対戦モード</button><button class="go" id="toSeason">シーズンモード（Road to LA）</button></div>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
@@ -143,8 +143,9 @@ const LV=[
  null,
  {name:'日本選手権',v:[8.45,8.85],hit:.12,re:[.13,.18]},
  {name:'世界選手権',v:[8.95,9.3],hit:.07,re:[.12,.16]},
- {name:'学生選手権',v:[8.2,8.6],hit:.14,re:[.13,.19]},
- {name:'練習モード',solo:1,v:[8,8],hit:.1,re:[.15,.15]}],ORDER=[3,1,2,4];
+ {name:'全国インカレ',v:[8.2,8.6],hit:.14,re:[.13,.19]},
+ {name:'練習モード',solo:1,v:[8,8],hit:.1,re:[.15,.15]},
+ {name:'関西インカレ',v:[7.9,8.3],hit:.16,re:[.13,.19]}],ORDER=[5,3,1,2,4];
 const NAMES=[['K. SATO','JPN'],['M. LOPEZ','ESP'],['K. OKORO','NGR'],['R. TAKAHASHI','JPN'],['L. BERNARD','FRA'],['D. HARRIS','USA'],['W. CHEN','CHN'],['A. NOWAK','POL'],['R. SILVA','BRA'],['Y. YAMAMOTO','JPN'],['T. MILLER','GBR'],['J. BROWN','JAM']];
 const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a','#1d2a5c'];
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
@@ -174,10 +175,10 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
  t=0;cam=0;floats=[];endT=0;dust=[]}
 // 大会モード：本大会と同じ組数・通過条件で予選から決勝まで（相手はランキングの選手）
 // 日本選手権＝第109回（2025）の要項、世界陸上＝東京2025の要項（40人、予選5組 各組4着＋4、準決勝3組 各組2着＋2）
-const FREE=[null,{n:'日本選手権',R:'RJC',pool:'jc'},{n:'世界選手権',R:'R3W',pool:'world',world:1},{n:'学生選手権',R:'RIC',pool:'ic'}];
+const FREE=[null,{n:'日本選手権',R:'RJC',pool:'jc'},{n:'世界選手権',R:'R3W',pool:'world',world:1},{n:'全国インカレ',R:'RIC',pool:'ic'},null,{n:'関西インカレ',R:'RKS',pool:'ksic'}];
 let EV=null;
 function freeRace(){SEAR=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={a:'PRACTICE　練習',b:['PRACTICE','練習モード','TRACK & FIELD'],hud:'練習モード'};begin('solo');return}
- const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:R3W,ri:0,field:[{me:1,n:'YOU',c:'',T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
+ const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:0,field:[{me:1,n:'YOU',c:'',T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
 function evRound(){const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,others=shuffle(EV.field.filter(e=>!e.me));
  EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7);
  BRD={a:`${EV.F.n}　${R.n}`,b:[EV.F.n,R.n,EV.F.world?'WORLD CLASS':'TRACK & FIELD'],hud:`${EV.F.n}　${R.n}`};
@@ -192,7 +193,7 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  const photo=mine.some(x=>!x.e.me&&t!=null&&Math.abs(x.t-t)<.01),f=v=>v>=99?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  const rows=mine.slice().sort((a,b)=>a.t-b.t),
   rule=R.qn?`各組${R.qn}着＋タイム上位${R.qx}人が${EV.R[EV.ri+(next?0:1)]?.n||'次'}へ`:'';
- const vk=EV.F.pool=='ic'?'ic':EV.F.pool=='jc'?'jcf':'wc',rk=vk;
+ const vk=EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='jc'?'jcf':'wc',rk=vk;
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${EV.F.n}</p>${boardHTML({venue:VENUE[vk],round:R.n,recs:RECS[rk],time:f(t??99),rows,f})}
  <p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':pb?'　自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
@@ -738,13 +739,13 @@ const NICN=Object.fromEntries(NIC.map(a=>[a.n,a]));
 // Y年度の関西の大学生（2026年度の学年から進級、4年・M2を過ぎたら卒業）。実力はランキングがあればそちら、なければ資格記録
 function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib}}).sort((a,b)=>a.T-b.T)}
 const UNI=[['L. DURAND','FRA'],['M. ROSSETTI','ITA'],['K. OSEI','GHA'],['J. PARK','KOR'],['T. HOANG','VIE'],['H. WEBER','GER'],['D. NOVOTNY','CZE'],['R. SOUZA','BRA'],['A. KOVALENKO','UKR'],['S. WALKER','USA'],['C. ZHAO','CHN'],['P. LEE','TPE'],['E. JANSEN','NED'],['O. ADEYEMI','NGR'],['B. HARRIS','AUS'],['F. MORENO','ESP']].map(([n,c],i)=>({n,c,T:+(13.36+i*.038).toFixed(2)}));
-const RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}];
+const RKS=[{n:'予選',qn:2,qx:2},{n:'決勝'}],RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}];
 const ROG=[{n:'予選',qn:3,qx:1,rep:1},{n:'敗者復活',qn:2,qx:2},{n:'準決勝',qn:2,qx:2},{n:'決勝'}];
 const MEETS=[
  {id:'gk27',y:2027,d:'2027年4月下旬（予定）',n:'日本学生個人選手権',v:'日程・会場未発表（2026年は4月24〜26日）',pool:'stu',R:R3},
  {id:'oda27',y:2027,d:'2027年4月29日',n:'織田幹雄記念国際',v:'広島広域公園陸上競技場',pool:'jp',R:R2},
  {id:'ggp27',y:2027,d:'2027年5月16日',n:'セイコーゴールデングランプリ',v:'東京（会場調整中）',pool:'ggp',R:R1,req:{pb:13.7,t:'招待の目安：自己ベスト13.70以内（ゲーム上の想定）'}},
- {id:'reg27',y:2027,d:{kanto:'2027年5月18〜21日',kansai:'2027年5月（予定）'},n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:{kanto:'相模原ギオンスタジアム',kansai:'日程未発表（例年は大阪・長居）'},pool:'reg',R:R3},
+ {id:'reg27',y:2027,d:{kanto:'2027年5月18〜21日',kansai:'2027年5月（予定）'},n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:{kanto:'相模原ギオンスタジアム',kansai:'日程未発表（例年は大阪・長居）'},pool:'reg',get R(){return SEA&&SEA.reg=='kansai'?RKS:R3}},
  {id:'jc27',y:2027,d:'2027年6月11〜13日',n:'日本選手権',v:'大阪・ヤンマースタジアム長居（世界陸上の代表選考会）',pool:'jc',R:RJC,req:{pb:13.95,t:'参加標準の目安：13.95（ゲーム上の想定）'}},
  {id:'uni27',y:2027,d:'2027年8月1〜12日',n:'ワールドユニバーシティゲームズ',v:'韓国・忠清地域',pool:'uni',R:R3,req:{k:'uni',t:'学生個人か地区インカレで優勝、または日本選手権8位以内'}},
  {id:'ic27',y:2027,d:'2027年9月上旬（予定）',n:'日本インカレ',v:'日程・会場未発表（2026年は9月5〜7日・横浜）',pool:'ic',R:RIC},
@@ -752,7 +753,7 @@ const MEETS=[
  {id:'gk28',y:2028,d:'2028年4月下旬（予定）',n:'日本学生個人選手権',v:'日程・会場未発表',pool:'stu',R:R3},
  {id:'oda28',y:2028,d:'2028年4月29日（予定）',n:'織田幹雄記念国際',v:'広島（予定）',pool:'jp',R:R2},
  {id:'ggp28',y:2028,d:'2028年5月（予定）',n:'セイコーゴールデングランプリ',v:'東京（予定）',pool:'ggp',R:R1,req:{pb:13.7,t:'招待の目安：自己ベスト13.70以内（ゲーム上の想定）'}},
- {id:'reg28',y:2028,d:'2028年5月（予定）',n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:'日程・会場未発表',pool:'reg',R:R3},
+ {id:'reg28',y:2028,d:'2028年5月（予定）',n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:'日程・会場未発表',pool:'reg',get R(){return SEA&&SEA.reg=='kansai'?RKS:R3}},
  {id:'jc28',y:2028,d:'2028年6月（予定）',n:'日本選手権',v:'日程・会場未発表（五輪の代表選考会）',pool:'jc',R:RJC,req:{pb:13.95,t:'参加標準の目安：13.95（ゲーム上の想定）'}},
  {id:'og28',y:2028,d:'2028年7月17日 予選／20日 準決勝／21日 決勝',n:'ロサンゼルス五輪',v:'ロサンゼルス・メモリアルコロシアム',pool:'world',R:ROG,world:1,req:{k:'og',t:'日本選手権3位以内＋2027年以降に13.18以内（World Athletics発表の参加標準）'}}];
 let SEA=null,SEAR=false;
@@ -775,6 +776,7 @@ function poolFor(m){const E=a=>({n:a.n,c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a
   case 'jp':return JRANK.slice(0,15).map(E);
   case 'jc':return JRANK.slice(0,31).map(E);
   case 'stu':return stu.slice(0,23);
+  case 'ksic':return kansaiFor(m.y,KSIC.filter(a=>a.div==1)).slice(0,23);
   case 'ic':{const k=kansaiFor(m.y,NIC).map(a=>({...a,bib:NICN[a.n].bib})).slice(0,39);return[...k,...stu.filter(a=>!k.some(x=>x.n==a.n))].slice(0,39)}
   case 'reg':{if(SEA.reg=='kansai'){const k=kansaiFor(m.y).slice(0,23),R=rng(SEA.seed+m.y),o=stu.filter(a=>!k.some(x=>x.n==a.n));for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return[...k,...o].slice(0,23)}
    const R=rng(SEA.seed+m.y),o=stu.slice();for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,23)}
