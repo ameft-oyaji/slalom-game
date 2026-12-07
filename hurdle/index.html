@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,10px) 40px}
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
 .lead{margin:0 0 14px;color:var(--sub);font-size:15px}
-#rpSkip{position:absolute;z-index:4;top:10px;right:10px;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+#rpSkip{position:absolute;z-index:4;top:27%;right:10px;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d0b1c;box-shadow:0 0 0 6px #1d1840,0 0 0 8px var(--acc),0 18px 40px #0005;margin:8px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0b24e0;color:#fff;padding:14px;overflow:auto;z-index:3}
@@ -148,7 +148,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.4（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.5（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -156,7 +156,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 </div>
 <p class="rot">スマホは横向きにすると全画面で遊べます（メニュー下の「画面の向き」で横に固定できます）。</p>
 <div class="help">
-<div><b>走る</b><kbd>←</kbd><kbd>→</kbd> か <kbd>Z</kbd><kbd>X</kbd> を交互に連打。スマホは画面の左端と右端を交互にタップ。同じ側を続けると失速します。</div>
+<div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の左端と右端を交互にタップ。同じ側を続けると失速します。</div>
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは真ん中下の［ジャンプ］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。</div>
 <div><b>トルソー</b>最後のハードルを越えたら、スマホは［ジャンプ］の上の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
@@ -284,7 +284,8 @@ function press(k){if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='resul
 function foul(msg){try{sessionStorage.removeItem('h110-racing')}catch(e){}state='dq';snd('gun');setTimeout(()=>snd('gun'),220);if(SEAR){seasonFoul(msg);return}
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
-const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
+// Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
+const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:'R',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
 addEventListener('keydown',e=>{if((state=='list'||state=='replay')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
 for(const b of document.querySelectorAll('.tc button')){b.addEventListener('pointerdown',e=>{e.preventDefault();lastTap=performance.now();b.classList.add('on');press(b.dataset.k)});
@@ -588,8 +589,7 @@ function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap
  cx.fillStyle='#c9d4e3';cx.font='500 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s　${(me.v*3.6).toFixed(1)}km/h`,24,58);
  cx.fillStyle='#ffffff22';cx.fillRect(70,74,184,10);
  cx.fillStyle=me.pow>.85?'#7dffb0':'#ffd24a';cx.fillRect(70,74,184*me.pow,10);cx.fillStyle='#fff';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('ピッチ',24,84);
- cx.fillStyle='#0b0a1acc';cx.fillRect(W-200,12,188,58);cx.fillStyle='#ffd24a';cx.font='400 38px "Dela Gothic One",sans-serif';cx.textAlign='right';
- cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),W-24,56);
+ tvClock(state=='race'||state=='result'?t:0);
  cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19);
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
  if(dipTime&&FIN-me.x<12){cx.textAlign='center';cx.font='400 30px "Dela Gothic One",sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText('黄色い線でトルソー！',W/2,130);cx.fillStyle='#ffd24a';cx.fillText('黄色い線でトルソー！',W/2,130)}
@@ -1149,7 +1149,21 @@ function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd()}
 skipEl.addEventListener('click',e=>{e.stopPropagation();skipTV()});
 // 予選・準決勝は「○組」をつける（自分の組は出場人数から決まる組数の中からランダム）
 function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
- BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　男子110mH　${rd}`,round:rd,kanji}}
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
+// 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
+function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
+  s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),R=W-14,y=40;
+ cx.save();cx.textBaseline='middle';
+ if(top!=null){const ws=(wind>=0?'+':'')+wind.toFixed(1)+'M/S';cx.font='500 20px "Segoe UI",Arial,sans-serif';const ww=cx.measureText(ws).width+28;
+  cx.fillStyle='#16766e';cx.fillRect(R-ww,y-34,ww,30);cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(ws,R-14,y-19)}
+ cx.fillStyle='#c9efe6';cx.fillRect(R-300,y,206,44);cx.fillStyle='#0e1a3a';cx.fillRect(R-94,y,94,44);
+ cx.fillStyle='#0f2a2a';cx.font='700 30px "Segoe UI",Arial,sans-serif';cx.textAlign='right';cx.fillText(s,R-108,y+23);
+ // 右の紺の枠：ハードルの絵（五輪マークの代わり）
+ cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineCap='round';const hx=R-47,hy=y+22;cx.beginPath();cx.moveTo(hx-22,hy-8);cx.lineTo(hx+22,hy-8);cx.moveTo(hx-16,hy-8);cx.lineTo(hx-16,hy+12);cx.moveTo(hx+16,hy-8);cx.lineTo(hx+16,hy+12);
+ cx.moveTo(hx-22,hy+12);cx.lineTo(hx-10,hy+12);cx.moveTo(hx+10,hy+12);cx.lineTo(hx+22,hy+12);cx.stroke();cx.lineWidth=5;cx.beginPath();cx.moveTo(hx-22,hy-8);cx.lineTo(hx+22,hy-8);cx.stroke();
+ const lb='M 110M HURDLES'+(cd?' '+cd:'');cx.font='500 22px "Segoe UI",Arial,sans-serif';const lw=Math.max(300,cx.measureText(lb).width+32);
+ cx.fillStyle='#16766e';cx.fillRect(R-lw-14,y+48,lw,36);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(lb,R-lw+2,y+67);
+ cx.restore()}
 function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}draw0()}
 function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
@@ -1194,7 +1208,7 @@ function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
   cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,206,64);cx.fillStyle='#e5322b';if((performance.now()/500|0)%2){cx.beginPath();cx.arc(31,35,7,0,7);cx.fill()}
   cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.textAlign='left';cx.fillText('REPLAY',46,44);
   cx.fillStyle='#ffd24a';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${s.nm}　スローモーション`,24,66);
-  cx.fillStyle='#0b0a1acc';cx.fillRect(W-200,82,188,50);cx.fillStyle='#ffd24a';cx.font='400 32px "Dela Gothic One",sans-serif';cx.textAlign='right';cx.fillText(Math.max(0,R.rt).toFixed(2),W-24,120);
+  tvClock(Math.max(0,R.rt));
   if(s.fin){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
    done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?'あなた':''}`,20,y+15);cx.textAlign='right';cx.fillText(r.fin.toFixed(2),210,y+15)})}
   cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}
