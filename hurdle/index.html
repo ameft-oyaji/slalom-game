@@ -34,6 +34,10 @@ h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4p
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0b24e0;color:#fff;padding:14px;overflow:auto;z-index:3}
 .ov[hidden]{display:none}
+/* 中身が画面より高いとき（スマホ横画面の結果など）は上から並べてスクロールで全部見られるように。低いときは上下のまん中 */
+.ov{place-items:start center}.ov>*{margin-top:auto;margin-bottom:auto}
+/* 結果・失格画面の［次へ］のボタン列は画面の下に貼りつけ、スクロールしなくても押せるように */
+#rescard>.lv{position:sticky;bottom:-14px;z-index:2;margin:10px -14px -14px;padding:10px 14px 14px;background:#0e0b24f2;border-top:1px solid #ffffff22}
 .card{width:min(560px,100%);text-align:center}
 .card h2{font:400 clamp(24px,4vw,36px)/1.1 "Dela Gothic One",sans-serif;margin:0 0 8px}
 .card p{margin:6px 0;color:#c9d4e3;font-size:15px}
@@ -160,7 +164,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.2（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.3（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -541,7 +545,8 @@ function boardHTML(o){const f=o.f||(v=>v>=99?'DNF':v.toFixed(2));
  <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}${o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs.join(' ')}</span>`:''}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
  <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
-function bindRes(){const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
+function bindRes(){{const bk=document.getElementById('back'),rc=document.getElementById('rescard');if(bk&&rc&&bk.parentElement!=rc)rc.prepend(bk)}   // ［大会を選ぶ］は下に貼りつくボタン列から出して、結果の右上に置く
+ const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
  // 2回押して戻る：1回目で「もう一度押すと戻る」に変わり、0.4秒あと〜3秒以内にもう一度押したら戻る
  bk.onclick=()=>{const n=performance.now();if(arm&&n-arm>400&&n-arm<3000){state='menu';hide('res');menu();show('menu');return}
   if(!arm||n-arm>=3000){arm=n;bk.textContent='もう一度押すと戻る';clearTimeout(bk._t);bk._t=setTimeout(()=>{arm=0;bk.textContent=lbl},3000)}}}
