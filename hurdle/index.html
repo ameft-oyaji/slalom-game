@@ -150,7 +150,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.8（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.9（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -644,23 +644,28 @@ function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
 // ===== スタート後ろの大会ボード：boards/*.png（make_boards.py で作る、1556×200）を、カメラから見た形にゆがめて貼る =====
 const BKEY={'関西インカレ':'kansai','関東インカレ':'kanto','全国インカレ':'ic','日本インカレ':'nic','日本学生個人選手権':'gk','日本選手権':'jc','織田幹雄記念国際':'oda','セイコーゴールデングランプリ':'ggp',
  'ワールドユニバーシティゲームズ':'uni','世界選手権':'wc','世界陸上 北京':'wcbj','ロサンゼルス五輪':'og','PRACTICE　練習':'practice','REACTION　スタート反応':'reaction','ONLINE REACTION　反応対戦':'onreact','ONLINE MATCH　オンライン対戦':'online','110m HURDLES　FINAL':'final'};
-const BIMG={};let BTEX=null,BTK='';
-function boardImg(a){const k=BKEY[a];if(!k)return null;let im=BIMG[k];if(!im){im=BIMG[k]=new Image();im.src='boards/'+k+'.png'}return im.complete&&im.naturalWidth?im:null}
-function boardTex(){const im=boardImg(BRD.a);if(!im)return null;const fk=document.fonts&&document.fonts.status=='loaded'?1:0,k=BRD.a+'|'+(BRD.a2||'')+fk;if(BTK==k&&BTEX)return BTEX;
- const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
- if(BRD.a2){g.font=`400 ${Math.round(c.height*.22)}px "Dela Gothic One",sans-serif`;g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.a2,c.width/2,c.height*.84)}
- BTEX=c;BTK=k;return c}
+const BIMG={},GB=7.38;let BTEX=null,BTK='';
+function imgOf(src){let im=BIMG[src];if(!im){im=BIMG[src]=new Image();im.src=src}return im.complete&&im.naturalWidth?im:null}
+function boardImg(a){const k=BKEY[a];return k?imgOf('boards/'+k+'.png'):null}
+const TEXC={};
+// 画像に文字を書き込んだものを作っておく（同じ内容ならそのまま使う）
+function texOf(key,im,fn){const fk=document.fonts&&document.fonts.status=='loaded'?1:0,k=key+'|'+fk;let e=TEXC[key];if(e&&e.k==k)return e.c;
+ const c=e?e.c:document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);if(fn)fn(g,c.width,c.height);TEXC[key]={k,c};return c}
+function boardTex(){const im=boardImg(BRD.a);if(!im)return null;
+ return texOf('brd:'+BRD.a+'|'+(BRD.a2||''),im,BRD.a2?(g,w,h)=>{g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.a2,w/2,h*.84)}:null)}
 // 三角形ごとにアフィン変換で貼る（斜め上からの遠近）
 function texTri(img,P,T){const[[x0,y0],[x1,y1],[x2,y2]]=P,[[u0,v0],[u1,v1],[u2,v2]]=T,d=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0);if(!d)return;
  const a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/d,b=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/d,c=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/d,e=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/d;
  const mx=(x0+x1+x2)/3,my=(y0+y1+y2)/3,ex=q=>{const dx=q[0]-mx,dy=q[1]-my,l=Math.hypot(dx,dy)||1;return[q[0]+dx/l*.7,q[1]+dy/l*.7]},Q=P.map(ex);
  cx.save();cx.beginPath();cx.moveTo(Q[0][0],Q[0][1]);cx.lineTo(Q[1][0],Q[1][1]);cx.lineTo(Q[2][0],Q[2][1]);cx.closePath();cx.clip();
  cx.transform(a,c,b,e,x0-a*u0-b*v0,y0-c*u0-e*v0);cx.drawImage(img,0,0);cx.restore()}
-function boardDraw(img){const N=12,za=-2.5,zb=TW+2.5,yb=0,yt=1.9,W0=img.width,H0=img.height;
- const l=pr(-5,yt,za),r=pr(-5,yt,zb);if(!l||!r)return;const flip=l[0]>r[0];
- const S=[],U=[];for(let i=0;i<=N;i++){const f=i/N,z=flip?zb+(za-zb)*f:za+(zb-za)*f,t=pr(-5,yt,z),b=pr(-5,yb,z);if(!t||!b)return;S.push([t,b]);U.push(f*W0)}
+// 平面の看板：A＝上の一端、B＝上のもう一端、h＝高さ。画面で左に来る端を画像の左にする
+function planeDraw(img,A,B,h,N){let l=pr(...A),r=pr(...B);if(!l||!r)return false;if(l[0]>r[0]){[A,B]=[B,A]}
+ const W0=img.width,H0=img.height,S=[],U=[];
+ for(let i=0;i<=N;i++){const f=i/N,q=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f],t=pr(...q),b=pr(q[0],q[1]-h,q[2]);if(!t||!b)return false;S.push([t,b]);U.push(f*W0)}
  for(let i=0;i<N;i++){const[t0,b0]=S[i],[t1,b1]=S[i+1];
-  texTri(img,[t0,t1,b0],[[U[i],0],[U[i+1],0],[U[i],H0]]);texTri(img,[t1,b1,b0],[[U[i+1],0],[U[i+1],H0],[U[i],H0]])}}
+  texTri(img,[t0,t1,b0],[[U[i],0],[U[i+1],0],[U[i],H0]]);texTri(img,[t1,b1,b0],[[U[i+1],0],[U[i+1],H0],[U[i],H0]])}return true}
+function boardDraw(img,x){planeDraw(img,[x,1.9,-2.5],[x,1.9,TW+2.5],1.9,12)}
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
@@ -677,15 +682,23 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,TW],[m,0,TW+.4],.06,'#fff');txt(m+'m',m,0,TW+1,.5,'#ffffffdd')}
  // スタート後ろのLEDボード
  if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
-  if(p){const tex=boardTex();if(tex)boardDraw(tex);
+  if(p){const tex=boardTex();if(tex)boardDraw(tex,-5);
    else{const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();if(BRD.a2){txt(BRD.a,-5,1.34,TW/2,.62,'#fff');txt(BRD.a2,-5,.55,TW/2,.52,'#ffe25a')}else txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}}
  // 内側の広告ボード
- for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
+ for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;if(a+11.6>FIN-GB-.2&&a<FIN+GB+.2)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
-  txt(BRD.b[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
+  const k=BKEY[BRD.a],im=i==0?(k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
+  const tx=im&&(i==1?texOf('ad1:'+BRD.b[1],im,(g,w,h)=>{g.font=`400 ${Math.round(h*.5)}px "Dela Gothic One",sans-serif`;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[1],w/2,h*.54)}):im);
+  if(!(tx&&planeDraw(tx,[a,.95,-2.6],[b,.95,-2.6],.95,6)))txt(BRD.b[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
+ // ゴール後ろの大会ボード（スタート側と同じ画像）：カメラから見てゴールラインの向こう（内側）に立てる
+ if(FIN+GB>X0&&FIN-GB<X1+10){const z=-3.1,tex=boardTex(),p=poly([[FIN-GB,0,z],[FIN+GB,0,z],[FIN+GB,1.9,z],[FIN-GB,1.9,z]],'#3a46e0');
+  if(p){if(!(tex&&planeDraw(tex,[FIN-GB,1.9,z],[FIN+GB,1.9,z],1.9,12)))txt(BRD.a,FIN,.95,z,.8,'#fff')}}
  // フィニッシュの計時塔
  if(FIN>X0&&FIN<X1+20){seg([FIN,0,-1.6],[FIN,3.2,-1.6],.12,'#e9ecf1');const p=pr(FIN,3.6,-1.6);
-  if(p){const w=1.9*p[2],hh=.7*p[2];cx.fillStyle='#0b0a1a';cx.fillRect(p[0]-w/2,p[1]-hh/2,w,hh);cx.fillStyle='#ffd24a';cx.font=`700 ${.5*p[2]}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText((state=='race'||state=='result'?(me.fin??t):0).toFixed(2),p[0],p[1]);cx.textBaseline='alphabetic'}}
+  const tv=(state=='race'||state=='result'?(me.fin??t):0).toFixed(2),ti=imgOf('boards/tower.png');
+  const tt=ti&&texOf('tower',ti,(g,w,h)=>{g.fillStyle='#ffd24a';g.font=`700 ${Math.round(h*.62)}px ui-monospace,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(tv,w/2,h*.6)});
+  if(tt&&TEXC.tower)TEXC.tower.k='';
+  if(!(tt&&planeDraw(tt,[FIN-.95,3.95,-1.6],[FIN+.95,3.95,-1.6],.7,2))&&p){const w=1.9*p[2],hh=.7*p[2];cx.fillStyle='#0b0a1a';cx.fillRect(p[0]-w/2,p[1]-hh/2,w,hh);cx.fillStyle='#ffd24a';cx.font=`700 ${.5*p[2]}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv,p[0],p[1]);cx.textBaseline='alphabetic'}}
  // レーンごと（遠い1レーンから手前の8レーンへ）
  for(let L=1;L<=8;L++){const r=runners.find(q=>q.lane==L)||{x:-99,y:0,knock:new Set(),lane:L},z0=ZL(L);
   if(X0<0){// レーン番号の台（台形の柱）：国際大会は黄色、国内は白
