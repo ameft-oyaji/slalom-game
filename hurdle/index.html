@@ -150,7 +150,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.3（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.4（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -262,7 +262,7 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
  if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
-function begin(opp){HOLD=false;audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
+function begin(opp){HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
@@ -315,12 +315,18 @@ document.addEventListener('contextmenu',e=>{if(racing()||e.target.closest('.stag
 document.addEventListener('selectstart',e=>{if(racing())e.preventDefault()});
 try{history.pushState({h110:1},'')}catch(e){}
 addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}});
+// 「用意」で腰を上げる動き：r.sp（0＝位置について、1＝用意）を約0.7秒かけてなめらかに変える。CPUは少しずつずれて上がる
+function crouchWant(r){if(r.me&&STARTM=='hold'&&!HOLD&&(state=='set'||(state=='race'&&r.react==null)))return 0;
+ return state=='set'||(state=='race'&&(r.me?r.react==null:t<r.react))?1:0}
+function crouchStep(dt){for(const r of runners){const w=crouchWant(r);r.sp=r.sp||0;if(r.sd==null)r.sd=r.me?0:.05+Math.random()*.3;
+ if(w>r.sp){r.sw=(r.sw||0)+dt;if(r.sw<r.sd)continue;r.sp=Math.min(1,r.sp+dt/.7)}else{r.sw=0;if(w<r.sp)r.sp=Math.max(0,r.sp-dt/.45)}}}
 // ---- update ----
 function update(dt){
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
  if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
+ if(state=='marks'||state=='set'||state=='race')crouchStep(dt);
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
@@ -536,6 +542,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
  return[hip,sh,legs,arms]};
  if(pose=='tomarks'){const P=calc('stand0'),Q=calc('marks'),u=mu*mu*(3-2*mu),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q);pose=u>.55?'marks':'stand'}
+ else if((pose=='set'||pose=='marks')&&r.sp!=null&&(state=='set'||state=='race'||state=='marks')){const s=r.sp,u=s*s*(3-2*s),P=calc('marks'),Q=calc('set'),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q)}
  else[hip,sh,legs,arms]=calc(pose);
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
   crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
