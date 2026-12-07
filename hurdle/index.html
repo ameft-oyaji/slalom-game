@@ -150,7 +150,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.7（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.8（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -641,6 +641,26 @@ function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
  if(p){cx.strokeStyle='#ffffffcc';cx.lineWidth=1;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.stroke()}
  post(zb)}
 
+// ===== スタート後ろの大会ボード：boards/*.png（make_boards.py で作る、1556×200）を、カメラから見た形にゆがめて貼る =====
+const BKEY={'関西インカレ':'kansai','関東インカレ':'kanto','全国インカレ':'ic','日本インカレ':'nic','日本学生個人選手権':'gk','日本選手権':'jc','織田幹雄記念国際':'oda','セイコーゴールデングランプリ':'ggp',
+ 'ワールドユニバーシティゲームズ':'uni','世界選手権':'wc','世界陸上 北京':'wcbj','ロサンゼルス五輪':'og','PRACTICE　練習':'practice','REACTION　スタート反応':'reaction','ONLINE REACTION　反応対戦':'onreact','ONLINE MATCH　オンライン対戦':'online','110m HURDLES　FINAL':'final'};
+const BIMG={};let BTEX=null,BTK='';
+function boardImg(a){const k=BKEY[a];if(!k)return null;let im=BIMG[k];if(!im){im=BIMG[k]=new Image();im.src='boards/'+k+'.png'}return im.complete&&im.naturalWidth?im:null}
+function boardTex(){const im=boardImg(BRD.a);if(!im)return null;const fk=document.fonts&&document.fonts.status=='loaded'?1:0,k=BRD.a+'|'+(BRD.a2||'')+fk;if(BTK==k&&BTEX)return BTEX;
+ const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+ if(BRD.a2){g.font=`400 ${Math.round(c.height*.22)}px "Dela Gothic One",sans-serif`;g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.a2,c.width/2,c.height*.84)}
+ BTEX=c;BTK=k;return c}
+// 三角形ごとにアフィン変換で貼る（斜め上からの遠近）
+function texTri(img,P,T){const[[x0,y0],[x1,y1],[x2,y2]]=P,[[u0,v0],[u1,v1],[u2,v2]]=T,d=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0);if(!d)return;
+ const a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/d,b=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/d,c=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/d,e=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/d;
+ const mx=(x0+x1+x2)/3,my=(y0+y1+y2)/3,ex=q=>{const dx=q[0]-mx,dy=q[1]-my,l=Math.hypot(dx,dy)||1;return[q[0]+dx/l*.7,q[1]+dy/l*.7]},Q=P.map(ex);
+ cx.save();cx.beginPath();cx.moveTo(Q[0][0],Q[0][1]);cx.lineTo(Q[1][0],Q[1][1]);cx.lineTo(Q[2][0],Q[2][1]);cx.closePath();cx.clip();
+ cx.transform(a,c,b,e,x0-a*u0-b*v0,y0-c*u0-e*v0);cx.drawImage(img,0,0);cx.restore()}
+function boardDraw(img){const N=12,za=-2.5,zb=TW+2.5,yb=0,yt=1.9,W0=img.width,H0=img.height;
+ const l=pr(-5,yt,za),r=pr(-5,yt,zb);if(!l||!r)return;const flip=l[0]>r[0];
+ const S=[],U=[];for(let i=0;i<=N;i++){const f=i/N,z=flip?zb+(za-zb)*f:za+(zb-za)*f,t=pr(-5,yt,z),b=pr(-5,yb,z);if(!t||!b)return;S.push([t,b]);U.push(f*W0)}
+ for(let i=0;i<N;i++){const[t0,b0]=S[i],[t1,b1]=S[i+1];
+  texTri(img,[t0,t1,b0],[[U[i],0],[U[i+1],0],[U[i],H0]]);texTri(img,[t1,b1,b0],[[U[i+1],0],[U[i+1],H0],[U[i],H0]])}}
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
@@ -657,7 +677,8 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,TW],[m,0,TW+.4],.06,'#fff');txt(m+'m',m,0,TW+1,.5,'#ffffffdd')}
  // スタート後ろのLEDボード
  if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
-  if(p){const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();if(BRD.a2){txt(BRD.a,-5,1.34,TW/2,.62,'#fff');txt(BRD.a2,-5,.55,TW/2,.52,'#ffe25a')}else txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}
+  if(p){const tex=boardTex();if(tex)boardDraw(tex);
+   else{const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();if(BRD.a2){txt(BRD.a,-5,1.34,TW/2,.62,'#fff');txt(BRD.a2,-5,.55,TW/2,.52,'#ffe25a')}else txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}}
  // 内側の広告ボード
  for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
