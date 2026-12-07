@@ -7000,18 +7000,26 @@ function render(){
   const wxNow = race && race.wx && state !== 'demo' && !$('#tv').hidden ? race.wx[race.run - 1] : null;
   const isNight = !!(race && race.ev && race.ev.night && state !== 'demo');
   const md = sk.mod || NOMOD;
-  if (wxNow && wxNow.cond !== 'sun'){ ctx.fillStyle = wxNow.cond === 'snow' ? 'rgba(232,238,246,.16)' : 'rgba(196,205,220,.10)'; ctx.fillRect(0, 0, cw, ch); }
-  // depth haze toward the top of the screen: the goggle lens decides how far it reaches in flat light
-  const hzA = Math.min(.95, .55 * Math.pow(md.haze, 1.25)), hzH = ch * clamp((wxNow && wxNow.cond === 'snow' ? .5 : .38) + .22 * (md.haze - 1), .25, .85);
+  // flat light (cloud, falling snow): a grey veil over everything, as thick as the lens lets it be
+  const flat = !!(wxNow && wxNow.cond !== 'sun' && !isNight);
+  if (wxNow && wxNow.cond !== 'sun'){
+    const va = isNight ? (wxNow.cond === 'snow' ? .16 : .10) : clamp((wxNow.cond === 'snow' ? .1 : .06) + .16 * md.haze, .06, .34);
+    ctx.fillStyle = wxNow.cond === 'snow' ? `rgba(232,238,246,${va})` : `rgba(196,205,220,${va})`; ctx.fillRect(0, 0, cw, ch);
+  }
+  // depth haze toward the top of the screen: the goggle lens decides how far it reaches. In flat light it is
+  // a thick grey fog that swallows the far gates; on clear days only a light whitening
+  const hzA = flat ? Math.min(.92, .8 * Math.pow(md.haze, 1.1)) : Math.min(.95, .55 * Math.pow(md.haze, 1.25));
+  const hzH = ch * clamp(flat ? (wxNow.cond === 'snow' ? .55 : .45) + .3 * (md.haze - 1) : .38 + .22 * (md.haze - 1), .25, .85);
   const hz = ctx.createLinearGradient(0, 0, 0, hzH);
-  const hzC = isNight ? '6,12,30' : '226,236,248';
-  hz.addColorStop(0, `rgba(${hzC},${hzA})`); hz.addColorStop(1, `rgba(${hzC},0)`);
+  const hzC = isNight ? '6,12,30' : flat ? '200,208,222' : '226,236,248';
+  hz.addColorStop(0, `rgba(${hzC},${hzA})`); hz.addColorStop(flat ? .55 : 1, `rgba(${hzC},${flat ? hzA * .45 : 0})`); if (flat) hz.addColorStop(1, `rgba(${hzC},0)`);
   ctx.fillStyle = hz; ctx.fillRect(0, 0, cw, hzH);
-  // bright sun on snow: glare that the lens may or may not cut
-  if (wxNow && wxNow.cond === 'sun' && !isNight && md.glare > .25){
-    const ga = .22 * (md.glare - .2), gx = cw * .78, gy = -ch * .05;
+  // bright sun on snow: glare that the lens may or may not cut — a blinding bloom from the sun and a white wash
+  if (wxNow && wxNow.cond === 'sun' && !isNight && md.glare > .1){
+    const ga = .5 * (md.glare - .1), gx = cw * .78, gy = -ch * .05;
+    ctx.fillStyle = `rgba(255,255,252,${Math.min(.3, .25 * (md.glare - .1))})`; ctx.fillRect(0, 0, cw, ch);
     const gg = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(cw, ch) * .9);
-    gg.addColorStop(0, `rgba(255,255,250,${Math.min(.7, ga * 2.2)})`); gg.addColorStop(.35, `rgba(255,252,238,${ga})`); gg.addColorStop(1, 'rgba(255,252,238,0)');
+    gg.addColorStop(0, `rgba(255,255,250,${Math.min(.85, ga * 1.8)})`); gg.addColorStop(.35, `rgba(255,252,238,${Math.min(.6, ga)})`); gg.addColorStop(1, 'rgba(255,252,238,0)');
     ctx.fillStyle = gg; ctx.fillRect(0, 0, cw, ch);
   }
   if (isNight) drawNight(md);
@@ -7953,6 +7961,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.4.3', d: '2026.12.07', items: ['くもり・雪の日のかすみと、晴れの日のまぶしさの画面の演出を強めて、ゴーグルの違いが目で見てわかるように（くもりでは灰色のもやが奥の旗門を隠し、晴れでは画面が白っぽくまぶしくなる。合ったゴーグルほどすっきり見えます）'] },
   { v: '5.4.2', d: '2026.12.07', items: ['ゴーグルの良い効果をさらに強く（もとの1.5倍・最大−95%）。Night Amber：ナイターの暗さ −95%、Contrast Rose：曇りのかすみ −95%・ナイター −38%・晴れのまぶしさ −45%、Specchio Blu：曇り −30%・晴れのまぶしさ −95%'] },
   { v: '5.4.1', d: '2026.12.07', items: ['ゴーグルの良い効果を20%強く（Night Amber：ナイターの暗さ −65%→−78%、Contrast Rose：曇りのかすみ −65%→−78%・ナイター −25%→−30%・晴れのまぶしさ −30%→−36%、Specchio Blu：曇り −20%→−24%・晴れのまぶしさ −80%→−96%）'] },
   { v: '5.4.0', d: '2026.12.07', items: ['回転・大回転で1本目のあとにTOP画面へ戻っても、同じレースに入り直すと1本目の結果から続けられるように（これまでは1本目がやり直しになっていました）', 'ゴール前で観戦中に待っている選手を、暫定1〜3位の3人に。横画面でも順位表に隠れない位置に並びます'] },
@@ -8076,7 +8085,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.4.2', APP_DATE = '2026.12.07';
+const APP_VERSION = '5.4.3', APP_DATE = '2026.12.07';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
