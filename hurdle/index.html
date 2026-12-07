@@ -58,11 +58,11 @@ tr.me td{background:#5b46d666;font-weight:700}
 .tc{display:none;opacity:var(--bo,1)}
 .tc button{position:absolute;z-index:2;bottom:8px;border-radius:18px;background:rgb(11 10 26 / min(1,calc(0.25*var(--bk,1))));color:#fff;border:2px solid rgb(255 255 255 / min(1,calc(0.38*var(--bk,1))));font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
 .tc .tl{left:8px;width:17%;height:23%}.tc .tr{right:8px;width:17%;height:23%}
-.tc .tj{left:50%;transform:translateX(-50%);width:34%;height:27%;background:rgb(91 70 214 / min(1,calc(0.6*var(--bk,1))));border-color:rgb(255 255 255 / min(1,calc(0.67*var(--bk,1))))}
-.tc .tt{left:50%;transform:translateX(-50%);bottom:calc(27% + 16px);width:34%;height:19%;background:rgb(217 164 15 / min(1,calc(0.53*var(--bk,1))));border-color:rgb(255 210 74 / min(1,calc(0.67*var(--bk,1))))}
+.tc .tj{left:50%;transform:translateX(-50%);width:23%;height:27%;background:rgb(91 70 214 / min(1,calc(0.6*var(--bk,1))));border-color:rgb(255 255 255 / min(1,calc(0.67*var(--bk,1))))}
+.tc .tt{left:50%;transform:translateX(-50%);bottom:calc(27% + 16px);width:23%;height:19%;background:rgb(217 164 15 / min(1,calc(0.53*var(--bk,1))));border-color:rgb(255 210 74 / min(1,calc(0.67*var(--bk,1))))}
 /* ボタン配置：b1 縦（ジャンプが上）、b2 横（ジャンプが左）、b3 横（トルソーが左） */
 .tc.b1 .tj{bottom:calc(19% + 16px);height:27%}.tc.b1 .tt{bottom:8px;height:19%}
-.tc.b2 .tj,.tc.b3 .tj,.tc.b2 .tt,.tc.b3 .tt{transform:none;bottom:8px;width:27%;height:30%}
+.tc.b2 .tj,.tc.b3 .tj,.tc.b2 .tt,.tc.b3 .tt{transform:none;bottom:8px;width:18%;height:30%}
 .tc.b2 .tj{left:21%}.tc.b2 .tt{left:auto;right:21%}.tc.b3 .tt{left:21%}.tc.b3 .tj{left:auto;right:21%}
 .tc button.on{background:rgb(255 255 255 / min(1,calc(0.33*var(--bk,1))))}
 .rot{display:none;margin:12px 8px 0;font-size:14px;color:var(--sub)}
@@ -145,7 +145,8 @@ html .tc.b4 button,html .tc.b5 button{transform:none;bottom:max(10px,env(safe-ar
 html .tc.b4 .tl,html .tc.b4 .tr,html .tc.b5 .tl,html .tc.b5 .tr{width:15%;height:29%}
 html .tc.b4 .tr{left:auto;right:max(8px,env(safe-area-inset-right))}html .tc.b4 .tl{left:auto;right:calc(max(8px,env(safe-area-inset-right)) + 15% + 10px)}
 html .tc.b5 .tl{right:auto;left:max(8px,env(safe-area-inset-left))}html .tc.b5 .tr{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + 15% + 10px)}
-html .tc.b4 .tj,html .tc.b4 .tt,html .tc.b5 .tj,html .tc.b5 .tt{width:30%}
+html .tc.b4 .tj,html .tc.b4 .tt,html .tc.b5 .tj,html .tc.b5 .tt{width:20%}
+.tc .tj{font-size:16px;line-height:1.25}
 html .tc.b4 .tj,html .tc.b4 .tt{right:auto;left:max(8px,env(safe-area-inset-left))}html .tc.b5 .tj,html .tc.b5 .tt{left:auto;right:max(8px,env(safe-area-inset-right))}
 html .tc.b4 .tj,html .tc.b5 .tj{height:34%}
 html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 34% + 10px)}
@@ -158,13 +159,13 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div class="stage">
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
 <button id="rpSkip" hidden>スキップ ▶▶</button>
-<div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
+<div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ・<wbr>スタート</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.3（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.4（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -173,8 +174,8 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <p class="rot">スマホは横向きにすると全画面で遊べます（メニュー下の「画面の向き」で横に固定できます）。</p>
 <div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。メニュー下の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
-<div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは真ん中下の［ジャンプ］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。空中で左右を連打すると少し失速。足元の輪が縮んで閉じた瞬間（着地と同時）に左右を押すと加速します（着地ピタリ！）。</div>
-<div><b>トルソー</b>最後のハードルを越えたら、スマホは［ジャンプ］の上の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>↑</kbd> や <kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
+<div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは［ジャンプ・スタート］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。空中で左右を連打すると少し失速。足元の輪が縮んで閉じた瞬間（着地と同時）に左右を押すと加速します（着地ピタリ！）。</div>
+<div><b>トルソー</b>最後のハードルを越えたら、スマホは［ジャンプ・スタート］の上の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>↑</kbd> や <kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
 <div><b>スタート反応</b>On your mark → Set → 号砲 を5回くり返し、号砲からタップまでの時間をはかります（どのボタンでも可）。号砲の前や0.100秒未満はフライング。メニューの［スタート反応］でひとり練習、オンラインの部屋で［反応対戦］。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
