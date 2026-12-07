@@ -165,7 +165,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.5（2026-12-07）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.6（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1353,7 +1353,15 @@ async function pinHash(u,pin){const d=new TextEncoder().encode('h110:'+u.toLower
 const SYNC_URL=(()=>{try{return localStorage.getItem('h110-sync-url')}catch(e){}})()||'https://script.google.com/macros/s/AKfycbzgTFWyS2Uf3yKKM2a-ApJWnaZsF-wn5HO5byulY6dXckJLzYiCtx0Kse5cAAivS8wl/exec';   // Apps Script（同期用GAS.js）を「ウェブアプリ」で公開したURL。記録はスプレッドシート「110mハードル 記録同期」に入る（h110-sync-url は確かめ用）
 const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg)$/,SYNC_MIN=/^h110-(best-\d+|rx-best|rx-avg)$/;
 let SYNC={busy:false,again:false,ok:null,at:0,last:0,err:''};
-async function syncApi(q){const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q),redirect:'follow'});return r.json()}
+// サーバーとのやりとり。失敗したときは、どこで止まったか（通信／返事の中身）を文字で残す
+async function syncApi(q){let r;const ac=typeof AbortController!='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),30000);
+ try{r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...q,reset:syncResetNo()}),redirect:'follow',credentials:'omit',signal:ac?ac.signal:undefined})}
+ catch(e){throw new Error(e&&e.name=='AbortError'?'30秒たっても返事がありません':'通信できません（'+(e&&e.message||e)+'）')}finally{if(tm)clearTimeout(tm)}
+ const tx=await r.text();try{const o=JSON.parse(tx);syncResetApply(o);return o}catch(e){throw new Error('返事が読めません（'+r.status+' '+tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60)+'）')}}
+// レコードの一斉リセット：サーバーのリセット番号が変わったら、この端末のレコード表とユーザー記録トップ10を消す
+function syncResetNo(){try{return +localStorage.getItem('h110-reset')||0}catch(e){return 0}}
+function syncResetApply(o){if(!o||!o.ok||o.reset==null||+o.reset===syncResetNo())return;
+ try{localStorage.removeItem('h110-recs');localStorage.removeItem('h110-utop');localStorage.setItem('h110-reset',String(o.reset))}catch(e){}}
 function syncSnap(){try{return JSON.parse(localStorage.getItem(UK('h110-syn')))||{}}catch(e){return{}}}
 // この端末の同期する項目を {v:値, t:変えた時刻} で。前回の同期から変わっていなければ前回の時刻のまま
 function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
@@ -1378,13 +1386,14 @@ async function syncNow(){if(!SYNC_URL||!USER)return;if(SYNC.busy){SYNC.again=tru
   const r=await syncApi({a:'push',u:USER,h,name:USER,prof:pf,pt:U.pt||U.at||0,data:syncData(),recs:allRecs(),utop:uTop()});
   if(!r.ok){SYNC.ok=false;SYNC.err=r.err=='badpin'?'同じユーザー名でPWがちがう登録があります':'サーバーの返事：'+r.err}
   else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('menu').hidden){whoLine();syncLine()}}}
- catch(e){SYNC.ok=false;SYNC.err='つながりません'}
+ catch(e){SYNC.ok=false;SYNC.err=String(e&&e.message||e)}
  finally{SYNC.busy=false;syncLine();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}}
 // 結果画面やメニューに出たとき：前回から20秒たっていたら同期
 function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syncNow,400)}
 function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(!SYNC_URL){el.textContent='';return}
  const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
- el.textContent=SYNC.busy?'記録の同期中…':SYNC.ok?'記録の同期：済み（'+hm(SYNC.at)+'）':SYNC.ok===false?'記録の同期：できませんでした（'+SYNC.err+'）':'';el.style.color=SYNC.ok===false?'#ffb36b':''}
+ el.textContent=SYNC.busy?'記録の同期中…':SYNC.ok?'記録の同期：済み（'+hm(SYNC.at)+'）':SYNC.ok===false?'記録の同期：できませんでした（'+SYNC.err+'）［ここを押すともう一度］':'';el.style.color=SYNC.ok===false?'#ffb36b':'';
+ el.style.cursor=SYNC.ok===false?'pointer':'';el.onclick=()=>{if(SYNC.ok===false&&!SYNC.busy){SYNC.ok=null;syncNow()}}}
 function loginDone(u){USER=u;SYNC.ok=null;SYNC.last=0;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();const P=prof();
  setTimeout(syncNow,50);
  if(!P.kanji||!P.name||!P.univ||!P.cc)return showReg('edit','選手名（漢字・ローマ字）・国籍・大学を登録してください');hide('reg');menu();show('menu')}
