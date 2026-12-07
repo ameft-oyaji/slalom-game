@@ -150,7 +150,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.4（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 5.5（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -318,7 +318,7 @@ addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}})
 // 「用意」で腰を上げる動き：r.sp（0＝位置について、1＝用意）を約0.7秒かけてなめらかに変える。CPUは少しずつずれて上がる
 function crouchWant(r){if(r.me&&STARTM=='hold'&&!HOLD&&(state=='set'||(state=='race'&&r.react==null)))return 0;
  return state=='set'||(state=='race'&&(r.me?r.react==null:t<r.react))?1:0}
-function crouchStep(dt){for(const r of runners){const w=crouchWant(r);r.sp=r.sp||0;if(r.sd==null)r.sd=r.me?0:.05+Math.random()*.3;
+function crouchStep(dt){for(const r of runners){if(state=='race'&&r.react!=null&&t>=r.react)continue;const w=crouchWant(r);r.sp=r.sp||0;if(r.sd==null)r.sd=r.me?0:.05+Math.random()*.3;
  if(w>r.sp){r.sw=(r.sw||0)+dt;if(r.sw<r.sd)continue;r.sp=Math.min(1,r.sp+dt/.7)}else{r.sw=0;if(w<r.sp)r.sp=Math.max(0,r.sp-dt/.45)}}}
 // ---- update ----
 function update(dt){
@@ -542,6 +542,11 @@ function fig3(r,pose,mu){let hip,sh,legs,arms;const tau0=state=='race'&&r.react!
   legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
  return[hip,sh,legs,arms]};
  if(pose=='tomarks'){const P=calc('stand0'),Q=calc('marks'),u=mu*mu*(3-2*mu),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q);pose=u>.55?'marks':'stand'}
+ else if((pose=='block'||pose=='run')&&state=='race'&&tau0<.5&&r.x<3){
+  const L=(p,q,u)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i],u)):p+(q-p)*u,E=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},
+   d=tau0<.35&&r.x<1?.5*(1-tau0/.35):0,sx=p=>typeof p[0]=='number'?[p[0]+d,p[1]]:p.map(sx),
+   A=sx(L(calc('marks'),calc('set'),E(r.sp??1))),B=calc('block'),C=calc('run');
+  [hip,sh,legs,arms]=L(L(A,B,E(tau0/.15)),C,E((tau0-.17)/.25));pose='block'}
  else if((pose=='set'||pose=='marks')&&r.sp!=null&&(state=='set'||state=='race'||state=='marks')){const s=r.sp,u=s*s*(3-2*s),P=calc('marks'),Q=calc('set'),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q)}
  else[hip,sh,legs,arms]=calc(pose);
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
