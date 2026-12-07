@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(3vw,10px) 40px}
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
 .lead{margin:0 0 14px;color:var(--sub);font-size:15px}
+#rpSkip{position:absolute;z-index:4;top:10px;right:10px;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d0b1c;box-shadow:0 0 0 6px #1d1840,0 0 0 8px var(--acc),0 18px 40px #0005;margin:8px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0b24e0;color:#fff;padding:14px;overflow:auto;z-index:3}
@@ -140,13 +141,14 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <p class="lead">左右交互の連打で加速し、ハードルの手前でジャンプ。10台を越えてフィニッシュへ。</p>
 <div class="stage">
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
+<button id="rpSkip" hidden>スキップ ▶▶</button>
 <div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.2（2026-12-06）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.3（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -216,7 +218,7 @@ function freeRace(){SEAR=false;FLAGS=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={
  const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:0,field:[{me:1,n:PNAME(),k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
 function evRound(){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,others=shuffle(EV.field.filter(e=>!e.me));
  EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7);
- BRD={a:`${EV.F.n}　${R.n}`,b:[EV.F.n,R.n,EV.F.world?'WORLD CLASS':'TRACK & FIELD'],hud:`${EV.F.n}　${R.n}`};
+ heatBoard(EV.F.n,R,last,EV.field.length,EV.F.world,EV.F.pool=='ic'||EV.F.pool=='ksic');
  SEAR=false;PV=VMAX;begin(EV.mine)}
 function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,meE=EV.field.find(e=>e.me),t=me.fin,legal=wind<=2;
  const pb=best(lv),isPB=t!=null&&legal&&(!pb||t<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),t.toFixed(2))}catch(e){}
@@ -229,7 +231,7 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  const rows=mine.slice().sort((a,b)=>a.t-b.t),
   rule=R.qn?`各組${R.qn}着＋タイム上位${R.qx}人が${EV.R[EV.ri+(next?0:1)]?.n||'次'}へ`:'';
  const vk=EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='jc'?'jcf':'wc',rk=vk;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${EV.F.n}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk],round:R.n,recs:RECS[rk],time:f(t??99),rows,f})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${EV.F.n}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk],round:BRD.round||R.n,recs:RECS[rk],time:f(t??99),rows,f})}
  <p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':pb?'　自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
@@ -259,7 +261,7 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
- DIAG={gap:0,where:'',err:''};setup(opp);state='pre';timer=PRE_T;PT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
+ DIAG={gap:0,where:'',err:''};setup(opp);RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
@@ -269,7 +271,7 @@ const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=docume
 function press(k){if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='marks'||state=='set'){reactRec(null,true,'号砲の前に動いた');return}
   if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false)}}
- if(state=='pre')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
+ if(state=='pre'||state=='list'||state=='replay')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
  if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
  if(state!='race'||me.fin!=null)return;
  if(k=='T'){if(me.x>LAST+1.8&&!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
@@ -283,14 +285,14 @@ function foul(msg){try{sessionStorage.removeItem('h110-racing')}catch(e){}state=
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
-addEventListener('keydown',e=>{if(e.code=='Enter'){if(state=='menu'||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
+addEventListener('keydown',e=>{if((state=='list'||state=='replay')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
 for(const b of document.querySelectorAll('.tc button')){b.addEventListener('pointerdown',e=>{e.preventDefault();lastTap=performance.now();b.classList.add('on');press(b.dataset.k)});
  b.addEventListener('contextmenu',e=>e.preventDefault());
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>b.classList.remove('on'))}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
-const racing=()=>state=='pre'||state=='marks'||state=='set'||state=='race';
+const racing=()=>state=='list'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='replay';
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()||state=='result'||state=='dq')lastTap=performance.now();if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -301,6 +303,8 @@ addEventListener('popstate',()=>{try{history.pushState({h110:1},'')}catch(e){}})
 // ---- update ----
 function update(dt){
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
+ if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
+ if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
@@ -330,7 +334,8 @@ function update(dt){
  for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
  post(dt);cam+=(p.x-cam)*Math.min(1,6*dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
- const dn=r=>r.fin!=null||r.dq;if(NET)netTick(dt);if(dn(p)&&(runners.every(dn)&&t-endT>3.2&&runners.every(r=>r.dq||r.fin==null||t-r.fin>2.4)||t-endT>(p.dq?25:NET?9:7)))result()}
+ if(RPF&&RPF.length<5000)RPF.push(rpSnap());
+ const dn=r=>r.fin!=null||r.dq;if(NET)netTick(dt);if(dn(p)&&(runners.every(dn)&&t-endT>3.2&&runners.every(r=>r.dq||r.fin==null||t-r.fin>2.4)||t-endT>(p.dq?25:NET?9:7)))endRace()}
 function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);
  for(const r of runners){if(r.fin==null||r.dq)continue;r.af=(r.af||0)+dt;if(r.af<.3)continue;r.air=false;r.y=0;
   if(r.net){if(r.v<.05&&r.rx==null)r.rx=pickRx(done.indexOf(r)+1);continue}
@@ -534,7 +539,7 @@ function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
  if(p){cx.strokeStyle='#ffffffcc';cx.lineWidth=1;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);cx.lineTo(p[1][0],p[1][1]);cx.stroke()}
  post(zb)}
 
-function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
+function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
  const far=pr(X0,0,-6),topY=far?far[1]:120;
@@ -550,7 +555,7 @@ function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,TW],[m,0,TW+.4],.06,'#fff');txt(m+'m',m,0,TW+1,.5,'#ffffffdd')}
  // スタート後ろのLEDボード
  if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
-  if(p){const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}
+  if(p){const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();if(BRD.a2){txt(BRD.a,-5,1.34,TW/2,.62,'#fff');txt(BRD.a2,-5,.55,TW/2,.52,'#ffe25a')}else txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}
  // 内側の広告ボード
  for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
@@ -566,7 +571,7 @@ function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,
    for(const [bx,dz] of [[-.6,.11],[-.95,-.11]])poly([[bx-.16,0,z0+dz-.07],[bx-.16,0,z0+dz+.07],[bx-.16,.16,z0+dz+.07],[bx-.16,.16,z0+dz-.07]],'#f2c81e'),poly([[bx-.16,.16,z0+dz-.07],[bx-.16,.16,z0+dz+.07],[bx+.06,0,z0+dz+.07],[bx+.06,0,z0+dz-.07]],'#ffe25a')}
   const hs=HURD.map((hx,i)=>[hx,i]).filter(([hx])=>hx>X0&&hx<X1);
   for(const [hx,i] of hs)if(hx<r.x)hurdle3(hx,L,r.knock.has(i));
-  if(r.me&&state=='race'&&me.fin==null){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
+  if(r.me&&state=='race'&&me.fin==null&&!RPON){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
    if(nx!=null&&nx-me.x<7)seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');
    else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
   if(r.x>X0&&r.x<X1){const g=pr(r.x-(r.off||0),0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
@@ -577,7 +582,7 @@ function draw(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,
  for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
  for(const f of floats){const p=pr(f.x,2.7,ZL(PL));if(!p)continue;cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font='400 28px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(f.txt,p[0],p[1]-f.t*40);cx.fillText(f.txt,p[0],p[1]-f.t*40);cx.globalAlpha=1}
  hud()}
-function hud(){if(state=='menu'||!me)return;cx.textAlign='left';cx.lineCap='butt';
+function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap='butt';
  cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,250,84);cx.fillStyle='#fff';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';
  const cleared=HURD.filter(h=>me.x>=h).length;cx.fillText(`ハードル ${cleared}/10　${Math.max(0,FIN-me.x).toFixed(0)}m`,24,36);
  cx.fillStyle='#c9d4e3';cx.font='500 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s　${(me.v*3.6).toFixed(1)}km/h`,24,58);
@@ -950,7 +955,7 @@ const spd=()=>Math.round((SEA.vmax-9)*100);
 function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name,k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor(m)],direct:null};saveS();roundStart()}
 function roundStart(){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
  const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7);saveS();
- const nm=pick(m.n);BRD={a:`${nm}　${R.n}`,b:[nm,R.n,m.world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　${R.n}`};
+ const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai')}
  SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine)}
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
@@ -978,7 +983,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  const f=v=>v>=99?'DNF':v.toFixed(2),w=(wind>=0?'+':'')+wind.toFixed(1),grew=spd()>before;
  const rows=mineQ.slice().sort((a,b)=>a.t-b.t);
  let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;const rk=vk;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk]||VENUE.ic,round:R.n,recs:RECS[rk],time:f(t??99),rows,f})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:RECS[rk],time:f(t??99),rows,f})}
  <p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button>`:`<button class="go" id="toSea">シーズンに戻る</button>`}</div>`;
@@ -1121,7 +1126,7 @@ let last=performance.now();
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 try{const T='0123456789.:+-/m秒 On your mark Set Go 黄色い線でトルソー！完璧ナイスガシャンつまずいた早すぎフライング失格ハードル風ピッチ km/h あなた';
  for(const f of['400 30px "Dela Gothic One"','700 16px "Zen Kaku Gothic New"','500 14px "Zen Kaku Gothic New"'])document.fonts&&document.fonts.load(f,T+BRD_ALL()).catch(()=>{})}catch(e){}
-function BRD_ALL(){try{return Object.values(LV).map(l=>l&&l.name||'').join('')+'関西インカレ全国インカレ日本選手権世界選手権予選準決勝決勝練習モード'}catch(e){return''}}
+function BRD_ALL(){try{return Object.values(LV).map(l=>l&&l.name||'').join('')+'関西インカレ全国インカレ日本選手権世界選手権予選準決勝決勝練習モード組男子110mHスタートリストSTART LIST REPLAYスローフィニッシュスキップ着所属'}catch(e){return''}}
 // 止まりの記録：レース中に0.25秒以上コマが止まったら、いつ・どこでかを覚えて画面の右下に出す
 let DIAG={gap:0,where:'',err:''};
 function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;
@@ -1129,6 +1134,70 @@ function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;
  try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
+
+// ===== テレビ中継ふうの演出：スタートリスト・電光掲示板の組・リプレイ =====
+// スタートリスト：レースの前に組の顔ぶれを7秒出す（右上のスキップで飛ばせる）
+// リプレイ：全員ゴールしたあと、スタートとフィニッシュをスローモーションで流す（レース中の動きを毎コマ覚えておき、それを再生）
+const LIST_T=7;let LT=0,RPF=null,RP=null,RPON=0;
+const skipEl=document.getElementById('rpSkip');
+function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
+function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
+function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd()}
+skipEl.addEventListener('click',e=>{e.stopPropagation();skipTV()});
+// 予選・準決勝は「○組」をつける（自分の組は出場人数から決まる組数の中からランダム）
+function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　男子110mH　${rd}`,round:rd,kanji}}
+function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
+ if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}draw0()}
+function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
+ cx.save();cx.globalAlpha=a;cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10);
+ const g=cx.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fillRect(x0,hy,w,48);
+ cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.fillText(BRD.a,x0+18,hy+25);
+ cx.textAlign='right';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.fillText('START LIST',x0+w-18,hy+25);
+ cx.textAlign='left';cx.fillStyle='#ffe25a';cx.font='700 19px "Zen Kaku Gothic New",sans-serif';cx.fillText(BRD.a2||BRD.hud,x0+18,hy+66);
+ cx.fillStyle='#c9d4e3';cx.textAlign='right';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('レーン・選手・所属',x0+w-18,hy+66);
+ rs.forEach((r,i)=>{const k=Math.max(0,Math.min(1,(LT-.35-i*.1)/.25));if(!k)return;const y=y0+i*rh,dx=(1-k)*-40;cx.globalAlpha=a*k;
+  if(r.me){cx.fillStyle='#e5322b55';cx.fillRect(x0+8,y,w-16,rh-4)}else if(i%2){cx.fillStyle='#ffffff0d';cx.fillRect(x0+8,y,w-16,rh-4)}
+  cx.fillStyle=COLS[r.lane-1];cx.fillRect(x0+16+dx,y+3,36,rh-10);cx.fillStyle=r.lane==3||r.lane==5?'#1b1030':'#fff';cx.textAlign='center';cx.font='400 19px "Dela Gothic One",sans-serif';cx.fillText(r.lane,x0+34+dx,y+rh/2-1);
+  const nm=r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name);
+  cx.textAlign='left';cx.fillStyle='#fff';cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.fillText(nm,x0+70+dx,y+rh/2-1);
+  if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',x0+80+wn+dx,y+rh/2)}
+  let af=r.me?(PUNIV()||PCC()||''):(r.cc||'');if(FLAGS)af=ccOf({me:r.me,c:r.cc});
+  cx.textAlign='right';cx.fillStyle='#c9d4e3';cx.font='500 16px "Zen Kaku Gothic New",sans-serif';cx.fillText(af,x0+w-18+dx,y+rh/2-1);
+  if(FLAGS){const fi=flagImg(af);if(fi&&fi.naturalWidth){const fw=30,fh=fw*fi.naturalHeight/fi.naturalWidth,tw=cx.measureText(af).width;cx.drawImage(fi,x0+w-18-tw-fw-8+dx,y+rh/2-fh/2-1,fw,fh)}}});
+ cx.restore()}
+function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
+ return{t,cam,d,r:runners.map(r=>{let k=0;for(const i of r.knock)k|=1<<i;return[r.x,r.y,r.v,r.air?1:0,r.ph,r.st,r.dipT,r.fin,r.af||0,r.react,k]})}}
+// スタート（号砲の0.6秒前〜1.7秒）とフィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
+function endRace(){if(!RPF||RPF.length<30||REACT||NET){result();return}
+ const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート'}];
+ if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl;segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1})}
+ RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam};floats=[];state='replay';try{sessionStorage.removeItem('h110-racing')}catch(e){}skipBtn(true)}
+function rpStep(dt){const R=RP;if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
+ const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
+function rpFrame(tt){const F=RPF;let lo=0,hi=F.length-1;if(tt<=F[0].t)return[F[0],F[0],0];if(tt>=F[hi].t)return[F[hi],F[hi],0];
+ while(hi-lo>1){const m=(lo+hi)>>1;if(F[m].t<=tt)lo=m;else hi=m}return[F[lo],F[hi],(tt-F[lo].t)/(F[hi].t-F[lo].t||1)]}
+function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
+ runners.forEach((r,i)=>{const a=A.r[i],b=B.r[i];r.x=L(a[0],b[0]);r.y=L(a[1],b[1]);r.v=L(a[2],b[2]);r.air=!!a[3];r.ph=L(a[4],b[4]);r.st=a[5];
+  r.dipT=a[6]!=null&&b[6]!=null?L(a[6],b[6]):a[6];r.fin=a[7];r.af=a[8];r.react=a[9];if(!r.dq)lead=Math.max(lead,r.x);
+  if(r._k!==a[10]){r._k=a[10];r.knock=new Set(HURD.map((h,j)=>j).filter(j=>a[10]>>j&1))}});
+ dust=[];for(let j=0;j<A.d.length;j+=4)dust.push({x:A.d[j],y:A.d[j+1],z:A.d[j+2],l:A.d[j+3]});
+ t=tt;const s=RP.segs[RP.si];cam=s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam)}
+function rpEnd(){if(!RP)return;const F=RPF;rpApply(F[F.length-1].t);t=RP.t1;cam=RP.c1;dust=[];RP=null;RPF=null;skipBtn(false);state='race';result()}
+function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
+ if(!R.live){const s=R.segs[R.si];
+  cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,206,64);cx.fillStyle='#e5322b';if((performance.now()/500|0)%2){cx.beginPath();cx.arc(31,35,7,0,7);cx.fill()}
+  cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.textAlign='left';cx.fillText('REPLAY',46,44);
+  cx.fillStyle='#ffd24a';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${s.nm}　スローモーション`,24,66);
+  cx.fillStyle='#0b0a1acc';cx.fillRect(W-200,82,188,50);cx.fillStyle='#ffd24a';cx.font='400 32px "Dela Gothic One",sans-serif';cx.textAlign='right';cx.fillText(Math.max(0,R.rt).toFixed(2),W-24,120);
+  if(s.fin){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
+   done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?'あなた':''}`,20,y+15);cx.textAlign='right';cx.fillText(r.fin.toFixed(2),210,y+15)})}
+  cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}
+ if(R.wipe>0){const p=1-R.wipe/.7,bx=(-.6+p*2.2)*W,hw=.72*W,sl=220;
+  const g=cx.createLinearGradient(bx-hw,0,bx+hw,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(.5,'#5b46d6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(bx-hw+sl,0);cx.lineTo(bx+hw+sl,0);cx.lineTo(bx+hw-sl,H);cx.lineTo(bx-hw-sl,H);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.font='400 64px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('REPLAY',bx,H/2)}
+ cx.restore()}
 
 // ===== スタート反応：On your mark → Set → 号砲 をくり返し、号砲からタップまでの時間をはかる =====
 // 1回の流れ：On your mark 2.2秒 → Set（ランダム）→ 号砲から1.5秒まで受付 → 結果を1.7秒見せる → 次へ
