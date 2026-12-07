@@ -1882,19 +1882,35 @@ function waxPickerHTML(){
     <h3>エッジの調整（${race.run}本目）</h3>
     <div class="edgerow"><span>サイドエッジ角</span><div class="seg" role="group" aria-label="サイドエッジ角">${EDGE_SIDE.map(v => `<button type="button" data-eside="${v}" aria-pressed="${race.edge[race.run - 1].side === v}"${v === recoFor(wx).side ? ' class="reco"' : ''}>${v}°</button>`).join('')}</div></div>
     <div class="edgerow"><span>ベースベベル</span><div class="seg" role="group" aria-label="ベースベベル">${EDGE_BASE.map(v => `<button type="button" data-ebase="${v}" aria-pressed="${race.edge[race.run - 1].base === v}"${v === recoFor(wx).base ? ' class="reco"' : ''}>${v.toFixed(1)}°</button>`).join('')}</div></div>
-    <p class="note">サイドエッジは角度が小さいほど鋭く（86°がワールドカップの回転の定番）、硬いバーンやアイスでよく噛みますが、柔らかい雪では引っかかって減速します。ベースベベルは小さいほど反応がダイレクトになり、大きいほど扱いやすくなります。雪質に合わせて選んでください。</p>`;
+    <p class="note">サイドエッジは角度が小さいほど鋭く（86°がワールドカップの回転の定番）、硬いバーンやアイスでよく噛みますが、柔らかい雪では引っかかって減速します。ベースベベルは小さいほど反応がダイレクトになり、大きいほど扱いやすくなります。雪質に合わせて選んでください。</p>
+    ${gogPickerHTML(wx)}`;
+}
+// the goggle for this run's light: what matters is the dark at night, the glare in sun, the haze otherwise
+function gogLight(wx){ return race && race.ev && race.ev.night ? 'night' : wx.cond === 'sun' ? 'glare' : 'haze'; }
+const GOG_LIGHT = { night: 'ナイターの暗さ', glare: '晴れのまぶしさ', haze: 'くもり・雪のかすみ' };
+function recoGog(wx){ const k = gogLight(wx); return GEAR.gog.items.reduce((a, it) => ((it.mod[k] ?? 1) < (a.mod[k] ?? 1) ? it : a)).id; }
+function gogPickerHTML(wx){
+  const k = gogLight(wx), reco = recoGog(wx);
+  const eff = it => { const x = (it.mod[k] ?? 1) - 1, v = Math.round(Math.abs(x) * 100); return v === 0 ? '±0%' : (x > 0 ? '+' : '−') + v + '%'; };
+  return `<h3>ゴーグルを選ぶ</h3>
+    <div class="waxes" role="group" aria-label="ゴーグル">${GEAR.gog.items.map(it => `<button type="button" class="waxbtn${it.id === myGear.gog ? ' on' : ''}" data-gog="${it.id}" aria-pressed="${it.id === myGear.gog}"><span class="wsw" style="background:linear-gradient(90deg,${it.lens[0]},${it.lens[1]})"></span><b>${esc(it.name)}${it.id === reco ? ' <span class="reco-tag">おすすめ</span>' : ''}</b><small>${esc(it.model)}</small><small>${GOG_LIGHT[k]} ${eff(it)}</small></button>`).join('')}</div>
+    <p class="note">今回の明るさで効くのは「${GOG_LIGHT[k]}」です。数字がマイナスほどよく見えます。選んだゴーグルはこの先のレースでもそのまま使います。</p>`;
 }
 function bindWaxPicker(){
-  document.querySelectorAll('#sheet .waxbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#sheet .waxbtn[data-wax]').forEach(b => b.onclick = () => {
     race.wax[race.run - 1] = b.dataset.wax; lastWax = b.dataset.wax;
     if (race.run === 1 && !race.waxSet2) race.wax[1] = b.dataset.wax;
-    document.querySelectorAll('#sheet .waxbtn').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('#sheet .waxbtn[data-wax]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
   });
   const setEdge = (k, v, attr) => {
     race.edge[race.run - 1] = Object.assign({}, race.edge[race.run - 1], { [k]: v }); lastEdge = Object.assign({}, race.edge[race.run - 1]);
     if (race.run === 1 && !race.waxSet2) race.edge[1] = Object.assign({}, race.edge[0]);
     document.querySelectorAll(`#sheet [${attr}]`).forEach(x => x.setAttribute('aria-pressed', +x.getAttribute(attr) === v));
   };
+  document.querySelectorAll('#sheet .waxbtn[data-gog]').forEach(b => b.onclick = () => {
+    myGear.gog = b.dataset.gog; savePrefs();
+    document.querySelectorAll('#sheet .waxbtn[data-gog]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  });
   document.querySelectorAll('#sheet [data-eside]').forEach(b => b.onclick = () => setEdge('side', +b.dataset.eside, 'data-eside'));
   document.querySelectorAll('#sheet [data-ebase]').forEach(b => b.onclick = () => setEdge('base', +b.dataset.ebase, 'data-ebase'));
   bindShimizu();
@@ -1903,6 +1919,7 @@ function bindWaxPicker(){
     const r = recoFor(race.wx[race.run - 1]);
     const wb = document.querySelector(`#sheet .waxbtn[data-wax="${r.wax}"]`); if (wb) wb.click();
     setEdge('side', r.side, 'data-eside'); setEdge('base', r.base, 'data-ebase');
+    const gb = document.querySelector(`#sheet .waxbtn[data-gog="${recoGog(race.wx[race.run - 1])}"]`); if (gb) gb.click();
     ap.textContent = '✓ おすすめに設定しました';
   };
 }
@@ -1921,7 +1938,7 @@ function recoHTML(wx){
     : h >= 1 ? 'カチカチのアイスなので、低温用ワックスと、いちばん鋭いエッジでしっかり噛ませます。'
     : h <= .2 ? '雪が湿って柔らかいので、湿雪用ワックスと、引っかかりにくい穏やかなエッジに。'
     : `雪温 ${wx.snowT.toFixed(1)}℃ の硬く締まったバーンなので、その温度に合うワックスと、鋭めのエッジに。`;
-  return `<div class="reco-box"><div><b>サービスマンのおすすめ</b><span>ワックス <em>${w.name}</em>（${w.sub}）・エッジ <em>${r.side}°</em> / <em>${r.base.toFixed(1)}°</em></span><small>${why}</small></div><div class="reco-btns"><button class="btn small hot" type="button" id="recoApply">おすすめにする</button>${shimizuHTML()}</div></div>`;
+  return `<div class="reco-box"><div><b>サービスマンのおすすめ</b><span>ワックス <em>${w.name}</em>（${w.sub}）・エッジ <em>${r.side}°</em> / <em>${r.base.toFixed(1)}°</em>・ゴーグル <em>${esc(gearItem('gog', recoGog(wx)).name)}</em></span><small>${why}</small></div><div class="reco-btns"><button class="btn small hot" type="button" id="recoApply">おすすめにする</button>${shimizuHTML()}</div></div>`;
 }
 // "Shimizu spec": the service man's secret tune. Career only, three runs per season
 function shimizuHTML(){
@@ -6683,7 +6700,9 @@ function drawNight(md){
   n.setTransform(dpr, 0, 0, dpr, 0, 0);
   n.globalCompositeOperation = 'source-over';
   n.clearRect(0, 0, cw, ch);
-  const dark = clamp(.9 * (.25 + .75 * md.night), .25, .93);
+  // the goggle lens decides how dark the night looks: a night lens almost lifts it, a sun lens leaves it pitch black
+  const dark = clamp(.08 + .75 * md.night, .1, .95);
+  const poolK = clamp(1.25 - .45 * md.night, .6, 1.2), poolR = clamp(1.25 - .4 * md.night, .75, 1.25);
   // darker still toward the far end of the slope
   const dg = n.createLinearGradient(0, 0, 0, ch);
   dg.addColorStop(0, `rgba(4,8,22,${Math.min(.97, dark + .08)})`); dg.addColorStop(1, `rgba(6,12,30,${dark})`);
@@ -6695,15 +6714,15 @@ function drawNight(md){
   for (const m of masts){
     const c = proj(m.side * W * .12, m.y + 60);
     if (!c) continue;
-    const rx = 300 * c.k, ry = rx * .55;
+    const rx = 300 * c.k * poolR, ry = rx * .55;
     n.save(); n.translate(c.X, c.Y); n.scale(1, ry / rx);
     const g = n.createRadialGradient(0, 0, 0, 0, 0, rx);
-    g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(.55, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, `rgba(0,0,0,${Math.min(1, .92 * poolK)})`); g.addColorStop(.55, `rgba(0,0,0,${Math.min(1, .6 * poolK)})`); g.addColorStop(1, 'rgba(0,0,0,0)');
     n.fillStyle = g; n.beginPath(); n.arc(0, 0, rx, 0, 7); n.fill(); n.restore();
   }
   // the racer's own surroundings never go fully black (spill light and the snow's glow)
   const sp = proj(sk.x, sk.y);
-  if (sp){ const g = n.createRadialGradient(sp.X, sp.Y - 20, 0, sp.X, sp.Y - 20, 140 * sp.k + 40); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = g; n.fillRect(0, 0, cw, ch); }
+  if (sp){ const g = n.createRadialGradient(sp.X, sp.Y - 20, 0, sp.X, sp.Y - 20, 140 * sp.k + 40); g.addColorStop(0, `rgba(0,0,0,${clamp(.5 - .3 * md.night, .15, .5)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); n.fillStyle = g; n.fillRect(0, 0, cw, ch); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nightCv, 0, 0); ctx.restore();
   // the masts and their lamps, with a warm glow
   for (const m of masts){
@@ -7961,6 +7980,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.4.4', d: '2026.12.07', items: ['ナイターの暗さの演出を強めて、ゴーグルの違いがはっきり見えるように（Night Amber はかなり明るく、Specchio Blu は照明の外がほぼ真っ暗に）', 'サービスマン画面（ワックス・エッジを選ぶ画面）に「ゴーグルを選ぶ」ボタンを追加。今回の明るさで効く数字と、サービスマンのおすすめが出ます。「おすすめにする」でゴーグルも合わせます'] },
   { v: '5.4.3', d: '2026.12.07', items: ['くもり・雪の日のかすみと、晴れの日のまぶしさの画面の演出を強めて、ゴーグルの違いが目で見てわかるように（くもりでは灰色のもやが奥の旗門を隠し、晴れでは画面が白っぽくまぶしくなる。合ったゴーグルほどすっきり見えます）'] },
   { v: '5.4.2', d: '2026.12.07', items: ['ゴーグルの良い効果をさらに強く（もとの1.5倍・最大−95%）。Night Amber：ナイターの暗さ −95%、Contrast Rose：曇りのかすみ −95%・ナイター −38%・晴れのまぶしさ −45%、Specchio Blu：曇り −30%・晴れのまぶしさ −95%'] },
   { v: '5.4.1', d: '2026.12.07', items: ['ゴーグルの良い効果を20%強く（Night Amber：ナイターの暗さ −65%→−78%、Contrast Rose：曇りのかすみ −65%→−78%・ナイター −25%→−30%・晴れのまぶしさ −30%→−36%、Specchio Blu：曇り −20%→−24%・晴れのまぶしさ −80%→−96%）'] },
@@ -8085,7 +8105,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.4.3', APP_DATE = '2026.12.07';
+const APP_VERSION = '5.4.4', APP_DATE = '2026.12.07';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
