@@ -51,16 +51,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{background:#5b46d666;font-weight:700}
 .big{font:400 clamp(34px,6vw,54px)/1 "Dela Gothic One",sans-serif;margin:6px 0}
 /* タッチ操作：左右は画面の端、ジャンプは中央 */
-.tc{display:none}
-.tc button{position:absolute;z-index:2;bottom:8px;border-radius:18px;background:#0b0a1a40;color:#fff;border:2px solid #ffffff60;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
-.tc .tl{left:8px;width:17%;height:46%}.tc .tr{right:8px;width:17%;height:46%}
-.tc .tj{left:50%;transform:translateX(-50%);width:34%;height:27%;background:#5b46d699;border-color:#ffffffaa}
-.tc .tt{left:50%;transform:translateX(-50%);bottom:calc(27% + 16px);width:34%;height:19%;background:#d9a40f88;border-color:#ffd24aaa}
+.tc{display:none;opacity:var(--bo,1)}
+.tc button{position:absolute;z-index:2;bottom:8px;border-radius:18px;background:rgb(11 10 26 / min(1,calc(0.25*var(--bk,1))));color:#fff;border:2px solid rgb(255 255 255 / min(1,calc(0.38*var(--bk,1))));font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0}
+.tc .tl{left:8px;width:17%;height:23%}.tc .tr{right:8px;width:17%;height:23%}
+.tc .tj{left:50%;transform:translateX(-50%);width:34%;height:27%;background:rgb(91 70 214 / min(1,calc(0.6*var(--bk,1))));border-color:rgb(255 255 255 / min(1,calc(0.67*var(--bk,1))))}
+.tc .tt{left:50%;transform:translateX(-50%);bottom:calc(27% + 16px);width:34%;height:19%;background:rgb(217 164 15 / min(1,calc(0.53*var(--bk,1))));border-color:rgb(255 210 74 / min(1,calc(0.67*var(--bk,1))))}
 /* ボタン配置：b1 縦（ジャンプが上）、b2 横（ジャンプが左）、b3 横（トルソーが左） */
 .tc.b1 .tj{bottom:calc(19% + 16px);height:27%}.tc.b1 .tt{bottom:8px;height:19%}
 .tc.b2 .tj,.tc.b3 .tj,.tc.b2 .tt,.tc.b3 .tt{transform:none;bottom:8px;width:27%;height:30%}
 .tc.b2 .tj{left:21%}.tc.b2 .tt{left:auto;right:21%}.tc.b3 .tt{left:21%}.tc.b3 .tj{left:auto;right:21%}
-.tc button.on{background:#ffffff55}
+.tc button.on{background:rgb(255 255 255 / min(1,calc(0.33*var(--bk,1))))}
 .rot{display:none;margin:12px 8px 0;font-size:14px;color:var(--sub)}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 8px 0}
 .help div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
@@ -127,7 +127,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
  html.fl .stage{position:fixed;top:env(safe-area-inset-top,0px);left:100vw;width:100vh;width:calc(var(--vh,100dvh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:100vw;margin:0;border-radius:0;box-shadow:none;display:grid;place-items:center;background:#000;transform-origin:0 0;transform:rotate(90deg)}
  html.fl .stage>canvas{touch-action:none;width:auto;height:100vw;max-width:100%;max-height:100vw;object-fit:contain}
  html.fl .ov{overscroll-behavior:contain;touch-action:none}
- html.fl .tc .tl,html.fl .tc .tr{width:13%;height:62%;bottom:10px}}
+ html.fl .tc .tl,html.fl .tc .tr{width:13%;height:31%;bottom:10px}}
 @media(pointer:coarse) and (orientation:landscape){
  body{overflow:hidden;background:#000}.wrap{padding:0;max-width:none}h1,.lead,.help,.rot{display:none}
  .stage{position:fixed;inset:0;margin:0;border-radius:0;box-shadow:none;display:grid;place-items:center;background:#000}
@@ -135,10 +135,10 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
  .stage>canvas{touch-action:none}
  .ov{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  canvas{width:auto;height:100svh;max-width:100vw;max-height:100svh;object-fit:contain}
- .tc .tl,.tc .tr{width:13%;height:62%;bottom:10px}.tc .tl{left:max(8px,env(safe-area-inset-left))}.tc .tr{right:max(8px,env(safe-area-inset-right))}}
+ .tc .tl,.tc .tr{width:13%;height:31%;bottom:10px}.tc .tl{left:max(8px,env(safe-area-inset-left))}.tc .tr{right:max(8px,env(safe-area-inset-right))}}
 /* スマホのボタン：走り（左・右）を片側にまとめ、ジャンプ・トルソーを反対側に。html を付けて、横向き・横固定のときの指定より強くする */
 html .tc.b4 button,html .tc.b5 button{transform:none;bottom:max(10px,env(safe-area-inset-bottom))}
-html .tc.b4 .tl,html .tc.b4 .tr,html .tc.b5 .tl,html .tc.b5 .tr{width:15%;height:58%}
+html .tc.b4 .tl,html .tc.b4 .tr,html .tc.b5 .tl,html .tc.b5 .tr{width:15%;height:29%}
 html .tc.b4 .tr{left:auto;right:max(8px,env(safe-area-inset-right))}html .tc.b4 .tl{left:auto;right:calc(max(8px,env(safe-area-inset-right)) + 15% + 10px)}
 html .tc.b5 .tl{right:auto;left:max(8px,env(safe-area-inset-left))}html .tc.b5 .tr{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + 15% + 10px)}
 html .tc.b4 .tj,html .tc.b4 .tt,html .tc.b5 .tj,html .tc.b5 .tt{width:30%}
@@ -160,7 +160,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.1（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.2（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -206,8 +206,8 @@ const best=i=>{try{return +localStorage.getItem(UK('h110-best-'+i))||0}catch(e){
 const SBUF={};
 function snd(type){if(!ac)return;const n=ac.currentTime,kk=type=='gun'?'gun':'s';let b=SBUF[kk];
  if(!b){const len=kk=='gun'?.5:.15;b=SBUF[kk]=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kk=='gun'?6:3)}
- const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=type=='gun'?4000:type=='hit'?1800:900;
- g.gain.value=type=='gun'?.9:type=='hit'?.6:.25;s.connect(f).connect(g).connect(ac.destination);s.start(n)}
+ const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=type=='gun'?4000:type=='hit'?1800:type=='foot'?560+Math.random()*120:900;
+ g.gain.value=type=='gun'?.9:type=='hit'?.6:type=='foot'?.32:.25;s.connect(f).connect(g).connect(ac.destination);s.start(n)}
 function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
 
 // ---- race setup ----
@@ -393,6 +393,8 @@ function update(dt){
  let tg=p.react!=null?PV*Math.pow(p.pow,.8)*wf:0;if(p.fin!=null)tg=Math.min(tg,p.v*.97);
  p.v+=(tg-p.v)*Math.min(1,(tg>p.v?1.7:2.2)*dt);if(p.st>0)p.v*=1-1.4*dt;
  p.x+=p.v*dt;p.ph+=(p.v*1.5+(p.v>.3?2.5:0))*dt;
+ // 自分の足音だけ鳴らす：走りの1周で左右の足が地面につく瞬間（ph が 3.2＋nπ をまたいだとき）
+ if(p.react!=null&&!p.air&&p.v>.8){const sc=Math.floor((p.ph-3.2)/Math.PI);if(p.sc!=null&&sc!==p.sc)snd('foot');p.sc=sc}else p.sc=null;
  if(p.air){p.y+=p.vy*dt;p.vy-=GR*dt;if(p.y<=0){p.y=0;p.air=false;p.landT=t;p.landDone=0;p.airTap=0;if(p.preL!=null){p.landDone=1;landBonus(2)}p.preL=null}}
  HURD.forEach((hx,i)=>{if(px<hx&&p.x>=hx){
   if(p.y>=HH){if(p.y>1.22)flt('ナイス！',hx,'#7dffb0',1)}
@@ -1371,8 +1373,12 @@ for(const ov of document.querySelectorAll('.ov')){let lx=null;
  ov.addEventListener('touchend',()=>{lx=null});
  ov.addEventListener('wheel',e=>{if(!rotOn())return;ov.scrollTop+=e.deltaY||e.deltaX;e.preventDefault()},{passive:false})}
 const BLAY=['縦・ジャンプが下','縦・トルソーが下','横・ジャンプが左','横・トルソーが左','走りが右・ジャンプが左','走りが左・ジャンプが右'],BLAY0=4;
+const BALPHA=[['とてもうすい',.3,1],['うすい',.6,1],['ふつう',1,1],['こい',1,1.8],['とてもこい',1,2.8]];
 function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));if(v!=null)b=+v}catch(e){}if(!BLAY[b])b=BLAY0;const tc=document.querySelector('.tc');tc.classList.remove('b1','b2','b3','b4','b5');if(b)tc.classList.add('b'+b);
  const el=document.getElementById('btnLay');if(el){el.textContent='スマホのボタン：'+BLAY[b];el.onclick=()=>{try{localStorage.setItem(UK('h110-btn'),(b+1)%BLAY.length)}catch(e){}btnLay()}}
+ // ボタンの濃さ：押すたびに とてもうすい→うすい→ふつう→こい→とてもこい
+ {let a=2;try{const v=localStorage.getItem(UK('h110-balpha'));if(v!=null&&BALPHA[+v])a=+v}catch(e){}const[nm,bo,bk]=BALPHA[a];tc.style.setProperty('--bo',bo);tc.style.setProperty('--bk',bk);
+  const ea=document.getElementById('btnAlpha');if(ea){ea.textContent='ボタンの濃さ：'+nm;ea.onclick=()=>{try{localStorage.setItem(UK('h110-balpha'),(a+1)%BALPHA.length)}catch(e){}btnLay()}}}
  try{STARTM=localStorage.getItem(UK('h110-start'))=='tap'?'tap':'hold'}catch(e){STARTM='hold'}
  const es=document.getElementById('btnStart');if(es){es.textContent='スタート：'+(STARTM=='hold'?'ジャンプを押して離す':'左右をタップ');es.onclick=()=>{try{localStorage.setItem(UK('h110-start'),STARTM=='hold'?'tap':'hold')}catch(e){}btnLay()}}}
 let RELOADED=false;try{const v=+sessionStorage.getItem('h110-racing');if(v&&Date.now()-v<10*60e3)RELOADED=true;sessionStorage.removeItem('h110-racing')}catch(e){}
