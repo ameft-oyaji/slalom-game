@@ -148,7 +148,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.8（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.9（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -391,9 +391,12 @@ const RECS={ic:[WR,NR,UR,['GR','13.04']],gk:[WR,NR,UR,['GR','13.26']],regkanto:[
 // この端末の全ユーザー共通（localStorage 'h110-recs'）。ユーザー記録 USR＝この端末で遊んだ全員のいちばん速い記録（追い風2.0m以下）
 // 世界記録などは大会（大会モード・シーズン）の記録だけ。練習モードはユーザー記録だけ。関西インカレは実際の大会記録が確認できないので、ゲーム内の最初の記録から
 RECS.regkansai.push(['GR','']);
-const REC_NM={WR:'世界記録',AR:'アジア記録',NR:'日本記録',UR:'日本学生記録',GR:'大会記録',CR:'世界選手権記録',OR:'五輪記録',MR:'大会記録',USR:'ユーザー記録'};
-const REC_NEW={WR:'世界新記録',AR:'アジア新記録',NR:'日本新記録',UR:'日本学生新記録',GR:'大会新記録',CR:'世界選手権新記録',OR:'五輪新記録',MR:'大会新記録',USR:'ユーザー新記録'};
-const REC_ORIG={WR:["Ja'Kobe THARP",'2026年'],AR:['LIU Xiang','2006年'],NR:['村竹ラシッド','2025年'],UR:['村竹ラシッド','2023年'],'GR:ic':['村竹ラシッド','2023年'],'GR:gk':['阿部竜希','2025年'],
+const REC_NM={WR:'世界記録',AR:'アジア記録',NR:'日本記録',UR:'日本学生記録',U20WR:'U20世界記録',U20NR:'U20日本記録',HS:'高校記録',GR:'大会記録',CR:'世界選手権記録',OR:'五輪記録',MR:'大会記録',USR:'ユーザー記録'};
+const REC_NEW={WR:'世界新記録',AR:'アジア新記録',NR:'日本新記録',UR:'日本学生新記録',U20WR:'U20世界新記録',U20NR:'U20日本新記録',HS:'高校新記録',GR:'大会新記録',CR:'世界選手権新記録',OR:'五輪新記録',MR:'大会新記録',USR:'ユーザー新記録'};
+// U20・高校の記録（ハードルの高さはゲームと同じ一般規格1.067m）。U20＝その年の12月31日に19歳以下、高校＝日本国籍でその年に18歳以下
+// U20世界 13.12 劉翔 2002／U20日本 13.35 村竹ラシッド 2021（2026年の更新は未確認）／高校 13.45 古賀ジェレミー 2025
+const REC_YOUTH=[['U20WR','13.12'],['U20NR','13.35'],['HS','13.45']];
+const REC_ORIG={U20WR:['LIU Xiang','2002年'],U20NR:['村竹ラシッド','2021年'],HS:['古賀ジェレミー','2025年'],WR:["Ja'Kobe THARP",'2026年'],AR:['LIU Xiang','2006年'],NR:['村竹ラシッド','2025年'],UR:['村竹ラシッド','2023年'],'GR:ic':['村竹ラシッド','2023年'],'GR:gk':['阿部竜希','2025年'],
  'GR:regkanto':['泉谷駿介','2021年'],'GR:oda':['金井大旺','2021年'],'MR:ggp':['LIU Xiang','2004年'],'GR:jc':['泉谷駿介','2023年'],'GR:uni':['A. CASAÑAS','1977年'],'CR:wc':['Colin JACKSON','1993年'],'OR:og':['LIU Xiang','2004年']};
 const MEET_RK=[['regkansai','関西インカレ'],['regkanto','関東インカレ'],['gk','日本学生個人選手権'],['ic','日本インカレ（全国インカレ）'],['oda','織田記念国際'],['ggp','ゴールデングランプリ'],['jc','日本選手権'],['uni','ユニバーシティゲームズ'],['wc','世界陸上'],['og','オリンピック']];
 const ASIA=['JPN','CHN','KOR','PHI','VIE','IND','QAT','TPE','HKG','THA','MAS','SGP','INA','KSA','IRI','KAZ','UZB'];
@@ -401,10 +404,11 @@ const isMeetRec=k=>/^(GR|CR|OR|MR)$/.test(k),recKey=(k,rk)=>isMeetRec(k)?k+':'+(
 const today=()=>{const d=new Date();return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 function allRecs(){try{return JSON.parse(localStorage.getItem('h110-recs'))||{}}catch(e){return{}}}
 function recsFor(rk){const A=allRecs(),u=A.USR;return[...(RECS[rk]||[]).map(([k,v])=>{const m=A[recKey(k,rk)];return m&&(v===''||m.t<+v)?[k,m.t.toFixed(2)]:[k,v]}).filter(([,v])=>v!==''),...(u?[['USR',u.t.toFixed(2)]]:[])]}
-function recElig(k){const cc=PCC();return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ}
+function recElig(k,Y){const cc=PCC(),by=+prof().by||0,age=by?Y-by:99;return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ
+ ||k=='U20WR'&&age<=19||k=='U20NR'&&cc=='JPN'&&age<=19||k=='HS'&&cc=='JPN'&&age<=18}
 // 記録を破ったか調べて、破っていたら残す。同じタイム（タイ記録）は更新にしない
-function recCheck(t,rk,meet,round,date,userOnly){if(t==null||wind>2)return[];const tt=+t.toFixed(2),A=allRecs(),out=[];
- for(const[k,v]of[...(userOnly?[]:RECS[rk]||[]),['USR','']]){if(!recElig(k))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
+function recCheck(t,rk,meet,round,date,userOnly){if(t==null||wind>2)return[];const tt=+t.toFixed(2),A=allRecs(),out=[],Y=parseInt(date)||new Date().getFullYear();
+ for(const[k,v]of[...(userOnly?[]:[...(RECS[rk]||[]),...REC_YOUTH]),['USR','']]){if(!recElig(k,Y))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
   if(tt<cur){out.push({k,old:cur<99?cur:null,t:tt});A[key]={t:tt,who:PKANJI()||PNAME(),meet,round,date,wind:(wind>=0?'+':'')+wind.toFixed(1)}}}
  if(out.length)try{localStorage.setItem('h110-recs',JSON.stringify(A))}catch(e){}return out}
 const recLabel=N=>N.length?N.filter(x=>x.k!='USR').concat(N)[0].k:undefined;
@@ -416,9 +420,9 @@ function showRecords(){const A=allRecs(),row=(nm,code,key,v)=>{const m=A[key],mi
    :`<tr><td>${nm}</td><td class="n">${v}</td><td>${esc(o?o[0]:'')}</td><td><small>${esc(o?o[1]:'')}</small></td></tr>`};
  const orig=(code,rk)=>{const x=(RECS[rk]||[]).find(([k])=>k==code);return x?x[1]:null};
  let h=row('ユーザー記録','USR','USR','');
- for(const k of['WR','AR','NR','UR'])h+=row(REC_NM[k],k,k,{WR:WR,AR:AR,NR:NR,UR:UR}[k][1]);
+ for(const[k,v]of[WR,AR,NR,UR,...REC_YOUTH])h+=row(REC_NM[k],k,k,v);
  let g='';for(const[rk,nm]of MEET_RK){const e=(RECS[rk]||[]).find(([k])=>isMeetRec(k));if(e)g+=row(nm,e[0],recKey(e[0],rk),e[1])}
- document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">追い風2.0m以下の記録だけ。色のついた行は、この端末のユーザーが出した記録です（世界記録などは大会・シーズンの記録、ユーザー記録は練習モードも入ります）。</p>
+ document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">追い風2.0m以下の記録だけ。色のついた行は、この端末のユーザーが出した記録です（世界記録などは大会・シーズンの記録、ユーザー記録は練習モードも入ります）。U20記録・高校記録は［選手情報］の「生まれた年」から決めます（U20＝その年に19歳以下、高校＝日本国籍でその年に18歳以下）。${prof().by?'':'<b style="color:#ffd24a">いまは生まれた年が未入力なので対象外です。</b>'}</p>
  <table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">大会記録</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
  hide('menu');show('res');document.getElementById('recBack').onclick=()=>{hide('res');show('menu')}}
@@ -1084,6 +1088,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  const pin=(id,label)=>inp(id,label,'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="数字4けた"');
  const pf=P=>`${inp('rk','選手名（漢字）','maxlength="12" placeholder="山田　太郎" value="'+esc(P.kanji||'')+'"')}${inp('rn','選手名（ローマ字）','maxlength="16" autocapitalize="off" placeholder="Taro YAMADA" value="'+esc(P.name||'')+'"')}
   <p style="margin:8px 0"><label>国籍<br><select id="rc" style="font-size:18px;padding:6px 10px;width:13em">${Object.entries(CCN).map(([c,n])=>`<option value="${c}"${c==(P.cc||'JPN')?' selected':''}>${n}（${c}）</option>`).join('')}</select></label></p>
+  <p style="margin:8px 0"><label>生まれた年（U20記録・高校記録に使う）<br><select id="ry" style="font-size:18px;padding:6px 10px;width:13em"><option value="0">選ばない</option>${Array.from({length:41},(_,i)=>2014-i).map(y=>`<option value="${y}"${y==P.by?' selected':''}>${y}年</option>`).join('')}</select></label></p>
   ${(()=>{const cur=P.univ??'立命館大学',known=[...UNIV_KS,...UNIV_ALL].includes(cur),o=n=>`<option${n==cur?' selected':''}>${n}</option>`;
    return`<p style="margin:8px 0"><label>大学<br><select id="rv" style="font-size:18px;padding:6px 10px;width:13em">
    <optgroup label="関西">${UNIV_KS.map(o).join('')}</optgroup><optgroup label="関東・そのほか">${UNIV_ALL.map(o).join('')}</optgroup>
@@ -1112,7 +1117,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=($('rv').value=='__other'?$('rvx').value:$('rv').value).trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,skin:sb&&okSkin(sb.dataset.skin)||''}};
+   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||''}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v};saveUsers(U);hide('reg');menu();show('menu');return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){if(!key)return say2('そのユーザー名は登録されていません');if(!pOK(pw))return say2('PWは数字4けたです');
