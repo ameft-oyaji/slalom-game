@@ -159,7 +159,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 6.2（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 6.3（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -614,7 +614,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
 
 // ---- ユニフォーム ----
 function routine(r){if(r.rp==null)pre0(r);const n=Math.floor((PT+r.rp)/r.rl);let h=(r.lane*7919+n*104729)%997;return r.rr[h%r.rr.length]}
-function pre0(r){r.rp=Math.random()*3;r.rl=2+Math.random()*1.2;r.so=2.1+Math.random()*.9;r.md=Math.random()*.9;r.wk=1.3+Math.random()*.4;
+function pre0(r){r.rp=Math.random()*3;r.rl=2+Math.random()*1.2;r.so=1.7+Math.random()*.9;r.md=Math.random()*.9;r.wk=1.3+Math.random()*.4;
  const all=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}r.rr=[0,...all.slice(0,3)]}
 const shCache={};function shade(c){return shCache[c]||(shCache[c]=c.replace(/\w\w/g,h=>Math.round(parseInt(h,16)*.78).toString(16).padStart(2,'0')))}
 // HS：下から順に同じ幅の横じま、BD：地の色＋胸の下に細いライン
@@ -741,12 +741,12 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // レーンごと（遠い1レーンから手前の8レーンへ）
  for(let L=1;L<=8;L++){const r=runners.find(q=>q.lane==L)||{x:-99,y:0,knock:new Set(),lane:L},z0=ZL(L);
   if(X0<0){// レーン番号の台（台形の柱）：国際大会は黄色、国内は白
-   const CC=FLAGS?['#ffd400','#c9a400','#ffe766']:['#f6f6f2','#c3c7cf','#ffffff'],bf=-1.5,bb=-1.92,tf=-1.63,tb=-1.79,bw=.3,tw=.16,hh=.62;
+   const CC=FLAGS?['#ffd400','#c9a400','#ffe766']:['#f6f6f2','#c3c7cf','#ffffff'],bf=-3.3,bb=-3.72,tf=-3.43,tb=-3.59,bw=.3,tw=.16,hh=.62;
    poly([[bb,0,z0+bw],[bf,0,z0+bw],[tf,hh,z0+tw],[tb,hh,z0+tw]],CC[1]);
    poly([[tb,hh,z0-tw],[tf,hh,z0-tw],[tf,hh,z0+tw],[tb,hh,z0+tw]],CC[2]);
    const p=poly([[bf,0,z0-bw],[bf,0,z0+bw],[tf,hh,z0+tw],[tf,hh,z0-tw]],CC[0]);
    if(p){cx.strokeStyle='#0005';cx.lineWidth=1;cx.stroke();txt(L,(bf+tf)/2,.28,z0,.42,'#111','900')}
-   if(FLAGS&&r.name){const fi=flagImg(ccOf({me:r.me,c:r.cc})),q=pr(-1.71,.9,z0);if(fi&&q){const w=.5*q[2],h=w*fi.naturalHeight/fi.naturalWidth;cx.fillStyle='#0008';cx.fillRect(q[0]-w/2-1,q[1]-h/2-1,w+2,h+2);cx.drawImage(fi,q[0]-w/2,q[1]-h/2,w,h)}}
+   if(FLAGS&&r.name){const fi=flagImg(ccOf({me:r.me,c:r.cc})),q=pr(-3.51,.9,z0);if(fi&&q){const w=.5*q[2],h=w*fi.naturalHeight/fi.naturalWidth;cx.fillStyle='#0008';cx.fillRect(q[0]-w/2-1,q[1]-h/2-1,w+2,h+2);cx.drawImage(fi,q[0]-w/2,q[1]-h/2,w,h)}}
    seg([-1.05,.01,z0],[-.45,.01,z0],.05,'#8a8f99');
    for(const [bx,dz] of [[-.6,.11],[-.95,-.11]])poly([[bx-.16,0,z0+dz-.07],[bx-.16,0,z0+dz+.07],[bx-.16,.16,z0+dz+.07],[bx-.16,.16,z0+dz-.07]],'#f2c81e'),poly([[bx-.16,.16,z0+dz-.07],[bx-.16,.16,z0+dz+.07],[bx+.06,0,z0+dz+.07],[bx+.06,0,z0+dz-.07]],'#ffe25a')}
   const hs=HURD.map((hx,i)=>[hx,i]).filter(([hx])=>hx>X0&&hx<X1);
