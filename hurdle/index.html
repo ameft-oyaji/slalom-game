@@ -148,7 +148,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.3（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.4（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -397,7 +397,7 @@ const ccOf=e=>e.me?PCC():/^[A-Z]{3}$/.test(e.c||'')?e.c:'JPN';
 const flagURL=cc=>ISO[cc]?`https://flagcdn.com/w40/${ISO[cc]}.png`:null;
 const FIMG={};function flagImg(cc){const u=flagURL(cc);if(!u)return null;if(!FIMG[cc]){const im=new Image();im.src=u;FIMG[cc]=im}return FIMG[cc].complete&&FIMG[cc].naturalWidth?FIMG[cc]:null}
 let FLAGS=false;
-const WORLDK=['wc','og','uni','ggp'];
+const WORLDK=['wc','og','uni','ggp','oda'];
 // rows: {e:{n,c,me}, t, q, r:{lane}}（着順に並べたもの）
 function boardHTML(o){const f=o.f||(v=>v>=99?'DNF':v.toFixed(2));
  return`<div class="board"><div class="vn"><b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i></div>
@@ -900,7 +900,7 @@ const NICN=Object.fromEntries(NIC.map(a=>[a.n,a]));
 // 漢字の選手名（関西インカレ・全国インカレの掲示板で使う）
 const KANJI={"Koki TANAKA": "田中　洸希", "Seigo OGATA": "尾形　成梧", "Ryota SHIMADO": "嶋渡　涼太", "Eita IMANISHI": "今西　瑛大", "Kazuki YAMADA": "山田　翔月", "Hayate HASUKA": "蓮香　颯", "Ayuki HARASHINA": "原科　歩季", "Shota NAKAI": "中井　翔太", "Sora MARUYAMA": "丸山　空大", "Shunsuke MAKI": "牧　俊佑", "Iharu OKA": "岡　勇晴", "Toshihito HIDAKA": "日高　稔仁", "Hiroki TSUBOTA": "坪田　優希", "Yuma OKADA": "岡田　優真", "Eiji ADACHI": "足立　英士", "Hinata KAWANO": "河野　陽向", "Shunya UEDA": "上田　隼也", "Kanato KITAKURA": "北倉　叶翔", "Koshiro YANAGISE": "栁瀨　宏志郎", "Hayato NOGAMI": "野上　颯人", "Rentaro YAGI": "八木　廉太朗", "Haruki FUKUMOTO": "福本　陽己", "Kanato TSUJI": "辻　叶人", "Hayato EGUCHI": "江口　駿斗", "Teruki HAMAMORI": "浜守　光映", "Daiki YAMADA": "山田　大貴", "Marui AKIOKA": "秋岡　円", "Taku SUEMORI": "末盛　巧", "Koki FUJIMOTO": "藤本　虹輝", "Kanata IDO": "井戸　奏太", "Rin YAMAMOTO": "山本　凜", "Haruku YAMADA": "山田　明空", "Masanari YAMAUCHI": "山内　政成", "Shun TANABE": "田辺　峻", "Rinsuke MAEDA": "前田　凛佑", "Shotaro ICHIMORI": "一森　翔太朗", "Yuma HIROTA": "廣田　悠磨", "Genta HANAZOME": "花染　元太", "Yuga KAWAKAMI": "川上　悠駕", "Haku SUSEHARA": "周世原　春玖", "Rinsei NAKAJIMA": "中島　凜星", "Masanori ADACHI": "足立　雅典", "Takumi HANAOKA": "花岡　拓実", "Koki NOZAKI": "野﨑　煌貴", "Takato ISHIDA": "石田　宇登", "Kaito NAKAGAWA": "中川　快斗", "Shion OE": "大江　志穏", "Yuki ISHIKAWA": "石川　勇輝", "Hijiri IGARASHI": "五十嵐　聖", "Masaya YOKOYAMA": "横山　将也", "Kota NAKASHIMA": "中島　康太", "Daisuke SAKAI": "酒井　大輔", "Haruto KUDO": "工藤　晴斗", "Rikuto NITANAI": "似内　陸斗", "Daigo SAKAI": "坂井　大悟", "Harushi AIBA": "相場　遥心", "Hiroto MIYAMOTO": "宮本　皓寿", "Taiga MATSUMAE": "松前　大雅", "Ato HIROTOMI": "廣冨　葵士", "Keita TESHIMA": "手島　敬汰", "Keita SAKAMOTO": "坂本　恵太", "Mukai FUKAZAWA": "深澤　向快", "Yuya NISHIMURA": "西村　侑哉", "Shuma HAMAZAKI": "濱崎　秀馬", "Ryusei MIYATA": "宮田　龍昇", "Aoba OGUCHI": "小口　蒼葉", "Koki FUJIHARA": "藤原　孝輝", "Keito FUJISHIMA": "藤島　慶人", "Takafumi OTANI": "大谷　高史", "Kaisei UCHIDA": "打田　快生", "Taichi KUBO": "久保　太一", "Seira ASAI": "浅井　惺流", "Shoma TATEYAMA": "館山　正真", "Hayato KAWATA": "河田　隼利", "Toma KAWAKITA": "河北　柊真", "Jeremy KOGA": "古賀　ジェレミー", "Riku GOTO": "後藤　理久", "Atsuki USHIYAMA": "牛山　敦貴", "Riku NISHIGAKI": "西垣　俐玖", "Haru SOTONO": "外野　晴琉", "Yuto KANAZAWA": "金澤　祐人", "Kaito KUROIWA": "黒岩　海翔"};
 // Y年度の関西の大学生（2026年度の学年から進級、4年・M2を過ぎたら卒業）。実力はランキングがあればそちら、なければ資格記録
-function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,k:KANJI[a.n],c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib}}).sort((a,b)=>a.T-b.T)}
+function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,k:KANJI[a.n],c:a.u,T:j?Math.min(j.T,a.rec):a.rec,bib:a.bib,rec:a.rec}}).sort((a,b)=>a.T-b.T)}
 const UNI=[['L. DURAND','FRA'],['M. ROSSETTI','ITA'],['K. OSEI','GHA'],['J. PARK','KOR'],['T. HOANG','VIE'],['H. WEBER','GER'],['D. NOVOTNY','CZE'],['R. SOUZA','BRA'],['A. KOVALENKO','UKR'],['S. WALKER','USA'],['C. ZHAO','CHN'],['P. LEE','TPE'],['E. JANSEN','NED'],['O. ADEYEMI','NGR'],['B. HARRIS','AUS'],['F. MORENO','ESP']].map(([n,c],i)=>({n,c,T:+(13.36+i*.038).toFixed(2)}));
 const RKS=[{n:'予選',qn:2,qx:2},{n:'決勝'}],RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}];
 const ROG=[{n:'予選',qn:3,qx:1,rep:1},{n:'敗者復活',qn:2,qx:2},{n:'準決勝',qn:2,qx:2},{n:'決勝'}];
@@ -932,7 +932,7 @@ let CPU_OFF=.12;
 function loadS(){try{return JSON.parse(localStorage.getItem(UK('h110-season')))}catch(e){return null}}
 function saveS(){try{localStorage.setItem(UK('h110-season'),JSON.stringify(SEA))}catch(e){}}
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function poolFor(m){const E=a=>({n:a.n,k:KANJI[a.n],c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
+function poolFor(m){const E=a=>({n:a.n,k:KANJI[a.n],c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
  switch(m.pool){
   case 'world':{const cnt={JPN:1},o=[];for(const a of RANK){if((cnt[a.c]||0)>=3)continue;cnt[a.c]=(cnt[a.c]||0)+1;o.push(E(a));if(o.length==39)break}return o}
   case 'ggp':return[...shuffle(RANK.filter(a=>a.c!='JPN'&&a.rk<=40)).slice(0,4),...JRANK.slice(0,3)].map(E);
@@ -1138,7 +1138,10 @@ requestAnimationFrame(loop);
 // ===== テレビ中継ふうの演出：スタートリスト・電光掲示板の組・リプレイ =====
 // スタートリスト：レースの前に組の顔ぶれを7秒出す（右上のスキップで飛ばせる）
 // リプレイ：全員ゴールしたあと、スタートとフィニッシュをスローモーションで流す（レース中の動きを毎コマ覚えておき、それを再生）
-const LIST_T=7;let LT=0,RPF=null,RP=null,RPON=0;
+const LIST_T=7;
+// スタートリストの記録：自分は自己ベスト（シーズンはシーズン中のベスト）、学生は大会エントリーの資格記録、ほかはランキングからの見積もり（＊つき）
+function listPB(r){if(r.me){const v=SEAR?SEA.pb:Math.min(...[1,2,3,4,5].map(best).filter(x=>x>0));return v&&v<99?[v.toFixed(2),0]:['--.--',0]}
+ const e=r.e||{};return e.rec?[e.rec.toFixed(2),0]:e.T?[e.T.toFixed(2),1]:['--.--',0]}let LT=0,RPF=null,RP=null,RPON=0;
 const skipEl=document.getElementById('rpSkip');
 function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
@@ -1150,18 +1153,20 @@ function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.ran
 function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}draw0()}
 function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
- cx.save();cx.globalAlpha=a;cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10);
+ cx.save();cx.globalAlpha=a;const est=rs.some(r=>listPB(r)[1]);cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10+(est?22:0));
+ if(est){cx.fillStyle='#c9d4e3';cx.textAlign='left';cx.textBaseline='middle';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText('＊ はランキングのポイントから見積もった目安（本人の実際の自己ベストではありません）',x0+18,y0+rs.length*rh+12)}
  const g=cx.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fillRect(x0,hy,w,48);
  cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.fillText(BRD.a,x0+18,hy+25);
  cx.textAlign='right';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.fillText('START LIST',x0+w-18,hy+25);
  cx.textAlign='left';cx.fillStyle='#ffe25a';cx.font='700 19px "Zen Kaku Gothic New",sans-serif';cx.fillText(BRD.a2||BRD.hud,x0+18,hy+66);
- cx.fillStyle='#c9d4e3';cx.textAlign='right';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('レーン・選手・所属',x0+w-18,hy+66);
+ cx.fillStyle='#c9d4e3';cx.textAlign='right';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('レーン・選手・自己ベスト（資格記録）・所属',x0+w-18,hy+66);
  rs.forEach((r,i)=>{const k=Math.max(0,Math.min(1,(LT-.35-i*.1)/.25));if(!k)return;const y=y0+i*rh,dx=(1-k)*-40;cx.globalAlpha=a*k;
   if(r.me){cx.fillStyle='#e5322b55';cx.fillRect(x0+8,y,w-16,rh-4)}else if(i%2){cx.fillStyle='#ffffff0d';cx.fillRect(x0+8,y,w-16,rh-4)}
   cx.fillStyle=COLS[r.lane-1];cx.fillRect(x0+16+dx,y+3,36,rh-10);cx.fillStyle=r.lane==3||r.lane==5?'#1b1030':'#fff';cx.textAlign='center';cx.font='400 19px "Dela Gothic One",sans-serif';cx.fillText(r.lane,x0+34+dx,y+rh/2-1);
   const nm=r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name);
   cx.textAlign='left';cx.fillStyle='#fff';cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.fillText(nm,x0+70+dx,y+rh/2-1);
   if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',x0+80+wn+dx,y+rh/2)}
+  const[pv,pe]=listPB(r);cx.textAlign='right';cx.fillStyle=pe?'#c9d4e3':'#7dffb0';cx.font='400 18px "Dela Gothic One",sans-serif';cx.fillText(pv+(pe?'＊':''),x0+w-165+dx,y+rh/2-1);
   let af=r.me?(PUNIV()||PCC()||''):(r.cc||'');if(FLAGS)af=ccOf({me:r.me,c:r.cc});
   cx.textAlign='right';cx.fillStyle='#c9d4e3';cx.font='500 16px "Zen Kaku Gothic New",sans-serif';cx.fillText(af,x0+w-18+dx,y+rh/2-1);
   if(FLAGS){const fi=flagImg(af);if(fi&&fi.naturalWidth){const fw=30,fh=fw*fi.naturalHeight/fi.naturalWidth,tw=cx.measureText(af).width;cx.drawImage(fi,x0+w-18-tw-fw-8+dx,y+rh/2-fh/2-1,fw,fh)}}});
