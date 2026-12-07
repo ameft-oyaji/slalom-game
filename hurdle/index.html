@@ -165,7 +165,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.6（2026-12-07）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.7（2026-12-08）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -233,8 +233,8 @@ const FREE=[null,{n:'日本選手権',R:'RJC',pool:'jc'},{n:'世界選手権',R:
 let EV=null;
 function freeRace(){SEAR=false;FLAGS=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={a:'PRACTICE　練習',b:['PRACTICE','練習モード','TRACK & FIELD'],hud:'練習モード'};begin('solo');return}
  const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:0,field:[{me:1,n:PNAME(),k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
-function evRound(){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,others=shuffle(EV.field.filter(e=>!e.me));
- EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7);
+function evRound(keep){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1;
+ if(!(keep&&EV.mine)){const others=shuffle(EV.field.filter(e=>!e.me));EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7)}
  heatBoard(EV.F.n,R,last,EV.field.length,EV.F.world,EV.F.pool=='ic'||EV.F.pool=='ksic');RKNOW={rk:EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='jc'?'jcf':'wc',date:today()};
  SEAR=false;PV=VMAX;begin(EV.mine)}
 function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,meE=EV.field.find(e=>e.me),t=me.fin,legal=wind<=2;
@@ -277,7 +277,24 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
  if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
+// レース中にページが読み込み直されてメニューに戻ったとき、直前のレース（同じ大会・同じラウンド・同じ組の顔ぶれ）に戻れるように覚えておく
+// 端末・ユーザーごと。レースが終わる（結果・失格）と消す。1時間たったものは出さない
+function resumeSave(opp){if(NET||REACT||!USER)return;let o=null;
+ if(SEAR&&SEA&&SEA.cur)o={k:'sea',mi:SEA.mi,ri:SEA.cur.ri};
+ else if(EV&&Array.isArray(opp))o={k:'ev',lv,ri:EV.ri,field:EV.field,mine:EV.mine,rest:EV.rest};
+ else if(opp=='solo'&&LV[lv]&&LV[lv].solo)o={k:'solo',lv};
+ if(!o)return;o.at=Date.now();o.brd=BRD;try{localStorage.setItem(UK('h110-resume'),JSON.stringify(o))}catch(e){}}
+function resumeClear(){try{localStorage.removeItem(UK('h110-resume'))}catch(e){}}
+function resumeGet(){try{const o=JSON.parse(localStorage.getItem(UK('h110-resume')));if(o&&o.k&&Date.now()-o.at<60*60e3)return o}catch(e){}return null}
+let RESBRD=null;
+function resumeRace(){const o=resumeGet();if(!o)return false;
+ if(o.k=='solo'){lv=o.lv;freeRace();return true}
+ if(o.k=='ev'){const F=FREE[o.lv];if(!F){resumeClear();return false}lv=o.lv;RESBRD=o.brd;
+  EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:R3W,ri:o.ri,field:o.field,mine:o.mine,rest:o.rest};evRound(true);return true}
+ if(o.k=='sea'){SEA=loadS();if(!SEA||!SEA.cur||SEA.mi!==o.mi||SEA.cur.ri!==o.ri||!SEA.cur.mine){resumeClear();return false}RESBRD=o.brd;hide('menu');roundStart(true);return true}
+ return false}
 function begin(opp){HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
+ if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea')syncSoon();if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
@@ -335,7 +352,7 @@ function recallEnd(){const k=RC;RC=null;if(!k)return;
  if(k.kind=='cpu')k.who.gone=true;
  for(const r of runners){Object.assign(r,{x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,pow:0,last:null,st:0,fs:null,sp:0,sw:0,sd:null,knock:new Set()});if(r.me)r.react=null;else if(r.rx0!=null)r.react=r.rx0}
  t=0;dust=[];floats=[];HOLD=false;if(RPF)RPF=[];state='pre';timer=3;PT=0}
-function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-racing')}catch(e){}state='dq';if(SEAR){seasonFoul(msg,code);return}
+function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-racing')}catch(e){}resumeClear();state='dq';if(SEAR){seasonFoul(msg,code);return}
  const why=code=='TR16.5'?'On your mark のあとに動くと注意（イエローカード）、同じレースで2回目は失格です。':'Set のあと号砲の前に動いたり、反応が0.100秒より速いとフライング。1回目で失格です。';
  document.getElementById('rescard').innerHTML=`<h2>失格（${code}）</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${why}</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
@@ -432,7 +449,7 @@ function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a
 function pickRx(pl){const R=a=>a[Math.random()*a.length|0];return pl==1?[6,7,6]:pl<=3?[R([7,10,0]),R([9,10,7])]:[R([8,9,10,0,8]),R([10,0,9,8])]}
 function flt(txt,x,col,fol){floats.push({txt,x,col,t:0,fol})}   // fol：選手について動く
 
-function result(){if(REACT)return;try{sessionStorage.removeItem('h110-racing')}catch(e){}if(NET){netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){if(REACT)return;try{sessionStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -1260,8 +1277,8 @@ const grade=y=>SEA.g0+(y-2027);
 const spd=()=>Math.round((SEA.vmax-9)*100);
 // ---- 大会とラウンドの進行 ----
 function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name,k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor(m)],direct:null};saveS();roundStart()}
-function roundStart(){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
- const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7);saveS();
+function roundStart(keep){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
+ if(!(keep&&c.mine)){const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7)}saveS();
  const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai');RKNOW={rk:vk,date:m.y+'年'}}
  SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine)}
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
@@ -1483,7 +1500,12 @@ function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));i
  try{STARTM=localStorage.getItem(UK('h110-start'))=='tap'?'tap':'hold'}catch(e){STARTM='hold'}
  const es=document.getElementById('btnStart');if(es){es.textContent='スタート：'+(STARTM=='hold'?'ジャンプを押して離す':'左右をタップ');es.onclick=()=>{try{localStorage.setItem(UK('h110-start'),STARTM=='hold'?'tap':'hold')}catch(e){}btnLay()}}}
 let RELOADED=false;try{const v=+sessionStorage.getItem('h110-racing');if(v&&Date.now()-v<10*60e3)RELOADED=true;sessionStorage.removeItem('h110-racing')}catch(e){}
-function menu(){REACT=null;landApply();if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('pbline');if(e)e.innerHTML+='<br><span style="color:#ffd24a">さっきのレース中に、スマホがページを読み込み直しました（メモリ不足など）。ほかのアプリやタブを閉じると起きにくくなります。</span>'},0)}whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
+function menu(){REACT=null;landApply();
+ setTimeout(()=>{const o=resumeGet(),e=document.getElementById('pbline');if(!o||!e||document.getElementById('resumeBox'))return;
+  const nm=o.k=='solo'?'練習モード':o.brd?(o.brd.a||'')+'　'+(o.brd.round||''):'';
+  e.insertAdjacentHTML('beforeend',`<span id="resumeBox" style="display:block;margin-top:8px;color:#ffd24a">さっきのレースが途中で止まっています（${esc(nm)}）<br><button id="resumeGo" style="margin-top:6px;background:#ffd24a;color:#1b1030;font-weight:700">直前のレースに戻る</button> <button id="resumeNo" style="margin-top:6px">戻らない</button></span>`);
+  try{document.getElementById('resumeBox').scrollIntoView({block:'nearest'})}catch(x){}
+  document.getElementById('resumeGo').onclick=()=>{hide('menu');if(!resumeRace()){menu();show('menu')}};document.getElementById('resumeNo').onclick=()=>{resumeClear();const b=document.getElementById('resumeBox');if(b)b.remove()}},0);if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('pbline');if(e)e.insertAdjacentHTML('beforeend','<br><span style="color:#ffd24a">さっきのレース中に、スマホがページを読み込み直しました（メモリ不足など）。ほかのアプリやタブを閉じると起きにくくなります。</span>')},0)}whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
  document.getElementById('lvs').innerHTML=ORDER.filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +ORDER.filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
   +'<button class="mx" id="toReact">スタート反応<small>号砲への反応を練習 ›</small></button><button class="mx" id="toSeason">シーズン<small>Road to LA ›</small></button><button class="mx" id="toOnline">オンライン対戦<small>最大8人で同時に ›</small></button>';
