@@ -148,7 +148,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.7（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 4.8（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -230,9 +230,9 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  const photo=mine.some(x=>!x.e.me&&t!=null&&Math.abs(x.t-t)<.01),f=v=>v>=99?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  const rows=mine.slice().sort((a,b)=>a.t-b.t),
   rule=R.qn?`各組${R.qn}着＋タイム上位${R.qx}人が${EV.R[EV.ri+(next?0:1)]?.n||'次'}へ`:'';
- const vk=EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='jc'?'jcf':'wc',rk=vk;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${EV.F.n}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk],round:BRD.round||R.n,recs:RECS[rk],time:f(t??99),rows,f})}
- <p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':pb?'　自己ベスト '+pb.toFixed(2)+'秒':''}</p>
+ const vk=EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='jc'?'jcf':'wc',rk=vk,NRS=recCheck(t,rk,EV.F.n,BRD.round||R.n,today());
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${EV.F.n}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk],round:BRD.round||R.n,recs:recsFor(rk),label:recLabel(NRS),time:f(t??99),rows,f})}
+ ${recLine(NRS)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':pb?'　自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button><button id="back">大会を選ぶ</button>`:`<button class="go" id="again">もう一度（予選から）</button><button id="back">大会を選ぶ</button>`}</div>`;
@@ -360,9 +360,9 @@ function result(){if(REACT)return;try{sessionStorage.removeItem('h110-racing')}c
  </tbody></table><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv),isPB=legal&&(!pb||t<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),t.toFixed(2))}catch(e){}
- const w=(wind>=0?'+':'')+wind.toFixed(1),k=me.knock.size;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],WR,NR],time:t.toFixed(2),rows:[{e:{n:me.name,k:PKANJI(),c:PUNIV()||PCC(),me:1},t,r:me}]})}
- <p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
+ const w=(wind>=0?'+':'')+wind.toFixed(1),k=me.knock.size,NRS=recCheck(t,'pr','練習モード','タイムトライアル',today(),true);
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],...recsFor('pr')],label:recLabel(NRS),time:t.toFixed(2),rows:[{e:{n:me.name,k:PKANJI(),c:PUNIV()||PCC(),me:1},t,r:me}]})}
+ ${recLine(NRS)}<p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${k}台${k?'（'+[...me.knock].sort((a,b)=>a-b).map(i=>i+1).join('・')+'台目）':''}・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  <div class="lv"><button class="go" id="again">もう一度</button><button id="back">モードを選ぶ</button></div>`;
  show('res');bindRes()}
@@ -386,7 +386,42 @@ const VENUE={
  pr:['PRACTICE','TRACK'],online:['ONLINE','STADIUM']};
 const RECS={ic:[WR,NR,UR,['GR','13.04']],gk:[WR,NR,UR,['GR','13.26']],regkanto:[WR,NR,UR,['GR','13.30']],regkansai:[WR,NR,UR],
  oda:[WR,NR,['GR','13.16']],ggp:[WR,NR,['MR','13.06']],jc:[WR,NR,['GR','13.04']],jcf:[WR,NR,['GR','13.04']],uni:[WR,NR,['GR','13.21']],
- wc:[WR,['CR','12.91'],AR,NR],og:[WR,['OR','12.91'],AR,NR],online:[WR,NR]};
+ wc:[WR,['CR','12.91'],AR,NR],og:[WR,['OR','12.91'],AR,NR],online:[WR,NR],pr:[WR,NR]};
+// ===== レコード：世界記録・日本記録・大会記録などを破ったら、その記録を残して掲示板にも出す =====
+// この端末の全ユーザー共通（localStorage 'h110-recs'）。ユーザー記録 USR＝この端末で遊んだ全員のいちばん速い記録（追い風2.0m以下）
+// 世界記録などは大会（大会モード・シーズン）の記録だけ。練習モードはユーザー記録だけ。関西インカレは実際の大会記録が確認できないので、ゲーム内の最初の記録から
+RECS.regkansai.push(['GR','']);
+const REC_NM={WR:'世界記録',AR:'アジア記録',NR:'日本記録',UR:'日本学生記録',GR:'大会記録',CR:'世界選手権記録',OR:'五輪記録',MR:'大会記録',USR:'ユーザー記録'};
+const REC_NEW={WR:'世界新記録',AR:'アジア新記録',NR:'日本新記録',UR:'日本学生新記録',GR:'大会新記録',CR:'世界選手権新記録',OR:'五輪新記録',MR:'大会新記録',USR:'ユーザー新記録'};
+const REC_ORIG={WR:["Ja'Kobe THARP",'2026年'],AR:['LIU Xiang','2006年'],NR:['村竹ラシッド','2025年'],UR:['村竹ラシッド','2023年'],'GR:ic':['村竹ラシッド','2023年'],'GR:gk':['阿部竜希','2025年'],
+ 'GR:regkanto':['泉谷駿介','2021年'],'GR:oda':['金井大旺','2021年'],'MR:ggp':['LIU Xiang','2004年'],'GR:jc':['泉谷駿介','2023年'],'GR:uni':['A. CASAÑAS','1977年'],'CR:wc':['Colin JACKSON','1993年'],'OR:og':['LIU Xiang','2004年']};
+const MEET_RK=[['regkansai','関西インカレ'],['regkanto','関東インカレ'],['gk','日本学生個人選手権'],['ic','日本インカレ（全国インカレ）'],['oda','織田記念国際'],['ggp','ゴールデングランプリ'],['jc','日本選手権'],['uni','ユニバーシティゲームズ'],['wc','世界陸上'],['og','オリンピック']];
+const ASIA=['JPN','CHN','KOR','PHI','VIE','IND','QAT','TPE','HKG','THA','MAS','SGP','INA','KSA','IRI','KAZ','UZB'];
+const isMeetRec=k=>/^(GR|CR|OR|MR)$/.test(k),recKey=(k,rk)=>isMeetRec(k)?k+':'+(rk=='jcf'?'jc':rk):k;
+const today=()=>{const d=new Date();return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+function allRecs(){try{return JSON.parse(localStorage.getItem('h110-recs'))||{}}catch(e){return{}}}
+function recsFor(rk){const A=allRecs(),u=A.USR;return[...(RECS[rk]||[]).map(([k,v])=>{const m=A[recKey(k,rk)];return m&&(v===''||m.t<+v)?[k,m.t.toFixed(2)]:[k,v]}).filter(([,v])=>v!==''),...(u?[['USR',u.t.toFixed(2)]]:[])]}
+function recElig(k){const cc=PCC();return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ}
+// 記録を破ったか調べて、破っていたら残す。同じタイム（タイ記録）は更新にしない
+function recCheck(t,rk,meet,round,date,userOnly){if(t==null||wind>2)return[];const tt=+t.toFixed(2),A=allRecs(),out=[];
+ for(const[k,v]of[...(userOnly?[]:RECS[rk]||[]),['USR','']]){if(!recElig(k))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
+  if(tt<cur){out.push({k,old:cur<99?cur:null,t:tt});A[key]={t:tt,who:PKANJI()||PNAME(),meet,round,date,wind:(wind>=0?'+':'')+wind.toFixed(1)}}}
+ if(out.length)try{localStorage.setItem('h110-recs',JSON.stringify(A))}catch(e){}return out}
+const recLabel=N=>N.length?N.filter(x=>x.k!='USR').concat(N)[0].k:undefined;
+function recLine(N){if(!N.length)return'';const main=N.filter(x=>x.k!='USR');
+ return`<p class="big" style="color:#ffd24a;margin:4px 0">${(main.length?main:N).map(x=>REC_NEW[x.k]).join('・')}！</p><p style="font-size:13px;margin:0 0 6px">${N.map(x=>`${REC_NM[x.k]} ${x.old!=null?x.old.toFixed(2)+' → ':''}<b>${x.t.toFixed(2)}</b>`).join('　')}</p>`}
+function showRecords(){const A=allRecs(),row=(nm,code,key,v)=>{const m=A[key],mine=m&&(v===''||v==null||m.t<+v),o=REC_ORIG[key];
+  if(!mine&&!v&&v!==0)return`<tr><td>${nm}</td><td class="n">--.--</td><td colspan="2">まだなし</td></tr>`;
+  return mine?`<tr class="me"><td>${nm}</td><td class="n">${m.t.toFixed(2)}</td><td>${esc(m.who)}</td><td>${esc(m.meet)} ${esc(m.round||'')}<br><small>${esc(m.date)}・風${m.wind}</small></td></tr>`
+   :`<tr><td>${nm}</td><td class="n">${v}</td><td>${esc(o?o[0]:'')}</td><td><small>${esc(o?o[1]:'')}</small></td></tr>`};
+ const orig=(code,rk)=>{const x=(RECS[rk]||[]).find(([k])=>k==code);return x?x[1]:null};
+ let h=row('ユーザー記録','USR','USR','');
+ for(const k of['WR','AR','NR','UR'])h+=row(REC_NM[k],k,k,{WR:WR,AR:AR,NR:NR,UR:UR}[k][1]);
+ let g='';for(const[rk,nm]of MEET_RK){const e=(RECS[rk]||[]).find(([k])=>isMeetRec(k));if(e)g+=row(nm,e[0],recKey(e[0],rk),e[1])}
+ document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">追い風2.0m以下の記録だけ。色のついた行は、この端末のユーザーが出した記録です（世界記録などは大会・シーズンの記録、ユーザー記録は練習モードも入ります）。</p>
+ <table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">大会記録</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
+ hide('menu');show('res');document.getElementById('recBack').onclick=()=>{hide('res');show('menu')}}
 const bibOf=n=>{let h=7;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%997;return h+2};
 function clockSVG(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)*30,mn=d.getMinutes()*6;let tk='';
  for(let i=0;i<12;i++){const a=i*30*Math.PI/180,r1=i%3?37:34;tk+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke="#eee" stroke-width="${i%3?5:7}" stroke-linecap="square"/>`}
@@ -983,9 +1018,9 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  saveS();
  const f=v=>v>=99?'DNF':v.toFixed(2),w=(wind>=0?'+':'')+wind.toFixed(1),grew=spd()>before;
  const rows=mineQ.slice().sort((a,b)=>a.t-b.t);
- let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;const rk=vk;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:RECS[rk],time:f(t??99),rows,f})}
- <p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
+ let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;const rk=vk,NRS=recCheck(t,rk,nm,BRD.round||R.n,m.y+'年（シーズン）');
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),label:recLabel(NRS),time:f(t??99),rows,f})}
+ ${recLine(NRS)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button>`:`<button class="go" id="toSea">シーズンに戻る</button>`}</div>`;
  show('res');
@@ -1090,8 +1125,8 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){const el=document.getElementById('who');if(!el)return;const P=prof();
- el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
- document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
+ el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
+ document.getElementById('wRec').onclick=showRecords;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 // 画面の向き：スマホは「横に固定」が既定。Android は全画面にして向きを横に固定、iPhone は縦のときゲームを回して表示
 function landOn(){try{return localStorage.getItem('h110-land')!=='0'}catch(e){return true}}
 function landLock(){if(!landOn()||!matchMedia('(pointer:coarse)').matches)return;try{const so=screen.orientation,de=document.documentElement;if(!so||!so.lock)return;
@@ -1416,7 +1451,7 @@ function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(tr
  const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;
  const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
  const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:VENUE.online,round:'決勝',recs:RECS.online,time:me.dq?'DQ':f(t0??99),rows,f})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:VENUE.online,round:'決勝',recs:recsFor('online'),time:me.dq?'DQ':f(t0??99),rows,f})}
  <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
  <div class="lv"><button class="go" id="toLobby">部屋に戻る</button></div>`;
  show('res');document.getElementById('toLobby').onclick=()=>{hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
