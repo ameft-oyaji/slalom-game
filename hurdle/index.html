@@ -165,7 +165,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.4（2026-12-07）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 7.5（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -279,7 +279,7 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
-const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
+const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea')syncSoon();if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
  const un=()=>{const n=performance.now();if(id!='res'?n-t0>400:(n-t0>1800&&n-lastTap>1300||n-t0>3000))el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
@@ -1199,7 +1199,47 @@ let CPU_OFF=.12;
 function loadS(){try{return JSON.parse(localStorage.getItem(UK('h110-season')))}catch(e){return null}}
 function saveS(){try{localStorage.setItem(UK('h110-season'),JSON.stringify(SEA))}catch(e){}}
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function poolFor(m){const E=a=>({n:a.n,k:KANJI[a.n],c:KSN[a.n]?KSN[a.n].u:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
+// 社会人選手の漢字名と所属（登録団体名）：2026年の日本選手権・全日本実業団・木南記念・織田記念などのリザルト（TrackNote掲載）から
+const SHA=Object.fromEntries(`Rachid MURATAKE|村竹　ラシッド|JAL
+Keiichiro KOJIMA|小島　慧一郎|順天堂大
+Shunsuke IZUMIYA|泉谷　駿介|住友電工
+Tatsuki ABE|阿部　竜希|エターナルホスピタリティG
+Shusei NOMOTO|野本　周成|愛媛競技力本部
+Taiga YOKOCHI|横地　大雅|Digverse
+Hayato HIGUCHI|樋口　隼人|つくばTP
+Ryo TOKUOKA|徳岡　凌|KAGOTANI
+Ryota FUJII|藤井　亮汰|鳥取スポ協
+Hiroki YOSHIMOTO|吉本　浩基|GLOBAL ARENA
+Shuhei ISHIKAWA|石川　周平|富士通
+Kyohei NISHI|西　恭平|大分陸協
+Yuta YANAI|柳井　佑太|順天堂大
+Yuma MARUYAMA|丸山　優真|住友電工
+Kensuke ONISHI|大西　健介|関西電力
+Ryota MACHI|町　亮汰|サトウ食品アルビRC
+Kaito YOSHIMA|吉間　海斗|be with
+Kohei SHIMIZU|清水　滉平|北九州RiC
+Shota KANI|可児　将大|東京海上日動
+Ren FUKUMOTO|福本　廉|J.VIC
+Arata KOTANI|古谷　新太|ULTIMATE
+Yusuke TAKAHASHI|髙橋　佑輔|北海道ハイテクAC
+Taichi KUBOTA|久保田　太一|ビクトリーAC
+Shunsuke OZAKI|尾﨑　俊祐|日油
+Ryota KAWASHIMA|河嶋　亮太|旭油業NEXT
+Takahiro YOSHIDA|吉田　昂央|田子重
+Takumi MIYAZAKI|宮﨑　匠|QTnet
+Tomoki YAMASHITA|山下　朋紀|長谷工グループ
+Ryona MANAGO|真名子　凌成|アース
+Yuga HAYASHI|林　優雅|悟空アスリーツ
+Ryo KOIKE|小池　綾|法政大
+Ryoto TANAKA|田中　遼仁|ATHLETE LINK
+Daito URA|浦　大翔|ATHLETE LINK
+Shunya TAKAYAMA|高山　峻野|ゼンリン
+Kohei YOSHIZUMI|吉住　康平|EAGLERUN熊本
+Takumi SUGAYA|菅谷　拓海|ビッグツリー
+Takumi NISHIO|西尾　拓巳|中津川AC
+Syouhei ONJI|蔭地　正平|KAC
+Yuma SATO|佐藤　優守|S&B SPICE`.split('\n').map(l=>{const[n,k,t]=l.split('|');return[n,[k,t]]}));
+function poolFor(m){const E=a=>({n:a.n,k:KANJI[a.n]||(SHA[a.n]&&SHA[a.n][0]),c:KSN[a.n]?KSN[a.n].u:SHA[a.n]?SHA[a.n][1]:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
  switch(m.pool){
   case 'world':{const cnt={JPN:1},o=[];for(const a of RANK){if((cnt[a.c]||0)>=3)continue;cnt[a.c]=(cnt[a.c]||0)+1;o.push(E(a));if(o.length==39)break}return o}
   case 'ggp':return[...shuffle(RANK.filter(a=>a.c!='JPN'&&a.rk<=40)).slice(0,4),...JRANK.slice(0,3)].map(E);
@@ -1306,7 +1346,47 @@ const CCN={JPN:'日本',USA:'アメリカ',JAM:'ジャマイカ',GBR:'イギリ�
 async function pinHash(u,pin){const d=new TextEncoder().encode('h110:'+u.toLowerCase()+':'+pin);
  try{const h=await crypto.subtle.digest('SHA-256',d);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
  catch(e){let h=5381;for(const b of d)h=(h*33^b)>>>0;return'x'+h.toString(16)}}
-function loginDone(u){USER=u;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();const P=prof();
+
+// ===== 記録の同期（パソコンとスマホで共有）：Google スプレッドシートの Apps Script（hurdle/同期用GAS.js）に保存 =====
+// 同期するもの：選手情報、自己ベスト、シーズンの進み具合、スタート反応のベスト、レコード、ユーザー記録トップ10
+// ボタンの並びや濃さ、画面の向きなどの設定は端末ごと（同期しない）
+const SYNC_URL=(()=>{try{return localStorage.getItem('h110-sync-url')}catch(e){}})()||'https://script.google.com/macros/s/AKfycbzgTFWyS2Uf3yKKM2a-ApJWnaZsF-wn5HO5byulY6dXckJLzYiCtx0Kse5cAAivS8wl/exec';   // Apps Script（同期用GAS.js）を「ウェブアプリ」で公開したURL。記録はスプレッドシート「110mハードル 記録同期」に入る（h110-sync-url は確かめ用）
+const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg)$/,SYNC_MIN=/^h110-(best-\d+|rx-best|rx-avg)$/;
+let SYNC={busy:false,again:false,ok:null,at:0,last:0,err:''};
+async function syncApi(q){const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q),redirect:'follow'});return r.json()}
+function syncSnap(){try{return JSON.parse(localStorage.getItem(UK('h110-syn')))||{}}catch(e){return{}}}
+// この端末の同期する項目を {v:値, t:変えた時刻} で。前回の同期から変わっていなければ前回の時刻のまま
+function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
+ for(const k of Object.keys(localStorage)){if(!k.endsWith(suf))continue;const b=k.slice(0,-suf.length);if(!SYNC_KEYS.test(b))continue;const v=localStorage.getItem(k);out[b]={v,t:snap[b]&&snap[b].v===v?snap[b].t:now}}
+ for(const b in snap)if(!out[b]&&snap[b].v!=null)out[b]={v:null,t:now};   // この端末で消した（シーズンをやめた など）
+ return out}
+function mergeRecsLocal(recs,utop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
+ const best={};for(const x of uTop().concat(utop||[])){if(!x)continue;const key=String(x.user||x.who||'').toLowerCase();if(!best[key]||x.t<best[key].t)best[key]=x}
+ const L=Object.values(best).sort((a,b)=>a.t-b.t).slice(0,10);
+ try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}}
+// サーバーの内容をこの端末に入れる。シーズンはメニューにいるときだけ入れかえる（試合の途中で変えないように）
+function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};let seaCh=false;
+ for(const b in D){const d=D[b];if(!SYNC_KEYS.test(b))continue;const cur=localStorage.getItem(UK(b));
+  if(b=='h110-season'&&state!='menu'&&(d.v??null)!==cur)continue;
+  if(d.v==null){if(cur!=null){localStorage.removeItem(UK(b));if(b=='h110-season')seaCh=true}}else if(cur!==d.v){localStorage.setItem(UK(b),d.v);if(b=='h110-season')seaCh=true}
+  snap[b]={v:d.v??null,t:d.t||0}}
+ try{localStorage.setItem(UK('h110-syn'),JSON.stringify(snap))}catch(e){}
+ if(seaCh)SEA=loadS();
+ const U=users(),me0=U[USER];if(me0&&user.prof&&(user.pt||0)>(me0.pt||me0.at||0)){U[USER]={...me0,...user.prof,h:me0.h,pt:user.pt};saveUsers(U)}}
+async function syncNow(){if(!SYNC_URL||!USER)return;if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;SYNC.last=Date.now();
+ try{const U=users()[USER];if(!U)return;const{h,...pf}=U;
+  const r=await syncApi({a:'push',u:USER,h,name:USER,prof:pf,pt:U.pt||U.at||0,data:syncData(),recs:allRecs(),utop:uTop()});
+  if(!r.ok){SYNC.ok=false;SYNC.err=r.err=='badpin'?'同じユーザー名でPWがちがう登録があります':'サーバーの返事：'+r.err}
+  else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('menu').hidden){whoLine();syncLine()}}}
+ catch(e){SYNC.ok=false;SYNC.err='つながりません'}
+ finally{SYNC.busy=false;syncLine();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}}
+// 結果画面やメニューに出たとき：前回から20秒たっていたら同期
+function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syncNow,400)}
+function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(!SYNC_URL){el.textContent='';return}
+ const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
+ el.textContent=SYNC.busy?'記録の同期中…':SYNC.ok?'記録の同期：済み（'+hm(SYNC.at)+'）':SYNC.ok===false?'記録の同期：できませんでした（'+SYNC.err+'）':'';el.style.color=SYNC.ok===false?'#ffb36b':''}
+function loginDone(u){USER=u;SYNC.ok=null;SYNC.last=0;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();const P=prof();
+ setTimeout(syncNow,50);
  if(!P.kanji||!P.name||!P.univ||!P.cc)return showReg('edit','選手名（漢字・ローマ字）・国籍・大学を登録してください');hide('reg');menu();show('menu')}
 const uOK=v=>/^[A-Za-z0-9_\-]{3,16}$/.test(v),pOK=v=>/^\d{4}$/.test(v);
 function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');hide('res');
@@ -1330,7 +1410,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   ${inp('ru','ユーザー名（半角英数字3〜16文字）','maxlength="16" autocomplete="username" autocapitalize="off" placeholder="taro01"')}${pin('rp','PW（数字4けた）')}${pin('rp2','PW（確認のため、もう一度）')}
   <p style="font-size:13px;margin-top:14px;color:#c9d4e3">選手情報（あとで変えられます）</p>${pf({})}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">登録してはじめる</button></div>
-  ${has?'<p style="font-size:14px"><button id="rback">ログインにもどる</button></p>':''}`;
+  ${has?'<p style="font-size:14px"><button id="rback">ログインにもどる</button></p>':SYNC_URL?'<p style="font-size:14px">ほかの端末（パソコン・スマホ）で登録ずみの人は <button id="rback">ログイン</button></p>':''}`;
  else{const P=prof();h=`<h2>選手情報</h2><p>ユーザー名：${esc(USER)}</p>${pf(P)}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">保存</button>${msg?'':'<button id="rback">もどる</button>'}</div>`}
  document.getElementById('regcard').innerHTML=h;show('reg');
@@ -1345,18 +1425,24 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
    if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||''}};
-  if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v};saveUsers(U);hide('reg');menu();show('menu');return}
+  if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');menu();show('menu');syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
-  if(mode=='login'){if(!key)return say2('そのユーザー名は登録されていません');if(!pOK(pw))return say2('PWは数字4けたです');
+  if(mode=='login'){
+   if(!key&&SYNC_URL){if(!pOK(pw))return say2('PWは数字4けたです');say2('ほかの端末の登録を確かめています…');
+    try{const h=await pinHash(u,pw),r=await syncApi({a:'pull',u,h});
+     if(r.ok&&r.user){const nm=uOK(r.user.name||'')?r.user.name:u,U2=users();U2[nm]={...(r.user.prof||{}),h,pt:r.user.pt||0,at:Date.now()};saveUsers(U2);loginDone(nm);return}
+     return say2(r.err=='badpin'?'PWがちがいます':'そのユーザー名は登録されていません')}catch(e){return say2('そのユーザー名はこの端末に登録されていません（同期サーバーにつながりません）')}}
+   if(!key)return say2('そのユーザー名は登録されていません');if(!pOK(pw))return say2('PWは数字4けたです');
    if(await pinHash(key,pw)!=U[key].h)return say2('PWがちがいます');loginDone(key);return}
   if(!uOK(u))return say2('ユーザー名は半角英数字3〜16文字にしてください');if(key)return say2('そのユーザー名はもう使われています');
   if(!pOK(pw))return say2('PWは数字4けたにしてください');if(pw!=$('rp2').value.trim())return say2('確認のPWが一致しません');
   const v=pv();if(!v)return;const first=Object.keys(U).length==0;
-  U[u]={h:await pinHash(u,pw),...v,at:Date.now()};saveUsers(U);
+  if(SYNC_URL){try{const r=await syncApi({a:'exists',u});if(r.ok&&r.exists)return say2('そのユーザー名はほかの端末で登録されています。同じ人ならログインにもどって、ユーザー名とPWでログインしてください')}catch(e){}}
+  U[u]={h:await pinHash(u,pw),...v,at:Date.now(),pt:Date.now()};saveUsers(U);
   // はじめての登録のときは、登録前のこの端末の記録（自己ベスト・シーズン）を引き継ぐ
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
-function whoLine(){const el=document.getElementById('who');if(!el)return;const P=prof();
+function whoLine(){syncLine();const el=document.getElementById('who');if(!el)return;const P=prof();
  el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  document.getElementById('wRec').onclick=showRecords;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 // 画面の向き：スマホは「横に固定」が既定。Android は全画面にして向きを横に固定、iPhone は縦のときゲームを回して表示
@@ -1514,7 +1600,7 @@ function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.s
   if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',x0+80+wn+dx,y+rh/2)}
   const[pv,pe]=listPB(r);cx.textAlign='right';cx.fillStyle=pe?'#c9d4e3':'#7dffb0';cx.font='400 18px "Dela Gothic One",sans-serif';cx.fillText(pv+(pe?'＊':''),x0+w-165+dx,y+rh/2-1);
   let af=r.me?(PUNIV()||PCC()||''):(r.cc||'');if(FLAGS)af=ccOf({me:r.me,c:r.cc});
-  cx.textAlign='right';cx.fillStyle='#c9d4e3';cx.font='500 16px "Zen Kaku Gothic New",sans-serif';cx.fillText(af,x0+w-18+dx,y+rh/2-1);
+  cx.textAlign='right';cx.fillStyle='#c9d4e3';cx.font='500 16px "Zen Kaku Gothic New",sans-serif';cx.fillText(af,x0+w-18+dx,y+rh/2-1,140);
   if(FLAGS){const fi=flagImg(af);if(fi&&fi.naturalWidth){const fw=30,fh=fw*fi.naturalHeight/fi.naturalWidth,tw=cx.measureText(af).width;cx.drawImage(fi,x0+w-18-tw-fw-8+dx,y+rh/2-fh/2-1,fw,fh)}}});
  cx.restore()}
 function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
@@ -1700,7 +1786,7 @@ function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(tr
  <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
  <div class="lv"><button class="go" id="toLobby">部屋に戻る</button></div>`;
  show('res');document.getElementById('toLobby').onclick=()=>{hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
-window.__h={get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t}};
+window.__h={get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC}};
 }
 </script>
 </body>
