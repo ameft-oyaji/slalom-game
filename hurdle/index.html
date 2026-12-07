@@ -159,7 +159,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>号砲の前に動くとフライング失格（反応0.100秒未満も失格）　<span>ver 6.4（2026-12-07）</span></p>
+<p class="mfoot"><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 6.5（2026-12-07）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -173,7 +173,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
 <div><b>スタート反応</b>On your mark → Set → 号砲 を5回くり返し、号砲からタップまでの時間をはかります（どのボタンでも可）。号砲の前や0.100秒未満はフライング。メニューの［スタート反応］でひとり練習、オンラインの部屋で［反応対戦］。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
-<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。押し忘れても号砲のあと左右の連打で走り出せます。メニュー下の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
+<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。メニュー下の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
 </div>
 <script>
@@ -272,7 +272,7 @@ function say(w,vol){if(playVoice(w=='Set'?'set':w=='On your mark'?'marks':'',vol
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
 const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
 function begin(opp){HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{sessionStorage.setItem('h110-racing',String(Date.now()))}catch(e){}
- DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
+ DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
@@ -281,19 +281,25 @@ const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=docume
 // ---- input ----
 // スタートの方式：'hold'＝セットでジャンプを押したまま構え、号砲で離す／'tap'＝号砲のあと左右をタップ
 let STARTM='hold',HOLD=false;
+// スタートの規則（World Athletics TR16）：
+//  On your mark のあとに動く → 注意（イエローカード）でやり直し、同じレースで2回目は失格（TR16.5）
+//  Set のあと号砲の前に動く・反応0.100秒未満 → フライング、1回目で失格（TR16.8、赤黒のカード）
+//  失格者が出たら号砲をもう一度鳴らして呼び戻し、残りの選手で On your mark からやり直し
+let RC=null,FSC=null;
 const holdOK=()=>STARTM=='hold'&&(state=='pre'||state=='marks'||state=='set');
 function press(k){if((k=='J'||k=='JB')&&holdOK()){if(REACT&&(REACT.i<0||REACT.foul))return;if(NET&&me&&me.dq)return;HOLD=true;return}
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
-  if(state=='marks'||state=='set'){reactRec(null,true,'号砲の前に動いた');return}
+  if(state=='marks')return;if(state=='set'){reactRec(null,true,'号砲の前に動いた');return}
   if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false)}}
- if(state=='pre'||state=='list'||state=='replay'||state=='cer')return;if(NET&&me&&me.dq)return;if(NET&&(state=='marks'||state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
- if(state=='marks'||state=='set'){try{speechSynthesis.cancel()}catch(e){}foul('フライング');return}
+ if(state=='pre'||state=='list'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
+ if(state=='marks'){warnMe();return}
+ if(state=='set'){falseMe('号砲の前に動いた');return}
  if(state!='race'||me.fin!=null)return;
  if(k=='T'){if(me.x>LAST+1.8&&!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
  if(k=='JB'){if(me.react!=null&&!me.air&&me.st<=0&&me.x<=LAST+1.8){me.air=true;me.vy=VY0;snd('step')}return}
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
   if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;snd('step')}return}
- if(me.react==null){me.react=t;if(t<.1){foul('フライング（反応 '+t.toFixed(3)+'秒）');return}}
+ if(me.react==null){me.react=t;if(t<.1){falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}}
  if(me.st>0||me.air)return;
  if(k!=me.last){me.pow=Math.min(1,me.pow+.17);me.last=k}else me.pow=Math.max(0,me.pow-.06)}
 function release(k){if(k!='J'&&k!='JB')return;if(!HOLD)return;HOLD=false;if(STARTM!='hold')return;
@@ -301,10 +307,25 @@ function release(k){if(k!='J'&&k!='JB')return;if(!HOLD)return;HOLD=false;if(STAR
   if(state=='set'){reactRec(null,true,'号砲の前にボタンを離した');return}
   if(state=='race'&&me.react==null){me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false)}return}
  if(NET&&me&&me.dq)return;
- if(state=='set'){if(NET){netFoul();return}try{speechSynthesis.cancel()}catch(e){}foul('フライング（号砲の前にボタンを離した）');return}
- if(state=='race'&&me.fin==null&&me.react==null){me.react=t;if(t<.1){if(NET){netFoul();return}foul('フライング（反応 '+t.toFixed(3)+'秒）');return}me.pow=Math.max(me.pow,.17)}}
-function foul(msg){try{sessionStorage.removeItem('h110-racing')}catch(e){}state='dq';snd('gun');setTimeout(()=>snd('gun'),220);if(SEAR){seasonFoul(msg);return}
- document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${msg}</p><p>号砲が鳴るまで待ってから走り出しましょう。</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
+ if(state=='set'){if(NET){netFoul();return}falseMe('号砲の前にボタンを離した');return}
+ if(state=='race'&&me.fin==null&&me.react==null){me.react=t;if(t<.1){if(NET){netFoul();return}falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}me.pow=Math.max(me.pow,.17)}}
+// 自分の注意（On your mark で動いた）：1回目はイエローカードでやり直し、2回目は失格
+function warnMe(){try{speechSynthesis.cancel()}catch(e){}me.warn=(me.warn||0)+1;
+ if(me.warn>=2){falseMe('On your mark のあと、2回目の注意（Set の前に動いた）','TR16.5');return}
+ me.card='y';RC={kind:'warn',who:me};state='recall';timer=2.8}
+// 自分のフライング：号砲をもう一度鳴らして呼び戻し、赤黒のカード → 失格
+function falseMe(msg,code){try{speechSynthesis.cancel()}catch(e){}try{sessionStorage.removeItem('h110-racing')}catch(e){}
+ HOLD=false;me.card='r';RC={kind:'dq',who:me,msg,code:code||'TR16.8'};state='recall';timer=2.4;snd('gun');setTimeout(()=>snd('gun'),220)}
+// CPU のフライング（反応0.100秒未満）：呼び戻して失格、残りでやり直し
+function cpuFalse(){const r=FSC;FSC=null;r.dq=true;r.card='r';RC={kind:'cpu',who:r};state='recall';timer=3.4;snd('gun');try{speechSynthesis.cancel()}catch(e){}}
+function recallEnd(){const k=RC;RC=null;if(!k)return;
+ if(k.kind=='dq'){foul(k.msg,k.code);return}
+ if(k.kind=='cpu')k.who.gone=true;
+ for(const r of runners){Object.assign(r,{x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,pow:0,last:null,st:0,fs:null,sp:0,sw:0,sd:null,knock:new Set()});if(r.me)r.react=null;else if(r.rx0!=null)r.react=r.rx0}
+ t=0;dust=[];floats=[];HOLD=false;if(RPF)RPF=[];state='pre';timer=3;PT=0}
+function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-racing')}catch(e){}state='dq';if(SEAR){seasonFoul(msg,code);return}
+ const why=code=='TR16.5'?'On your mark のあとに動くと注意（イエローカード）、同じレースで2回目は失格です。':'Set のあと号砲の前に動いたり、反応が0.100秒より速いとフライング。1回目で失格です。';
+ document.getElementById('rescard').innerHTML=`<h2>失格（${code}）</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${why}</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 // Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:'R',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
@@ -316,7 +337,7 @@ for(const b of document.querySelectorAll('.tc button')){b.addEventListener('poin
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{b.classList.remove('on');release(b.dataset.k)})}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
-const racing=()=>state=='list'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='replay'||state=='cer';
+const racing=()=>state=='list'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer';
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()||state=='result'||state=='dq')lastTap=performance.now();if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -348,12 +369,13 @@ function update(dt){
  if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
- if(state=='marks'||state=='set'||state=='race')crouchStep(dt);
+ if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
+ if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
- if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun')}return}
+ if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
  if(state=='result'){PT+=dt;post(dt);cam+=(me.x-cam)*Math.min(1,4*dt);return}
- if(state!='race')return;t+=dt;PT+=dt;if(REACT&&!REACT.got&&t>RX_WIN)reactRec(null,false);const wf=1+wind*.006;
+ if(state!='race')return;t+=dt;PT+=dt;if(FSC&&t>=FSC.react+.15&&FSC.react<.1){cpuFalse();return}if(REACT&&!REACT.got&&t>RX_WIN)reactRec(null,false);const wf=1+wind*.006;
  const p=me,px=p.x;if(!(p.fin!=null&&t-p.fin>.3)){if(p.st>0)p.st-=dt;
  p.pow-=p.pow*(p.air?.08:.75)*dt;
  let tg=p.react!=null?PV*Math.pow(p.pow,.8)*wf:0;if(p.fin!=null)tg=Math.min(tg,p.v*.97);
@@ -367,7 +389,7 @@ function update(dt){
  if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70')}}}
  {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;
   if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0');else if(o>.1)flt('トルソー！',FIN,'#ffd24a')}}}
- for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)continue;
+ for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}if(c.dq)continue;const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)continue;
   c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
   c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
   for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
@@ -399,7 +421,7 @@ function result(){if(REACT)return;try{sessionStorage.removeItem('h110-racing')}c
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}
  <p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <table><thead><tr><th>順位</th><th>レーン</th><th>選手</th><th class="n">記録</th><th class="n">反応</th></tr></thead><tbody>
- ${rs.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.lane}</td><td>${r.name}${r.cc?' <small>'+r.cc+'</small>':''}</td><td class="n">${f(r.fin)}</td><td class="n">${r.react.toFixed(3)}</td></tr>`).join('')}
+ ${rs.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${r.lane}</td><td>${r.name}${r.cc?' <small>'+r.cc+'</small>':''}</td><td class="n">${r.dq?'DQ':f(r.fin)}</td><td class="n">${r.react.toFixed(3)}</td></tr>`).join('')}
  </tbody></table><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv),isPB=legal&&(!pb||t<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),t.toFixed(2))}catch(e){}
@@ -504,7 +526,7 @@ function boardHTML(o){const f=o.f||(v=>v>=99?'DNF':v.toFixed(2));
  return`<div class="board"><div class="vn"><b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i></div>
  <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}${o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs.join(' ')}</span>`:''}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
- <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${f(x.t)}</td><td class="q">${x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
+ <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 function bindRes(){const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
  // 2回押して戻る：1回目で「もう一度押すと戻る」に変わり、0.4秒あと〜3秒以内にもう一度押したら戻る
  bk.onclick=()=>{const n=performance.now();if(arm&&n-arm>400&&n-arm<3000){state='menu';hide('res');menu();show('menu');return}
@@ -577,7 +599,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  else if((pose=='set'||pose=='marks')&&r.sp!=null&&(state=='set'||state=='race'||state=='marks')){const s=r.sp,u=s*s*(3-2*s),P=calc('marks'),Q=calc('set'),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q)}
  else[hip,sh,legs,arms]=calc(pose);
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
-  crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02];
+  crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.27,sh[1]+(sh[1]-hip[1])*.27+.01];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
  // 太さが変わる線：点ごとの太さ（m）で、間を台形、点を円でつなぐ（関節がなめらかに）
@@ -600,7 +622,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   if(!crouch)tp([J(hd2,z2a)],[.075],c);
   if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.07,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
- tp([J(sh,0),J(mix(sh,hd,.62),0)],[.1,.085],r.skin);
+ tp([J(mix(hip,sh,.9),0),J(sh,0),J(mix(sh,hd,.8),0)],[.13,.125,.11],shade(r.skin));   // 首：太く短く、頭の中までつなぐ（頭が浮かないように）
  // ユニフォーム：世界大会は国旗の色、国内の大会は大学のスクールカラー（わからない所属はレーンの色）
  {const U=uniOf(r),a=pr(...J(hip,0)),b=pr(...J(sh,0));
   if(a&&b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,ka=a[2],kb=b[2],k=(ka+kb)/2,
@@ -774,14 +796,18 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
   if(r.me&&state=='race'&&me.fin==null&&!RPON){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
    if(nx!=null&&nx-me.x<7)seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');
    else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
-  if(r.x>X0&&r.x<X1){const g=pr(r.x-(r.off||0),0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
+  if(r.x>X0&&r.x<X1&&!r.gone){const g=pr(r.x-(r.off||0),0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
    let mu=0;r.off=0;if(r.rp==null)pre0(r);
-   let pose=r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+1){mu=e-r.wk;return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
+   let pose=r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='recall'?(r.x<.3?'stand':'run'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+1){mu=e-r.wk;return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
    if(r.me){const m=pr(r.x,2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText('あなた',m[0],m[1]-18);cx.fillText('あなた',m[0],m[1]-18)}}}
   for(const [hx,i] of hs)if(hx>=r.x)hurdle3(hx,L,r.knock.has(i))}
  for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
  for(const f of floats){const p=pr(f.x,2.7,ZL(PL));if(!p)continue;cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font='400 28px "Dela Gothic One",sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(f.txt,p[0],p[1]-f.t*40);cx.fillText(f.txt,p[0],p[1]-f.t*40);cx.globalAlpha=1}
  hud()}
+// 審判のカード：y＝イエロー（注意）、r＝赤と黒のななめ半分（フライング失格）
+function cardAt(x,y,h,k){const w=h*.7,x0=x-w/2,y0=y-h/2;cx.save();cx.fillStyle='#0006';cx.fillRect(x0+2,y0+2,w,h);
+ if(k=='y'){cx.fillStyle='#ffd400';cx.fillRect(x0,y0,w,h)}else{cx.fillStyle='#111';cx.fillRect(x0,y0,w,h);cx.fillStyle='#e0201a';cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x0+w,y0);cx.lineTo(x0,y0+h);cx.closePath();cx.fill()}
+ cx.strokeStyle='#fff';cx.lineWidth=Math.max(1,h*.04);cx.strokeRect(x0,y0,w,h);cx.restore()}
 function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap='butt';
  cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,250,84);cx.fillStyle='#fff';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';
  const cleared=HURD.filter(h=>me.x>=h).length;cx.fillText(`ハードル ${cleared}/10　${Math.max(0,FIN-me.x).toFixed(0)}m`,24,36);
@@ -793,8 +819,13 @@ function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
  if(dipTime&&FIN-me.x<12){cx.textAlign='center';cx.font='400 30px "Dela Gothic One",sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText('黄色い線でトルソー！',W/2,130);cx.fillStyle='#ffd24a';cx.fillText('黄色い線でトルソー！',W/2,130)}
  if(DIAG.gap>250||DIAG.err){cx.textAlign='right';cx.font='500 12px sans-serif';cx.fillStyle='#ffd24acc';cx.fillText((DIAG.gap>250?`止まり ${(DIAG.gap/1000).toFixed(1)}秒（${DIAG.where}）`:'')+(DIAG.err?'　エラー：'+DIAG.err:''),W-14,H-14)}
+ if(state!='race'&&state!='result')for(const r of runners)if(r.card){const q=pr(-3.51,FLAGS?1.45:1.15,ZL(r.lane));if(q)cardAt(q[0],q[1],.3*q[2],r.card)}   // レーン台の上に審判のカード
  drawReact();
  const msg=state=='marks'?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
+ if(state=='recall'&&RC){cx.fillStyle='#0b0a1acc';cx.fillRect(W/2-330,88,660,206);const k=RC.kind,big=k=='warn'?'注意':'フライング',sub=k=='warn'?'Set の前に動いた（イエローカード）　2回目は失格':k=='cpu'?`${RC.who.lane}レーン ${RC.who.e&&RC.who.e.k||RC.who.name} 失格（${'TR16.8'}）`:`失格（${RC.code}）　${RC.msg}`,
+   sub2=k=='dq'?'':'もう一度 On your mark から';
+  cardAt(W/2,175,46,k=='warn'?'y':'r');cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(big,W/2,140);cx.fillStyle=k=='warn'?'#ffd24a':'#ff8a70';cx.fillText(big,W/2,140);
+  cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=6;cx.strokeText(sub,W/2,250);cx.fillStyle='#fff';cx.fillText(sub,W/2,250);if(sub2){cx.strokeText(sub2,W/2,278);cx.fillText(sub2,W/2,278)}}
  if(msg){cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,150);cx.fillStyle='#fff';cx.fillText(msg,W/2,150)}
  if(STARTM=='hold'&&(state=='marks'||state=='set')&&!(me&&me.dq)){const h=state=='set'?(HOLD?'号砲で離す！':'ジャンプを押して構える'):(HOLD?'押したまま待つ':'ジャンプを押したまま待つ');
   cx.textAlign='center';cx.font='700 22px sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(h,W/2,190);cx.fillStyle=HOLD?'#7dffb0':'#ffd24a';cx.fillText(h,W/2,190)}}
@@ -1191,7 +1222,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  show('res');
  const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');roundStart()};
  const sb=document.getElementById('toSea');if(sb)sb.onclick=()=>{hide('res');showSeason()}}
-function seasonFoul(msg){const m=MEETS[SEA.mi],R=m.R[SEA.cur.ri];SEA.res[m.id]={txt:`${R.n} 失格（フライング）`};SEA.mi++;SEA.cur=null;saveS();
+function seasonFoul(msg,code){const m=MEETS[SEA.mi],R=m.R[SEA.cur.ri];SEA.res[m.id]={txt:`${R.n} 失格（${code=='TR16.5'?'注意2回':'フライング'}）`};SEA.mi++;SEA.cur=null;saveS();
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${esc(pick(m.n))}は${R.n}で失格になりました。</p><div class="lv"><button class="go" id="toSea">シーズンに戻る</button></div>`;
  show('res');document.getElementById('toSea').onclick=()=>{hide('res');showSeason()}}
 function skipMeet(watch){const m=MEETS[SEA.mi];let txt='欠場';
