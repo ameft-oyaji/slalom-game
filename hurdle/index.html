@@ -167,7 +167,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.6（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.7（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -203,6 +203,44 @@ const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
 const SKINS=['#f6d7bd','#f0c9a4','#e0b08a','#d9a074','#c68a5e','#b87a52','#9c6a46','#8a5a3c','#6b4228','#4a2c1a'];
 const okSkin=c=>SKINS.includes(c)?c:null;
+// 顔：髪型（h）・髪の色（hc）・ひげ（b：stub＝無精ひげ、full＝あごひげ、goat＝口まわり）・目の色（ey）・眉の太さ（bw）。写真は使わず、雰囲気を絵で
+const FACES=[{n:'ショート',h:'crop',hc:'#2a1c14',b:'',ey:'#55705f',bw:.09},{n:'ツンツン',h:'spiky',hc:'#5a3a22',b:'',ey:'#6aa0c8',bw:.09},
+ {n:'サイド',h:'side',hc:'#141414',b:'stub',ey:'#3a2414',bw:.07},{n:'あごひげ',h:'curly',hc:'#120d0a',b:'full',ey:'#2a1a10',bw:.07},
+ {n:'ボウズ',h:'buzz',hc:'#1a1410',b:'goat',ey:'#2a1a10',bw:.06},{n:'マッシュ',h:'mash',hc:'#0d0d10',b:'',ey:'#2a1a10',bw:.06}];
+const faceOf=i=>FACES[i|0]||FACES[0],rndFace=()=>FACES[Math.random()*FACES.length|0];
+// レース中の頭（横向き、顔は画面の右）：x,y＝頭の中心、R＝半径（px）
+function drawHead(g,x,y,R,F,skin){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
+ g.fillStyle=skin;C(x,y,R);
+ if(F.b&&R>=3){g.save();g.fillStyle=F.hc;g.globalAlpha=F.b=='stub'?.35:.95;
+  if(F.b=='goat')C(x+.55*R,y+.72*R,.26*R);
+  else{g.beginPath();g.arc(x,y,R,-.04*P,.72*P);g.arc(x+.12*R,y-.12*R,R*.8,.72*P,-.04*P,true);g.closePath();g.fill()}g.restore()}
+ g.fillStyle=F.hc;
+ const cap=(dx,dy,r,a0,a1)=>{g.beginPath();g.arc(x+dx*R,y+dy*R,r*R,a0*P,a1*P);g.fill()};
+ if(F.h=='buzz'){g.save();g.globalAlpha=.75;cap(-.12,-.14,.97,.92,2.04);g.restore()}
+ else if(F.h=='mash'){cap(-.08,-.16,1.04,.82,2.16);g.beginPath();g.ellipse(x-.55*R,y+.05*R,.42*R,.6*R,0,0,7);g.fill()}
+ else if(F.h=='side'){cap(-.12,-.3,1.02,.9,2.05);g.beginPath();g.ellipse(x+.5*R,y-.62*R,.42*R,.26*R,-.35,0,7);g.fill()}
+ else cap(-.17,-.25,.96,.9,2.05);
+ if(F.h=='spiky'&&R>=3)for(let i=0;i<5;i++){const a=(1.08+i*.18)*P,ox=x-.12*R,oy=y-.25*R;g.beginPath();g.moveTo(ox+Math.cos(a-.07*P)*.9*R,oy+Math.sin(a-.07*P)*.9*R);
+  g.lineTo(ox+Math.cos(a-.05*P)*1.32*R,oy+Math.sin(a-.05*P)*1.32*R);g.lineTo(ox+Math.cos(a+.07*P)*.9*R,oy+Math.sin(a+.07*P)*.9*R);g.closePath();g.fill()}
+ if(F.h=='curly'&&R>=3)for(let i=0;i<7;i++){const a=(1+i*.15)*P;C(x-.12*R+Math.cos(a)*.86*R,y-.22*R+Math.sin(a)*.86*R,.2*R)}
+ if(R>=5){g.fillStyle='#1a1410';C(x+.62*R,y-.04*R,Math.max(1,.09*R));if(R>=8){g.fillStyle=F.hc;g.fillRect(x+.45*R,y-.26*R,.34*R,Math.max(1,F.bw*R))}}}
+// 選手情報の見本：正面の顔
+function drawFace(g,x,y,R,F,skin){const C=(a,b,rx,ry)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()},sh=shade(skin);
+ g.fillStyle=sh;g.fillRect(x-.38*R,y+.6*R,.76*R,.9*R);C(x-.86*R,y+.05*R,.17*R,.27*R);C(x+.86*R,y+.05*R,.17*R,.27*R);
+ g.fillStyle=skin;C(x,y,.84*R,1.04*R);
+ if(F.b){g.save();g.fillStyle=F.hc;g.globalAlpha=F.b=='stub'?.3:.95;
+  if(F.b=='goat'){g.globalAlpha=.8;C(x,y+.8*R,.2*R,.16*R);g.fillRect(x-.2*R,y+.39*R,.4*R,.05*R)}else{g.beginPath();g.rect(x-R,y+.12*R,2*R,1.2*R);g.clip();C(x,y,.84*R,1.04*R)}g.restore()}
+ g.fillStyle=F.hc;const top=(cut,dy,rx,ry)=>{g.save();g.beginPath();g.rect(x-1.2*R,y-1.6*R,2.4*R,(1.6+cut)*R);g.clip();C(x,y+dy*R,rx*R,ry*R);g.restore()};
+ if(F.h=='crop')top(-.45,-.18,.92,1.0);
+ if(F.h=='buzz'){g.save();g.globalAlpha=.7;top(-.55,-.12,.88,.98);g.restore()}
+ if(F.h=='spiky'){top(-.5,-.18,.92,1.0);for(let i=0;i<6;i++){const bx=x+(-.75+i*.3)*R;g.beginPath();g.moveTo(bx-.16*R,y-.95*R);g.lineTo(bx+.05*R,y-1.38*R+(i%2)*.1*R);g.lineTo(bx+.2*R,y-.95*R);g.fill()}}
+ if(F.h=='side'){top(-.32,-.2,.95,1.04);g.beginPath();g.moveTo(x-.85*R,y-.3*R);g.quadraticCurveTo(x-.1*R,y-.55*R,x+.7*R,y-.22*R);g.lineTo(x+.85*R,y-.6*R);g.lineTo(x-.85*R,y-.7*R);g.fill()}
+ if(F.h=='curly'){top(-.55,-.15,.88,.98);for(let i=0;i<9;i++){const a=Math.PI*(1.05+i*.1);C(x+Math.cos(a)*.82*R,y-.15*R+Math.sin(a)*.86*R,.14*R,.14*R)}}
+ if(F.h=='mash'){top(-.28,-.22,.98,1.04);g.fillRect(x-.98*R,y-.5*R,.2*R,.75*R);g.fillRect(x+.78*R,y-.5*R,.2*R,.75*R)}
+ g.fillStyle=F.hc;for(const s of[-1,1])g.fillRect(x+s*.34*R-.17*R,y-.24*R,.34*R,F.bw*R);
+ for(const s of[-1,1]){g.fillStyle='#fff';C(x+s*.33*R,y-.06*R,.14*R,.07*R);g.fillStyle=F.ey;C(x+s*.33*R,y-.06*R,.065*R,.065*R)}
+ g.strokeStyle=sh;g.lineWidth=Math.max(1,.05*R);g.beginPath();g.moveTo(x,y-.02*R);g.lineTo(x+.06*R,y+.24*R);g.lineTo(x-.04*R,y+.27*R);g.stroke();
+ g.strokeStyle='#a35a4e';g.lineWidth=Math.max(1.2,.08*R);g.beginPath();g.moveTo(x-.17*R,y+.47*R);g.quadraticCurveTo(x,y+.52*R,x+.17*R,y+.47*R);g.stroke()}
 // スパイク：デザイン（形の塗り分け）×色。b＝本体、a＝差し色、s＝底
 const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ'],['niku','NIKU'],['onia','ONIA'],['adod','ADOD'],['pumu','PUMU']];
 // モデル：色は決まっている（gr＝本体、sg＝底、どちらも かかと0→つま先1 のグラデ。mk＝横の模様）。実在のロゴはまねせず、配色と雰囲気だけ
@@ -252,12 +290,12 @@ function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 // ---- race setup ----
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
-   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0;dust=[]}
@@ -751,7 +789,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   // 右の腰：小さなレーン番号のシール
   {const m=pr(...J([hip[0]+.03,hip[1]+.03],.17));if(m&&m[2]*.09>=4){cx.fillStyle='#fff';cx.fillRect(m[0]-.045*m[2],m[1]-.04*m[2],.09*m[2],.08*m[2]);cx.fillStyle='#111';cx.font=`700 ${.065*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.lane,m[0],m[1]+.004*m[2])}}
   cx.textBaseline='alphabetic'}
- const h=pr(...J(hd,0));if(h){cx.fillStyle=r.skin;cx.beginPath();cx.arc(h[0],h[1],.12*h[2],0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(h[0]-.02*h[2],h[1]-.03*h[2],.115*h[2],Math.PI*.9,Math.PI*2.05);cx.fill()}
+ const h=pr(...J(hd,0));if(h)drawHead(cx,h[0],h[1],.12*h[2],r.face||(r.face=rndFace()),r.skin);
  leg(legs[0],1);arm(arms[0],1)}
 
 // ---- ユニフォーム ----
@@ -1415,6 +1453,7 @@ function PNAME(){const p=prof();return(p.name||USER||'YOU').toUpperCase().slice(
 function PKANJI(){return prof().kanji||PNAME()}
 function PSKIN(){return okSkin(prof().skin)}
 function PSHOE(){const p=prof();return shoeOf(p.sd,p.sc)}
+function PFACE(){return faceOf(prof().face)}
 function PCC(){const c=prof().cc;return/^[A-Z]{3}$/.test(c||'')?c:'JPN'}
 // 大学名は掲示板では短く（〇〇大学 → 〇〇大）
 function PUNIV(){const u=prof().univ||'';return u.replace(/大学$/,'大')}
@@ -1489,6 +1528,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
    <option value="__other"${known?'':' selected'}>その他（入力する）</option></select></label></p>
    <p id="rvo" style="margin:4px 0 8px;${known?'display:none':''}"><input id="rvx" maxlength="14" placeholder="〇〇大学" value="${known?'':esc(cur)}" style="font-size:18px;padding:6px 10px;width:13em"></p>`})()}
   <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>
+  <p style="margin:8px 0">顔<br><span id="rf" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center;margin-top:4px">${FACES.map((f,i)=>`<button type="button" data-face="${i}" aria-pressed="${i==((P.face|0)<FACES.length?P.face|0:0)}" title="${f.n}" aria-label="${f.n}" style="width:62px;height:72px;padding:0;border-radius:10px;background:#ffffff14;border:3px solid ${i==((P.face|0)<FACES.length?P.face|0:0)?'#fff':'transparent'}"><canvas width="56" height="66" style="display:block;width:56px;height:66px;max-width:none;margin:auto"></canvas></button>`).join('')}</span><br><span id="rfn" style="font-size:13px;color:#c9d4e3"></span></p>
   <p style="margin:8px 0">スパイク<br><canvas id="rsp" width="160" height="64" style="display:block;width:160px;height:64px;max-width:none;margin:4px auto;background:#ffffff14;border-radius:10px"></canvas>
   <span id="rsd" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center">${SHOE_D.map(([k,n])=>`<button type="button" data-sd="${k}" aria-pressed="${k==shoeOf(P.sd,P.sc).d}" style="font-size:13px;min-height:32px;padding:2px 10px;border:3px solid ${k==shoeOf(P.sd,P.sc).d?'#fff':'transparent'}">${n}</button>`).join('')}</span><br>
   <span id="rsc" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center;margin-top:6px">${SHOE_C.map((c,i)=>`<button type="button" data-sc="${i}" aria-pressed="${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)}" title="${c.n}" aria-label="${c.n}" style="width:34px;height:34px;padding:0;border-radius:50%;background:linear-gradient(135deg,${c.b} 55%,${c.a} 55%);border:3px solid ${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)?'#fff':'transparent'}"></button>`).join('')}</span><br><span id="rscn" style="font-size:13px;color:#c9d4e3"></span></p>`;
@@ -1507,6 +1547,12 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  const $=id=>document.getElementById(id),say2=m=>{$('rmsg').textContent=m};
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
  if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
+ const fcSel=()=>{const b=document.querySelector('#rf [aria-pressed="true"]');return b?+b.dataset.face:0};
+ const fcDraw=()=>{if(!$('rf'))return;const sb=document.querySelector('#rs [aria-pressed="true"]'),sk=sb&&okSkin(sb.dataset.skin)||'#e0b08a';
+  for(const b of $('rf').children){const cv=b.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);drawFace(g,28,32,19,FACES[+b.dataset.face],sk)}$('rfn').textContent=FACES[fcSel()].n};
+ if($('rf'))for(const b of $('rf').children)b.onclick=()=>{for(const x of $('rf').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}fcDraw()};
+ if($('rs'))for(const b of $('rs').children)b.addEventListener('click',()=>setTimeout(fcDraw,0));
+ fcDraw();
  const shSel=()=>{const d=document.querySelector('#rsd [aria-pressed="true"]'),c=document.querySelector('#rsc [aria-pressed="true"]');return{sd:d?d.dataset.sd:'plain',sc:c?+c.dataset.sc:0}};
  const shPrev=()=>{const cv=$('rsp');if(!cv)return;const g=cv.getContext('2d'),v=shSel(),S=shoeOf(v.sd,v.sc);g.clearRect(0,0,cv.width,cv.height);g.lineCap='round';
   drawShoe(g,[40,30],[132,40],36,16,S);g.fillStyle='#9aa3b5';for(let i=0;i<4;i++){g.beginPath();g.arc(88+i*11,49-i*1.2,2,0,7);g.fill()}$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+(S.gr?'（色は決まっています）':'・'+S.n);$('rsc').style.display=S.gr?'none':'inline-flex'};
@@ -1519,7 +1565,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=($('rv').value=='__other'?$('rvx').value:$('rv').value).trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',...shSel()}};
+   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),...shSel()}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');menu();show('menu');syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
