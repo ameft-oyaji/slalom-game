@@ -167,7 +167,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.0（2026-12-08）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.1（2026-12-08）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -203,6 +203,27 @@ const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
 const SKINS=['#f6d7bd','#f0c9a4','#e0b08a','#d9a074','#c68a5e','#b87a52','#9c6a46','#8a5a3c','#6b4228','#4a2c1a'];
 const okSkin=c=>SKINS.includes(c)?c:null;
+// スパイク：デザイン（形の塗り分け）×色。b＝本体、a＝差し色、s＝底
+const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ']];
+const SHOE_C=[{n:'ボルト',b:'#e6f03c',a:'#1b1b22',s:'#ffffff'},{n:'ネオンピンク',b:'#ff3d8b',a:'#ffffff',s:'#2a1030'},{n:'オレンジ',b:'#ff7a1a',a:'#1a2c5b',s:'#ffffff'},
+ {n:'ブルー',b:'#2f6bff',a:'#c8ff3c',s:'#ffffff'},{n:'ミント',b:'#5ef2c3',a:'#1b2333',s:'#ffffff'},{n:'パープル',b:'#8a4dff',a:'#ffd24a',s:'#1b1030'},
+ {n:'レッド',b:'#e5322b',a:'#ffffff',s:'#ffffff'},{n:'ホワイト',b:'#f4f4f0',a:'#d4af37',s:'#d4af37'},{n:'ブラック',b:'#1d1d22',a:'#e5322b',s:'#e5322b'},
+ {n:'ゴールド',b:'#e0b84a',a:'#ffffff',s:'#3a2a10'},{n:'シルバー',b:'#c3c9d2',a:'#2f6bff',s:'#ffffff'}];
+function shoeOf(sd,sc){const d=SHOE_D.some(x=>x[0]==sd)?sd:'plain',c=SHOE_C[sc|0]||SHOE_C[0];return{d,...c}}
+function rndShoe(){return shoeOf(SHOE_D[Math.random()*SHOE_D.length|0][0],Math.random()*SHOE_C.length|0)}
+// 画面上の2点（かかとA→つま先T）と太さで靴を描く（ゲーム中と選手情報の見本で共通）
+function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;let nx=-uy,ny=ux;
+ if(Math.abs(ny)<.2?nx>0:ny<0){nx=-nx;ny=-ny}   // n＝底の向き（ふつうは画面の下、つま先が下を向くときは後ろ）
+ const P=t=>[A[0]+dx*t,A[1]+dy*t],W=t=>wa+(wt-wa)*t;
+ const cap=(p,q,ra,rb,f)=>{g.fillStyle=f;if(ra>.3){g.beginPath();g.arc(p[0],p[1],ra,0,7);g.fill()}if(rb>.3){g.beginPath();g.arc(q[0],q[1],rb,0,7);g.fill()}
+  const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);if(el<.01)return;const mx=-ey/el,my=ex/el;
+  g.beginPath();g.moveTo(p[0]+mx*ra,p[1]+my*ra);g.lineTo(q[0]+mx*rb,q[1]+my*rb);g.lineTo(q[0]-mx*rb,q[1]-my*rb);g.lineTo(p[0]-mx*ra,p[1]-my*ra);g.closePath();g.fill()};
+ let f=S.b;if(S.d=='fade'&&wa>=3){f=g.createLinearGradient(A[0],A[1],T[0],T[1]);f.addColorStop(0,S.a);f.addColorStop(.25,S.a);f.addColorStop(.85,S.b);f.addColorStop(1,S.b)}
+ cap(A,T,wa/2,wt/2,f);if(wa<3)return;
+ if(S.d=='two')cap(A,P(.45),wa/2,W(.45)/2,S.a);
+ if(S.d=='toe')cap(P(.68),T,W(.68)/2,wt/2,S.a);
+ if(S.d=='line'){const a=P(.22),b=P(.62),wa2=W(.22),wb=W(.62);cap([a[0]-nx*wa2*.3,a[1]-ny*wa2*.3],[b[0]+nx*wb*.22,b[1]+ny*wb*.22],wa2*.11,wb*.11,S.a)}
+ cap([A[0]+nx*wa*.36,A[1]+ny*wa*.36],[T[0]+nx*wt*.34,T[1]+ny*wt*.34],wa*.16,wt*.15,S.s)}
 let PL=4,NET=null,dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let USER=null;const UK=k=>USER?k+'@'+USER:k;
@@ -220,12 +241,12 @@ function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 // ---- race setup ----
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
-   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0;dust=[]}
@@ -679,7 +700,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45))],[.255,.225],'#1b2333');
   // 足先：すねの向きに合わせる（かかとを上げると つま先が下、接地前は つま先を上げる）。地面より下には入れない
   let th=0;if(!crouch){const sb=Math.atan2(l[1][0]-l[0][0],l[0][1]-l[1][1]);th=Math.max(-1.45,Math.min(.3,sb));th=Math.max(th,-Math.asin(Math.min(1,Math.max(0,l[1][1]-.005)/.13)))}
-  tp([J(l[1],fz),J([l[1][0]+.13*Math.cos(th),l[1][1]+.13*Math.sin(th)+.01],fz)],[.1,.085],'#e6f03c')};
+  {const qa=pr(...J(l[1],fz)),qt=pr(...J([l[1][0]+.13*Math.cos(th),l[1][1]+.13*Math.sin(th)+.01],fz));if(qa&&qt)drawShoe(cx,qa,qt,.105*qa[2],.07*qt[2],r.shoe||(r.shoe=rndShoe()))}};
  const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,z0a=s*.19,z1a=s*(.22+.12*abA),z2a=s*(hz+.1*abA),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
   tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064],c);
@@ -1378,6 +1399,7 @@ const prof=()=>USER?users()[USER]||{}:{};
 function PNAME(){const p=prof();return(p.name||USER||'YOU').toUpperCase().slice(0,16)}
 function PKANJI(){return prof().kanji||PNAME()}
 function PSKIN(){return okSkin(prof().skin)}
+function PSHOE(){const p=prof();return shoeOf(p.sd,p.sc)}
 function PCC(){const c=prof().cc;return/^[A-Z]{3}$/.test(c||'')?c:'JPN'}
 // 大学名は掲示板では短く（〇〇大学 → 〇〇大）
 function PUNIV(){const u=prof().univ||'';return u.replace(/大学$/,'大')}
@@ -1451,7 +1473,10 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
    <optgroup label="関西">${UNIV_KS.map(o).join('')}</optgroup><optgroup label="関東・そのほか">${UNIV_ALL.map(o).join('')}</optgroup>
    <option value="__other"${known?'':' selected'}>その他（入力する）</option></select></label></p>
    <p id="rvo" style="margin:4px 0 8px;${known?'display:none':''}"><input id="rvx" maxlength="14" placeholder="〇〇大学" value="${known?'':esc(cur)}" style="font-size:18px;padding:6px 10px;width:13em"></p>`})()}
-  <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>`;
+  <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>
+  <p style="margin:8px 0">スパイク<br><canvas id="rsp" width="160" height="64" style="display:block;width:160px;height:64px;max-width:none;margin:4px auto;background:#ffffff14;border-radius:10px"></canvas>
+  <span id="rsd" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center">${SHOE_D.map(([k,n])=>`<button type="button" data-sd="${k}" aria-pressed="${k==shoeOf(P.sd,P.sc).d}" style="font-size:13px;min-height:32px;padding:2px 10px;border:3px solid ${k==shoeOf(P.sd,P.sc).d?'#fff':'transparent'}">${n}</button>`).join('')}</span><br>
+  <span id="rsc" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center;margin-top:6px">${SHOE_C.map((c,i)=>`<button type="button" data-sc="${i}" aria-pressed="${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)}" title="${c.n}" aria-label="${c.n}" style="width:34px;height:34px;padding:0;border-radius:50%;background:linear-gradient(135deg,${c.b} 55%,${c.a} 55%);border:3px solid ${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)?'#fff':'transparent'}"></button>`).join('')}</span><br><span id="rscn" style="font-size:13px;color:#c9d4e3"></span></p>`;
  let h;
  if(mode=='login')h=`<h2>ログイン</h2>${inp('ru','ユーザー名','maxlength="16" autocomplete="username" autocapitalize="off" value="'+esc(localStorage.getItem(CUR_K)||'')+'"')}${pin('rp','PW（数字4けた）')}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">ログイン</button></div>
@@ -1467,6 +1492,11 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  const $=id=>document.getElementById(id),say2=m=>{$('rmsg').textContent=m};
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
  if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
+ const shSel=()=>{const d=document.querySelector('#rsd [aria-pressed="true"]'),c=document.querySelector('#rsc [aria-pressed="true"]');return{sd:d?d.dataset.sd:'plain',sc:c?+c.dataset.sc:0}};
+ const shPrev=()=>{const cv=$('rsp');if(!cv)return;const g=cv.getContext('2d'),v=shSel(),S=shoeOf(v.sd,v.sc);g.clearRect(0,0,cv.width,cv.height);g.lineCap='round';
+  drawShoe(g,[40,30],[132,40],36,16,S);g.fillStyle='#9aa3b5';for(let i=0;i<4;i++){g.beginPath();g.arc(88+i*11,49-i*1.2,2,0,7);g.fill()}$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+'・'+S.n};
+ for(const id of['rsd','rsc'])if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}shPrev()};
+ shPrev();
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
  if($('rv'))$('rv').onchange=()=>{$('rvo').style.display=$('rv').value=='__other'?'':'none';if($('rv').value=='__other')$('rvx').focus()};
  for(const id of['ru','rp','rp2','rk','rn','rvx'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
@@ -1474,7 +1504,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=($('rv').value=='__other'?$('rvx').value:$('rv').value).trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||''}};
+   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',...shSel()}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');menu();show('menu');syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
