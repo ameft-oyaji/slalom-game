@@ -167,7 +167,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.4（2026-12-08）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 8.5（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -204,12 +204,17 @@ const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46
 const SKINS=['#f6d7bd','#f0c9a4','#e0b08a','#d9a074','#c68a5e','#b87a52','#9c6a46','#8a5a3c','#6b4228','#4a2c1a'];
 const okSkin=c=>SKINS.includes(c)?c:null;
 // スパイク：デザイン（形の塗り分け）×色。b＝本体、a＝差し色、s＝底
-const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ']];
+const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ'],['niku','NIKU'],['onia','ONIA'],['adod','ADOD'],['pumu','PUMU']];
+// モデル：色は決まっている（gr＝本体、sg＝底、どちらも かかと0→つま先1 のグラデ。mk＝横の模様）。実在のロゴはまねせず、配色と雰囲気だけ
+const SHOE_M={niku:{gr:[[0,'#45102a'],[.35,'#8e2450'],[.72,'#ff5a5f'],[1,'#ff7a45']],sg:[[0,'#5a1838'],[.45,'#ff5a1f'],[1,'#ff5a1f']],mk:'streak',a:'#ffffff'},
+ onia:{gr:[[0,'#ecece8'],[1,'#ffffff']],sg:[[0,'#efe6cc'],[.55,'#efe6cc'],[.6,'#1b1b22'],[.66,'#4a3ff0'],[1,'#4a3ff0']],mk:'line',a:'#2a2a30'},
+ adod:{gr:[[0,'#f7e1e8'],[.3,'#ff9db5'],[.55,'#ff2f5f'],[1,'#ff2f5f']],sg:[[0,'#ffffff'],[.45,'#ffd0dc'],[.5,'#ff3a64'],[1,'#ff3a64']],mk:'diag',a:'#16161c'},
+ pumu:{gr:[[0,'#ffa928'],[1,'#ffb83e']],sg:[[0,'#1b1b22'],[.5,'#1b1b22'],[.55,'#d93cc8'],[.85,'#ff6aa8'],[1,'#ff8a3a']],mk:'wedge',a:'#16161c'}};
 const SHOE_C=[{n:'ボルト',b:'#e6f03c',a:'#1b1b22',s:'#ffffff'},{n:'ネオンピンク',b:'#ff3d8b',a:'#ffffff',s:'#2a1030'},{n:'オレンジ',b:'#ff7a1a',a:'#1a2c5b',s:'#ffffff'},
  {n:'ブルー',b:'#2f6bff',a:'#c8ff3c',s:'#ffffff'},{n:'ミント',b:'#5ef2c3',a:'#1b2333',s:'#ffffff'},{n:'パープル',b:'#8a4dff',a:'#ffd24a',s:'#1b1030'},
  {n:'レッド',b:'#e5322b',a:'#ffffff',s:'#ffffff'},{n:'ホワイト',b:'#f4f4f0',a:'#d4af37',s:'#d4af37'},{n:'ブラック',b:'#1d1d22',a:'#e5322b',s:'#e5322b'},
  {n:'ゴールド',b:'#e0b84a',a:'#ffffff',s:'#3a2a10'},{n:'シルバー',b:'#c3c9d2',a:'#2f6bff',s:'#ffffff'}];
-function shoeOf(sd,sc){const d=SHOE_D.some(x=>x[0]==sd)?sd:'plain',c=SHOE_C[sc|0]||SHOE_C[0];return{d,...c}}
+function shoeOf(sd,sc){const d=SHOE_D.some(x=>x[0]==sd)?sd:'plain',m=SHOE_M[d];if(m)return{d,n:'',b:m.gr[m.gr.length-1][1],s:m.sg[0][1],...m};const c=SHOE_C[sc|0]||SHOE_C[0];return{d,...c}}
 function rndShoe(){return shoeOf(SHOE_D[Math.random()*SHOE_D.length|0][0],Math.random()*SHOE_C.length|0)}
 // 画面上の2点（かかとA→つま先T）と太さで靴を描く（ゲーム中と選手情報の見本で共通）
 function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;let nx=-uy,ny=ux;
@@ -218,12 +223,18 @@ function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx
  const cap=(p,q,ra,rb,f)=>{g.fillStyle=f;if(ra>.3){g.beginPath();g.arc(p[0],p[1],ra,0,7);g.fill()}if(rb>.3){g.beginPath();g.arc(q[0],q[1],rb,0,7);g.fill()}
   const ex=q[0]-p[0],ey=q[1]-p[1],el=Math.hypot(ex,ey);if(el<.01)return;const mx=-ey/el,my=ex/el;
   g.beginPath();g.moveTo(p[0]+mx*ra,p[1]+my*ra);g.lineTo(q[0]+mx*rb,q[1]+my*rb);g.lineTo(q[0]-mx*rb,q[1]-my*rb);g.lineTo(p[0]-mx*ra,p[1]-my*ra);g.closePath();g.fill()};
- let f=S.b;if(S.d=='fade'&&wa>=3){f=g.createLinearGradient(A[0],A[1],T[0],T[1]);f.addColorStop(0,S.a);f.addColorStop(.25,S.a);f.addColorStop(.85,S.b);f.addColorStop(1,S.b)}
+ const grad=st=>{const q=g.createLinearGradient(A[0],A[1],T[0],T[1]);for(const[o,c]of st)q.addColorStop(o,c);return q};
+ let f=S.gr?grad(S.gr):S.b;if(S.d=='fade'&&wa>=3){f=g.createLinearGradient(A[0],A[1],T[0],T[1]);f.addColorStop(0,S.a);f.addColorStop(.25,S.a);f.addColorStop(.85,S.b);f.addColorStop(1,S.b)}
  cap(A,T,wa/2,wt/2,f);if(wa<3)return;
  if(S.d=='two')cap(A,P(.45),wa/2,W(.45)/2,S.a);
  if(S.d=='toe')cap(P(.68),T,W(.68)/2,wt/2,S.a);
  if(S.d=='line'){const a=P(.22),b=P(.62),wa2=W(.22),wb=W(.62);cap([a[0]-nx*wa2*.3,a[1]-ny*wa2*.3],[b[0]+nx*wb*.22,b[1]+ny*wb*.22],wa2*.11,wb*.11,S.a)}
- cap([A[0]+nx*wa*.36,A[1]+ny*wa*.36],[T[0]+nx*wt*.34,T[1]+ny*wt*.34],wa*.16,wt*.15,S.s)}
+ const at=(t,o)=>{const p=P(t),w=W(t);return[p[0]+nx*w*o,p[1]+ny*w*o]};   // 長さの位置t（0かかと→1つま先）、高さo（＋が底側）
+ if(S.mk=='streak')cap(at(.86,.02),at(.12,-.22),W(.86)*.11,W(.12)*.025,S.a);                           // NIKU：つま先から かかとへ細くなる一本の白い流れ線
+ if(S.mk=='line'){cap(at(.12,.12),at(.86,.1),W(.12)*.045,W(.86)*.045,S.a);cap(at(.3,-.12),at(.7,-.14),W(.3)*.03,W(.7)*.03,'#bfc3cc')}   // ONIA：細い黒の線と薄いグレーの線
+ if(S.mk=='diag')for(const t0 of[.34,.56])cap(at(t0-.06,.3),at(t0+.06,-.34),W(t0)*.08,W(t0)*.08,S.a);   // ADOD：太い黒の斜め帯を2本
+ if(S.mk=='wedge'){const p=[at(.72,.28),at(.2,-.18),at(.24,.3)];g.fillStyle=S.a;g.beginPath();g.moveTo(...p[0]);g.lineTo(...p[1]);g.lineTo(...p[2]);g.closePath();g.fill()}   // PUMU：黒い三角のくさび
+ cap([A[0]+nx*wa*.36,A[1]+ny*wa*.36],[T[0]+nx*wt*.34,T[1]+ny*wt*.34],wa*.16,wt*.15,S.sg?grad(S.sg):S.s)}
 let PL=4,NET=null,dust=[],PV=9.7,BRD=BRD0,lv=1,state='menu',t=0,timer=0,wind=0,cam=0,runners=[],me,floats=[],endT=0,crowd,ac;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let USER=null;const UK=k=>USER?k+'@'+USER:k;
@@ -1497,7 +1508,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
  if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
  const shSel=()=>{const d=document.querySelector('#rsd [aria-pressed="true"]'),c=document.querySelector('#rsc [aria-pressed="true"]');return{sd:d?d.dataset.sd:'plain',sc:c?+c.dataset.sc:0}};
  const shPrev=()=>{const cv=$('rsp');if(!cv)return;const g=cv.getContext('2d'),v=shSel(),S=shoeOf(v.sd,v.sc);g.clearRect(0,0,cv.width,cv.height);g.lineCap='round';
-  drawShoe(g,[40,30],[132,40],36,16,S);g.fillStyle='#9aa3b5';for(let i=0;i<4;i++){g.beginPath();g.arc(88+i*11,49-i*1.2,2,0,7);g.fill()}$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+'・'+S.n};
+  drawShoe(g,[40,30],[132,40],36,16,S);g.fillStyle='#9aa3b5';for(let i=0;i<4;i++){g.beginPath();g.arc(88+i*11,49-i*1.2,2,0,7);g.fill()}$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+(S.gr?'（色は決まっています）':'・'+S.n);$('rsc').style.display=S.gr?'none':'inline-flex'};
  for(const id of['rsd','rsc'])if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}shPrev()};
  shPrev();
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
