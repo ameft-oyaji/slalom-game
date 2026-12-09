@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 13.7（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 13.8（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -2191,10 +2191,10 @@ function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(tr
 const BGM=new Audio('opening.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto';BGM.setAttribute('playsinline','');
 let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){return true}})();
 const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return v('reg')||v('menu')};
-// スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出ている間だけ。毎回はじめから
-const BGM2=new Audio('entrance.mp3');BGM2.loop=true;BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
+// スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
+const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
 const bgmPlay=(A,w,rew)=>{if(w&&A.paused){if(rew)try{A.currentTime=0}catch(e){}const p=A.play();if(p&&p.catch)p.catch(()=>{})}else if(!w&&!A.paused)A.pause()};
-function bgmTick(){bgmPlay(BGM,bgmWant(),false);bgmPlay(BGM2,BGM_ON&&!document.hidden&&state=='list',BGM2._was!==true);BGM2._was=state=='list'}
+function bgmTick(){bgmPlay(BGM,bgmWant(),false);const inL=state=='list';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
 window.__h={get BGM(){return BGM},get BGM2(){return BGM2},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
