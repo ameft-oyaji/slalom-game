@@ -130,6 +130,13 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 #top,#menu,#setp{background:linear-gradient(#0e0b24d0,#0e0b2470 45%,#0e0b2499)}
 #top .tgrid button,#menu .lv button,#setp .slist button{background-color:#1d1840e6}
 .rot{display:none!important}
+/* ボタンの位置を動かす画面：パソコンでもボタンを出し、点線のわくで動かせることを示す */
+.stage.bedit .tc{display:block!important;opacity:1}
+.stage.bedit .tc button{outline:2px dashed #ffd24acc;outline-offset:3px;cursor:grab}
+.stage.bedit .tc button.sel{outline:3px solid #7dffb0}
+#bedbar{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);width:min(92%,620px);background:#0e0b24e8;border:2px solid #6b5cff;border-radius:14px;padding:8px 10px;color:#fff;text-align:center;font-size:14px}
+#bedbar b{display:block;font-size:16px}#bedbar #bedSel{display:block;color:#ffd24a;margin:2px 0 6px}
+#bedbar .bb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#bedbar button{padding:6px 12px;font-size:14px}
 @media(pointer:coarse) and (orientation:portrait){html:not(.fl) body{overflow:hidden;background:#000}html:not(.fl) .wrap{padding:0;max-width:none}
  html:not(.fl) .stage{position:fixed;inset:0;margin:0;border-radius:0;box-shadow:none;display:grid;place-items:center;background:#000}}
 @media not (pointer:coarse){body{overflow:hidden;background:#000}.wrap{padding:0;max-width:none}
@@ -185,13 +192,14 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <canvas id="cv" width="960" height="540" aria-label="レース画面"></canvas>
 <button id="rpSkip" hidden>スキップ ▶▶</button>
 <div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ・<wbr>スタート</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
+<div id="bedbar" hidden><b>ボタンを指で動かす</b><span id="bedSel">動かしたいボタンを押してください</span><span class="bb"><button id="bedS">小さく</button><button id="bedL">大きく</button><button id="bedR">はじめの配置に戻す</button><button id="bedOK" class="go">決定</button></span></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="top" hidden><div class="card menu">
 <div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small></div></div>
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.7（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.8（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -202,7 +210,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
 <div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div><div class="lv"><button class="go" id="helpBack">トップに戻る</button></div></div></div>
-<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
+<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnPos">ボタンの位置を指で動かす</button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <h2 id="mTitle" style="font-size:24px"></h2>
 <div class="mgrid" id="lvs"></div>
@@ -718,9 +726,32 @@ const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:
 addEventListener('keydown',e=>{if((state=='list'||state=='replay'||state=='cer')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||DEMO||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat){if(k=='J'&&!HOLD&&holdOK())press(k);return}press(k)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)release(k)});
-for(const b of document.querySelectorAll('.tc button')){b.addEventListener('pointerdown',e=>{e.preventDefault();lastTap=performance.now();b.classList.add('on');press(b.dataset.k)});
+// ===== ボタンの位置を指で動かす =====
+// 画面の点（clientX,Y）→ ゲーム画面（ステージ）の中の位置。縦持ちで90度まわしているときは向きを直す
+let BEDIT=null;
+function stLocal(cxp,cyp){const st=document.querySelector('.stage'),r=st.getBoundingClientRect(),W0=st.clientWidth,H0=st.clientHeight;
+ return rotOn()?[(cyp-r.top)/W0*100,(r.right-cxp)/H0*100]:[(cxp-r.left)/W0*100,(cyp-r.top)/H0*100]}
+function bposNow(){const o={},rot=rotOn(),st=document.querySelector('.stage');for(const b of document.querySelectorAll('.tc button')){const r=b.getBoundingClientRect(),[x,y]=stLocal(r.left+r.width/2,r.top+r.height/2);
+ o[b.dataset.k]={x,y,w:(rot?r.height:r.width)/st.clientWidth*100,h:(rot?r.width:r.height)/st.clientHeight*100}}return o}
+function bposSave(P){try{localStorage.setItem(UK('h110-bpos'),JSON.stringify(P));localStorage.setItem(UK('h110-btn'),BCUS)}catch(e){}btnLay()}
+const BNAME={L:'左',R:'右',J:'ジャンプ・スタート',JB:'ジャンプ・スタート',T:'トルソー'};
+function bedSel(k){BEDIT.k=k;for(const b of document.querySelectorAll('.tc button'))b.classList.toggle('sel',b.dataset.k==k);document.getElementById('bedSel').textContent=k?'［'+BNAME[k]+'］を選んでいます。指で動かすか、小さく・大きく':'動かしたいボタンを押してください'}
+function bedOpen(){const st=document.querySelector('.stage');st.classList.add('bedit');hide('setp');
+ let P=null;try{if(+localStorage.getItem(UK('h110-btn'))==BCUS)P=BPOS()}catch(e){}if(!P){P=bposNow();bposSave(P)}
+ BEDIT={P,k:null,d:null};bedSel(null);document.getElementById('bedbar').hidden=false}
+function bedClose(){document.querySelector('.stage').classList.remove('bedit');for(const b of document.querySelectorAll('.tc button'))b.classList.remove('sel');document.getElementById('bedbar').hidden=true;BEDIT=null;btnLay();show('setp')}
+function bedSize(f){if(!BEDIT||!BEDIT.k)return;const q=BEDIT.P[BEDIT.k];q.w=Math.max(6,Math.min(45,q.w*f));q.h=Math.max(8,Math.min(60,q.h*f));bposSave(BEDIT.P)}
+document.getElementById('btnPos').onclick=bedOpen;document.getElementById('bedOK').onclick=bedClose;
+document.getElementById('bedS').onclick=()=>bedSize(1/1.12);document.getElementById('bedL').onclick=()=>bedSize(1.12);
+document.getElementById('bedR').onclick=()=>{try{localStorage.removeItem(UK('h110-bpos'));localStorage.setItem(UK('h110-btn'),BLAY0)}catch(e){}btnLay();BEDIT.P=bposNow();bposSave(BEDIT.P);bedSel(null)};
+addEventListener('pointermove',e=>{const D=BEDIT&&BEDIT.d;if(!D)return;const[x,y]=stLocal(e.clientX,e.clientY),q=BEDIT.P[D.k];
+ q.x=Math.max(q.w/2,Math.min(100-q.w/2,D.x0+x-D.px));q.y=Math.max(q.h/2,Math.min(100-q.h/2,D.y0+y-D.py));bposApply(true)},{passive:true});
+addEventListener('pointerup',()=>{if(BEDIT&&BEDIT.d){BEDIT.d=null;bposSave(BEDIT.P)}});
+for(const b of document.querySelectorAll('.tc button')){b.addEventListener('pointerdown',e=>{e.preventDefault();
+ if(BEDIT){const k=b.dataset.k,[x,y]=stLocal(e.clientX,e.clientY),q=BEDIT.P[k];bedSel(k);BEDIT.d={k,px:x,py:y,x0:q.x,y0:q.y};try{b.setPointerCapture(e.pointerId)}catch(_){}return}
+ lastTap=performance.now();b.classList.add('on');press(b.dataset.k)});
  b.addEventListener('contextmenu',e=>e.preventDefault());
- for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{b.classList.remove('on');release(b.dataset.k)})}
+ for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(BEDIT)return;b.classList.remove('on');release(b.dataset.k)})}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
 const racing=()=>!DEMO&&(state=='list'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer');
@@ -1981,10 +2012,15 @@ for(const ov of document.querySelectorAll('.ov')){let lx=null;
  ov.addEventListener('touchmove',e=>{if(lx==null||!rotOn())return;const x=e.touches[0].clientX;ov.scrollTop+=x-lx;lx=x;if(e.cancelable)e.preventDefault()},{passive:false});
  ov.addEventListener('touchend',()=>{lx=null});
  ov.addEventListener('wheel',e=>{if(!rotOn())return;ov.scrollTop+=e.deltaY||e.deltaX;e.preventDefault()},{passive:false})}
-const BLAY=['縦・ジャンプが下','縦・トルソーが下','横・ジャンプが左','横・トルソーが左','走りが右・ジャンプが左','走りが左・ジャンプが右'],BLAY0=4;
+const BLAY=['縦・ジャンプが下','縦・トルソーが下','横・ジャンプが左','横・トルソーが左','走りが右・ジャンプが左','走りが左・ジャンプが右','じぶんで配置'],BLAY0=4,BCUS=6;
+// じぶんで配置：ボタンごとに 中心の位置 x,y と 大きさ w,h（ゲーム画面の横・縦に対する％）を保存
+const BPOS=()=>{try{return JSON.parse(localStorage.getItem(UK('h110-bpos')))||null}catch(e){return null}};
+function bposApply(on){const P=on?BPOS():null;for(const b of document.querySelectorAll('.tc button')){const q=P&&P[b.dataset.k],st=b.style;
+ if(q){st.left=(q.x-q.w/2)+'%';st.top=(q.y-q.h/2)+'%';st.width=q.w+'%';st.height=q.h+'%';st.right='auto';st.bottom='auto';st.transform='none'}
+ else for(const k of['left','top','width','height','right','bottom','transform'])st[k]=''}}
 const BALPHA=[['とてもうすい',.3,1],['うすい',.6,1],['ふつう',1,1],['こい',1,1.8],['とてもこい',1,2.8]];
-function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));if(v!=null)b=+v}catch(e){}if(!BLAY[b])b=BLAY0;const tc=document.querySelector('.tc');tc.classList.remove('b1','b2','b3','b4','b5');if(b)tc.classList.add('b'+b);
- const el=document.getElementById('btnLay');if(el){el.textContent='スマホのボタン：'+BLAY[b];el.onclick=()=>{try{localStorage.setItem(UK('h110-btn'),(b+1)%BLAY.length)}catch(e){}btnLay()}}
+function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));if(v!=null)b=+v}catch(e){}if(!BLAY[b])b=BLAY0;const tc=document.querySelector('.tc');tc.classList.remove('b1','b2','b3','b4','b5','b6');if(b==BCUS&&!BPOS())b=BLAY0;if(b)tc.classList.add('b'+(b==BCUS?BLAY0:b));bposApply(b==BCUS);
+ const el=document.getElementById('btnLay');if(el){el.textContent='スマホのボタン：'+BLAY[b];el.onclick=()=>{let n=(b+1)%BLAY.length;if(n==BCUS&&!BPOS())n=(n+1)%BLAY.length;try{localStorage.setItem(UK('h110-btn'),n)}catch(e){}btnLay()}}
  // ボタンの濃さ：押すたびに とてもうすい→うすい→ふつう→こい→とてもこい
  {let a=2;try{const v=localStorage.getItem(UK('h110-balpha'));if(v!=null&&BALPHA[+v])a=+v}catch(e){}const[nm,bo,bk]=BALPHA[a];tc.style.setProperty('--bo',bo);tc.style.setProperty('--bk',bk);
   const ea=document.getElementById('btnAlpha');if(ea){ea.textContent='ボタンの濃さ：'+nm;ea.onclick=()=>{try{localStorage.setItem(UK('h110-balpha'),(a+1)%BALPHA.length)}catch(e){}btnLay()}}}
