@@ -146,8 +146,9 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 /* スマホのボタン：走り（左・右）を片側にまとめ、ジャンプ・トルソーを反対側に。html を付けて、横向き・横固定のときの指定より強くする */
 html .tc.b4 button,html .tc.b5 button{transform:none;bottom:max(10px,env(safe-area-inset-bottom))}
 html .tc.b4 .tl,html .tc.b4 .tr,html .tc.b5 .tl,html .tc.b5 .tr{width:15%;height:29%}
-html .tc.b4 .tr{left:auto;right:calc(max(8px,env(safe-area-inset-right)) + var(--em,0px))}html .tc.b4 .tl{left:auto;right:calc(calc(max(8px,env(safe-area-inset-right)) + var(--em,0px)) + 15% + 10px)}
-html .tc.b5 .tl{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + var(--em,0px))}html .tc.b5 .tr{right:auto;left:calc(calc(max(8px,env(safe-area-inset-left)) + var(--em,0px)) + 15% + 10px)}
+/* 走りのボタンはななめに2段：外側のボタンを上の段（画面の端）、内側のボタンを下の段に少し内側へずらして置く（右手なら［右］が右上、［左］がその左下） */
+html .tc.b4 .tr{left:auto;right:calc(max(8px,env(safe-area-inset-right)) + var(--em,0px));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 29% + 12px)}html .tc.b4 .tl{left:auto;right:calc(calc(max(8px,env(safe-area-inset-right)) + var(--em,0px)) + 11%)}
+html .tc.b5 .tl{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + var(--em,0px));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 29% + 12px)}html .tc.b5 .tr{right:auto;left:calc(calc(max(8px,env(safe-area-inset-left)) + var(--em,0px)) + 11%)}
 html .tc.b4 .tj,html .tc.b4 .tt,html .tc.b5 .tj,html .tc.b5 .tt{width:20%}
 .tc .tj{font-size:16px;line-height:1.25}
 html .tc.b4 .tj,html .tc.b4 .tt{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + var(--em,0px))}html .tc.b5 .tj,html .tc.b5 .tt{left:auto;right:calc(max(8px,env(safe-area-inset-right)) + var(--em,0px))}
@@ -168,7 +169,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.1（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.2（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
