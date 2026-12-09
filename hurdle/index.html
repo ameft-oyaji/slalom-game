@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 13.4（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 13.5（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -974,7 +974,7 @@ const UNIF={'立命館大':{...UC('#b3162c',null,'R','#ffffff'),sc:'#f4f4f4',ss:
  '明治国際医療大':UC('#1f6f4a',null,'MUIM'),'北翔大':UC('#0d6e8a',null,'H'),'新潟医療福祉大':UC('#e06a1b',null,'NUHW'),'愛知工業大':UC('#1a4c8b',null,'AIT'),
  '岩手大':UC('#2f7d32',null,'I'),'中京大':UC('#8a2433',null,'C'),'日本大':{...UC('#1c2350',null,'N','#f4f4f8'),sc:'#f6f6f6',ss:'#e8388f'},'日本福祉大':UC('#2b8c6a',null,'NFU'),'成蹊大':UC('#1f3fa8',null,'S'),
  '熊本大':UC('#3b2a6e','#f0b323','K'),'東海大北海道':{...UC('#2b3fc6',null,'T','#ffffff'),sc:'#a7a9ad',ss:'#2b3fc6'},'広島大':UC('#1f7a4c','#1b5fad','H'),'日本体育大':UC('#f7f7f7','#1f5fbf','日本体育大学','#1f5fbf'),
- '山形大':UC('#007b43',null,'Y'),'山梨学院大':UC('#0072bc',null,'Y'),'青山学院大':{g:[[0,'#16808a'],[.45,'#1fb0a2'],[1,'#22bcae']],t:'青山学院',tc:'#ffffff',sc:'#167f86',ss:'#ffffff'},'城西大':UC('#f6c800',null,'JOSAI','#1a1a1a'),'慶應義塾大':UC('#0b2a6b','#c8102e','K'),'福岡大':UC('#8a2433',null,'F')};
+ '山形大':UC('#007b43',null,'Y'),'山梨学院大':{g:[[0,'#dcdcdc'],[.5,'#f7f7f7'],[.66,'#f7f7f7'],[.66,'#1f5fd8'],[1,'#1f5fd8']],t:'山梨学院',tc:'#ffffff',sc:'#1f5fd8'},'青山学院大':{g:[[0,'#16808a'],[.45,'#1fb0a2'],[1,'#22bcae']],t:'青山学院',tc:'#ffffff',sc:'#167f86',ss:'#ffffff'},'城西大':UC('#f6c800',null,'JOSAI','#1a1a1a'),'慶應義塾大':UC('#0b2a6b','#c8102e','K'),'福岡大':UC('#8a2433',null,'F')};
 const UNIV_KS=['立命館大学','京都産業大学','関西学院大学','同志社大学','関西大学','近畿大学','大阪体育大学','関西福祉大学','大阪大学','神戸大学','大阪公立大学','龍谷大学','大阪教育大学','摂南大学','天理大学','京都教育大学','びわこ成蹊スポーツ大学','びわこ学院大学','大阪国際大学','桃山学院大学','明治国際医療大学'];
 const UNIV_ALL=['早稲田大学','青山学院大学','中央大学','法政大学','順天堂大学','東洋大学','筑波大学','日本大学','日本体育大学','東海大学','国際武道大学','成蹊大学','山梨学院大学','山形大学','岩手大学','新潟医療福祉大学','中京大学','愛知工業大学','日本福祉大学','広島大学','福岡大学','熊本大学','北翔大学'];
 // 選んだ大学の名前とユニフォームの対応（正式名→掲示板の略称）
@@ -1891,7 +1891,7 @@ function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&!C.ao&&C.t>=C.a0)C.ao=anthemPl
  for(const p of C.cf){p.x+=p.vx*dt+Math.sin(p.a)*20*dt;p.y+=p.vy*dt;p.a+=p.va*dt}C.cf=C.cf.filter(p=>p.y<H+10);if(C.t>C.end)cerEnd()}
 const cerName=r=>(r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name))+(BRD.kanji?GRS(grOf(r.me?{me:1}:r.e)):'');
 const cerAff=r=>FLAGS?ccOf({me:r.me,c:r.cc}):r.me?(PUNIV()||PCC()||''):(r.cc||'');
-const cerCol=r=>{const u=uniOf(r);return u&&u.g?u.g[0][1]:r.col};
+const cerCol=r=>{const u=uniOf(r);return u&&u.g?u.g[u.g.length-1][1]:r.col},cerTxt=c=>{const m=/^#(..)(..)(..)/.exec(c||'');if(!m)return'#fff';const[R,G,B]=m.slice(1).map(h=>parseInt(h,16));return .299*R+.587*G+.114*B>170?'#1b1b22':'#fff'};
 function fig2d(x,y,r,arms,medal){const sk=r.skin||'#c68a5e',col=cerCol(r),L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
  cx.lineCap='round';cx.strokeStyle=sk;cx.lineWidth=10;L(x-7,y-50,x-8,y-4);L(x+7,y-50,x+8,y-4);
  {const S=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[x-5,y-5],[x-25,y],12,7,S);drawShoe(cx,[x+5,y-5],[x+25,y],12,7,S)}   // スパイク（選んだもの、つま先を外に）
@@ -1900,7 +1900,7 @@ function fig2d(x,y,r,arms,medal){const sk=r.skin||'#c68a5e',col=cerCol(r),L=(a,b
  if(U&&U.ss){cx.fillStyle=U.ss;cx.fillRect(x-15,y-66,4,20);cx.fillRect(x+11,y-66,4,20)}
  if(U){const g=cx.createLinearGradient(x,y-62,x,y-104);for(const[o,c]of U.g)g.addColorStop(Math.min(1,o),c);cx.fillStyle=g}else cx.fillStyle=col;
  cx.beginPath();cx.moveTo(x-15,y-104);cx.lineTo(x+15,y-104);cx.lineTo(x+15,y-62);cx.lineTo(x-15,y-62);cx.fill();
- if(U){const im=nameTex(U);if(im&&im.width)cx.drawImage(im,x-13,y-98,26,26*im.height/im.width)}
+ if(U){const im=nameTex(U);if(im&&im.width)cx.drawImage(im,x-13,y-100,26,26*im.height/im.width)}
  cx.strokeStyle=sk;cx.lineWidth=8;for(const s of[-1,1]){const up=arms=='up'||arms=='wave'&&s==1;if(up)L(x+s*15,y-100,x+s*34,y-146);else L(x+s*15,y-100,x+s*21,y-60)}
  drawFace(cx,x,y-124,15,r.face||(r.face=rndFace()),sk,'smile');   // 顔（選んだもの、笑顔）
  if(medal){cx.strokeStyle='#2d4fe6';cx.lineWidth=3;L(x-8,y-104,x,y-80);L(x+8,y-104,x,y-80);cx.fillStyle=medal;cx.beginPath();cx.arc(x,y-76,7,0,7);cx.fill();cx.strokeStyle='#0005';cx.lineWidth=1.5;cx.stroke()}}
@@ -1917,7 +1917,7 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
   cx.fillStyle='#e9ecf1';cx.fillRect(px-2,top-6,4,bot-top+60);
   if(fk>0){const cc=ccOf({me:r.me,c:r.cc}),fi=FLAGS?flagImg(cc):null;
    if(fi){const w=64,h=w*fi.naturalHeight/fi.naturalWidth;cx.drawImage(fi,px+3,fy,w,h);cx.strokeStyle='#0004';cx.lineWidth=1;cx.strokeRect(px+3,fy,w,h)}
-   else{cx.fillStyle=cerCol(r);cx.fillRect(px+3,fy,68,40);cx.fillStyle='#fff';cx.font='700 12px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.fillText(cerAff(r).slice(0,6),px+37,fy+20)}}});
+   else{cx.fillStyle=cerCol(r);cx.fillRect(px+3,fy,68,40);cx.strokeStyle='#0003';cx.lineWidth=1;cx.strokeRect(px+3,fy,68,40);cx.fillStyle=cerTxt(cerCol(r));cx.font='700 12px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.fillText(cerAff(r).slice(0,6),px+37,fy+20)}}});
  // 表彰台
  for(const[x,ty,pl]of pos){const w=pl==1?150:130;cx.fillStyle='#f4f1ea';cx.fillRect(x-w/2,ty,w,H-ty);cx.fillStyle='#d9d4c7';cx.fillRect(x-w/2,ty,w,8);
   cx.fillStyle='#5b46d6';cx.textAlign='center';cx.font='400 40px "Dela Gothic One",sans-serif';cx.fillText(pl,x,ty+38);
