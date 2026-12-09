@@ -169,7 +169,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.5（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.6（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -208,9 +208,9 @@ const okSkin=c=>SKINS.includes(c)?c:null;
 // 顔：髪型（h）・髪の色（hc）・ひげ（b：stub＝無精ひげ、full＝あごひげ、goat＝口まわり）・目の色（ey）・眉の太さ（bw）。写真は使わず、雰囲気を絵で
 const FACES=[{n:'ショート',h:'crop',hc:'#2a1c14',b:'',ey:'#55705f',bw:.09},{n:'ツンツン',h:'spiky',hc:'#5a3a22',b:'',ey:'#6aa0c8',bw:.09},
  {n:'サイド',h:'side',hc:'#141414',b:'stub',ey:'#3a2414',bw:.07},{n:'あごひげ',h:'curly',hc:'#120d0a',b:'full',ey:'#2a1a10',bw:.07},
- {n:'ボウズ',h:'buzz',hc:'#1a1410',b:'goat',ey:'#2a1a10',bw:.06},{n:'マッシュ',h:'mash',hc:'#0d0d10',b:'',ey:'#2a1a10',bw:.06}];
+ {n:'ボウズ',h:'buzz',hc:'#1a1410',b:'goat',ey:'#2a1a10',bw:.06},{n:'マッシュ',h:'mash',hc:'#0d0d10',b:'',ey:'#2a1a10',bw:.06},{n:'丸坊主',h:'shaved',hc:'#2a1f18',b:'',ey:'#2a1a10',bw:.07}];
 // 髪型とひげは別々に選べる（髪の色・目の色・まゆの太さは髪型についてくる）
-const HAIR_N=['ショート','ツンツン','サイド','巻き毛','ボウズ','マッシュ'],BEARDS=[['','なし'],['stub','無精ひげ'],['full','あごひげ'],['goat','口ひげ＋あごひげ']];
+const HAIR_N=['ショート','ツンツン','サイド','巻き毛','ボウズ','マッシュ','丸坊主'],BEARDS=[['','なし'],['stub','無精ひげ'],['full','あごひげ'],['goat','口ひげ＋あごひげ']];
 const faceOf=i=>FACES[i|0]||FACES[0],mkFace=(h,b)=>Object.assign({},faceOf(h),{b:(BEARDS[b|0]||BEARDS[0])[0]}),
  rndFace=()=>mkFace(Math.random()*FACES.length|0,Math.random()<.5?0:1+(Math.random()*3|0)),
  pHair=P=>P&&P.hair!=null?P.hair|0:P&&(P.face|0)<FACES.length?P.face|0:0,
@@ -231,12 +231,12 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
     if(R>=8){g.strokeStyle='#0000002e';g.lineWidth=Math.max(.7,.04*R);g.lineCap='round';for(const[u,v]of[[-.1,.5],[.1,.6],[.3,.72],[.5,.7],[.0,.75],[.22,.9]]){g.beginPath();g.moveTo(X(u),Y(v));g.lineTo(X(u+.03),Y(v+.15));g.stroke()}}}}
   g.restore()}
  // 髪（斜め向き）：後ろ・上をおおい、前の生えぎわは おでこの弧→こめかみのくぼみ→耳の前のもみあげ。耳の後ろは えり足まで
- {const low=F.h=='mash',hi=F.h=='buzz'?.05:0;g.save();g.fillStyle=F.hc;if(F.h=='buzz')g.globalAlpha=.78;
+ {const low=F.h=='mash',hi=F.h=='buzz'||F.h=='shaved'?.05:0;g.save();g.fillStyle=F.hc;if(F.h=='buzz')g.globalAlpha=.78;if(F.h=='shaved'){g.globalAlpha=.22;g.beginPath();g.arc(x,y,R,0,7);g.clip()}
   const fr=()=>{if(low){g.lineTo(X(.86),Y(-.22));for(const[u,v]of[[.7,-.26],[.58,-.2],[.46,-.27],[.34,-.21],[.22,-.28],[.12,-.22]])g.lineTo(X(u),Y(v))}
     else{g.quadraticCurveTo(X(.72),Y(-.6-hi),X(.42),Y(-.58-hi));g.quadraticCurveTo(X(.2),Y(-.56-hi),X(.13),Y(-.42-hi))}
     g.quadraticCurveTo(X(.02),Y(-.3),X(-.2),Y(-.2));g.lineTo(X(-.24),Y(.14));g.lineTo(X(-.34),Y(.16));g.quadraticCurveTo(X(-.62),Y(.1),X(-.7),Y(.62))};
   g.beginPath();g.arc(x,y,R*1.03,.78*P,1.84*P);fr();g.closePath();g.fill();
-  if(R>=8&&F.h!='buzz'){g.strokeStyle=F.hc;g.globalAlpha=.3;g.lineWidth=Math.max(1,.07*R);g.lineJoin='round';g.beginPath();g.moveTo(X(Math.cos(1.84*P)*1.03),Y(Math.sin(1.84*P)*1.03));fr();g.stroke()}
+  if(R>=8&&F.h!='buzz'&&F.h!='shaved'){g.strokeStyle=F.hc;g.globalAlpha=.3;g.lineWidth=Math.max(1,.07*R);g.lineJoin='round';g.beginPath();g.moveTo(X(Math.cos(1.84*P)*1.03),Y(Math.sin(1.84*P)*1.03));fr();g.stroke()}
   g.restore();g.fillStyle=F.hc}
  if(F.h=='side'&&R>=3){g.beginPath();g.moveTo(X(-.05),Y(-.75));g.quadraticCurveTo(X(.45),Y(-.62),X(.86),Y(-.36));g.quadraticCurveTo(X(.6),Y(-.62),X(.7),Y(-.86));g.quadraticCurveTo(X(.3),Y(-1.02),X(-.05),Y(-.75));g.fill()}
  if(F.h=='spiky'&&R>=3)for(let i=0;i<5;i++){const a=(1.08+i*.18)*P,ox=x-.12*R,oy=y-.25*R;g.beginPath();g.moveTo(ox+Math.cos(a-.07*P)*.9*R,oy+Math.sin(a-.07*P)*.9*R);
@@ -276,14 +276,14 @@ function sweat(g,x,y,R,T,sd){g.save();for(let i=0;i<7;i++){const ph=((T/520)+i/7
 // 用意（Set）の頭：顔は真下を向き、カメラからは頭のてっぺん（髪）しか見えない。下の縁に首すじの肌が少しだけ
 function drawCrown(g,x,y,R,F,skin){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
  g.fillStyle=skin;C(x,y,R);
- g.fillStyle=F.hc;g.save();if(F.h=='buzz')g.globalAlpha=.8;
+ g.fillStyle=F.hc;g.save();if(F.h=='buzz')g.globalAlpha=.8;if(F.h=='shaved')g.globalAlpha=.25;
  g.beginPath();g.ellipse(x-.04*R,y-.08*R,R*1.0,R*.94,0,0,7);g.fill();g.restore();
  if(R>=3){g.fillStyle=F.hc;
   if(F.h=='spiky')for(let i=0;i<9;i++){const a=i/9*2*P,ox=x-.04*R,oy=y-.08*R;g.beginPath();g.moveTo(ox+Math.cos(a-.12)*.85*R,oy+Math.sin(a-.12)*.85*R);g.lineTo(ox+Math.cos(a)*1.25*R,oy+Math.sin(a)*1.25*R);g.lineTo(ox+Math.cos(a+.12)*.85*R,oy+Math.sin(a+.12)*.85*R);g.closePath();g.fill()}
   else if(F.h=='curly')for(let i=0;i<10;i++){const a=i/10*2*P;C(x-.04*R+Math.cos(a)*.88*R,y-.08*R+Math.sin(a)*.84*R,.2*R)}
   else if(F.h=='mash'){g.beginPath();g.ellipse(x-.04*R,y-.06*R,R*1.08,R*1.0,0,0,7);g.fill()}
   // つむじと髪の流れ（短い線）
-  if(R>=6&&F.h!='buzz'){g.strokeStyle='#0006';g.lineWidth=Math.max(1,.05*R);g.lineCap='round';const cx0=x-.2*R,cy0=y-.3*R;
+  if(R>=6&&F.h!='buzz'&&F.h!='shaved'){g.strokeStyle='#0006';g.lineWidth=Math.max(1,.05*R);g.lineCap='round';const cx0=x-.2*R,cy0=y-.3*R;
    for(let i=0;i<5;i++){const a=i/5*2*P;g.beginPath();g.arc(cx0,cy0,.28*R,a,a+1.1);g.stroke()}}}}
 // 選手情報の見本：正面の顔
 function drawFace(g,x,y,R,F,skin,ex){const C=(a,b,rx,ry)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()},sh=shade(skin);
@@ -310,18 +310,18 @@ function drawFace(g,x,y,R,F,skin,ex){const C=(a,b,rx,ry)=>{g.beginPath();g.ellip
    g.globalAlpha=.25;g.strokeStyle='#000';g.lineWidth=Math.max(.8,.02*R);for(const k of[-.07,0,.07]){g.beginPath();g.moveTo(X(k),Y(.7));g.lineTo(X(k*.6),Y(.98));g.stroke()}}
   g.restore()}
  // 髪：外側は頭の丸み、内側は生えぎわ（もみあげ→こめかみのくぼみ→おでこのゆるい弧）。生えぎわはぼかし線でなじませる
- {const P=Math.PI,X=u=>x+u*R,Y=v=>y+v*R,low=F.h=='mash',hi=F.h=='buzz'?.04:0,
+ {const P=Math.PI,X=u=>x+u*R,Y=v=>y+v*R,low=F.h=='mash',hi=F.h=='buzz'||F.h=='shaved'?.04:0,
   hl=low?[[.8,-.02],[.79,-.3],[.55,-.3],[.4,-.35],[.25,-.3],[.08,-.36],[-.08,-.3],[-.25,-.36],[-.4,-.3],[-.55,-.35],[-.79,-.3],[-.8,-.02]]:null;
   const outer=()=>{g.ellipse(X(0),Y(-.13),.95*R,1.03*R,0,P-.08,2*P+.08,false)},
    inner=()=>{if(hl){hl.forEach(([u,v])=>g.lineTo(X(u),Y(v)));return}
     g.lineTo(X(.77),Y(-.02));g.lineTo(X(.74),Y(-.3-hi));g.quadraticCurveTo(X(.69),Y(-.37-hi),X(.6),Y(-.5-hi));
     g.quadraticCurveTo(X(.34),Y(-.67-hi),X(0),Y(-.64-hi));g.quadraticCurveTo(X(-.34),Y(-.67-hi),X(-.6),Y(-.5-hi));
     g.quadraticCurveTo(X(-.69),Y(-.37-hi),X(-.74),Y(-.3-hi));g.lineTo(X(-.77),Y(-.02))};
-  g.save();g.fillStyle=F.hc;if(F.h=='buzz')g.globalAlpha=.72;
+  g.save();g.fillStyle=F.hc;if(F.h=='buzz')g.globalAlpha=.72;if(F.h=='shaved'){g.globalAlpha=.2;g.beginPath();g.ellipse(x,y,.84*R,1.04*R,0,0,7);g.clip()}   // 丸坊主：うっすら剃りあと（頭の形の内側だけ）
   g.beginPath();outer();inner();g.closePath();g.fill();
   // ぼかし：生えぎわに沿って半透明の細い線を2本（肌側へ少しにじませる）
   g.strokeStyle=F.hc;g.lineJoin='round';g.lineCap='round';
-  for(const[w,al]of[[.07,.28],[.035,.45]]){g.globalAlpha=(F.h=='buzz'?.6:1)*al;g.lineWidth=Math.max(1,w*R);g.beginPath();g.moveTo(X(.77),Y(-.02));inner();g.stroke()}
+  for(const[w,al]of[[.07,.28],[.035,.45]]){g.globalAlpha=(F.h=='buzz'?.6:F.h=='shaved'?.2:1)*al;g.lineWidth=Math.max(1,w*R);g.beginPath();g.moveTo(X(.77),Y(-.02));inner();g.stroke()}
   g.restore();g.fillStyle=F.hc;
   if(F.h=='spiky')for(let i=0;i<6;i++){const bx=X(-.75+i*.3);g.beginPath();g.moveTo(bx-.16*R,Y(-.95));g.lineTo(bx+.05*R,Y(-1.38)+(i%2)*.1*R);g.lineTo(bx+.2*R,Y(-.95));g.fill()}
   if(F.h=='curly')for(let i=0;i<9;i++){const a=P*(1.05+i*.1);C(x+Math.cos(a)*.86*R,Y(-.15)+Math.sin(a)*.9*R,.15*R,.15*R)}
@@ -329,7 +329,7 @@ function drawFace(g,x,y,R,F,skin,ex){const C=(a,b,rx,ry)=>{g.beginPath();g.ellip
    g.beginPath();g.moveTo(X(-.42),Y(-.66));g.quadraticCurveTo(X(.05),Y(-.5),X(.72),Y(-.3));g.quadraticCurveTo(X(.5),Y(-.52),X(.62),Y(-.7));g.quadraticCurveTo(X(.1),Y(-.85),X(-.42),Y(-.66));g.fill();
    g.save();g.strokeStyle='#0005';g.lineWidth=Math.max(1,.03*R);g.beginPath();g.moveTo(X(-.42),Y(-.66));g.lineTo(X(-.38),Y(-.98));g.stroke();g.restore()}
   // 毛の流れ（細い線）とつや
-  if(R>=12&&F.h!='buzz'){g.save();g.strokeStyle='#0004';g.lineWidth=Math.max(.8,.022*R);g.lineCap='round';
+  if(R>=12&&F.h!='buzz'&&F.h!='shaved'){g.save();g.strokeStyle='#0004';g.lineWidth=Math.max(.8,.022*R);g.lineCap='round';
    for(const k of[-.45,-.15,.15,.45]){g.beginPath();g.moveTo(X(k*.6),Y(-1.08));g.quadraticCurveTo(X(k*1.2),Y(-.95),X(k*1.35),Y(low?-.45:-.75));g.stroke()}
    g.strokeStyle='#ffffff26';g.lineWidth=Math.max(1,.06*R);g.beginPath();g.ellipse(X(-.15),Y(-.9),.42*R,.14*R,-.15,P*1.1,P*1.8);g.stroke();g.restore()}}
  // まゆと目：表情（ex）で形が変わる。ex なし＝ふだんの顔
