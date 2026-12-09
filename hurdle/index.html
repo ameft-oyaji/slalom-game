@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.9（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 12.0（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -884,11 +884,13 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
  cx.lineCap='round';cx.lineJoin='round';
  // side：-1=左（カメラから遠い）、+1=右
+ const SU=uniOf(r),SPc=SU&&SU.sc||'#1b2333';
  const leg=(l,s,tr)=>{const kz=s*.11-(s<0?.46*.62*abA:0),fz=s*.11-(s<0?.3*abA:0),pts=[J(hip,s*.1),J(l[0],kz),J(l[1],fz)];
   // 太もも（付け根が太い）→ 膝 → ふくらはぎ（少しふくらむ）→ 足首
   const z1=s*.1,mz=(a,b,t)=>a+(b-a)*t;
   tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45)),pts[1],J(mix(l[0],l[1],.32),mz(kz,fz,.32)),pts[2]],[.23,.2,.14,.145,.08],s<0?shade(r.skin):r.skin);
-  tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45))],[.255,.225],'#1b2333');
+  tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45))],[.255,.225],s<0?shade(SPc):SPc);
+  if(SU&&SU.ss)tp([J(hip,z1+s*.16),J(mix(hip,l[0],.43),mz(z1,kz,.43)+s*.15)],[.075,.07],s<0?shade(SU.ss):SU.ss);   // パンツの横のライン
   // 足先：すねの向きに合わせる（かかとを上げると つま先が下、接地前は つま先を上げる）。地面より下には入れない
   let th=0;if(!crouch){const sb=Math.atan2(l[1][0]-l[0][0],l[0][1]-l[1][1]);th=Math.max(-1.45,Math.min(.3,sb));th=Math.max(th,-Math.asin(Math.min(1,Math.max(0,l[1][1]-.005)/.216)))}
   // 靴は見やすいように実際より少し大きめ（足首の4.6cm後ろ〜20cm先、かかとの厚み15.3cm）
@@ -960,7 +962,7 @@ const NAT={JPN:{g:[[0,'#e60f2d'],[.28,'#e60f2d'],[.33,'#f4473a'],[.52,'#ea5b45']
  NGR:{g:BD('#008751','#ffffff'),t:'NGR',tc:'#fff'},UKR:{g:HS('#ffd700','#0057b7'),t:'UKR',tc:'#ffd700'},VIE:{g:BD('#da251d','#ffff00'),t:'VIE',tc:'#ffff00'}};
 // 大学：陸上部のユニフォームの色（Wikipedia の各陸上部の記事で分かったもの：順天堂＝茄子紺、日体大＝白地に青の横じま・青の文字、東海＝東海ブルー、日大＝たすきの桜色、城西＝チームカラーの黄、慶應＝紺赤紺）。ほかはスクールカラー（Wikipedia「スクールカラー」）や推定
 const UC=(base,band,t,tc)=>({g:band?BD(base,band):BD(base),t,tc:tc||'#fff'});
-const UNIF={'立命館大':UC('#7b1f2f',null,'R','#f4f1ee'),'京都産業大':UC('#223070',null,'KSU'),'関西学院大':UC('#1d3f8f','#f5c400','KG'),'同志社大':UC('#5b2c83',null,'D'),
+const UNIF={'立命館大':{...UC('#b3162c',null,'R','#ffffff'),sc:'#f4f4f4',ss:'#8e1b2c'},'京都産業大':UC('#223070',null,'KSU'),'関西学院大':UC('#1d3f8f','#f5c400','KG'),'同志社大':{g:[[0,'#4a2272'],[.3,'#6c3399'],[.45,'#8a5cb5'],[.6,'#d8c9e8'],[.72,'#ffffff'],[1,'#ffffff']],t:'D',tc:'#6c2f96',sc:'#1b1b22',ss:'#7a3fa6'},
  '関西福祉大':UC('#2a6fb5',null,'KUSW'),'大阪体育大':UC('#4fa8de',null,'OUHS'),'大阪大':UC('#7fc4e8',null,'OU','#16325c'),'神戸大':UC('#a4473a',null,'K'),
  '大阪公立大':UC('#c9a53a','#b8bcc2','OMU'),'近畿大':UC('#0068b7',null,'KINDAI'),'近畿大工業高専':UC('#0068b7',null,'KINDAI'),'中央大':UC('#cf0100','#1e3c96','C'),
  '法政大':UC('#f08300','#1a2c5b','H','#1a2c5b'),'早稲田大':UC('#8e1b30',null,'W'),'順天堂大':UC('#2b2950','#ffffff','J'),'東洋大':UC('#17254a',null,'T'),
