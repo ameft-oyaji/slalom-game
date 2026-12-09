@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 14.2（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 14.3（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -426,6 +426,8 @@ function snd(type){if(!ac)return;const n=ac.currentTime,kk=type=='gun'?'gun':'s'
 function beep(fr){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
 
 // ---- race setup ----
+// 学生の大会のライバル（学年のある選手）はひげなし
+// 学生の大会のライバル（学年のある選手）はひげなし
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
    const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
@@ -433,7 +435,7 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():e&&(e.g||BRD&&BRD.kanji)?mkFace(Math.random()*FACES.length|0,0):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0;dust=[]}
