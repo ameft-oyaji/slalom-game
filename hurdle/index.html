@@ -167,7 +167,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.3（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.4（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1708,11 +1708,27 @@ function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd();else 
 const CER_T=11;let CER=null;
 function cerWanted(){if(!me||me.fin==null||me.dq)return false;if(runners.some(r=>!r.me&&r.fin!=null&&!r.dq&&r.fin<me.fin))return false;
  if(SEAR){const m=MEETS[SEA.mi],c=SEA.cur;return!!(m&&c&&c.ri==m.R.length-1)}return!!EV&&EV.ri==EV.R.length-1}
+// 国歌：世界選手権・五輪（world の大会）で日本代表が優勝したら「君が代」を流す（楽譜はパブリックドメイン、WebAudioで合成）
+// [MIDI音番号, 拍] 4/4・11小節
+const KIMIGAYO=[[62,1],[60,1],[62,1],[64,1],[67,1],[64,1],[62,2],[64,1],[67,1],[69,1],[67,.5],[69,.5],[74,1],[71,1],[69,1],[67,1],
+ [64,1],[67,1],[69,2],[74,1],[72,1],[74,2],[64,1],[67,1],[69,1],[67,1],[64,1.5],[67,.5],[62,2],[69,1],[72,1],[74,2],[72,1],[74,1],[69,1],[67,1],[69,1],[67,.5],[64,.5],[62,3]];
+const KMG_BT=60/66,KMG_LEN=KIMIGAYO.reduce((a,n)=>a+n[1],0)*KMG_BT;
+function anthemPlay(){if(!ac)return null;try{ac.resume&&ac.resume()}catch(e){}
+ const t0=ac.currentTime+.15,out=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.5;
+ out.gain.value=.22;lp.connect(out).connect(ac.destination);let t=t0;
+ for(const[m,b]of KIMIGAYO){const f=440*Math.pow(2,(m-69)/12),d=b*KMG_BT,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.07);
+  g.gain.setTargetAtTime(.36,t+.07,.25);g.gain.setTargetAtTime(0,t+d-.06,.05);g.connect(lp);
+  for(const[ty,k,dt,v]of[['sawtooth',1,0,.35],['sawtooth',1,7,.25],['triangle',.5,0,.6],['sine',2,0,.08]]){const o=ac.createOscillator(),og=ac.createGain();
+   o.type=ty;o.frequency.value=f*k;o.detune.value=dt;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+d+.3)}t+=d}
+ return out}
+function anthemStop(o){if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}
 function cerStart(fn){const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
- CER={t:0,fn,top,cf:[],nm:BRD.a||''};floats=[];state='cer';skipBtn(true)}
-function cerEnd(){if(!CER)return;const fn=CER.fn;CER=null;skipBtn(false);state='race';fn()}
-function cerStep(dt){const C=CER;C.t+=dt;if(C.t>2.8&&C.t<CER_T-.6)for(let i=0;i<3;i++)C.cf.push({x:rnd(0,W),y:-10,vx:rnd(-40,40),vy:rnd(70,150),a:rnd(0,6),va:rnd(-6,6),c:['#ffd24a','#e5322b','#2d4fe6','#7dffb0','#fff','#c33ae0'][Math.random()*6|0]});
- for(const p of C.cf){p.x+=p.vx*dt+Math.sin(p.a)*20*dt;p.y+=p.vy*dt;p.a+=p.va*dt}C.cf=C.cf.filter(p=>p.y<H+10);if(C.t>CER_T)cerEnd()}
+ const an=!!(BRD.world&&top[0]&&top[0].me&&ccOf({me:true})=='JPN');
+ CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:an?KMG_LEN:4,end:an?5+KMG_LEN+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
+function cerEnd(){if(!CER)return;const fn=CER.fn;anthemStop(CER.ao);CER=null;skipBtn(false);state='race';fn()}
+function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&!C.ao&&C.t>=C.a0)C.ao=anthemPlay()||1;
+ const inA=C.an&&C.t>C.a0-.4&&C.t<C.a0+C.alen+.3;if(C.t>2.8&&C.t<C.end-.6&&!inA)for(let i=0;i<3;i++)C.cf.push({x:rnd(0,W),y:-10,vx:rnd(-40,40),vy:rnd(70,150),a:rnd(0,6),va:rnd(-6,6),c:['#ffd24a','#e5322b','#2d4fe6','#7dffb0','#fff','#c33ae0'][Math.random()*6|0]});
+ for(const p of C.cf){p.x+=p.vx*dt+Math.sin(p.a)*20*dt;p.y+=p.vy*dt;p.a+=p.va*dt}C.cf=C.cf.filter(p=>p.y<H+10);if(C.t>C.end)cerEnd()}
 const cerName=r=>r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name);
 const cerAff=r=>FLAGS?ccOf({me:r.me,c:r.cc}):r.me?(PUNIV()||PCC()||''):(r.cc||'');
 const cerCol=r=>{const u=uniOf(r);return u&&u.g?u.g[0][1]:r.col};
@@ -1732,7 +1748,7 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
  cx.fillStyle='#fff';cx.textAlign='center';cx.font='400 25px "Dela Gothic One",sans-serif';cx.fillText('表彰式　VICTORY CEREMONY',480,42);
  cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#ffe25a';cx.fillText(`${C.nm}　男子110mハードル`,480,72);
  // 旗（3位・2位・1位の順に並べ、1位がいちばん高く上がる）
- const pos=[[480,372,1],[340,404,2],[620,420,3]],fk=Math.max(0,Math.min(1,(T-5)/4)),fe=1-Math.pow(1-fk,2);
+ const pos=[[480,372,1],[340,404,2],[620,420,3]],fk=Math.max(0,Math.min(1,(T-C.a0)/C.alen)),fe=1-Math.pow(1-fk,2);
  pos.forEach(([x,,pl],i)=>{const r=C.top[pl-1];if(!r)return;const px=x+(pl==1?0:pl==2?-60:60)*0,top=pl==1?112:136,bot=270,fy=bot-(bot-top)*fe;
   cx.fillStyle='#e9ecf1';cx.fillRect(px-2,top-6,4,bot-top+60);
   if(fk>0){const cc=ccOf({me:r.me,c:r.cc}),fi=FLAGS?flagImg(cc):null;
@@ -1744,18 +1760,20 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
   const r=C.top[pl-1],at=[2.8,1.8,1.0][pl-1];if(!r||T<at)continue;
   const k=Math.min(1,(T-at)/.5);cx.fillStyle='#1b1030';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.globalAlpha=k;cx.fillText(cerName(r),x,ty+76);
   cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#4a4560';cx.fillText(`${cerAff(r)}　${r.fin.toFixed(2)}`,x,ty+96);
-  const hop=pl==1&&T>3.4?Math.abs(Math.sin((T-3.4)*5))*10:0;
-  fig2d(x,ty-(1-k)*30-hop,r,pl==1&&T>3.4?'up':T>6?'wave':'down',T>4?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null);
-  if(r.me){cx.fillStyle='#ffd24a';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=4;cx.strokeStyle='#1b1030';const yy=ty-(1-k)*30-hop-(pl==1&&T>3.4?166:152);cx.strokeText('あなた',x,yy);cx.fillText('あなた',x,yy)}
+  const inA=C.an&&T>C.a0-.3&&T<C.a0+C.alen+.3,hop=pl==1&&T>3.4&&!inA?Math.abs(Math.sin((T-3.4)*5))*10:0;
+  fig2d(x,ty-(1-k)*30-hop,r,inA?'down':pl==1&&T>3.4?'up':T>6?'wave':'down',T>4?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null);
+  if(r.me){cx.fillStyle='#ffd24a';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=4;cx.strokeStyle='#1b1030';const yy=ty-(1-k)*30-hop-(pl==1&&T>3.4&&!inA?166:152);cx.strokeText('あなた',x,yy);cx.fillText('あなた',x,yy)}
   cx.globalAlpha=1}
  for(const p of C.cf){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-4,-2,8,4);cx.restore()}
  if(T>3.2&&T<5.6){const k=Math.min(1,(T-3.2)/.4),s=1+.4*(1-k);cx.save();cx.globalAlpha=k*Math.min(1,(5.6-T)/.4);cx.translate(480,170);cx.scale(s,s);cx.textAlign='center';cx.font='400 58px "Dela Gothic One",sans-serif';cx.lineWidth=10;cx.strokeStyle='#1b1030';cx.strokeText('優勝！',0,0);cx.fillStyle='#ffd24a';cx.fillText('優勝！',0,0);cx.restore()}
- const fa=Math.max(0,1-T/.5,(T-(CER_T-.5))/.5);if(fa>0){cx.globalAlpha=Math.min(1,fa);cx.fillStyle='#000';cx.fillRect(0,0,W,H)}
+ if(C.an&&T>C.a0-.3&&T<C.a0+C.alen+.8){const k=Math.min(1,(T-C.a0+.3)/.5,(C.a0+C.alen+.8-T)/.5);cx.globalAlpha=k;cx.fillStyle='#1b1030cc';cx.fillRect(330,H-46,300,32);
+  cx.fillStyle='#fff';cx.textAlign='center';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillText('国歌　君が代',480,H-30);cx.globalAlpha=1}
+ const fa=Math.max(0,1-T/.5,(T-(C.end-.5))/.5);if(fa>0){cx.globalAlpha=Math.min(1,fa);cx.fillStyle='#000';cx.fillRect(0,0,W,H)}
  cx.restore()}
 skipEl.addEventListener('click',e=>{e.stopPropagation();skipTV()});
 // 予選・準決勝は「○組」をつける（自分の組は出場人数から決まる組数の中からランダム）
 function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
- BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
 // 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
 function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
   s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),R=W-14,y=40;
