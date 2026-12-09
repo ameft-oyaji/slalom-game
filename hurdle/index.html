@@ -168,7 +168,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.7（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.8（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -248,6 +248,18 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  else if(ex=='oh'){g.fillStyle='#5a1e1e';g.beginPath();g.ellipse(x+.42*R,y+.5*R,.11*R,.16*R,0,0,7);g.fill()}
  else if(ex=='sad')ln([[.22,.56],[.42,.44],[.62,.54]],'#8a3a34',.08);
  else ln([[.24,.47],[.6,.45]],'#8a3a34',.08)}
+// 用意（Set）の頭：顔は真下を向き、カメラからは頭のてっぺん（髪）しか見えない。下の縁に首すじの肌が少しだけ
+function drawCrown(g,x,y,R,F,skin){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
+ g.fillStyle=skin;C(x,y,R);
+ g.fillStyle=F.hc;g.save();if(F.h=='buzz')g.globalAlpha=.8;
+ g.beginPath();g.ellipse(x-.04*R,y-.08*R,R*1.0,R*.94,0,0,7);g.fill();g.restore();
+ if(R>=3){g.fillStyle=F.hc;
+  if(F.h=='spiky')for(let i=0;i<9;i++){const a=i/9*2*P,ox=x-.04*R,oy=y-.08*R;g.beginPath();g.moveTo(ox+Math.cos(a-.12)*.85*R,oy+Math.sin(a-.12)*.85*R);g.lineTo(ox+Math.cos(a)*1.25*R,oy+Math.sin(a)*1.25*R);g.lineTo(ox+Math.cos(a+.12)*.85*R,oy+Math.sin(a+.12)*.85*R);g.closePath();g.fill()}
+  else if(F.h=='curly')for(let i=0;i<10;i++){const a=i/10*2*P;C(x-.04*R+Math.cos(a)*.88*R,y-.08*R+Math.sin(a)*.84*R,.2*R)}
+  else if(F.h=='mash'){g.beginPath();g.ellipse(x-.04*R,y-.06*R,R*1.08,R*1.0,0,0,7);g.fill()}
+  // つむじと髪の流れ（短い線）
+  if(R>=6&&F.h!='buzz'){g.strokeStyle='#0006';g.lineWidth=Math.max(1,.05*R);g.lineCap='round';const cx0=x-.2*R,cy0=y-.3*R;
+   for(let i=0;i<5;i++){const a=i/5*2*P;g.beginPath();g.arc(cx0,cy0,.28*R,a,a+1.1);g.stroke()}}}}
 // 選手情報の見本：正面の顔
 function drawFace(g,x,y,R,F,skin,ex){const C=(a,b,rx,ry)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill()},sh=shade(skin);
  g.fillStyle=sh;g.fillRect(x-.38*R,y+.6*R,.76*R,.9*R);C(x-.86*R,y+.05*R,.17*R,.27*R);C(x+.86*R,y+.05*R,.17*R,.27*R);
@@ -840,7 +852,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const bu0=sh[0]-hip[0],bu1=sh[1]-hip[1],bl=Math.hypot(bu0,bu1)||1,h=pr(...J([hd[0]+bu0/bl*.045,hd[1]+bu1/bl*.045],0));
  const ex=exOf(r);
  if(h){if(kd>0){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
-  drawHead(cx,h[0],h[1],.185*h[2],r.face||(r.face=rndFace()),r.skin,ex);if(kd>0)cx.restore()}
+  if(kd>.55)drawCrown(cx,h[0],h[1],.185*h[2],r.face||(r.face=rndFace()),r.skin);else drawHead(cx,h[0],h[1],.185*h[2],r.face||(r.face=rndFace()),r.skin,ex);if(kd>0)cx.restore()}
  leg(legs[0],1);arm(arms[0],1)}
 
 // ---- ユニフォーム ----
