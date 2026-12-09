@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.0（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.1（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1924,8 +1924,15 @@ function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.ran
  BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
 // 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
 function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
-  s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),R=W-14,y=40;
+  s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),pg=/五輪|オリンピック|世界選手権|世界陸上/.test((BRD.a||'')+(BRD.hud||'')),R=W-14-(pg?50:0),y=40;
  cx.save();cx.textBaseline='middle';
+ // 五輪・世界選手権：時計の右どなりに陸上競技のピクトグラム（紺の丸に白い走る人。オリジナルの絵）
+ if(pg){const px=R+28,py=y+22,k=1.05;cx.fillStyle='#0b2466';cx.beginPath();cx.arc(px,py,22,0,7);cx.fill();
+  cx.strokeStyle='#fff';cx.fillStyle='#fff';cx.lineCap='round';cx.lineJoin='round';const P=(...q)=>{cx.beginPath();cx.moveTo(px+q[0]*k,py+q[1]*k);for(let i=2;i<q.length;i+=2)cx.lineTo(px+q[i]*k,py+q[i+1]*k);cx.stroke()};
+  cx.beginPath();cx.arc(px+8*k,py-11*k,3.6*k,0,7);cx.fill();
+  cx.lineWidth=5;P(3,-5,-4,3);
+  cx.lineWidth=3.4;P(2,-5,-5,-9,-11,-7);P(3,-4,6,1,11,-1);
+  cx.lineWidth=4;P(-4,3,4,5,2,12);P(-4,3,-9,9,-15,11)}
  if(top!=null){const ws=(wind>=0?'+':'')+wind.toFixed(1)+'M/S';cx.font='500 20px "Segoe UI",Arial,sans-serif';const ww=cx.measureText(ws).width+28;
   cx.fillStyle='#16766e';cx.fillRect(R-ww,y-34,ww,30);cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(ws,R-14,y-19)}
  cx.fillStyle='#c9efe6';cx.fillRect(R-300,y,206,44);cx.fillStyle='#0e1a3a';cx.fillRect(R-94,y,94,44);
