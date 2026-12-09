@@ -168,7 +168,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.8（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.9（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -273,11 +273,23 @@ function drawFace(g,x,y,R,F,skin,ex){const C=(a,b,rx,ry)=>{g.beginPath();g.ellip
  if(F.h=='side'){top(-.32,-.2,.95,1.04);g.beginPath();g.moveTo(x-.85*R,y-.3*R);g.quadraticCurveTo(x-.1*R,y-.55*R,x+.7*R,y-.22*R);g.lineTo(x+.85*R,y-.6*R);g.lineTo(x-.85*R,y-.7*R);g.fill()}
  if(F.h=='curly'){top(-.55,-.15,.88,.98);for(let i=0;i<9;i++){const a=Math.PI*(1.05+i*.1);C(x+Math.cos(a)*.82*R,y-.15*R+Math.sin(a)*.86*R,.14*R,.14*R)}}
  if(F.h=='mash'){top(-.28,-.22,.98,1.04);g.fillRect(x-.98*R,y-.5*R,.2*R,.75*R);g.fillRect(x+.78*R,y-.5*R,.2*R,.75*R)}
- g.fillStyle=F.hc;for(const s of[-1,1])g.fillRect(x+s*.34*R-.17*R,y-.24*R,.34*R,F.bw*R);
- for(const s of[-1,1]){g.fillStyle='#fff';C(x+s*.33*R,y-.06*R,.14*R,.07*R);g.fillStyle=F.ey;C(x+s*.33*R,y-.06*R,.065*R,.065*R)}
+ // まゆと目：表情（ex）で形が変わる。ex なし＝ふだんの顔
+ const nar=ex=='push'||ex=='focus',eh=(ex=='oh'?.12:nar?.045:ex=='smile'?.05:ex=='sad'?.06:.07)*R;
+ if(!ex||ex=='calm'||ex=='smile'){g.fillStyle=F.hc;for(const s of[-1,1])g.fillRect(x+s*.34*R-.17*R,y-.24*R-(ex=='smile'?.03*R:0),.34*R,F.bw*R)}
+ else{g.strokeStyle=F.hc;g.lineWidth=Math.max(1.2,F.bw*R);g.lineCap='round';
+  // 内側（鼻側）の端の高さ：集中・くいしばり＝下げる、残念＝上げる、驚き＝全体を上げる
+  const inn=nar?.08:ex=='sad'?-.08:0,up=ex=='oh'?-.08:0;
+  for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*.51*R,y+(-.22+up)*R);g.lineTo(x+s*.17*R,y+(-.22+up+inn)*R);g.stroke()}}
+ for(const s of[-1,1]){g.fillStyle='#fff';C(x+s*.33*R,y-.06*R,.14*R,eh);g.fillStyle=F.ey||'#1a1410';C(x+s*.33*R,y-.06*R,Math.min(.065*R,eh),Math.min(.065*R,eh))}
  g.strokeStyle=sh;g.lineWidth=Math.max(1,.05*R);g.beginPath();g.moveTo(x,y-.02*R);g.lineTo(x+.06*R,y+.24*R);g.lineTo(x-.04*R,y+.27*R);g.stroke();
  if(ex=='smile'){g.fillStyle='#7a2a2a';g.beginPath();g.moveTo(x-.26*R,y+.4*R);g.quadraticCurveTo(x,y+.78*R,x+.26*R,y+.4*R);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(x-.18*R,y+.4*R,.36*R,.08*R)}
- else{g.strokeStyle='#a35a4e';g.lineWidth=Math.max(1.2,.08*R);g.beginPath();g.moveTo(x-.17*R,y+.47*R);g.quadraticCurveTo(x,y+.52*R,x+.17*R,y+.47*R);g.stroke()}}
+ else if(ex=='push'){g.fillStyle='#fff';g.fillRect(x-.24*R,y+.4*R,.48*R,.16*R);g.strokeStyle='#7a3a34';g.lineWidth=Math.max(1,.05*R);g.strokeRect(x-.24*R,y+.4*R,.48*R,.16*R);
+  g.strokeStyle='#bdbdbd';g.lineWidth=Math.max(1,.03*R);g.beginPath();g.moveTo(x-.24*R,y+.48*R);g.lineTo(x+.24*R,y+.48*R);for(const k of[-.12,0,.12]){g.moveTo(x+k*R,y+.4*R);g.lineTo(x+k*R,y+.56*R)}g.stroke()}
+ else if(ex=='oh'){g.fillStyle='#5a1e1e';C(x,y+.5*R,.11*R,.15*R)}
+ else{g.strokeStyle='#a35a4e';g.lineWidth=Math.max(1.2,.08*R);g.beginPath();
+  if(ex=='sad'){g.moveTo(x-.17*R,y+.53*R);g.quadraticCurveTo(x,y+.4*R,x+.17*R,y+.53*R)}
+  else if(ex=='focus'){g.moveTo(x-.15*R,y+.48*R);g.lineTo(x+.15*R,y+.48*R)}
+  else{g.moveTo(x-.17*R,y+.47*R);g.quadraticCurveTo(x,y+.52*R,x+.17*R,y+.47*R)}g.stroke()}}
 // スパイク：デザイン（形の塗り分け）×色。b＝本体、a＝差し色、s＝底
 const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ'],['niku','NIKU'],['onia','ONIA'],['adod','ADOD'],['pumu','PUMU']];
 // モデル：色は決まっている（gr＝本体、sg＝底、どちらも かかと0→つま先1 のグラデ。mk＝横の模様）。実在のロゴはまねせず、配色と雰囲気だけ
@@ -1018,8 +1030,7 @@ function exOf(r){return r.dq&&(state=='result'||state=='dq'||r.fin!=null)?'sad':
 // 顔のワイプ（テレビ中継のように、自分の選手の顔を左上に大きく）
 function faceWipe(){if(!me||!(state=='pre'||state=='marks'||state=='set'||state=='race'||state=='result'||state=='dq'))return;const x=12,y=104,w=84,cxp=x+w/2,cyp=y+w/2;
  cx.save();cx.fillStyle='#0b0a1acc';cx.beginPath();cx.arc(cxp,cyp,w/2,0,7);cx.fill();cx.clip();
- cx.fillStyle=shade(me.skin);cx.fillRect(cxp-11,cyp+22,22,30);
- drawHead(cx,cxp-6,cyp+2,27,me.face||(me.face=PFACE()),me.skin,exOf(me));cx.restore();
+ drawFace(cx,cxp,cyp-2,27,me.face||(me.face=PFACE()),me.skin,exOf(me));   // ワイプは正面の顔cx.restore();
  cx.strokeStyle='#ffd24a';cx.lineWidth=2.5;cx.beginPath();cx.arc(cxp,cyp,w/2,0,7);cx.stroke()}
 function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap='butt';
  cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,250,84);cx.fillStyle='#fff';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';
