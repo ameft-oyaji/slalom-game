@@ -182,7 +182,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.1（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.2（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
@@ -745,7 +745,7 @@ function runK(q){let u=((q+Math.PI/2)/(2*Math.PI))%1;if(u<0)u+=1;let i=0;while(i
 const AIRK=[
  [0,  [.55, 1.2,.3,   -.5,-.62,   -.55,.75,  1.15,1.45, 0]],   // 踏み切り：振り上げ脚の膝を前へ高く、抜き脚は後ろへ伸ばして地面を押し切る、反対の腕を前へ
  [.3, [1.0, 1.45,1.3, -.45,-1.3,   -.75,.35,  1.45,1.55, .55]], // アタック：振り上げ脚を前へ（膝は少しゆるめる）、上体を倒し、反対の腕を足先へ
- [.55,[1.1, 1.2,1.08, 1.05,-1.2,   -.6,.5,    1.2,1.35, 1]],    // バーの上：胸を脚に近づけ、抜き脚は膝を横へ開いて前へ回す（足首は膝の後ろ）
+ [.55,[1.1, 1.45,1.38, 1.25,-1.45, -.6,.5,    1.2,1.35, 1]],   // バーの上：振り上げ脚はほぼ水平に前へ、抜き脚は膝を横へ開いて前へ回し、足首を膝の後ろで高くたたむ（どちらの足もバーより上）
  [.78,[.85, .55,.38,  1.4,-.45,    -.25,.9,   .5,1.2, .7]],     // 振り下ろし：振り上げ脚を下へ、抜き脚の膝を胸の前へ引き上げる
  [1,  [.5,  .08,-.05, 1.2,.2,      .55,1.4,   -.35,.7, .12]]];  // 着地：振り上げ脚は体の真下、抜き脚の膝が高く前に（そのまま走りへ）
 function airK(s){s=Math.max(0,Math.min(1,s));let i=0;while(i<AIRK.length-2&&s>AIRK[i+1][0])i++;const[a,P]=AIRK[i],[b,Q]=AIRK[i+1];let u=(s-a)/(b-a);u=u*u*(3-2*u);return P.map((v,j)=>v+(Q[j]-v)*u)}
@@ -1222,7 +1222,9 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
    seg([-1.05,.01,z0],[-.45,.01,z0],.05,'#8a8f99');
    for(const [bx,dz] of r.rb=='R'?[[-.6,-.11],[-.95,.11]]:[[-.6,.11],[-.95,-.11]])poly([[bx-.16,0,z0+dz-.07],[bx-.16,0,z0+dz+.07],[bx-.16,.16,z0+dz+.07],[bx-.16,.16,z0+dz-.07]],'#f2c81e'),poly([[bx-.16,.16,z0+dz-.07],[bx-.16,.16,z0+dz+.07],[bx+.06,0,z0+dz+.07],[bx+.06,0,z0+dz-.07]],'#ffe25a')}
   const hs=HURD.map((hx,i)=>[hx,i]).filter(([hx])=>hx>X0&&hx<X1);
-  for(const [hx,i] of hs)if(hx<r.x)hurdle3(hx,L,r.knock.has(i));
+  // 空中でハードルの真上あたり（手前1.1m〜）にいるときは、体がバーより上にあるので、ハードルを先に（奥に）描く。そうしないとバーが脚の上に描かれて、すり抜けて見える
+  const hb=hx=>hx<r.x||(r.air&&r.y>.6&&hx-r.x<1.1);
+  for(const [hx,i] of hs)if(hb(hx))hurdle3(hx,L,r.knock.has(i));
   if(r.me&&state=='race'&&me.fin==null&&!RPON){const nx=HURD.find(h=>h>me.x);cx.setLineDash([5,5]);
    if(nx!=null&&nx-me.x<7)seg([nx-2.1,0,z0-.55],[nx-2.1,0,z0+.55],.05,'#ffffffcc');
    else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
@@ -1230,7 +1232,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
    let mu=0;r.off=0;if(r.rp==null)pre0(r);
    let pose=r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='recall'?(r.x<.3?'stand':'run'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+1){mu=e-r.wk;return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
    if(r.me){const m=pr(r.x-(r.off||0),2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText(FLAGS?'YOU':'あなた',m[0],m[1]-18);cx.fillText(FLAGS?'YOU':'あなた',m[0],m[1]-18)}}}
-  for(const [hx,i] of hs)if(hx>=r.x)hurdle3(hx,L,r.knock.has(i))}
+  for(const [hx,i] of hs)if(!hb(hx))hurdle3(hx,L,r.knock.has(i))}
  for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
  let fi=0;for(const f of floats.slice().reverse()){const fo=f.fol&&me,p=fo?pr(me.x,2.25+me.y*.35,ZL(me.lane)):pr(f.x,2.7,ZL(PL));if(!p)continue;const y=fo?Math.max(40,p[1]-88)-f.t*26-28*(fi++):p[1]-f.t*40;   // 選手について動く文字は、頭の上の合図（着地・トルソー）のさらに上へ
   cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font=`400 ${fo?24:28}px "Dela Gothic One",sans-serif`;cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(f.txt,p[0],y);cx.fillText(f.txt,p[0],y);cx.globalAlpha=1}
