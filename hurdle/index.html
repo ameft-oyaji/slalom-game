@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.8（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.9（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -791,7 +791,7 @@ function boardHTML(o){const f0=o.f||(v=>v>=99?'DNF':v.toFixed(2)),TA=(o.rows||[]
  return`<div class="board"><div class="vn"><b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i></div>
  <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}${o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs.join(' ')}</span>`:''}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
- <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
+ <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}${o.kanji?GRS(grOf(x.e)):''}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 function bindRes(){{const bk=document.getElementById('back'),rc=document.getElementById('rescard');if(bk&&rc&&bk.parentElement!=rc)rc.prepend(bk)}   // ［大会を選ぶ］は下に貼りつくボタン列から出して、結果の右上に置く
  const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;
  {const tp=document.getElementById('totop');if(tp)tp.onclick=()=>{state='menu';hide('res');menu();show('menu');try{scrollTo(0,0)}catch(e){}}}   // ［トップに戻る］（練習のあと）：1回押すだけでメニューへ
@@ -1462,7 +1462,7 @@ Yuga TANIGUCHI|2|城西大|328|14.91|.198|谷口　悠芽
 Taiki IGARASHI|3|慶應義塾大|256|15.05|.219|五十嵐　大輝
 Shu TSUNEMATSU|1|東海大|361|15.35|.175|恒松　修`.split('\n').map(l=>{const[n,g,u,b,r,rt,k]=l.split('|');KANJI[n]=KANJI[n]||k;return{n,g,u,bib:+b,rec:+r,rt:+rt}});
 // Y年度の関西の大学生（2026年度の学年から進級、4年・M2を過ぎたら卒業）。実力はランキングがあればそちら、なければ資格記録
-function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,k:KANJI[a.n],c:a.u,T:j&&!a.rt?Math.min(j.T,a.rec):a.rec,bib:a.bib,rec:a.rec,rt:a.rt}}).sort((a,b)=>a.T-b.T)}
+function kansaiFor(y,L){const up=y-2026;return (L||KSIC).filter(a=>a.g[0]=='M'?+a.g.slice(1)+up<=2:+a.g+up<=4).map(a=>{const j=JRANK.find(x=>x.n==a.n);return{n:a.n,k:KANJI[a.n],g:a.g[0]=='M'?'M'+(+a.g.slice(1)+up):String(+a.g+up),c:a.u,T:j&&!a.rt?Math.min(j.T,a.rec):a.rec,bib:a.bib,rec:a.rec,rt:a.rt}}).sort((a,b)=>a.T-b.T)}
 const UNI=[['L. DURAND','FRA'],['M. ROSSETTI','ITA'],['K. OSEI','GHA'],['J. PARK','KOR'],['T. HOANG','VIE'],['H. WEBER','GER'],['D. NOVOTNY','CZE'],['R. SOUZA','BRA'],['A. KOVALENKO','UKR'],['S. WALKER','USA'],['C. ZHAO','CHN'],['P. LEE','TPE'],['E. JANSEN','NED'],['O. ADEYEMI','NGR'],['B. HARRIS','AUS'],['F. MORENO','ESP']].map(([n,c],i)=>({n,c,T:+(13.36+i*.038).toFixed(2)}));
 const RKS=[{n:'予選',qn:2,qx:2},{n:'決勝'}],RIC=[{n:'予選',qn:3,qx:1},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],RJC=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}],R3W=[{n:'予選',qn:4,qx:4},{n:'準決勝',qn:2,qx:2},{n:'決勝'}],R2=[{n:'予選',qn:3,qx:2},{n:'決勝'}],R1=[{n:'決勝'}],RKT=[{n:'予選',qn:3,qx:4},{n:'準決勝',qn:3,qx:2},{n:'決勝'}];
 const ROG=[{n:'予選',qn:3,qx:1,rep:1},{n:'敗者復活',qn:2,qx:2},{n:'準決勝',qn:2,qx:2},{n:'決勝'}];
@@ -1559,7 +1559,7 @@ const spd=()=>Math.round((SEA.vmax-9)*100);
 function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name,k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor(m)],direct:null};saveS();roundStart()}
 function roundStart(keep){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
  if(!(keep&&c.mine)){const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7)}saveS();
- const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai');RKNOW={rk:vk,date:m.y+'年'}}
+ const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai'||vk=='regkanto');RKNOW={rk:vk,date:m.y+'年'}}
  SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine)}
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
@@ -1587,7 +1587,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  const f=v=>v>=99?'DNF':v.toFixed(2),w=(wind>=0?'+':'')+wind.toFixed(1),grew=spd()>before;
  const rows=mineQ.slice().sort((a,b)=>a.t-b.t);
  let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;const rk=vk,NRS=recCheck(t,rk,nm,BRD.round||R.n,m.y+'年（シーズン）');
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),nrs:recCodes(NRS.real),time:f(t??99),rows,f})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:vk=='ic'||vk=='regkansai'||vk=='regkanto',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),nrs:recCodes(NRS.real),time:f(t??99),rows,f})}
  ${recLine(NRS)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button>`:`<button class="go" id="toSea">シーズンに戻る</button>`}</div>`;
@@ -1633,6 +1633,10 @@ const saveUsers=u=>{try{localStorage.setItem(USERS_K,JSON.stringify(u))}catch(e)
 const prof=()=>USER?users()[USER]||{}:{};
 function PNAME(){const p=prof();return(p.name||USER||'YOU').toUpperCase().slice(0,16)}
 function PKANJI(){return prof().kanji||PNAME()}
+// 学年：インカレでは名前のあとに（２）のように出す。シーズンは開始時の学年から1年ごとに進級
+const FW=s=>String(s).replace(/[0-9A-Z]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)),GRS=g=>g?'（'+FW(g)+'）':'';
+function PGR(){if(SEAR&&SEA&&SEA.g0){const m=MEETS[SEA.mi];return m?String(SEA.g0+m.y-2027):''}return prof().gr||''}
+const grOf=e=>e&&(e.me?PGR():e.g)||'';
 function PSKIN(){return okSkin(prof().skin)}
 function PSHOE(){const p=prof();return shoeOf(p.sd,p.sc)}
 function PFACE(){const p=prof();return mkFace(pHair(p),pBeard(p))}
@@ -1709,6 +1713,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
    <optgroup label="関西">${UNIV_KS.map(o).join('')}</optgroup><optgroup label="関東・そのほか">${UNIV_ALL.map(o).join('')}</optgroup>
    <option value="__other"${known?'':' selected'}>その他（入力する）</option></select></label></p>
    <p id="rvo" style="margin:4px 0 8px;${known?'display:none':''}"><input id="rvx" maxlength="14" placeholder="〇〇大学" value="${known?'':esc(cur)}" style="font-size:18px;padding:6px 10px;width:13em"></p>`})()}
+  <p style="margin:8px 0"><label>学年<br><select id="rgr" style="font-size:18px;padding:6px 10px">${[['','なし'],['1','1年'],['2','2年'],['3','3年'],['4','4年'],['M1','修士1年'],['M2','修士2年']].map(([v,t])=>`<option value="${v}"${v==(P.gr||'')?' selected':''}>${t}</option>`).join('')}</select></label></p>
   <p style="margin:8px 0">肌の色<br><span id="rs" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:15em;justify-content:center;margin-top:4px">${['',...SKINS].map(c=>`<button type="button" data-skin="${c}" aria-pressed="${c==(okSkin(P.skin)||'')}" title="${c?'':'おまかせ'}" style="width:34px;height:34px;padding:0;border-radius:50%;font-size:11px;${c?'background:'+c:'background:linear-gradient(135deg,#f0c9a4,#6b4228);color:#fff'};border:3px solid ${c==(okSkin(P.skin)||'')?'#fff':'transparent'}">${c?'':'おま<br>かせ'}</button>`).join('')}</span></p>
   ${(()=>{const bt=(k,i,on,t)=>`<button type="button" data-${k}="${i}" aria-pressed="${on}" title="${t}" aria-label="${t}" style="width:62px;height:72px;padding:0;border-radius:10px;background:#ffffff14;border:3px solid ${on?'#fff':'transparent'}"><canvas width="56" height="66" style="display:block;width:56px;height:66px;max-width:none;margin:auto"></canvas></button>`,h0=pHair(P),b0=pBeard(P);
    return `<p style="margin:8px 0">髪型<br><span id="rf" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center;margin-top:4px">${HAIR_N.map((n,i)=>bt('face',i,i==h0,n)).join('')}</span><br><span id="rfn" style="font-size:13px;color:#c9d4e3"></span></p>
@@ -1751,7 +1756,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),univ=($('rv').value=='__other'?$('rvx').value:$('rv').value).trim().slice(0,14),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:bdSel(),...shSel()}};
+   if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:bdSel(),gr:$('rgr')?$('rgr').value:'',...shSel()}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');menu();show('menu');syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
@@ -1872,7 +1877,7 @@ function cerEnd(){if(!CER)return;const fn=CER.fn;anthemStop(CER.ao);CER=null;ski
 function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&!C.ao&&C.t>=C.a0)C.ao=anthemPlay()||1;
  const inA=C.an&&C.t>C.a0-.4&&C.t<C.a0+C.alen+.3;if(C.t>2.8&&C.t<C.end-.6&&!inA)for(let i=0;i<3;i++)C.cf.push({x:rnd(0,W),y:-10,vx:rnd(-40,40),vy:rnd(70,150),a:rnd(0,6),va:rnd(-6,6),c:['#ffd24a','#e5322b','#2d4fe6','#7dffb0','#fff','#c33ae0'][Math.random()*6|0]});
  for(const p of C.cf){p.x+=p.vx*dt+Math.sin(p.a)*20*dt;p.y+=p.vy*dt;p.a+=p.va*dt}C.cf=C.cf.filter(p=>p.y<H+10);if(C.t>C.end)cerEnd()}
-const cerName=r=>r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name);
+const cerName=r=>(r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name))+(BRD.kanji?GRS(grOf(r.me?{me:1}:r.e)):'');
 const cerAff=r=>FLAGS?ccOf({me:r.me,c:r.cc}):r.me?(PUNIV()||PCC()||''):(r.cc||'');
 const cerCol=r=>{const u=uniOf(r);return u&&u.g?u.g[0][1]:r.col};
 function fig2d(x,y,r,arms,medal){const sk=r.skin||'#c68a5e',col=cerCol(r),L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
@@ -1954,7 +1959,7 @@ function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.s
  rs.forEach((r,i)=>{const k=Math.max(0,Math.min(1,(LT-.35-i*.1)/.25));if(!k)return;const y=y0+i*rh,dx=(1-k)*-40;cx.globalAlpha=a*k;
   if(r.me){cx.fillStyle='#e5322b55';cx.fillRect(x0+8,y,w-16,rh-4)}else if(i%2){cx.fillStyle='#ffffff0d';cx.fillRect(x0+8,y,w-16,rh-4)}
   cx.fillStyle=COLS[r.lane-1];cx.fillRect(x0+16+dx,y+3,36,rh-10);cx.fillStyle=r.lane==3||r.lane==5?'#1b1030':'#fff';cx.textAlign='center';cx.font='400 19px "Dela Gothic One",sans-serif';cx.fillText(r.lane,x0+34+dx,y+rh/2-1);
-  const nm=r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name);
+  const nm=(r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name))+(BRD.kanji?GRS(grOf(r.me?{me:1}:r.e)):'');
   cx.textAlign='left';cx.fillStyle='#fff';cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.fillText(nm,x0+70+dx,y+rh/2-1);
   if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',x0+80+wn+dx,y+rh/2)}
   const[pv,pe]=listPB(r);cx.textAlign='right';cx.fillStyle=pe?'#c9d4e3':'#7dffb0';cx.font='400 18px "Dela Gothic One",sans-serif';cx.fillText(pv+(pe?'＊':''),x0+w-165+dx,y+rh/2-1);
