@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 15.6（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 15.7（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -227,24 +227,41 @@ const PGC={'完璧':'#7dffb0','良い':'#8fd8ff','可':'#ffd24a','早い':'#ff8a
 // 最高点でハードルの真上に来るのが理想。まだ上がっている途中なら踏み切りが遅い、もう下がっていたら早い（最高点からのずれ＝縦の速さ÷重力で秒に）
 function prTk(){if(!PRAC)return;const i=HURD.findIndex(h=>h>me.x);if(i<0)return;PRAC.jp={i,d:HURD[i]-me.x}}
 function prCross(i,y,vy,air){if(!PRAC||!PRAC.jp||PRAC.jp.i!=i)return;const d=PRAC.jp.d;PRAC.jp=null;
- if(!air){PRAC.tk={i:i+1,d,g:'早い'};return}                     // ハードルの手前で着地してしまった
- const off=vy/GR,a=Math.abs(off);PRAC.tk={i:i+1,d,g:a<.025?'完璧':a<.05?'良い':y>=HH?'可':off>0?'遅い':'早い'}}
+ if(!air){PRAC.tk={i:i+1,d,g:'早い'}}                             // ハードルの手前で着地してしまった
+ else{const off=vy/GR,a=Math.abs(off);PRAC.tk={i:i+1,d,g:a<.025?'完璧':a<.05?'良い':y>=HH?'可':off>0?'遅い':'早い'}}
+ PRAC.tkA[i]=PRAC.tk.g}
 // 着地：着地してから最初の一歩までの時間（着地の直前に押したのは「着地と同時」）。着地前の空中で押していたら「早い」
-function prLd(g,d){if(!PRAC)return;PRAC.ld={i:HURD.filter(h=>me.x>=h).length,g,d}}
+function prLd(g,d){if(!PRAC)return;const i=HURD.filter(h=>me.x>=h).length;PRAC.ld={i,g,d};if(i>0&&PRAC.ldA[i-1]==null)PRAC.ldA[i-1]=g}
+// トルソー：胸の出（dipOff、最大0.4m）がフィニッシュの瞬間にいちばん大きいのが理想。押したのが早すぎて胸が戻りかけていれば「早い」、押すのが遅くて出きっていなければ「遅い」
+function prTorso(o,dipT,early){if(!PRAC)return;let g;if(early)g='早い';else if(dipT==null)g='遅い';else g=o>=.34?'完璧':o>=.25?'良い':o>=.12?'可':dipT>DIP/2?'早い':'遅い';
+ PRAC.to={g,o,none:dipT==null&&!early}}
 function prGrade(d){return d<.06?'完璧':d<.15?'良い':d<.25?'可':'遅い'}
 function drawPrac(){if(!PRAC||!me||(state!='race'&&state!='result'))return;
  // スマホでボタンが下の中央あたりにある並び（左右を片側に寄せる並び以外）では、ボタンと重ならないよう画面の中央上に出す
  const tc=document.querySelector('.tc'),up=tc&&getComputedStyle(tc).display!='none'&&!/b[45]/.test(tc.className);
- const bw=420,bh=78,bx=W/2-bw/2,by=up?10:H-bh-10;cx.fillStyle='#0b0a1acc';cx.fillRect(bx,by,bw,bh);
+ const bw=480,bh=78,bx=W/2-bw/2,by=up?10:H-bh-10,N=4;cx.fillStyle='#0b0a1acc';cx.fillRect(bx,by,bw,bh);
  const rt=me.react!=null&&me.react>=.1?me.react:null,
   cols=[['反応タイム',rt==null?null:rt<.12?'完璧':rt<.15?'良い':rt<.18?'可':'遅い',rt==null?'':rt.toFixed(3)+'秒'],
    [PRAC.tk?`踏み切り（${PRAC.tk.i}台目）`:'踏み切り',PRAC.tk&&PRAC.tk.g,PRAC.tk?`ハードルの ${PRAC.tk.d.toFixed(2)}m 手前`:''],
-   [PRAC.ld?`着地（${PRAC.ld.i}台目）`:'着地',PRAC.ld&&PRAC.ld.g,PRAC.ld?(PRAC.ld.d==null?'空中で押した':PRAC.ld.d<=0?'着地と同時':`着地の ${PRAC.ld.d.toFixed(2)}秒後`):'']];
- cols.forEach(([lb,g,sub],k)=>{const x=bx+bw/6+k*bw/3;cx.textAlign='center';
+   [PRAC.ld?`着地（${PRAC.ld.i}台目）`:'着地',PRAC.ld&&PRAC.ld.g,PRAC.ld?(PRAC.ld.d==null?'空中で押した':PRAC.ld.d<=0?'着地と同時':`${PRAC.ld.d.toFixed(2)}秒後`):''],
+   ['トルソー',PRAC.to&&PRAC.to.g,PRAC.to?(PRAC.to.none?'押していない':`胸の出 ${Math.round(PRAC.to.o/.4*100)}%`):'']];
+ cols.forEach(([lb,g,sub],k)=>{const x=bx+bw/N/2+k*bw/N;cx.textAlign='center';
   cx.fillStyle='#c9d4e3';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText(lb,x,by+20);
   cx.font='400 24px "Dela Gothic One",sans-serif';cx.fillStyle=g?PGC[g]:'#ffffff55';cx.fillText(g||'―',x,by+49);
   if(sub){cx.fillStyle='#ffffffcc';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub,x,by+69)}});
- cx.fillStyle='#ffffff22';cx.fillRect(bx+bw/3,by+12,1,bh-24);cx.fillRect(bx+2*bw/3,by+12,1,bh-24)}
+ cx.fillStyle='#ffffff22';for(let k=1;k<N;k++)cx.fillRect(bx+k*bw/N,by+12,1,bh-24)}
+// ===== 練習モードの総合評価：5項目×20点＝100点満点。結果画面にレーダーチャートで =====
+// 反応：0.110秒以下で20点、0.300秒で0点。踏み切り・着地：10台の平均（完璧20・良い16・可11・早い/遅い4・なし0）。トルソー：同じ点の付け方。タイム：13.00秒以下で20点、17.00秒で0点
+const PPT={'完璧':20,'良い':16,'可':11,'早い':4,'遅い':4};
+function pracScore(){const P=PRAC||{tkA:[],ldA:[]},cl=v=>Math.max(0,Math.min(20,v)),avg=A=>{let s=0;for(let i=0;i<10;i++)s+=PPT[A[i]]||0;return s/10};
+ const rt=me.react!=null?me.react:.3,ax=[['反応',cl((.3-rt)/(.3-.11)*20)],['踏み切り',avg(P.tkA)],['着地',avg(P.ldA)],['トルソー',P.to?PPT[P.to.g]||0:0],['タイム',me.fin!=null?cl((17-me.fin)/4*20):0]];
+ return{ax:ax.map(([n,v])=>[n,Math.round(v*10)/10]),total:Math.round(ax.reduce((a,b)=>a+b[1],0))}}
+function radarSVG(S){const n=S.ax.length,cxp=150,cyp=128,R=88,pt=(k,r)=>{const a=-Math.PI/2+k*2*Math.PI/n;return[cxp+r*Math.cos(a),cyp+r*Math.sin(a)]},P=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+ let g='';for(const f of[.25,.5,.75,1])g+=`<polygon points="${P(S.ax.map((_,k)=>pt(k,R*f)))}" fill="none" stroke="#ffffff${f==1?'55':'22'}"/>`;
+ S.ax.forEach((_,k)=>{const[x,y]=pt(k,R);g+=`<line x1="${cxp}" y1="${cyp}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ffffff22"/>`});
+ g+=`<polygon points="${P(S.ax.map(([,v],k)=>pt(k,R*v/20)))}" fill="#7dffb055" stroke="#7dffb0" stroke-width="2"/>`;
+ S.ax.forEach(([nm,v],k)=>{const[x,y]=pt(k,R+24);g+=`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" fill="#c9d4e3" font-size="13" font-weight="700">${nm}</text><text x="${x.toFixed(1)}" y="${(y+14).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="13">${Math.round(v)}/20</text>`});
+ return`<svg viewBox="0 0 300 262" width="300" style="max-width:100%;display:block;margin:0 auto">${g}</svg>`}
 let BLINK=1;
 function blinkK(r,T){const sd=(r.lane||1)*78.233+(r.name?r.name.length*3.1:0),h=x=>{const v=Math.sin(x*12.9898+sd)*43758.5453;return v-Math.floor(v)};
  const n=Math.floor(T/.9),f=T-n*.9;if(h(n)>.3)return 1;const o=h(n+.37)*.7,d=f-o;if(d<0||d>.16)return 1;return d<.06?1-d/.06:d<.09?0:(d-.09)/.07}
@@ -533,7 +550,7 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
   EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:F.R=='RKT'?RKT:F.R=='R3'?R3:R3W,ri:o.ri,field:o.field,mine:o.mine,rest:o.rest};evRound(true);return true}
  if(o.k=='sea'){SEA=loadS();if(!SEA||!SEA.cur||SEA.mi!==o.mi||SEA.cur.ri!==o.ri||!SEA.cur.mine){resumeClear();return false}RESBRD=o.brd;hide('menu');roundStart(true);return true}
  return false}
-function begin(opp){PRAC=opp=='solo'?{}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
+function begin(opp){PRAC=opp=='solo'?{tkA:[],ldA:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea')syncSoon();if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
@@ -681,8 +698,8 @@ function update(dt){
   if(p.y>=HH){if(p.y>1.22)flt('ナイス！',hx,'#7dffb0',1)}
   else if(p.y>=.55){p.knock.add(i);p.v*=.8;p.pow*=.8;snd('hit');flt('ガシャン',hx,'#ffd24a',1)}
   else{p.knock.add(i);p.v*=.35;p.pow*=.25;p.st=.7;p.air=false;p.y=0;snd('hit');flt('つまずいた！',hx,'#ff8a70',1)}}});
- if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70',1)}}}
- {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;
+ if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70',1);prTorso(0,DIP,true)}}}
+ {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;if(PRAC&&!PRAC.to)prTorso(o,p.dipT,false);
   if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0',1);else if(o>.1)flt('トルソー！',FIN,'#ffd24a',1)}}}
  for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}if(c.dq)continue;const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)continue;
   c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
@@ -724,6 +741,7 @@ function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],...recsFor('pr')],nrs:recCodes(NRS.real),time:t.toFixed(2),rows:[{e:{n:me.name,k:PKANJI(),c:PUNIV()||PCC(),me:1},t,r:me}]})}
  ${recLine(NRS)}<p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${k}台${k?'（'+[...me.knock].sort((a,b)=>a-b).map(i=>i+1).join('・')+'台目）':''}・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
+ ${(S=>`<div style="margin:10px 0 4px;padding:10px 0 4px;border-top:1px solid #ffffff22"><p style="margin:0;color:#fff;font-weight:700">総合評価　<span style="font:400 34px 'Dela Gothic One',sans-serif;color:#7dffb0">${S.total}</span> 点／100点</p>${radarSVG(S)}</div>`)(pracScore())}
  <div class="lv"><button class="go" id="again">もう一度</button><button class="totop">トップに戻る</button><button id="back">モードを選ぶ</button></div>`;
  show('res');bindRes()}
 // 会場名（大型ビジョンの上の文字）と記録（UR=学生記録、GR=大会記録、NR=日本記録、WR=世界記録、CR=大会記録）
