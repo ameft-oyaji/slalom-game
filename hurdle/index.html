@@ -168,7 +168,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.6（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 9.7（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -602,7 +602,7 @@ function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">練習モード</p>${boardHTML({venue:VENUE.pr,round:'タイムトライアル',recs:[['PB',pb?pb.toFixed(2):'--.--'],...recsFor('pr')],nrs:recCodes(NRS.real),time:t.toFixed(2),rows:[{e:{n:me.name,k:PKANJI(),c:PUNIV()||PCC(),me:1},t,r:me}]})}
  ${recLine(NRS)}<p class="pb">${isPB?'自己ベスト更新！':pb?'自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${k}台${k?'（'+[...me.knock].sort((a,b)=>a-b).map(i=>i+1).join('・')+'台目）':''}・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
- <div class="lv"><button class="go" id="again">もう一度</button><button id="back">モードを選ぶ</button></div>`;
+ <div class="lv"><button class="go" id="again">もう一度</button><button id="totop">トップに戻る</button><button id="back">モードを選ぶ</button></div>`;
  show('res');bindRes()}
 // 会場名（大型ビジョンの上の文字）と記録（UR=学生記録、GR=大会記録、NR=日本記録、WR=世界記録、CR=大会記録）
 // 大会ごとの会場（電光掲示板の英語表記）と記録（2026年12月時点の実際の値）
@@ -703,7 +703,9 @@ function boardHTML(o){const f0=o.f||(v=>v>=99?'DNF':v.toFixed(2)),TA=(o.rows||[]
  <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
  <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 function bindRes(){{const bk=document.getElementById('back'),rc=document.getElementById('rescard');if(bk&&rc&&bk.parentElement!=rc)rc.prepend(bk)}   // ［大会を選ぶ］は下に貼りつくボタン列から出して、結果の右上に置く
- const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
+ const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;
+ {const tp=document.getElementById('totop');if(tp)tp.onclick=()=>{state='menu';hide('res');menu();show('menu');try{scrollTo(0,0)}catch(e){}}}   // ［トップに戻る］（練習のあと）：1回押すだけでメニューへ
+ const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
  // 2回押して戻る：1回目で「もう一度押すと戻る」に変わり、0.4秒あと〜3秒以内にもう一度押したら戻る
  bk.onclick=()=>{const n=performance.now();if(arm&&n-arm>400&&n-arm<3000){state='menu';hide('res');menu();show('menu');return}
   if(!arm||n-arm>=3000){arm=n;bk.textContent='もう一度押すと戻る';clearTimeout(bk._t);bk._t=setTimeout(()=>{arm=0;bk.textContent=lbl},3000)}}}
@@ -779,7 +781,8 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  else if((pose=='set'||pose=='marks')&&r.sp!=null&&(state=='set'||state=='race'||state=='marks')){const s=r.sp,u=s*s*(3-2*s),P=calc('marks'),Q=calc('set'),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q)}
  else[hip,sh,legs,arms]=calc(pose);
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
-  crouch=pose=='set'||pose=='marks',hd=crouch?[sh[0]+.07,sh[1]-.1]:[sh[0]+(sh[0]-hip[0])*.27,sh[1]+(sh[1]-hip[1])*.27+.01];
+  crouch=pose=='set'||pose=='marks',kd=crouch?(r.sp!=null?Math.max(0,Math.min(1,r.sp)):pose=='set'?1:0):0,   // kd＝用意で頭を下げる度合い（位置について0→用意1）
+  hd=crouch?[sh[0]+.07-.015*kd,sh[1]-.1-.08*kd]:[sh[0]+(sh[0]-hip[0])*.27,sh[1]+(sh[1]-hip[1])*.27+.01];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
  // 太さが変わる線：点ごとの太さ（m）で、間を台形、点を円でつなぐ（関節がなめらかに）
@@ -836,7 +839,8 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   cx.textBaseline='alphabetic'}
  const bu0=sh[0]-hip[0],bu1=sh[1]-hip[1],bl=Math.hypot(bu0,bu1)||1,h=pr(...J([hd[0]+bu0/bl*.045,hd[1]+bu1/bl*.045],0));
  const ex=exOf(r);
- if(h)drawHead(cx,h[0],h[1],.185*h[2],r.face||(r.face=rndFace()),r.skin,ex);
+ if(h){if(kd>0){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
+  drawHead(cx,h[0],h[1],.185*h[2],r.face||(r.face=rndFace()),r.skin,ex);if(kd>0)cx.restore()}
  leg(legs[0],1);arm(arms[0],1)}
 
 // ---- ユニフォーム ----
