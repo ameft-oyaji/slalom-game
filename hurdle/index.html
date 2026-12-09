@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 14.1（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 14.2（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -218,6 +218,11 @@ const faceOf=i=>FACES[i|0]||FACES[0],mkFace=(h,b)=>Object.assign({},faceOf(h),{b
  pHair=P=>P&&P.hair!=null?P.hair|0:P&&(P.face|0)<FACES.length?P.face|0:0,
  pBeard=P=>P&&P.beard!=null?P.beard|0:Math.max(0,BEARDS.findIndex(x=>x[0]==faceOf(P&&P.face).b));
 // レース中の頭（斜め向き、顔は画面の右寄り）：x,y＝頭の中心、R＝半径（px）
+// まばたき：選手ごとにばらばらの間隔（平均3秒ほど、ときどき2回続けて）。閉じる0.06秒→閉じたまま0.03秒→開く0.07秒。
+// リプレイ中はレースの時計で数えるので、スローでは瞬きもゆっくりに見える
+let BLINK=1;
+function blinkK(r,T){const sd=(r.lane||1)*78.233+(r.name?r.name.length*3.1:0),h=x=>{const v=Math.sin(x*12.9898+sd)*43758.5453;return v-Math.floor(v)};
+ const n=Math.floor(T/.9),f=T-n*.9;if(h(n)>.3)return 1;const o=h(n+.37)*.7,d=f-o;if(d<0||d>.16)return 1;return d<.06?1-d/.06:d<.09?0:(d-.09)/.07}
 function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
  g.fillStyle=skin;C(x,y,R);
  const X=u=>x+u*R,Y=v=>y+v*R;
@@ -251,7 +256,7 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  g.fillStyle=sk2;g.beginPath();g.ellipse(x-.5*R,y+.08*R,.13*R,.19*R,0,0,7);g.fill();
  g.save();g.globalAlpha=.35;g.beginPath();g.arc(x,y,R,.12*Math.PI,.62*Math.PI);g.arc(x+.06*R,y-.1*R,R*.98,.62*Math.PI,.12*Math.PI,true);g.closePath();g.fill();g.restore();
  // 目：手前（左）は大きめ、奥（右）は細め。黒目は少し右（前）を見る
- const narrow=ex=='push'||ex=='focus'||ex=='max',eh=(ex=='max'?.035:ex=='smile'?.075:narrow?.08:ex=='oh'?.16:.12)*R;
+ const narrow=ex=='push'||ex=='focus'||ex=='max',eh=(ex=='max'?.035:ex=='smile'?.075:narrow?.08:ex=='oh'?.16:.12)*R*Math.max(.08,BLINK);
  for(const[ex0,rx,k]of[[.12,.18,1],[.64,.12,.85]]){g.fillStyle='#fff';g.beginPath();g.ellipse(x+ex0*R,y-.02*R,rx*R,eh*k,0,0,7);g.fill();
   g.fillStyle='#1a1410';g.beginPath();g.arc(x+(ex0+rx*.35)*R,y-.02*R,Math.min(eh*k,.085*R),0,7);g.fill()}
  // まゆ（両方）
@@ -936,7 +941,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const ex=exOf(r);
  if(h){if(kd>0){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=performance.now(),mx=ex=='max',hr=.185*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);if(kd>0)cx.restore();
+  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,state=='replay'?t+50:performance.now()/1000);drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1};if(kd>0)cx.restore();
   if(mx&&hr>=4)sweat(cx,hx,hy,hr,T,r.lane)}
  leg(legs[0],1);arm(arms[0],1)}
 
@@ -2006,10 +2011,11 @@ function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.s
  cx.restore()}
 function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
  return{t,cam,d,r:runners.map(r=>{let k=0;for(const i of r.knock)k|=1<<i;return[r.x,r.y,r.v,r.air?1:0,r.ph,r.st,r.dipT,r.fin,r.af||0,r.react,k,r.fs]})}}
-// スタート（号砲の0.6秒前〜1.7秒）とフィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
+// スタート（号砲の0.6秒前〜1.7秒）、中盤（先頭のタイムの45%あたりから1.5秒）、フィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
 function endRace(){if(!RPF||RPF.length<30||REACT||NET){result();return}
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート'}];
- if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl;segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1})}
+ if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
+  if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1})}
  RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam};floats=[];state='replay';skipBtn(true)}
 function rpStep(dt){const R=RP;if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
  const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
@@ -2193,7 +2199,11 @@ let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){retu
 const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return v('menu')};
 // スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
 const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
-const bgmPlay=(A,w,rew)=>{if(w&&A.paused){if(rew)try{A.currentTime=0}catch(e){}const p=A.play();if(p&&p.catch)p.catch(()=>{})}else if(!w&&!A.paused)A.pause()};
+// 止めるときは約0.8秒かけて音を小さくしてから止める（フェードアウト）
+const bgmFadeEnd=A=>{if(A._fd){clearInterval(A._fd);A._fd=null}if(A._v0!=null)A.volume=A._v0};
+const bgmPlay=(A,w,rew)=>{if(A._v0==null)A._v0=A.volume;
+ if(w){if(A._fd&&!rew){bgmFadeEnd(A);return}if(A.paused||A._fd){bgmFadeEnd(A);if(A.paused){if(rew)try{A.currentTime=0}catch(e){}const p=A.play();if(p&&p.catch)p.catch(()=>{})}}}
+ else if(!A.paused&&!A._fd){A._fd=setInterval(()=>{A.volume=Math.max(0,A.volume-A._v0/13);if(A.volume<=.001){clearInterval(A._fd);A._fd=null;A.pause();A.volume=A._v0}},60)}};
 // 表彰式のBGM（Triumph of the Champion）：表彰式が始まったら頭から。表彰式が終わる（スキップ含む）と止まる。日本代表が世界大会で優勝して国歌が流れるときはかけない
 const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='auto';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
 // 五輪・世界選手権の表彰式は Triumphal Procession（ceremony_world.mp3）。どちらもくり返さない
