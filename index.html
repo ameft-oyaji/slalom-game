@@ -257,6 +257,8 @@ kbd{font-family:var(--f-num);font-weight:700;background:var(--board-2);border-ra
 .chip.SL{background:var(--red);color:#fff}
 .ev .st{font-family:var(--f-num);font-weight:700;font-size:15px;text-align:right;white-space:nowrap}
 .ev.wch{grid-template-columns:4.2em minmax(0,1fr);color:var(--amber)}
+.badge.wchb{background:#D4A017;color:#1A1A1A}
+.medal{display:inline-block;min-width:1.5em;padding:0 .3em;margin-right:.2em;border-radius:1em;color:#fff;font-size:.85em;font-weight:700;text-align:center;line-height:1.5}
 .today{font-size:11px;color:var(--amber);padding:6px 0;border-bottom:1px dashed var(--amber);font-weight:700}
 
 .tbl-wrap{overflow-x:auto;max-height:46vh;overflow-y:auto;border:1px solid var(--board-3);border-radius:4px}
@@ -785,7 +787,7 @@ body.nightrace .ev-label,body.nightrace .ev-label *,body.nightrace #keys,body.ni
 'use strict';
 // =====================================================================
 // Season data: FIS Alpine World Cup 2026/27 (FIS calendar as published, Nov 2026)
-// [date, venue, nation, discipline, flags]  flags: n=night, f=finals, t=venue TBC
+// [date, venue, nation, discipline, flags]  flags: n=night, f=finals, t=venue TBC, w=World Championships (no World Cup points)
 // =====================================================================
 const CAL = {
   men: [
@@ -803,6 +805,7 @@ const CAL = {
     ['2027-01-22','Kitzbühel','AUT','SG'], ['2027-01-23','Kitzbühel','AUT','DH'], ['2027-01-24','Kitzbühel','AUT','SL'],
     ['2027-01-26','Schladming','AUT','GS','n'], ['2027-01-27','Schladming','AUT','SL','n'],
     ['2027-01-30','Chamonix','FRA','SL'],
+    ['2027-02-05','Crans-Montana','SUI','SG','w'], ['2027-02-07','Crans-Montana','SUI','DH','w'], ['2027-02-12','Crans-Montana','SUI','GS','w'], ['2027-02-14','Crans-Montana','SUI','SL','w'],
     ['2027-02-20','Garmisch-Partenkirchen','GER','DH'], ['2027-02-21','Garmisch-Partenkirchen','GER','SG'],
     ['2027-02-27','Saalbach','AUT','DH'], ['2027-02-28','Saalbach','AUT','SG'],
     ['2027-03-06','Kvitfjell','NOR','DH'], ['2027-03-07','Kvitfjell','NOR','SG'],
@@ -823,6 +826,7 @@ const CAL = {
     ['2027-01-19','Kronplatz','ITA','GS'],
     ['2027-01-23','Jasná','SVK','GS'], ['2027-01-24','Jasná','SVK','SL'],
     ['2027-01-29','Kranjska Gora','SLO','GS'], ['2027-01-30','Kranjska Gora','SLO','SL'],
+    ['2027-02-04','Crans-Montana','SUI','SG','w'], ['2027-02-06','Crans-Montana','SUI','DH','w'], ['2027-02-11','Crans-Montana','SUI','GS','w'], ['2027-02-13','Crans-Montana','SUI','SL','w'],
     ['2027-02-20','Lenzerheide','SUI','SG'], ['2027-02-21','Lenzerheide','SUI','SG'],
     ['2027-02-27','Garmisch-Partenkirchen','GER','DH'], ['2027-02-28','Garmisch-Partenkirchen','GER','DH'],
     ['2027-03-06','Soldeu','AND','GS'], ['2027-03-07','Soldeu','AND','SL'],
@@ -1408,6 +1412,7 @@ const GS_HILL = {
   'Kronplatz':     { drop: 420, max: 61, avg: 34, name: 'Erta', pts: [[0,34],[.16,50],[.32,61],[.5,40],[.7,30],[.88,26],[1,12]] },
   'Jasná':         { drop: 380, name: 'Jasná' },
   'Soldeu':        { drop: 400, name: 'Avet' },
+  'Crans-Montana': { drop: 400, name: 'Mont Lachaux' },
 };
 // downhill hills (estimated): drop, steepest and average gradient, and the name of the course
 const DH_DEFAULT = { drop: 800, max: 60, avg: 30, pts: [[0, 34], [.12, 52], [.26, 28], [.4, 46], [.55, 24], [.7, 40], [.86, 30], [1, 16]] };
@@ -1425,6 +1430,7 @@ const DH_HILL = {
   'Val di Fassa': { drop: 700, max: 58, avg: 27, name: 'La VolatA' },
   'Narvik': { drop: 700, max: 55, avg: 26, name: 'Narvikfjellet' },
   'St. Moritz': { drop: 760, max: 100, avg: 30, name: 'Corviglia' },
+  'Crans-Montana': { drop: 880, max: 66, avg: 29, name: 'Mont Lachaux' },
 };
 function makeProfile(venue, fy, d){
   if (d === 'GS') return Object.assign({ fy }, SLOPES[venue] || SLOPE_DEFAULT, { src: 'gs' }, GS_HILL[venue] || { drop: 380 }, { gs: true });
@@ -1717,11 +1723,11 @@ function archiveSeason(){
   arch.push({ at: TODAY, done: old.done, places: { you: (old.places && old.places.you) || [] }, pts: { you: (old.pts && old.pts.you) || 0 } });
   save(seasonKey() + '-arch', arch.slice(-30));
 }
-function seasonInProgress(){ const n = Object.keys(season().done).length; return n > 0 && n < seasonSL().length; }
+function seasonInProgress(){ const s = season(); return Object.keys(s.done).length > 0 && seasonSL().some(r => !r.wch && !s.done[r.date]); }
 function seasonSL(){ return slRaces(gender).filter(r => r.disc === disc); }
 function nextRace(){ const s = season(); return seasonSL().find(r => !s.done[r.date]) || null; }
-function maxLeft(){ const s = season(); return seasonSL().filter(r => !s.done[r.date]).length * 100; }
-function slRaces(g){ return CAL[g].map((e, i) => ({ idx: i, date: e[0], venue: e[1], nat: e[2], disc: e[3], night: (e[4]||'').includes('n'), finals: (e[4]||'').includes('f'), tbc: (e[4]||'').includes('t') })); }
+function maxLeft(){ const s = season(); return seasonSL().filter(r => !r.wch && !s.done[r.date]).length * 100; }
+function slRaces(g){ return CAL[g].map((e, i) => ({ idx: i, date: e[0], venue: e[1], nat: e[2], disc: e[3], night: (e[4]||'').includes('n'), finals: (e[4]||'').includes('f'), tbc: (e[4]||'').includes('t'), wch: (e[4]||'').includes('w') })); }
 function ranking(){
   const s = season();
   const list = FIELDS[gender].map(a => ({ id: a.id, name: a.name, nat: a.nat, pts: s.pts[a.id] || 0, fis: a.fis, places: s.places[a.id] || [] }));
@@ -2002,7 +2008,7 @@ function makeRace(ev, mode){
   const courses = oneRun ? [buildCourse(sd ^ 0x1111, g, ev.disc)] : [buildCourse(sd ^ 0x1111, g, ev.disc), buildCourse(sd ^ 0x2222, g, ev.disc)];   // two runs, two different sets
   courses.forEach(c => { c.prof = makeProfile(ev.venue, c.finishY, ev.disc); c.vd = c.prof.drop; if (ev.disc === 'SG') placeJump(c); });
   const refs = courses.map(refRun);
-  const base = { ev, mode, courses, refs, run: 1, oneRun, playerDsq: [false, false], finals: ev.finals, maxV: 0, wx: weatherFor(ev, g), wax: [lastWax, lastWax], edge: [Object.assign({}, lastEdge), Object.assign({}, lastEdge)] };
+  const base = { ev, mode, courses, refs, run: 1, oneRun, playerDsq: [false, false], finals: ev.finals, wch: !!ev.wch, maxV: 0, wx: weatherFor(ev, g), wax: [lastWax, lastWax], edge: [Object.assign({}, lastEdge), Object.assign({}, lastEdge)] };
   if (mode === 'ta') return Object.assign(base, { key: taKey(g, ev.date), taTimes: [] });
   const st = ranking();
   let entrants;
@@ -2091,6 +2097,7 @@ function combined(){
   out.forEach(o => { o.rank = 1 + out.filter(x => x.t < o.t).length; });
   const maxPts = race.finals ? 15 : 30;
   if (race.incol) incolPoints(out);
+  else if (race.wch) out.forEach(o => { o.pts = 0; o.medal = o.rank <= 3 ? o.rank : 0; });
   else out.forEach(o => { o.pts = o.rank <= maxPts ? WC_POINTS[o.rank - 1] : 0; });
   return out;
 }
@@ -3141,7 +3148,7 @@ function showIntro(){
   const canTrain = race.ev.disc === 'DH' && (race.mode === 'career' || race.mode === 'exh') && (race.trainN || 0) < 2;
   if (canTrain) html += `<p class="note">本番の前に<b>公式トレーニング</b>（練習滑走）でコースを覚えられます（2回まで・タイムは記録に残りません）。${race.trainN ? `あなたのトレーニング：${race.trainMe != null ? fmt(race.trainMe) : 'DSQ/DNF'}` : ''}</p>`;
   html += `<div class="btns">${canTrain ? `<button class="btn primary" type="button" id="goTrain">公式トレーニング${race.trainN ? '（2回目）' : ''}</button>` : ''}<button class="btn${canTrain ? '' : ' primary'}" type="button" id="goStart">${race.ev.disc === 'DH' && !ta ? '本番スタートへ' : 'スタートハウスへ'}</button>${!ta && race.entrants ? '<button class="btn" type="button" id="goList">スタートリスト</button>' : ''}<button class="btn" type="button" id="goInspect">${inspected ? '✓ もう一度インスペクション' : 'インスペクション（コースの下見）'}</button><button class="btn" type="button" id="goBack">${race.run === 1 ? 'やめる' : '棄権する'}</button></div>`;
-  openSheet(ta ? 'Time Attack' : `Run ${race.run} · Start List`, `${JP[ev.venue] || ev.venue} — ${race.run}本目`, html, `${ev.date.replace(/-/g, '.')} · ${ev.venue} (${ev.nat})${ev.finals ? ' · Finals' : ''}`);
+  openSheet(ta ? 'Time Attack' : `Run ${race.run} · Start List`, `${JP[ev.venue] || ev.venue} — ${race.run}本目`, html, `${ev.date.replace(/-/g, '.')} · ${ev.venue} (${ev.nat})${ev.finals ? ' · Finals' : ''}${ev.wch ? ' · World Championships' : ''}`);
   bindWaxPicker();
   if (race.run === 2) race.waxSet2 = true;
   $('#goStart').onclick = beginRun;
@@ -5520,12 +5527,13 @@ function showCeremony(kind, top, ev){
   const venue = ev.venue;
   const host = NAT[ev.nat] || { suit: '#C8102E', trim: '#fff' };
   const wallCol = kind === 'globe' ? '#13235E' : host.suit === '#FFFFFF' ? '#C8102E' : host.suit;
-  const title = kind === 'globe' ? `${discJP(ev.disc)} クリスタルグローブ 授賞式` : `${JP[venue] || venue} ${discJP(ev.disc)} 表彰式`;
+  const wc = kind === 'race' && !!ev.wch;      // World Championships: medals
+  const title = kind === 'globe' ? `${discJP(ev.disc)} クリスタルグローブ 授賞式` : wc ? `世界選手権 ${JP[venue] || venue} ${discJP(ev.disc)} メダル授与式` : `${JP[venue] || venue} ${discJP(ev.disc)} 表彰式`;
   const ik = race && race.incol;
-  const boards = Array.from({ length: 15 }, (_, i) => `<div class="wb">${i % 2 ? esc(ik ? 'INCOL' : venue) : kind === 'globe' ? 'CRYSTAL GLOBE' : ik ? 'INTERCOLLEGIATE' : 'WORLD CUP'}<small>${i % 2 ? (ik ? 'ALL JAPAN' : 'FIS ALPINE') : ik ? 'SKI 2027' : 'SLALOM 2026/27'}</small></div>`).join('');
+  const boards = Array.from({ length: 15 }, (_, i) => `<div class="wb">${i % 2 ? esc(ik ? 'INCOL' : venue) : kind === 'globe' ? 'CRYSTAL GLOBE' : ik ? 'INTERCOLLEGIATE' : wc ? 'WORLD CHAMPS' : 'WORLD CUP'}<small>${i % 2 ? (ik ? 'ALL JAPAN' : 'FIS ALPINE') : ik ? 'SKI 2027' : wc ? 'FIS 2027' : 'SLALOM 2026/27'}</small></div>`).join('');
   const person = (x, place, pose) => {
     const me = x.id === 'you', nat = natOf(x.id);
-    const plate = `<div class="plate${me ? ' me' : ''}"><span class="flag" style="background:${FLAG[nat] || '#C9D2E3'}"></span><b>${place}</b> ${esc(nameOf(x.id))}${me && nameOf(x.id) !== 'あなた' ? '（あなた）' : ''}<small>${x.line}</small></div>`;
+    const plate = `<div class="plate${me ? ' me' : ''}"><span class="flag" style="background:${FLAG[nat] || '#C9D2E3'}"></span>${wc && place <= 3 ? medalH(place) : ''}<b>${place}</b> ${esc(nameOf(x.id))}${me && nameOf(x.id) !== 'あなた' ? '（あなた）' : ''}<small>${x.line}</small></div>`;
     const fig = `<div class="per p${place}${me ? ' me' : ''}" style="--d:${({ 1: 1.2, 2: .6, 3: .3, 4: .1, 5: .1, 6: 0 })[place]}s">${athleteSVG(nat, me, pose, place, nameOf(x.id))}</div>`;
     return place <= 3 ? { fig, plate } : `<div class="gp">${fig}${plate}</div>`;
   };
@@ -5535,8 +5543,8 @@ function showCeremony(kind, top, ev){
   el.innerHTML = `<div class="cer-in" style="--wall:${wallCol}">
       <div class="cer-sky"></div>
       <div class="wall">
-        <div class="wall-top"><span class="wt-l">${kind === 'globe' ? 'CRYSTAL GLOBE' : 'WORLD CUP'}</span><span class="wt-r">${esc(venue)}</span></div>
-        <div class="wall-side l">${kind === 'globe' ? 'WORLD CUP' : 'WORLD CUP'}</div>
+        <div class="wall-top"><span class="wt-l">${kind === 'globe' ? 'CRYSTAL GLOBE' : wc ? 'WORLD CHAMPIONSHIPS' : 'WORLD CUP'}</span><span class="wt-r">${esc(venue)}</span></div>
+        <div class="wall-side l">${wc ? 'WORLD CHAMPS' : 'WORLD CUP'}</div>
         <div class="wall-grid">${boards}</div>
         <div class="wall-side r">${esc(venue)}</div>
       </div>
@@ -5549,7 +5557,7 @@ function showCeremony(kind, top, ev){
         </div>
         <div class="ground-r">${side[1] || ''}</div>
       </div>
-      <div class="cer-title">${esc(title)}<small>FIS Alpine Ski World Cup · ${esc(venue)} (${flagH(ev.nat)}${ev.nat}) · ${gender === 'men' ? "Men's" : "Women's"} ${discEN(ev.disc)}</small></div>
+      <div class="cer-title">${esc(title)}<small>${wc ? 'FIS Alpine World Ski Championships' : 'FIS Alpine Ski World Cup'} · ${esc(venue)} (${flagH(ev.nat)}${ev.nat}) · ${gender === 'men' ? "Men's" : "Women's"} ${discEN(ev.disc)}</small></div>
       <div class="btns"><button class="btn primary" type="button" id="cerClose">閉じる</button></div>
     </div>`;
   el.hidden = false;
@@ -5769,6 +5777,7 @@ function commitResults(ev, res, status){
   const before = ranking();
   const prevRank = {}; before.forEach(e => { prevRank[e.id] = e.rank; });
   for (const o of res){
+    if (ev.wch) continue;                // the World Championships give medals, not World Cup points or places
     if (o.pts) s.pts[o.id] = (s.pts[o.id] || 0) + o.pts;
     if (o.rank <= 30){ const p = s.places[o.id] || []; while (p.length < o.rank) p.push(0); p[o.rank - 1] = (p[o.rank - 1] || 0) + 1; s.places[o.id] = p; }
   }
@@ -5782,7 +5791,7 @@ function commitResults(ev, res, status){
     s.form[a.id] = clamp((s.form[a.id] || 0) * .6 + push + gauss(r) * .003, -.012, .012);
   }
   s.prev = prevRank;
-  s.done[ev.date] = { rank: me ? me.rank : null, pts: me ? me.pts : 0, t: me ? me.t : null, status, v: race && race.maxV ? Math.round(race.maxV * .36) : 0 };
+  s.done[ev.date] = { rank: me ? me.rank : null, pts: me ? me.pts : 0, t: me ? me.t : null, status, wch: !!ev.wch, v: race && race.maxV ? Math.round(race.maxV * .36) : 0 };
   s.hist = s.hist.filter(h => h.date !== ev.date);
   s.hist.push({ date: ev.date, venue: ev.venue, podium: res.slice(0, 3).map(o => o.id), my: me ? me.rank : null, pts: me ? me.pts : 0, status });
   const saved = save(seasonKey(), s);
@@ -5820,6 +5829,8 @@ function showSkipped(ev){
   scrollMeIntoView();
   $('#toCal').onclick = () => showMenu('cal');
 }
+const MEDAL = ['金', '銀', '銅'], MEDAL_C = ['#D4A017', '#A8B0B8', '#B0703A'];
+const medalH = r => r >= 1 && r <= 3 ? `<span class="medal" style="background:${MEDAL_C[r - 1]}">${MEDAL[r - 1]}</span>` : '';
 function showFinal(){
   race.finalShown = true;
   if (race.incol) return showIncolFinal();
@@ -5833,26 +5844,27 @@ function showFinal(){
     const out = commitResults(race.ev, res, me ? 'ok' : (race.run1.you == null ? 'r1' : race.qualified ? 'r2' : 'nq'));
     saved = out.saved; mv = out;
   }
-  const rows = res.map(o => `<tr class="${o.id === 'you' ? 'me' : ''}"><td class="n">${o.rank}</td><td class="r">${race.bib.get(o.id) || ''}</td><td>${esc(nameOf(o.id))}</td><td class="nat3">${flagH(natOf(o.id))}${natOf(o.id)}</td>${race.oneRun ? '' : `<td class="r">${fmt(o.r1)}</td><td class="r">${fmt(o.r2)}</td>`}<td class="n">${fmt(o.t)}</td><td class="r">${o.rank === 1 ? '' : fmtDiff(o.t - best)}</td><td class="n">${o.pts || ''}</td></tr>`);
+  const rows = res.map(o => `<tr class="${o.id === 'you' ? 'me' : ''}"><td class="n">${o.rank}</td><td class="r">${race.bib.get(o.id) || ''}</td><td>${esc(nameOf(o.id))}</td><td class="nat3">${flagH(natOf(o.id))}${natOf(o.id)}</td>${race.oneRun ? '' : `<td class="r">${fmt(o.r1)}</td><td class="r">${fmt(o.r2)}</td>`}<td class="n">${fmt(o.t)}</td><td class="r">${o.rank === 1 ? '' : fmtDiff(o.t - best)}</td><td class="n">${race.wch ? medalH(o.rank) : (o.pts || '')}</td></tr>`);
   let html = '';
   if (me){
-    html += `<div><span class="big">${me.rank}位</span> ${me.rank === 1 ? '<span class="badge">優勝</span>' : me.rank <= 3 ? '<span class="badge">表彰台</span>' : ''}</div>`;
-    html += `<dl class="rows">${race.oneRun ? `<dt>タイム</dt><dd>${fmt(me.t)}</dd>` : `<dt>合計タイム</dt><dd>${fmt(me.t)}</dd><dt>1本目 / 2本目</dt><dd>${fmt(me.r1)} / ${fmt(me.r2)}</dd>`}<dt>優勝との差</dt><dd>${me.rank === 1 ? '優勝' : fmtDiff(me.t - best)}</dd><dt>獲得ポイント</dt><dd>${race.mode === 'exh' ? '対象外' : me.pts + ' pt'}</dd><dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}${race.oneRun ? "" : waxRow(2)}</dl>`;
+    html += `<div><span class="big">${me.rank}位</span> ${race.wch ? (me.rank <= 3 ? `<span class="badge">${MEDAL[me.rank - 1]}メダル</span>` : '') : me.rank === 1 ? '<span class="badge">優勝</span>' : me.rank <= 3 ? '<span class="badge">表彰台</span>' : ''}</div>`;
+    html += `<dl class="rows">${race.oneRun ? `<dt>タイム</dt><dd>${fmt(me.t)}</dd>` : `<dt>合計タイム</dt><dd>${fmt(me.t)}</dd><dt>1本目 / 2本目</dt><dd>${fmt(me.r1)} / ${fmt(me.r2)}</dd>`}<dt>優勝との差</dt><dd>${me.rank === 1 ? '優勝' : fmtDiff(me.t - best)}</dd><dt>${race.wch ? 'メダル' : '獲得ポイント'}</dt><dd>${race.wch ? (me.rank <= 3 ? MEDAL[me.rank - 1] + 'メダル' : 'なし（WCポイント対象外）') : race.mode === 'exh' ? '対象外' : me.pts + ' pt'}</dd><dt>最高速度</dt><dd>${Math.round(race.maxV*.36)} km/h</dd>${waxRow(1)}${race.oneRun ? "" : waxRow(2)}</dl>`;
     if (race.mode === 'career' || race.mode === 'exh') html += `<p class="conn" id="raceRecSend">このタイムを大会の記録として、タイムアタックのランキングにも残しています…</p>`;
   } else {
     const why = race.run1.you == null ? `${race.oneRun ? '' : '1本目 '}${race.playerDsq[0] === 'DNF' ? '途中棄権（DNF）' : '失格（DSQ）'}` : !race.qualified ? `1本目 ${rankOf(race.run1, 'you')}位で2本目に進めず` : `2本目 ${race.playerDsq[1] === 'DNF' ? '途中棄権（DNF）' : '失格（DSQ）'}`;
-    html += `<div><span class="big" style="font-size:40px">${why.includes('DSQ') ? 'DSQ' : why.includes('DNF') ? 'DNF' : '2本目進めず'}</span></div><p class="note">${why}。ポイントは0です。</p>`;
+    html += `<div><span class="big" style="font-size:40px">${why.includes('DSQ') ? 'DSQ' : why.includes('DNF') ? 'DNF' : '2本目進めず'}</span></div><p class="note">${why}。${race.wch ? '' : 'ポイントは0です。'}</p>`;
   }
-  if (mv) html += movementHTML(mv);
+  if (mv && !race.wch) html += movementHTML(mv);
   if (me && (race.mode === 'career' || race.mode === 'exh')){
     if (!race.fisRec) race.fisRec = fisRecord(race, res, 'wc', `${JP[race.ev.venue]} ${DISC[race.ev.disc || 'SL']}`, 'wc-' + gender + '-' + race.ev.date + '-' + Date.now());
     html += fisResultHTML(race.fisRec);
   }
-  html += `<h3>最終結果${race.finals ? '（ファイナル：15位までポイント）' : '（30位までWCポイント）'}</h3>` + table(race.oneRun ? ['順位','Bib','選手','国','タイム','差','Pt'] : ['順位','Bib','選手','国','1本目','2本目','合計','差','Pt'], rows);
+  const pc = race.wch ? 'メダル' : 'Pt';
+  html += `<h3>最終結果${race.wch ? '（世界選手権：1〜3位にメダル・WCポイント対象外）' : race.finals ? '（ファイナル：15位までポイント）' : '（30位までWCポイント）'}</h3>` + table(race.oneRun ? ['順位','Bib','選手','国','タイム','差',pc] : ['順位','Bib','選手','国','1本目','2本目','合計','差',pc], rows);
   if (race.mode === 'career' && !saved) html += `<p class="note">このブラウザでは記録を保存できないため、シーズンの成績は残りません。</p>`;
   const seasonOver = race.mode === 'career' && race.ev.finals;
   html += `<div class="btns"><button class="btn primary" type="button" id="toCal">シーズンの日程に戻る</button>${res.length >= 3 ? '<button class="btn" type="button" id="toCer">表彰式を見る</button>' : ''}${seasonOver ? '<button class="btn" type="button" id="toGlobe">クリスタルグローブ授賞式</button>' : ''}<button class="btn" type="button" id="toStand">ランキングを見る</button></div>`;
-  openSheet('Official Results', `${JP[race.ev.venue]} ${discJP(race.ev.disc)} 最終結果`, html);
+  openSheet(race.wch ? 'World Championships · Results' : 'Official Results', `${race.wch ? '世界選手権 ' : ''}${JP[race.ev.venue]} ${discJP(race.ev.disc)} 最終結果`, html);
   scrollMeIntoView();
   const r3 = res.slice(0, 6).map(o => ({ id: o.id, line: fmt(o.t) + (o.rank === 1 ? '' : '  ' + fmtDiff(o.t - best)) }));
   const ev = race.ev;
@@ -6069,7 +6081,7 @@ function calendarHTML(){
   let mon = '', todayShown = false, wchShown = false;
   races.forEach((r, i) => {
     const m = r.date.slice(0, 7);
-    if (!wchShown && r.date > WCH.from){ wchShown = true; html += `<div class="mon">2027.02</div><div class="ev wch"><div class="d">2/1–14</div><div class="v"><b>世界選手権</b> ${JP[WCH.venue]}<span class="nat">${flagH(WCH.nat)}${WCH.nat}</span><span class="real">FIS アルペンスキー世界選手権（ワールドカップポイント対象外）</span></div></div>`; mon = '2027-02'; }
+    if (!wchShown && r.date > WCH.from){ wchShown = true; html += `<div class="mon">2027.02</div><div class="ev wch"><div class="d">2/1–14</div><div class="v"><b>世界選手権</b> ${JP[WCH.venue]}<span class="nat">${flagH(WCH.nat)}${WCH.nat}</span><span class="real">FIS アルペンスキー世界選手権。1〜3位に金・銀・銅メダル（ワールドカップポイント対象外）</span></div></div>`; mon = '2027-02'; }
     if (m !== mon){ mon = m; html += `<div class="mon">${m.replace('-', '.')}</div>`; }
     if (!todayShown && r.date >= TODAY){ todayShown = true; html += `<div class="today">▼ 今日 ${+TODAY.slice(5,7)}/${+TODAY.slice(8)}</div>`; }
     const sl = r.disc === disc;
@@ -6078,7 +6090,7 @@ function calendarHTML(){
     let st2 = '', extra = '';
     if (sl){
       if (done){
-        const lab = done.status === 'ok' ? `${done.rank}位 <span class="nat3">${done.pts}pt</span>` : done.status === 'nq' ? '2本目進めず' : done.status === 'r1' ? '1本目 DSQ/DNF' : done.status === 'dns' ? '欠場' : '2本目 DSQ/DNF';
+        const lab = done.status === 'ok' ? `${done.rank}位 <span class="nat3">${r.wch ? (done.rank <= 3 ? medalH(done.rank) + MEDAL[done.rank - 1] : '') : done.pts + 'pt'}</span>` : done.status === 'nq' ? '2本目進めず' : done.status === 'r1' ? '1本目 DSQ/DNF' : done.status === 'dns' ? '欠場' : '2本目 DSQ/DNF';
         st2 = `<div class="st">${lab}<br><button class="btn small" type="button" data-race="${i}" data-mode="exh">もう一度</button></div>`;
       } else if (i === nextIdx) st2 = `<div class="st"><button class="btn small hot" type="button" data-race="${i}">出走</button> <button class="btn small" type="button" data-skip="${i}">欠場</button></div>`;
       else st2 = `<div class="st"><span class="nat3">未開催</span></div>`;
@@ -6087,9 +6099,9 @@ function calendarHTML(){
       const h = s.hist.find(x => x.date === r.date);
       if (h && h.podium[0]) extra = `優勝 ${esc(nameOf(h.podium[0]))}（${flagH(natOf(h.podium[0]))}${natOf(h.podium[0])}）`;
     }
-    html += `<div class="ev ${sl ? 'sl' : 'dim'} ${i === nextIdx ? 'next' : ''}"><div class="d">${dLabel(r.date)}</div><div class="v"><span class="chip ${r.disc}">${r.disc}第${races.slice(0, i + 1).filter(x => x.disc === r.disc).length}戦</span><b>${JP[r.venue] || r.venue}</b><span class="nat">${flagH(r.nat)}${r.nat}</span>${r.tbc ? ' <span class="nat">（会場未確定）</span>' : ''}${r.night ? ' <span class="badge night">ナイター</span>' : ''}${r.finals ? ' <span class="badge">ファイナル</span>' : ''}<span class="real">${DISC[r.disc]}${extra ? ' · ゲーム：' + extra : ''}${real ? ' · 実際の結果：' + real : ''}</span></div>${st2}</div>`;
+    html += `<div class="ev ${sl ? 'sl' : 'dim'} ${i === nextIdx ? 'next' : ''}"><div class="d">${dLabel(r.date)}</div><div class="v"><span class="chip ${r.disc}">${r.wch ? r.disc + ' 世界選手権' : r.disc + '第' + races.slice(0, i + 1).filter(x => x.disc === r.disc && !x.wch).length + '戦'}</span><b>${JP[r.venue] || r.venue}</b><span class="nat">${flagH(r.nat)}${r.nat}</span>${r.tbc ? ' <span class="nat">（会場未確定）</span>' : ''}${r.night ? ' <span class="badge night">ナイター</span>' : ''}${r.finals ? ' <span class="badge">ファイナル</span>' : ''}${r.wch ? ' <span class="badge wchb">世界選手権</span>' : ''}<span class="real">${DISC[r.disc]}${extra ? ' · ゲーム：' + extra : ''}${real ? ' · 実際の結果：' + real : ''}</span></div>${st2}</div>`;
   });
-  html += '</div><p class="note">日程は FIS 公表のワールドカップ・カレンダー（2026年11月時点）に基づきます。天候などで変更・中止になることがあります。ゲーム内で一緒に走る選手は架空の選手です。「もう一度」はポイント対象外のエキシビションです。</p>';
+  html += '</div><p class="note">日程は FIS 公表のワールドカップ・カレンダー（2026年11月時点）と、世界選手権の競技日程（2026年11月時点）に基づきます。天候などで変更・中止になることがあります。ゲーム内で一緒に走る選手は架空の選手です。「もう一度」はポイント対象外のエキシビションです。</p>';
   return html;
 }
 // The crystal-globe race summary: leader, your gap, points still available, clinch
@@ -6097,7 +6109,7 @@ function raceForHTML(){
   const st = ranking(), s = season();
   const me = st.find(e => e.me), lead = st[0], second = st[1];
   const left = maxLeft(), nLeft = left / 100;
-  const total = seasonSL().length;
+  const total = seasonSL().filter(r => !r.wch).length;
   let status;
   if (!lead.pts) status = 'シーズン開幕前。全員0ポイントからのスタートです。';
   else if (nLeft === 0) status = `シーズン終了。${discJP()}のクリスタルグローブは <b>${esc(lead.name)}</b>（${lead.pts} pt）${lead.me ? '— あなたの総合優勝です！' : ''}`;
@@ -8019,6 +8031,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.5.0', d: '2026.12.09', items: ['世界選手権（2027年2月・スイスのクラン・モンタナ）の個人4種目を日程に追加。女子は2/4スーパーG・2/6滑降・2/11大回転・2/13回転、男子は2/5スーパーG・2/7滑降・2/12大回転・2/14回転', '世界選手権はワールドカップのポイント対象外で、1〜3位に金・銀・銅メダル。結果表と日程にメダルが出て、表彰式は「メダル授与式」になります'] },
   { v: '5.4.7', d: '2026.12.07', items: ['細かな調整'] },
   { v: '5.4.6', d: '2026.12.07', items: ['細かな調整'] },
   { v: '5.4.5', d: '2026.12.07', items: ['細かな調整'] },
@@ -8147,7 +8160,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.4.7', APP_DATE = '2026.12.07';
+const APP_VERSION = '5.5.0', APP_DATE = '2026.12.09';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
