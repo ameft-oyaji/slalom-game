@@ -121,6 +121,13 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .mgrid .mh{grid-column:1/-1;font-size:12px;color:#9fb0c8;text-align:left;margin:2px 2px -2px}
 .msel{display:flex;align-items:center;gap:10px;background:#ffffff0c;border-radius:12px;padding:8px 10px;text-align:left}.msel .mt{flex:1;min-width:0}.msel p{margin:1px 0!important;font-size:13px!important}.msel .go{flex:none;padding:10px 26px}
 .mfoot{font-size:11px!important;opacity:.65;margin:6px 0 0!important}
+.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
+.tgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;padding:8px 6px;line-height:1.15}
+.tgrid button b{font:400 clamp(17px,3.2vw,22px) "Dela Gothic One",sans-serif}
+.tgrid button small{font:500 12px "Zen Kaku Gothic New",sans-serif;color:#c9d4e3}
+.tgrid .tsea{border-color:#ffd24a;background:#ffd24a1a}.tgrid .tsea small{color:#ffd24a}
+.tgrid .tset{grid-column:1/-1;min-height:52px}
+.slist{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}.slist button{font-size:15px;min-height:46px;text-align:left;padding:6px 16px}
 @media(max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
 .mode{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff25}
 @media(pointer:coarse){.tc{display:block}}
@@ -166,25 +173,32 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <button id="rpSkip" hidden>スキップ ▶▶</button>
 <div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ・<wbr>スタート</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
-<div class="ov" id="menu" hidden><div class="card menu">
+<div class="ov" id="top" hidden><div class="card menu">
 <div id="who" class="who"></div>
+<div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
+<p class="pb" id="topNote" style="margin:0"></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.0（2026-12-09）</span></p>
+</div></div>
+<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
+<div class="ov" id="menu" hidden><div class="card menu">
+<h2 id="mTitle" style="font-size:24px"></h2>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnRB" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnBgm" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 15.9（2026-12-09）</span></p>
+<p style="margin:8px 0 0"><button id="mBack" style="font-size:13px;min-height:34px;padding:2px 14px">‹ トップへ</button></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
 <div class="ov" id="res" hidden><div class="card bdwrap" id="rescard"></div></div>
 </div>
-<p class="rot">スマホは横向きにすると全画面で遊べます（メニュー下の「画面の向き」で横に固定できます）。</p>
+<p class="rot">スマホは横向きにすると全画面で遊べます（設定画面の「画面の向き」で横に固定できます）。</p>
 <div class="help">
-<div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。メニュー下の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
+<div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは［ジャンプ・スタート］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。空中で左右を連打すると少し失速。足元の輪が縮んで閉じた瞬間（着地と同時）に左右を押すと加速します（着地ピタリ！）。</div>
 <div><b>トルソー</b>最後のハードルを越えたら、スマホは［ジャンプ・スタート］の上の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>↑</kbd> や <kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
 <div><b>リアクションタイム</b>On your mark → Set → 号砲 を5回くり返し、号砲からタップまでの時間をはかります（どのボタンでも可）。号砲の前や0.100秒未満はフライング。メニューの［リアクションタイム］でひとり練習、オンラインの部屋で［反応対戦］。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
-<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。メニュー下の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。メニュー下の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
+<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div>
 </div>
 <script>
@@ -570,8 +584,8 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
  return false}
 function begin(opp){PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();
- DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('res')}
-const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea')syncSoon();if(state!='menu'||id!='menu'){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
+ DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('res')}
+const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(state!='menu'||!['menu','top','setp'].includes(id)){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
  const un=()=>{const n=performance.now();if(id!='res'?n-t0>400:(n-t0>1800&&n-lastTap>1300||n-t0>3000))el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
@@ -847,7 +861,7 @@ function showRecords(){const A=allRecs(),row=(nm,code,key,v)=>{const m=A[key],mi
  <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10（1人1つ・自分は色つき）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${th}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">大会記録</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
- hide('menu');show('res');document.getElementById('recBack').onclick=()=>{hide('res');show('menu')}}
+ hide('menu');hide('top');show('res');document.getElementById('recBack').onclick=()=>{hide('res');goTop()}}
 const bibOf=n=>{let h=7;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%997;return h+2};
 function clockSVG(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)*30,mn=d.getMinutes()*6;let tk='';
  for(let i=0;i<12;i++){const a=i*30*Math.PI/180,r1=i%3?37:34;tk+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke="#eee" stroke-width="${i%3?5:7}" stroke-linecap="square"/>`}
@@ -872,7 +886,7 @@ function boardHTML(o){const f0=o.f||(v=>v>=99?'DNF':v.toFixed(2)),TA=(o.rows||[]
  <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}${o.kanji?GRS(grOf(x.e)):''}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 // ［トップに戻る］：どのモードのレース後でも1回押すだけでトップ（メニュー）へ。オンラインでは部屋を出る。シーズンの進み具合はそのまま残る
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.totop');if(!b)return;
- if(NET)netLeave();RP=null;RPF=null;skipBtn(false);REACT=null;SEAR=false;EV=null;state='menu';for(const id of['res','sea','online'])hide(id);menu();show('menu');try{scrollTo(0,0)}catch(e){}});
+ if(NET)netLeave();RP=null;RPF=null;skipBtn(false);REACT=null;SEAR=false;EV=null;state='menu';goTop()});
 function bindRes(){{const bk=document.getElementById('back'),rc=document.getElementById('rescard');if(bk&&rc&&bk.parentElement!=rc)rc.prepend(bk)}   // ［大会を選ぶ］は下に貼りつくボタン列から出して、結果の右上に置く
  const ag=document.getElementById('again');if(ag)ag.onclick=freeRace;
  const bk=document.getElementById('back');if(!bk)return;const lbl=bk.textContent;let arm=0;
@@ -1712,7 +1726,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   const sk=document.getElementById('sskip');if(sk)sk.onclick=()=>skipMeet(false);
   const wt=document.getElementById('swatch');if(wt)wt.onclick=()=>skipMeet(true);
   const rs=document.getElementById('sreset');rs.onclick=()=>{if(rs.dataset.c){SEA=null;try{localStorage.removeItem(UK('h110-season'))}catch(e){}showSeason()}else{rs.dataset.c=1;rs.textContent='記録が消えます。もう一度押すとやり直し'}}}
- document.getElementById('toMenu').onclick=()=>{hide('sea');menu();show('menu')};
+ document.getElementById('toMenu').onclick=()=>{hide('sea');goTop()};
  show('sea')}
 
 
@@ -1778,7 +1792,7 @@ async function syncNow(){if(!SYNC_URL||!USER)return;if(SYNC.busy){SYNC.again=tru
  try{const U=users()[USER];if(!U)return;const{h,...pf}=U;
   const r=await syncApi({a:'push',u:USER,h,name:USER,prof:pf,pt:U.pt||U.at||0,data:syncData(),recs:allRecs(),utop:uTop()});
   if(!r.ok){SYNC.ok=false;SYNC.err=r.err=='badpin'?'同じユーザー名でPWがちがう登録があります':'サーバーの返事：'+r.err}
-  else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('menu').hidden){whoLine();syncLine()}}}
+  else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('top').hidden){whoLine();syncLine()}}}
  catch(e){SYNC.ok=false;SYNC.err=String(e&&e.message||e)}
  finally{SYNC.busy=false;syncLine();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}}
 // 結果画面やメニューに出たとき：前回から20秒たっていたら同期
@@ -1789,9 +1803,9 @@ function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(
  el.style.cursor=SYNC.ok===false?'pointer':'';el.onclick=()=>{if(SYNC.ok===false&&!SYNC.busy){SYNC.ok=null;syncNow()}}}
 function loginDone(u){USER=u;SYNC.ok=null;SYNC.last=0;try{localStorage.setItem(CUR_K,u)}catch(e){}loadLv();SEA=loadS();const P=prof();
  setTimeout(syncNow,50);
- if(!P.kanji||!P.name||!P.univ||!P.cc)return showReg('edit','選手名（漢字・ローマ字）・国籍・大学を登録してください');hide('reg');menu();show('menu')}
+ if(!P.kanji||!P.name||!P.univ||!P.cc)return showReg('edit','選手名（漢字・ローマ字）・国籍・大学を登録してください');hide('reg');goTop()}
 const uOK=v=>/^[A-Za-z0-9_\-]{3,16}$/.test(v),pOK=v=>/^\d{4}$/.test(v);
-function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');hide('res');
+function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hide('sea');hide('online');hide('res');
  const U=users(),has=Object.keys(U).length>0;mode=mode||(has?'login':'new');
  const inp=(id,label,attrs)=>`<p style="margin:8px 0"><label>${label}<br><input id="${id}" ${attrs} style="font-size:18px;padding:6px 10px;width:13em"></label></p>`;
  const pin=(id,label)=>inp(id,label,'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="数字4けた"');
@@ -1839,7 +1853,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
   drawShoe(g,[24,30],[140,36],34,16,S);$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+(S.gr?'（色は決まっています）':'・'+S.n);$('rsc').style.display=S.gr?'none':'inline-flex'};
  for(const id of['rsd','rsc'])if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}shPrev()};
  shPrev();
- if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),menu(),show('menu')):showReg('login');
+ if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),goTop()):showReg('login');
  if($('rv'))$('rv').onchange=()=>{$('rvo').style.display=$('rv').value=='__other'?'':'none';if($('rv').value=='__other')$('rvx').focus()};
  for(const id of['ru','rp','rp2','rk','rn','rvx'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
  $('rgo').onclick=async()=>{
@@ -1847,7 +1861,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('sea');hide('online');
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
    if(!univ)return say2('大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:bdSel(),gr:$('rgr')?$('rgr').value:'',...shSel()}};
-  if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');menu();show('menu');syncNow();return}
+  if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);hide('reg');goTop();syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
    if(!key&&SYNC_URL){if(!pOK(pw))return say2('PWは数字4けたです');say2('ほかの端末の登録を確かめています…');
@@ -1901,21 +1915,35 @@ let RELOADED=false,RACE_T=0;try{const v=Math.max(+sessionStorage.getItem('h110-r
 // 地区：選んだ大学が関東の大学なら関東インカレ、それ以外（関西・そのほか・未入力）は関西インカレをメニューに出す
 const UNIV_KT=['早稲田大学','青山学院大学','中央大学','法政大学','順天堂大学','東洋大学','筑波大学','日本大学','日本体育大学','東海大学','国際武道大学','成蹊大学','山梨学院大学'];
 const isKanto=()=>{const u=(prof().univ||'').replace(/大$/,'大学');return UNIV_KT.includes(u)},REG_LV=()=>isKanto()?6:5,ORD=()=>ORDER.map(i=>i==5?REG_LV():i);
-function menu(){REACT=null;landApply();if((lv==5||lv==6)&&lv!=REG_LV())lv=REG_LV();
- setTimeout(()=>{const o=resumeGet(),e=document.getElementById('pbline');if(!o||!e||document.getElementById('resumeBox'))return;
+// ===== トップ画面：シーズンモード・個別大会・オンライン対決・練習モード・設定 =====
+let MSUB='meet';   // 大会・練習を選ぶ画面の中身：'meet'＝個別大会、'prac'＝練習モード
+function topScr(){REACT=null;state='menu';landApply();const tn=document.getElementById('topNote');if(tn)tn.textContent='';
+ setTimeout(()=>{const o=resumeGet(),e=document.getElementById('topNote');if(!o||!e||document.getElementById('resumeBox'))return;
   const nm=o.k=='solo'?'練習モード':o.brd?(o.brd.a||'')+'　'+(o.brd.round||''):'';
   e.insertAdjacentHTML('beforeend',`<span id="resumeBox" style="display:block;margin-top:8px;color:#ffd24a">さっきのレースが途中で止まっています（${esc(nm)}）<br><button id="resumeGo" style="margin-top:6px;background:#ffd24a;color:#1b1030;font-weight:700">直前のレースに戻る</button> <button id="resumeNo" style="margin-top:6px">戻らない</button></span>`);
   try{document.getElementById('resumeBox').scrollIntoView({block:'nearest'})}catch(x){}
-  document.getElementById('resumeGo').onclick=()=>{hide('menu');if(!resumeRace()){menu();show('menu')}};document.getElementById('resumeNo').onclick=()=>{resumeClear();const b=document.getElementById('resumeBox');if(b)b.remove()}},0);if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('pbline');if(e)e.insertAdjacentHTML('beforeend','<br><span style="color:#ffd24a">さっきのレース中に、ページが読み込み直されました。<br>'+esc(diagText(RACE_T))+'</span>')},0)}whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
- document.getElementById('lvs').innerHTML=ORD().filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
-  +ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')
-  +'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button><button class="mx" id="toSeason">シーズン<small>Road to LA ›</small></button><button class="mx" id="toOnline">オンライン対戦<small>最大8人で同時に ›</small></button>';
- document.getElementById('toReact').onclick=()=>{hide('menu');reactStart(null)};document.getElementById('toOnline').onclick=()=>{hide('menu');showOnline()};document.getElementById('toSeason').onclick=()=>{hide('menu');showSeason()};
+  document.getElementById('resumeGo').onclick=()=>{hide('top');if(!resumeRace())goTop()};document.getElementById('resumeNo').onclick=()=>{resumeClear();const b=document.getElementById('resumeBox');if(b)b.remove()}},0);if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('topNote');if(e)e.insertAdjacentHTML('beforeend','<br><span style="color:#ffd24a">さっきのレース中に、ページが読み込み直されました。<br>'+esc(diagText(RACE_T))+'</span>')},0)}
+ whoLine();btnLay()}
+function goTop(){state='menu';for(const id of['menu','setp','res','sea','online'])hide(id);topScr();show('top');try{scrollTo(0,0)}catch(e){}}
+function menu(){REACT=null;landApply();if((lv==5||lv==6)&&lv!=REG_LV())lv=REG_LV();
+ {const pr=MSUB=='prac';if(pr&&!LV[lv].solo)lv=LV.findIndex(l=>l&&l.solo);else if(!pr&&LV[lv].solo)lv=ORD().find(i=>!LV[i].solo);document.getElementById('mTitle').textContent=pr?'練習モード':'個別大会'}
+whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
+ document.getElementById('lvs').innerHTML=MSUB=='prac'
+  ?ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')+'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button>'
+  :ORD().filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('');
+ {const r=document.getElementById('toReact');if(r)r.onclick=()=>{hide('menu');reactStart(null)}}
+ document.getElementById('mBack').onclick=goTop;
  document.getElementById('modeNote').innerHTML=`<b style="color:#fff">${LV[lv].name}</b>　`+(LV[lv].solo?'ひとりで走ってタイムを測ります（ライバルなし）':'本大会と同じ組数・通過条件で戦います');
  const b=best(lv);document.getElementById('pbline').textContent=b?`自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
  for(const b of document.querySelectorAll('#lvs button[data-i]'))b.onclick=()=>{lv=+b.dataset.i;try{localStorage.setItem(UK('h110-lv'),lv)}catch(e){}menu()}}
 const tj=document.querySelector('.tc .tj');
 document.getElementById('start').onclick=freeRace;
+document.getElementById('tSea').onclick=()=>{hide('top');showSeason()};
+document.getElementById('tMeet').onclick=()=>{MSUB='meet';hide('top');menu();show('menu')};
+document.getElementById('tOn').onclick=()=>{hide('top');showOnline()};
+document.getElementById('tPrac').onclick=()=>{MSUB='prac';hide('top');menu();show('menu')};
+document.getElementById('tSet').onclick=()=>{hide('top');btnLay();show('setp')};
+document.getElementById('setBack').onclick=goTop;
 SEA=null;
 setup();showReg();
 let last=performance.now();
@@ -2150,7 +2178,7 @@ function reactResult(){const R=REACT;R.next=0;state='result';try{sessionStorage.
   <p class="pb">最速 ${b1!=null?b1.toFixed(3)+'秒':'—'}${nb1?'（自己ベスト！）':pb1?'（自己ベスト '+pb1.toFixed(3)+'）':''}　平均 ${avg.toFixed(3)}秒${nba?'（自己ベスト！）':'（自己ベスト '+pba.toFixed(3)+'）'}</p>${note}
   <div class="lv"><button class="go" id="rxAgain">もう一度</button><button id="rxMenu">トップに戻る</button></div>`;
   show('res');document.getElementById('rxAgain').onclick=()=>{hide('res');reactStart(null)};
-  document.getElementById('rxMenu').onclick=()=>{REACT=null;state='menu';hide('res');menu();show('menu')};return}
+  document.getElementById('rxMenu').onclick=()=>{REACT=null;state='menu';hide('res');goTop()};return}
  if(NET&&NET.host)NET.racing=false;
  const ps=(R.d.players||[]).map(q=>({q,a:q.id==(NET&&NET.id)?R.res:R.all[q.id]})).map(x=>({...x,sc:rxScore(x.a)})).sort((a,b)=>a.sc-b.sc);
  const myPl=ps.findIndex(x=>x.q.id==(NET&&NET.id))+1;
@@ -2190,7 +2218,7 @@ function showOnline(msg){state='menu';REACT=null;BRD=BRD0;
  const nm=()=>{const v=(document.getElementById('nmIn').value||'').trim().toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').slice(0,14)||'PLAYER';try{localStorage.setItem(UK('h110-name'),v)}catch(e){}return v};
  document.getElementById('mkRoom').onclick=()=>netHost(nm());
  document.getElementById('joinRoom').onclick=()=>{const c=(document.getElementById('codeIn').value||'').replace(/\D/g,'');if(c.length!=4){document.getElementById('onMsg').textContent='4けたの番号を入れてください';return}netJoin(nm(),c)};
- document.getElementById('onBack').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
+ document.getElementById('onBack').onclick=()=>{netLeave();hide('online');goTop()}}
 function onMsg(m){const el=document.getElementById('onMsg');if(el)el.textContent=m}
 function netLeave(){if(NET){try{NET.peer.destroy()}catch(e){}}NET=null}
 function netHost(name){onMsg('部屋を作っています…');
@@ -2243,7 +2271,7 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
    const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,lane:NET_LANES[i]}));
    const d={t:'go',mode:'react',players:pl,wind:0,sets:Array.from({length:RX_N},()=>Math.round(rnd(1.2,2.6)*100)/100),race:Date.now()};
    NET.racing=true;hbcast(d);netGo(d)}}
- document.getElementById('netExit').onclick=()=>{netLeave();hide('online');menu();show('menu')}}
+ document.getElementById('netExit').onclick=()=>{netLeave();hide('online');goTop()}}
 // レース
 function netGo(d){FLAGS=false;NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  if(d.mode=='react'){hide('online');hide('res');hide('menu');reactStart(d);return}REACT=null;
@@ -2270,7 +2298,7 @@ function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(tr
 // オープニングBGM（Track Team Takeoff）：ログインしたあとのメニュー画面だけで流す（ログイン・選手登録の画面では流さない）。ブラウザの決まりで、最初のタップ（クリック）から鳴り始める
 const BGM=new Audio('opening2.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto';BGM.setAttribute('playsinline','');
 let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){return true}})();
-const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return v('menu')};
+const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return v('menu')||v('top')||v('setp')};
 // スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
 const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
 // 止めるときは約0.8秒かけて音を小さくしてから止める（フェードアウト）
