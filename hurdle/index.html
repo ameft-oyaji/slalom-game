@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.7（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.8（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -783,6 +783,7 @@ const ccOf=e=>e.me?PCC():/^[A-Z]{3}$/.test(e.c||'')?e.c:'JPN';
 const flagURL=cc=>ISO[cc]?`https://flagcdn.com/w40/${ISO[cc]}.png`:null;
 const FIMG={};function flagImg(cc){const u=flagURL(cc);if(!u)return null;if(!FIMG[cc]){const im=new Image();im.src=u;FIMG[cc]=im}return FIMG[cc].complete&&FIMG[cc].naturalWidth?FIMG[cc]:null}
 let FLAGS=false;
+const HUD_TOP=()=>!FLAGS&&BRD&&BRD.code!=null;   // 国内大会：大会名の帯を右上（時計の下）に出す
 const WORLDK=['wc','og','uni','ggp','oda'];
 // rows: {e:{n,c,me}, t, q, r:{lane}}（着順に並べたもの）
 // 同着（100分の1秒まで同じ）なら、1000分の1秒を添えて順位をはっきりさせる
@@ -1003,7 +1004,7 @@ const TEXC={};
 // 画像に文字を書き込んだものを作っておく（同じ内容ならそのまま使う）
 function texOf(key,im,fn){const fk=document.fonts&&document.fonts.status=='loaded'?1:0,k=key+'|'+fk;let e=TEXC[key];if(e&&e.k==k)return e.c;
  const c=e?e.c:document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);if(fn)fn(g,c.width,c.height);TEXC[key]={k,c};return c}
-function boardTex(){const im=boardImg(BRD.a);if(!im)return boardTxt();
+function boardTex(){const im=BRD.en?null:boardImg(BRD.a);if(!im)return boardTxt();
  return texOf('brd:'+BRD.a+'|'+(BRD.a2||''),im,BRD.a2?(g,w,h)=>{g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.a2,w/2,h*.84)}:null)}
 // 三角形ごとにアフィン変換で貼る（斜め上からの遠近）
 // 文字だけで作る看板（画像がまだ届かないときの代わり）
@@ -1011,10 +1012,11 @@ function boardTex(){const im=boardImg(BRD.a);if(!im)return boardTxt();
 function texFree(){for(const k in TEXC){const c=TEXC[k]&&TEXC[k].c;if(c){c.width=0;c.height=0}delete TEXC[k]}}
 function txtTex(key,w,h,fn){const fk=document.fonts&&document.fonts.status=='loaded'?1:0;let e=TEXC['t:'+key];if(e&&e.k==fk)return e.c;
  const c=e&&e.c||document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);TEXC['t:'+key]={k:fk,c,tv:e&&e.tv};return c}
-function boardTxt(){return txtTex('brd:'+BRD.a+'|'+(BRD.a2||''),1556,200,(g,w,h)=>{const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,FLAGS?'#0b1d57':'#2d4fe6');G.addColorStop(1,FLAGS?'#0d6f86':'#c33ae0');g.fillStyle=G;g.fillRect(0,0,w,h);
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=`400 ${Math.round(h*(BRD.a2?.36:.44))}px "Dela Gothic One",sans-serif`;g.fillText(BRD.a,w/2,h*(BRD.a2?.36:.52),w*.9);
- if(BRD.a2){g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillText(BRD.a2,w/2,h*.82,w*.9)}})}
-function adTxt(i){const bg=['#ffffff','#5b46d6',BRD.b[2]=='WORLD CLASS'?'#0b1d57':'#e5322b'][i],fg=['#e5322b','#fff','#fff'][i];
+const EB=()=>BRD.en||BRD;
+function boardTxt(){return txtTex('brd:'+EB().a+'|'+(EB().a2||''),1556,200,(g,w,h)=>{const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,FLAGS?'#0b1d57':'#2d4fe6');G.addColorStop(1,FLAGS?'#0d6f86':'#c33ae0');g.fillStyle=G;g.fillRect(0,0,w,h);
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=`400 ${Math.round(h*(EB().a2?.36:.44))}px "Dela Gothic One",sans-serif`;g.fillText(EB().a,w/2,h*(EB().a2?.36:.52),w*.9);
+ if(EB().a2){g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillText(EB().a2,w/2,h*.82,w*.9)}})}
+function adTxt(i){const bg=['#ffffff','#5b46d6',BRD.b[2]=='WORLD CLASS'?'#0b1d57':'#e5322b'][i],fg=[BRD.en?'#0b1d57':'#e5322b','#fff','#fff'][i];
  return txtTex('ad'+i+':'+BRD.b[i],1220,100,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`400 ${Math.round(h*.52)}px "Dela Gothic One",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[i],w/2,h*.54,w*.9)})}
 function preloadSigns(){for(const k of Object.values(BKEY)){imgOf('boards/'+k+'.png');imgOf('boards/ads/'+k+'.png')}for(const k of['round','tf','world'])imgOf('boards/ads/'+k+'.png');imgOf('boards/tower.png')}
 function texTri(img,P,T){const[[x0,y0],[x1,y1],[x2,y2]]=P,[[u0,v0],[u1,v1],[u2,v2]]=T,d=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0);if(!d)return;
@@ -1051,7 +1053,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // 内側の広告ボード
  for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;if(a+11.6>FIN-GB-.2&&a<FIN+GB+.2)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
-  const k=BKEY[BRD.a],im=i==0?(k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
+  const k=BKEY[BRD.a],im=i==0?(!BRD.en&&k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
   const tx=!im?adTxt(i):(i==1?texOf('ad1:'+BRD.b[1],im,(g,w,h)=>{g.font=`400 ${Math.round(h*.5)}px "Dela Gothic One",sans-serif`;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[1],w/2,h*.54)}):im);
   if(!(tx&&planeDraw(tx,[a,.95,-2.6],[b,.95,-2.6],.95,6)))txt(BRD.b[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
  // ゴール後ろの大会ボード（スタート側と同じ画像）：カメラから見てゴールラインの向こう（内側）に立てる
@@ -1109,7 +1111,7 @@ function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap
  cx.fillStyle='#ffffff22';cx.fillRect(70,74,184,10);
  cx.fillStyle=me.pow>.85?'#7dffb0':'#ffd24a';cx.fillRect(70,74,184*me.pow,10);cx.fillStyle='#fff';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('ピッチ',24,84);
  tvClock(state=='race'||state=='result'?t:0);faceWipe();
- cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19);
+ if(!HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)};
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
  // タイミングの表示は選手の頭の上（「あなた」の上）について動く
  const an=state=='race'?pr(me.x,2.25+me.y*.35,ZL(me.lane)):null,ay=an?Math.max(70,an[1]-50):0;
@@ -1920,8 +1922,12 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
  cx.restore()}
 skipEl.addEventListener('click',e=>{e.stopPropagation();skipTV()});
 // 予選・準決勝は「○組」をつける（自分の組は出場人数から決まる組数の中からランダム）
+// 国際大会の看板は英語で
+const ENM={wc:'WORLD CHAMPIONSHIPS',wcbj:'WORLD CHAMPIONSHIPS BEIJING',og:'LOS ANGELES 2028',uni:'WORLD UNIVERSITY GAMES',ggp:'GOLDEN GRAND PRIX',oda:'ODA MEMORIAL'},
+ ENR={予選:'HEAT',準決勝:'SEMI-FINAL',決勝:'FINAL',敗者復活:'REPECHAGE'};
 function heatBoard(nm,R,last,n,world,kanji){const h=last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
- BRD={a:nm,a2:`男子110mH　${rd}`,b:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
+ const enA=FLAGS&&(ENM[BKEY[nm]]||(/[ぁ-んァ-ヶ一-龠]/.test(nm)?'':nm)),enR=(ENR[R.n]||R.n)+(h?' '+h:'');
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:enA?[enA,enR,'WORLD CLASS']:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],en:enA?{a:enA,a2:"MEN'S 110M HURDLES  "+enR}:null,world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
 // 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
 function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
   s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),pg=/五輪|オリンピック|世界選手権|世界陸上/.test((BRD.a||'')+(BRD.hud||''))?1:/インカレ/.test((BRD.a||'')+(BRD.hud||''))?2:0,R=W-14-(pg?50:0),CW=112,y=40;
@@ -1955,6 +1961,9 @@ function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+
  // 自分のタイムが新記録なら、時計の左に WR・NR などを赤で点滅（記録の保存は結果画面で）
  if(RKNOW&&me&&me.fin!=null&&!me.dq&&me.fin<=tt+1e-9){if(me._rc==null)me._rc=recCodes(recCheck(me.fin,RKNOW.rk,'','',RKNOW.date,false,true).real);
   if(me._rc.length&&(performance.now()/500|0)%2==0){const s2=me._rc.join(' ');cx.font='800 26px "Segoe UI",Arial,sans-serif';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(s2,R-CW-12-lgW,y+23);cx.fillStyle='#ff1f1f';cx.fillText(s2,R-CW-12-lgW,y+23)}}
+ // 時計の下：国際大会は英語の種目表示（右寄せ）、国内大会は「大会名　男子110mH　予選1組」（左下から移動）
+ {const ly=y+50;if(FLAGS){const lb='M 110M HURDLES'+(cd?' '+cd:'');cx.font='500 20px "Segoe UI",Arial,sans-serif';const lw=cx.measureText(lb).width+28;cx.fillStyle='#16766e';cx.fillRect(W-14-lw,ly,lw,32);cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(lb,W-28,ly+17)}
+  else if(HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';const lw=cx.measureText(BRD.hud).width+16;cx.fillStyle='#c6a8ff';cx.fillRect(W-14-lw,ly,lw,24);cx.fillStyle='#1b1030';cx.textAlign='right';cx.fillText(BRD.hud,W-22,ly+13)}}
  cx.restore()}
 function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
@@ -2004,7 +2013,7 @@ function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
   tvClock(Math.max(0,R.rt));
   if(s.fin){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
    done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?'あなた':''}`,20,y+15);cx.textAlign='right';cx.fillText(tieK(r.fin,done.map(q=>q.fin))?r.fin.toFixed(3):r.fin.toFixed(2),210,y+15)})}
-  cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}
+  if(!HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}}
  if(R.wipe>0){const p=1-R.wipe/.7,bx=(-.6+p*2.2)*W,hw=.72*W,sl=220;
   const g=cx.createLinearGradient(bx-hw,0,bx+hw,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(.5,'#5b46d6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;
   cx.beginPath();cx.moveTo(bx-hw+sl,0);cx.lineTo(bx+hw+sl,0);cx.lineTo(bx+hw-sl,H);cx.lineTo(bx-hw-sl,H);cx.closePath();cx.fill();
