@@ -121,6 +121,10 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .mgrid .mh{grid-column:1/-1;font-size:12px;color:#9fb0c8;text-align:left;margin:2px 2px -2px}
 .msel{display:flex;align-items:center;gap:10px;background:#ffffff0c;border-radius:12px;padding:8px 10px;text-align:left}.msel .mt{flex:1;min-width:0}.msel p{margin:1px 0!important;font-size:13px!important}.msel .go{flex:none;padding:10px 26px}
 .mfoot{font-size:11px!important;opacity:.65;margin:6px 0 0!important}
+.thead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}
+.thead img{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 14px #0008;border:2px solid #ffffff33;flex:none}
+.thead h2{font:400 clamp(28px,5vw,40px)/1 "Dela Gothic One",sans-serif!important;margin:0!important;color:#fff;text-align:left}
+.thead small{display:block;text-align:left;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.25em;color:#ffd24a;margin-top:6px}
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
 .tgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;padding:8px 6px;line-height:1.15}
 .tgrid button b{font:400 clamp(17px,3.2vw,22px) "Dela Gothic One",sans-serif}
@@ -174,10 +178,11 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div class="tc"><button data-k="L" class="tl">左</button><button data-k="JB" class="tj">ジャンプ・<wbr>スタート</button><button data-k="T" class="tt">トルソー</button><button data-k="R" class="tr">右</button></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="top" hidden><div class="card menu">
+<div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small></div></div>
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.4（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.5（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
