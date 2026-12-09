@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 12.7（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 12.8（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1962,10 +1962,13 @@ function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+
   cx.fillStyle='#16766e';cx.fillRect(R-ww,y-34,ww,30);cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(ws,R-14,y-19)}
  cx.fillStyle='#c9efe6';cx.fillRect(R-CW,y,CW,44);
  cx.fillStyle='#0f2a2a';cx.font='700 30px "Segoe UI",Arial,sans-serif';cx.textAlign='right';cx.fillText(s,R-16,y+23);
- // 時計が止まったら、時計の左端にくっつけて計時会社のマーク（架空のブランド。五輪は OMEGU、それ以外は SEIKU）。高さは時計の枠と同じ44
+ // 時計が止まったら、時計の左端にくっつけて計時会社のマーク（架空のブランド。国際大会は UMEDA、国内大会は SEIKU）。高さは時計の枠と同じ44
  let lgW=0;if(top!=null){const og=/五輪|オリンピック/.test(BRD.a||''),w=og?78:92,x0=R-CW-w;lgW=w;
-  if(og){cx.fillStyle='#fff';cx.fillRect(x0,y,w,44);cx.fillStyle='#111';cx.textAlign='center';cx.font='400 19px "Times New Roman",serif';cx.fillText('Ω',x0+w/2,y+14);
-   cx.font='600 16px "Optima","Segoe UI",Arial,sans-serif';cx.fillText('OMEGU',x0+w/2,y+33)}
+  if(FLAGS||og){const mx=x0+w/2,my=y+13,rr=7.2,o=.62;cx.fillStyle='#fff';cx.fillRect(x0,y,w,44);cx.strokeStyle=cx.fillStyle='#d10a0a';
+   // 国際大会：赤い UMEDA マーク（上が開いた輪っかの記号＋UMEDA の文字）
+   cx.lineWidth=2.6;cx.beginPath();cx.arc(mx,my,rr,-Math.PI/2+o,Math.PI*1.5-o);cx.stroke();
+   const ex=rr*Math.sin(o),ey=my-rr*Math.cos(o);cx.lineWidth=2;cx.beginPath();cx.moveTo(mx-ex,ey);cx.lineTo(mx-ex-6,ey-1.2);cx.moveTo(mx+ex,ey);cx.lineTo(mx+ex+6,ey-1.2);cx.stroke();
+   cx.textAlign='center';cx.font='600 17px "Optima","Segoe UI",Arial,sans-serif';cx.fillText('UMEDA',mx,y+33)}
   else{cx.fillStyle='#f6bd2c';cx.fillRect(x0,y,w,44);cx.fillStyle='#111';cx.textAlign='center';cx.font='700 21px "Rockwell","Courier New",serif';cx.fillText('SEIKU',x0+w/2,y+23)}
   cx.textAlign='right'}
  // 自分のタイムが新記録なら、時計の左に WR・NR などを赤で点滅（記録の保存は結果画面で）
