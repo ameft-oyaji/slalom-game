@@ -177,7 +177,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.0（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.1（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
@@ -295,8 +295,8 @@ function radarSVG(S){const n=S.ax.length,cxp=150,cyp=128,R=88,pt=(k,r)=>{const a
  S.ax.forEach(([nm,v],k)=>{const[x,y]=pt(k,R+24);g+=`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" fill="#c9d4e3" font-size="13" font-weight="700">${nm}</text><text x="${x.toFixed(1)}" y="${(y+14).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="13">${Math.round(v)}/20</text>`});
  return`<svg viewBox="0 0 300 262" width="300" style="max-width:100%;display:block;margin:0 auto">${g}</svg>`}
 let BLINK=1;
-function blinkK(r,T){const sd=(r.lane||1)*78.233+(r.name?r.name.length*3.1:0),h=x=>{const v=Math.sin(x*12.9898+sd)*43758.5453;return v-Math.floor(v)};
- const n=Math.floor(T/.9),f=T-n*.9;if(h(n)>.3)return 1;const o=h(n+.37)*.7,d=f-o;if(d<0||d>.16)return 1;return d<.06?1-d/.06:d<.09?0:(d-.09)/.07}
+function blinkK(r,T,rp){const sd=(r.lane||1)*78.233+(r.name?r.name.length*3.1:0),h=x=>{const v=Math.sin(x*12.9898+sd)*43758.5453;return v-Math.floor(v)};
+ const n=Math.floor(T/.9),f=T-n*.9;if(h(n)>(rp?.6:.3))return 1;/* リプレイ（スロー）は瞬きを多めにして、ゆっくり閉じて開くのが見えるように */const o=h(n+.37)*.7,d=f-o;if(d<0||d>.16)return 1;return d<.06?1-d/.06:d<.09?0:(d-.09)/.07}
 function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
  g.fillStyle=skin;C(x,y,R);
  const X=u=>x+u*R,Y=v=>y+v*R;
@@ -1028,7 +1028,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const ex=exOf(r);
  if(h){if(kd>0){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=performance.now(),mx=ex=='max',hr=.185*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,state=='replay'?t+50:performance.now()/1000);drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1};if(kd>0)cx.restore();
+  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:performance.now()/1000,RPON);drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1};if(kd>0)cx.restore();
   if(mx&&hr>=4)sweat(cx,hx,hy,hr,T,r.lane)}
  leg(legs[0],1);arm(arms[0],1)}
 
