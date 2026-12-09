@@ -177,9 +177,9 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.1（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.2（2026-12-09）</span></p>
 </div></div>
-<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
+<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <h2 id="mTitle" style="font-size:24px"></h2>
 <div class="mgrid" id="lvs"></div>
@@ -593,6 +593,12 @@ const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=docume
 // ---- input ----
 // スタートの方式：'hold'＝セットでジャンプを押したまま構え、号砲で離す／'tap'＝号砲のあと左右をタップ
 let STARTM='hold',HOLD=false;
+// 振動（スマホ）：Android は navigator.vibrate。iPhone（Safari）はこの仕組みがないので、隠したスイッチ（input type=checkbox switch）を切り替えたときの小さな振動で代わりにする（iOS 18 以降・効かない機種もある）
+const VIB_ON=()=>{try{return localStorage.getItem(UK('h110-vib'))!=='0'}catch(e){return true}};
+let VIBL=null;
+function vib(ms){if(!VIB_ON())return;try{if(navigator.vibrate){navigator.vibrate(ms);return}
+ if(!VIBL){VIBL=document.createElement('label');VIBL.setAttribute('aria-hidden','true');VIBL.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;VIBL.appendChild(i);document.body.appendChild(VIBL)}
+ const n=Array.isArray(ms)?Math.ceil(ms.length/2):1;for(let k=0;k<n;k++)setTimeout(()=>VIBL.click(),k*120)}catch(e){}}
 // スタブロ（スターティングブロック）の足：'L'＝左足が後ろ（右足が前）、'R'＝右足が後ろ（左足が前）。号砲のあとの一歩目は後ろの足から出すと加速が上がる
 const PRB=()=>{try{return localStorage.getItem(UK('h110-rb'))=='R'?'R':'L'}catch(e){return'L'}};
 // 走りの脚の周期 ph：4.1 のとき右脚が後ろ・左脚が前（＝左足が後ろの構えから左足で一歩目）。右足が後ろの選手は半周ずらす
@@ -619,14 +625,14 @@ function press(k){if((k=='J'||k=='JB')&&holdOK()){if(REACT&&(REACT.i<0||REACT.fo
  if(PRAC&&(k=='L'||k=='R')&&state=='race'&&me.fin==null){PRAC.tap++;const sg=HURD.filter(h=>me.x>=h).length;PRAC.seg[sg]=(PRAC.seg[sg]||0)+1}   // 練習の集計：左右ボタンの回数
  if(me.st>0)return;
  // 号砲のあとの一歩目：スタブロの後ろの足のボタンからなら加速が上がる。逆の足だと出遅れる
- if(me.fs1==null&&(k=='L'||k=='R')&&!me.air){me.fs1=k;if(k==(me.rb||'L')){me.pow=Math.min(1,me.pow+.22);me.v+=.35;flt('一歩目ナイス',me.x+1.2,'#7dffb0',1)}else{me.pow*=.6;flt('一歩目が逆の足',me.x+1.2,'#ff8a70',1)}}
+ if(me.fs1==null&&(k=='L'||k=='R')&&!me.air){me.fs1=k;if(k==(me.rb||'L')){me.pow=Math.min(1,me.pow+.22);me.v+=.35;flt('一歩目ナイス',me.x+1.2,'#7dffb0',1);vib(15)}else{me.pow*=.6;flt('一歩目が逆の足',me.x+1.2,'#ff8a70',1)}}
  // 空中で左右を連打すると少し失速。ただし着地の直前（0.06秒以内）に押したのは「着地と同時」とみなす
  if(me.air){const tl=me.vy<0?me.y/-me.vy:9;if(tl<.06){if(me.preL==null)me.preL=t;return}
   me.pow=Math.max(0,me.pow-.014);me.airTap=(me.airTap||0)+1;me.lastAirT=t;if(me.airTap==4)flt('空中の連打は失速',me.x,'#ff8a70',1);return}
  // 着地してから最初の一歩：0.06秒以内なら「ピタリ」、0.15秒以内なら「ナイス」で加速
  if(me.landT!=null&&!me.landDone){me.landDone=1;const d=t-me.landT;prLd(prGrade(d),d);if(d<.15)landBonus(d<.06?2:1)}
  if(k!=me.last){me.pow=Math.min(1,me.pow+.17);me.last=k}else me.pow=Math.max(0,me.pow-.06)}
-function landBonus(q){me.pow=Math.min(1,me.pow+(q==2?.28:.16));me.v*=q==2?1.03:1.015;flt(q==2?'着地ピタリ！':'着地ナイス',me.x,q==2?'#7dffb0':'#ffd24a',1)}
+function landBonus(q){if(q==2)vib(15);me.pow=Math.min(1,me.pow+(q==2?.28:.16));me.v*=q==2?1.03:1.015;flt(q==2?'着地ピタリ！':'着地ナイス',me.x,q==2?'#7dffb0':'#ffd24a',1)}
 function release(k){if(k!='J'&&k!='JB')return;if(!HOLD)return;HOLD=false;if(STARTM!='hold')return;
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='set'){reactRec(null,true,'号砲の前にボタンを離した');return}
@@ -640,7 +646,7 @@ function warnMe(){try{speechSynthesis.cancel()}catch(e){}me.warn=(me.warn||0)+1;
  me.card='y';RC={kind:'warn',who:me};state='recall';timer=2.8}
 // 自分のフライング：号砲をもう一度鳴らして呼び戻し、赤黒のカード → 失格
 function falseMe(msg,code){try{speechSynthesis.cancel()}catch(e){}try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}
- HOLD=false;me.card='r';RC={kind:'dq',who:me,msg,code:code||'TR16.8'};state='recall';timer=2.4;snd('gun');setTimeout(()=>snd('gun'),220)}
+ HOLD=false;me.card='r';RC={kind:'dq',who:me,msg,code:code||'TR16.8'};state='recall';timer=2.4;snd('gun');setTimeout(()=>snd('gun'),220);vib([90,60,90])}
 // CPU のフライング（反応0.100秒未満）：呼び戻して失格、残りでやり直し
 function cpuFalse(){const r=FSC;FSC=null;r.dq=true;r.card='r';RC={kind:'cpu',who:r};state='recall';timer=3.4;snd('gun');try{speechSynthesis.cancel()}catch(e){}}
 function recallEnd(){const k=RC;RC=null;if(!k)return;
@@ -722,7 +728,7 @@ function update(dt){
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
- if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
+ if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');if(!REACT||!REACT.net)vib(35);for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
  if(state=='result'){PT+=dt;post(dt);cam+=(me.x-cam)*Math.min(1,4*dt);return}
  if(state!='race')return;t+=dt;PT+=dt;if(FSC&&t>=FSC.react+.15&&FSC.react<.1){cpuFalse();return}if(REACT&&!REACT.got&&t>RX_WIN)reactRec(null,false);const wf=1+wind*.006;
  const p=me,px=p.x;if(!(p.fin!=null&&t-p.fin>.3)){if(p.st>0)p.st-=dt;
@@ -736,10 +742,10 @@ function update(dt){
  if(PRAC&&p.fin==null&&p.react!=null){const L=PRAC.sp[PRAC.sp.length-1];if(!L||t-L[0]>=.1)PRAC.sp.push([t,p.x,p.v])}   // 練習の集計：スピードの変化（0.1秒ごと）
  HURD.forEach((hx,i)=>{if(px<hx&&p.x>=hx){prCross(i,p.y,p.vy,p.air);
   if(p.y>=HH){if(p.y>1.22)flt('ナイス！',hx,'#7dffb0',1)}
-  else if(p.y>=.55){p.knock.add(i);p.v*=.8;p.pow*=.8;snd('hit');flt('ガシャン',hx,'#ffd24a',1)}
-  else{p.knock.add(i);p.v*=.35;p.pow*=.25;p.st=.7;p.air=false;p.y=0;snd('hit');flt('つまずいた！',hx,'#ff8a70',1)}}});
+  else if(p.y>=.55){p.knock.add(i);p.v*=.8;p.pow*=.8;snd('hit');vib(60);flt('ガシャン',hx,'#ffd24a',1)}
+  else{p.knock.add(i);p.v*=.35;p.pow*=.25;p.st=.7;p.air=false;p.y=0;snd('hit');vib([120,50,120]);flt('つまずいた！',hx,'#ff8a70',1)}}});
  if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70',1);prTorso(0,DIP,true)}}}
- {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;if(PRAC&&!PRAC.to)prTorso(o,p.dipT,false);
+ {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;vib(80);if(PRAC&&!PRAC.to)prTorso(o,p.dipT,false);
   if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0',1);else if(o>.1)flt('トルソー！',FIN,'#ffd24a',1)}}}
  for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}if(c.dq)continue;const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)continue;
   c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
@@ -1910,6 +1916,7 @@ function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));i
  try{STARTM=localStorage.getItem(UK('h110-start'))=='tap'?'tap':'hold'}catch(e){STARTM='hold'}
  {const eb=document.getElementById('btnRB');if(eb){const rb=PRB();eb.textContent='スタブロ：'+(rb=='R'?'右足が後ろ（一歩目は右）':'左足が後ろ（一歩目は左）');eb.onclick=()=>{try{localStorage.setItem(UK('h110-rb'),PRB()=='R'?'L':'R')}catch(e){}btnLay()}}}
  const es=document.getElementById('btnStart');if(es){es.textContent='スタート：'+(STARTM=='hold'?'ジャンプを押して離す':'左右をタップ');es.onclick=()=>{try{localStorage.setItem(UK('h110-start'),STARTM=='hold'?'tap':'hold')}catch(e){}btnLay()}}
+ {const vb=document.getElementById('btnVib');if(vb){vb.textContent='振動（スマホ）：'+(VIB_ON()?'オン':'オフ');vb.onclick=()=>{const on=!VIB_ON();try{localStorage.setItem(UK('h110-vib'),on?'1':'0')}catch(e){}btnLay();if(on)vib(40)}}}
  const ev=document.getElementById('btnVoice');if(ev){const v=VSEL();ev.textContent='号令の声：'+VOICES.find(x=>x[0]==v)[1];ev.onclick=()=>{const i=VOICES.findIndex(x=>x[0]==VSEL()),n=VOICES[(i+1)%VOICES.length][0];try{localStorage.setItem(UK('h110-voice'),n)}catch(e){}btnLay();audioOn();setTimeout(()=>say('On your mark'),150)}}}
 let RELOADED=false,RACE_T=0;try{const v=Math.max(+sessionStorage.getItem('h110-racing')||0,+localStorage.getItem('h110-racing')||0);if(v&&Date.now()-v<10*60e3){RELOADED=true;RACE_T=v}sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}
 // 地区：選んだ大学が関東の大学なら関東インカレ、それ以外（関西・そのほか・未入力）は関西インカレをメニューに出す
@@ -2278,7 +2285,7 @@ function netGo(d){FLAGS=false;NET.race=d.race;NET.last={};const mine=d.players.f
  BRD={a:'ONLINE MATCH　オンライン対戦',b:['ONLINE MATCH','オンライン対戦','TRACK & FIELD'],hud:'オンライン対戦'};
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
  begin({net:d});NET.setT=d.set}
-function netFoul(){if(me.dq)return;me.dq=true;me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
+function netFoul(){if(me.dq)return;me.dq=true;me.fin=null;endT=t;snd('gun');vib([90,60,90]);setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
 function netSend(force){if(!NET||!me)return;const d={t:'s',id:NET.id,race:NET.race,x:+me.x.toFixed(3),v:+me.v.toFixed(3),y:+me.y.toFixed(3),air:me.air,ph:+me.ph.toFixed(2),st:me.st,
   dipT:me.dipT,react:me.react,fin:me.fin,fo:me.fo,dq:me.dq,k:[...me.knock]};
  if(NET.host)hbcast(d);else if(NET.conn)try{NET.conn.send(d)}catch(e){}}
