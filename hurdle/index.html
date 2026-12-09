@@ -182,7 +182,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet" class="tset"><b>設定</b><small>ボタン・スタート・スタブロ・号令の声・BGM</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.8（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 16.9（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnVoice"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
@@ -937,7 +937,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   legs=lo?[[[-.2,.26],[-.6,.07]],[[-.46,.04],[-.93,.1]]]:[[[-.255,.43],[-.57,.08]],[[-.575,.37],[-.95,.11]]];
   arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]]}
  else{let ta,ls,as;
-  if(pose=='stand'||pose=='walk'||pose=='stand0'||pose=='after'){const k=pose=='walk'?-1:pose=='stand0'?0:pose=='after'?(r.rx?r.rx[Math.floor(r.af/3.2)%r.rx.length]:0):routine(r),T=PT+r.rp,S=Math.sin;hip=[0,.98];ta=.04;ls=[[.04,.04],[-.04,-.04]];as=[[.12,.25],[-.1,0]];
+  if(pose=='stand'||pose=='walk'||pose=='stand0'||pose=='after'){const k=pose=='walk'?-1:pose=='stand'&&state=='pre'&&r.e&&r.e.n=='Shunsuke IZUMIYA'?11:pose=='stand0'?0:pose=='after'?(r.rx?r.rx[Math.floor(r.af/3.2)%r.rx.length]:0):routine(r),T=PT+r.rp,S=Math.sin;hip=[0,.98];ta=.04;ls=[[.04,.04],[-.04,-.04]];as=[[.12,.25],[-.1,0]];
    if(k==-1){const q=T*(r.fin!=null?5:7);ls=[0,1].map(i=>{const a=.38*S(q+i*Math.PI);return[a,a-.35*Math.max(0,Math.cos(q+i*Math.PI-.3))]});as=[0,1].map(i=>{const a=-.3*S(q+i*Math.PI);return[a,a+.35]});hip=[0,.97+.015*Math.abs(Math.cos(q))]}
    else if(k==1){const q=T*9;ls=[0,1].map(i=>{const l=Math.max(0,S(q+i*Math.PI));return[1.1*l,1.1*l-1.9*l]});as=[0,1].map(i=>{const a=-.7*S(q+i*Math.PI);return[a,a+1.4]});hip=[0,.96+.05*Math.abs(S(q))]}
    else if(k==2){const u=(T*1.6)%1,j=S(Math.PI*u),bend=Math.max(0,1-j*3);hip=[0,.9+.45*j+.06*(1-bend)];ls=[[.35*bend,.35*bend-.75*bend],[.3*bend,.3*bend-.7*bend]];as=[[2.7*j-.3*bend,2.7*j-.1],[2.6*j-.3*bend,2.6*j]]}
@@ -948,6 +948,13 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
    else if(k==8){const b=.015*S(T*3);hip=[0,.8+b];ta=1.15;ls=[[.6,-.15],[.45,-.2]];as=[[-.5,-.3],[-.45,-.25]]}
    else if(k==9){hip=[0,.98];ta=-.05+.03*S(T*2);as=[[2.4,-2.0],[2.3,-2.1]]}
    else if(k==10){hip=[0,.98];ta=.02;as=[[-.5,.9],[-.55,.85]];ls=[[.1,.1],[-.1,-.1]]}
+   // 泉谷 駿介選手のスタート前ルーティーン（実際の映像から）：ブロックの後ろで下を見て立つ → その場で小さく2回跳ねる → もも上げを右・左 → 深く前屈して両手を足首へ
+   else if(k==11){const P=Math.min(PT,4.5),E=x=>x<0?0:x>1?1:x*x*(3-2*x);
+    if(P<.8){ta=.14;as=[[.06,.12],[-.04,.04]]}
+    else if(P<1.8){const u=((P-.8)/.5)%1,j=S(Math.PI*u),c=Math.max(0,1-j*4);hip=[0,.97+.17*j];ls=[[.12*c,-.1*c],[.1*c,-.12*c]];as=[[.05+.35*j,.3+.3*j],[.05+.3*j,.25+.3*j]];ta=.06}
+    else if(P<3){const i=P<2.4?0:1,v=S(Math.PI*((P-1.8)%.6)/.6),o=1-i;hip=[0,.98+.04*v];
+     ls=[];ls[i]=[1.45*v,1.45*v-1.85*v];ls[o]=[-.05*v,-.05*v];as=[];as[o]=[.85*v+.05,.85*v+.9*v];as[i]=[-.45*v,-.45*v+.3];ta=.05}
+    else{const b=E((P-3)/.35)*(1-E((P-4.25)/.25)),w=.04*S(P*6)*b;hip=[-.1*b,.98-.03*b];ta=.1+1.55*b+w;ls=[[.1*b,.08*b],[.06*b,.04*b]];as=[[-.4*b,-.5*b],[-.32*b,-.42*b]]}}
    else if(k==5){const q=(S(T*1.2)+1)/2;hip=[0,.98-.32*q];ta=.12+.35*q;ls=[[.9*q,.9*q-1*q],[-.5*q,-.5*q-.15*q]];as=[[.4+.5*q,.5+.5*q],[.3+.5*q,.4+.5*q]]}}
   else if(pose=='air'){const K=airK(r.fs??0);hip=[0,.9+r.y*.33];ta=K[0];ls=[[K[1],K[2]],[K[3],K[4]]];as=[[K[5],K[6]],[K[7],K[8]]];abA=K[9]}
   // ブロックを蹴る瞬間：前足（右）は後ろへ伸びきり、後ろ足（左）の膝が前へ。右腕を前へ突き出し、左腕は後ろ上へ振り上げる。胴体は地面と35〜45度
