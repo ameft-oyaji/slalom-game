@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.5（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.6（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1043,7 +1043,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  cx.lineCap='butt';for(let k=0;k<=8;k++)seg([X0,0,k*LANE],[X1,0,k*LANE],.05,'#f4efe9');
  seg([0,0,0],[0,0,TW],.06,'#fff');
  {for(let k=0;k<8;k++)for(let j=0;j<2;j++)poly([[FIN-.05+j*.0,0,k*LANE],[FIN+.05,0,k*LANE],[FIN+.05,0,(k+1)*LANE],[FIN-.05,0,(k+1)*LANE]],'#fff')}
- for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,TW],[m,0,TW+.4],.06,'#fff');txt(m+'m',m,0,TW+1,.5,'#ffffffdd')}
+ for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,0],[m,0,-.4],.06,'#fff');txt(m+'m',m,0,-1,.5,'#ffffffdd')}
  // スタート後ろのLEDボード
  if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
   if(p){const tex=boardTex();if(tex)boardDraw(tex,-5);
