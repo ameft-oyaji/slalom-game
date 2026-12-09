@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.4（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 11.5（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -1128,7 +1128,7 @@ function hud(){if(state=='menu'||!me||RPON)return;cx.textAlign='left';cx.lineCap
    sub2=k=='dq'?'':'もう一度 On your mark から';
   cardAt(W/2,175,46,k=='warn'?'y':'r');cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(big,W/2,140);cx.fillStyle=k=='warn'?'#ffd24a':'#ff8a70';cx.fillText(big,W/2,140);
   cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=6;cx.strokeText(sub,W/2,250);cx.fillStyle='#fff';cx.fillText(sub,W/2,250);if(sub2){cx.strokeText(sub2,W/2,278);cx.fillText(sub2,W/2,278)}}
- if(msg){const my=msg=='Go'?150:H/2+50;cx.save();cx.textAlign='center';cx.textBaseline=msg=='Go'?'alphabetic':'middle';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,my);cx.fillStyle='#fff';cx.fillText(msg,W/2,my);cx.restore()}
+ if(msg){const my=msg=='Go'?150:H/2+70;cx.save();cx.textAlign='center';cx.textBaseline=msg=='Go'?'alphabetic':'middle';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(msg,W/2,my);cx.fillStyle='#fff';cx.fillText(msg,W/2,my);cx.restore()}
  if(STARTM=='hold'&&(state=='marks'||state=='set')&&!(me&&me.dq)){const h=state=='set'?(HOLD?'号砲で離す！':'ジャンプを押して構える'):(HOLD?'押したまま待つ':'ジャンプを押したまま待つ');
   cx.textAlign='center';cx.font='700 22px sans-serif';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(h,W/2,190);cx.fillStyle=HOLD?'#7dffb0':'#ffd24a';cx.fillText(h,W/2,190)}}
 
