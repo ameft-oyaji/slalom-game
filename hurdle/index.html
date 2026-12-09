@@ -170,7 +170,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 12.9（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 13.0（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -966,14 +966,14 @@ const NAT={JPN:{g:[[0,'#e60f2d'],[.28,'#e60f2d'],[.33,'#f4473a'],[.52,'#ea5b45']
 const UC=(base,band,t,tc)=>({g:band?BD(base,band):BD(base),t,tc:tc||'#fff'});
 const UNIF={'立命館大':{...UC('#b3162c',null,'R','#ffffff'),sc:'#f4f4f4',ss:'#8e1b2c'},'京都産業大':{g:[[0,'#dcdcdc'],[.5,'#f7f7f7'],[.5,'#d7192d'],[.8,'#d7192d'],[.8,'#f7f7f7'],[1,'#f7f7f7']],t:'京都産大',tc:'#ffffff',sc:'#f4f4f4'},'関西学院大':{...UC('#1c2453',null,'☾','#f4f4f8'),sc:'#f6f6f6',ss:'#1c2453'},'同志社大':{g:[[0,'#4a2272'],[.3,'#6c3399'],[.45,'#8a5cb5'],[.6,'#d8c9e8'],[.72,'#ffffff'],[1,'#ffffff']],t:'D',tc:'#6c2f96',sc:'#1b1b22',ss:'#7a3fa6'},
  '関西福祉大':UC('#2a6fb5',null,'KUSW'),'大阪体育大':{...UC('#a468d6',null,'◉','#ffffff'),sc:'#9a5fcc'},'大阪大':UC('#7fc4e8',null,'OU','#16325c'),'神戸大':UC('#a4473a',null,'K'),
- '大阪公立大':UC('#c9a53a','#b8bcc2','OMU'),'近畿大':UC('#0068b7',null,'KINDAI'),'近畿大工業高専':UC('#0068b7',null,'KINDAI'),'中央大':UC('#cf0100','#1e3c96','C'),
- '法政大':UC('#f08300','#1a2c5b','H','#1a2c5b'),'早稲田大':{...UC('#7c1d2b',null,'W','#f4f2f5'),sc:'#f6f6f6',ss:'#d42a3c'},'順天堂大':{...UC('#1f3fc8',null,'m','#ffffff'),sc:'#f6f6f6',ss:'#d8202c'},'東洋大':UC('#17254a',null,'T'),
+ '大阪公立大':UC('#c9a53a','#b8bcc2','OMU'),'近畿大':UC('#0068b7',null,'KINDAI'),'近畿大工業高専':UC('#0068b7',null,'KINDAI'),'中央大':{...UC('#f6f6f6',null,'C','#e0202c'),sc:'#f6f6f6',ss:'#e0202c'},
+ '法政大':UC('#f08300','#1a2c5b','H','#1a2c5b'),'早稲田大':{...UC('#7c1d2b',null,'W','#f4f2f5'),sc:'#f6f6f6',ss:'#d42a3c'},'東海大':{...UC('#2b3fc6',null,'T','#ffffff'),sc:'#a7a9ad',ss:'#2b3fc6'},'順天堂大':{...UC('#1f3fc8',null,'m','#ffffff'),sc:'#f6f6f6',ss:'#d8202c'},'東洋大':UC('#17254a',null,'T'),
  'びわスポ大':{...UC('#22a6da',null,'BSSU','#ffffff'),sc:'#22a6da',ss:'#2a5fd6'},'びわこスポーツ大':{...UC('#22a6da',null,'BSSU','#ffffff'),sc:'#22a6da',ss:'#2a5fd6'},'龍谷大':{g:[[0,'#dcdcdc'],[.5,'#f7f7f7'],[.5,'#3d2fb4'],[.8,'#3d2fb4'],[.8,'#f7f7f7'],[1,'#f7f7f7']],t:'龍谷大學',tc:'#ffffff',sc:'#4a2a8c'},'関西大':UC('#3b2a6e',null,'K'),
- '大阪教育大':UC('#8a2433',null,'OKU'),'摂南大':UC('#ee7800',null,'S'),'国際武道大':UC('#1e3a8a',null,'IBU'),'筑波大':UC('#6f3f97',null,'T'),'天理大':UC('#6a3d9a',null,'T'),
+ '大阪教育大':UC('#8a2433',null,'OKU'),'摂南大':UC('#ee7800',null,'S'),'国際武道大':UC('#1e3a8a',null,'IBU'),'筑波大':{...UC('#2db4c4',null,'✿','#f6f4f8'),sc:'#f6f6f6',ss:'#6a2468'},'天理大':UC('#6a3d9a',null,'T'),
  '京都教育大':UC('#6c4a9c',null,'KUE'),'びわ学大':UC('#3f7fbf',null,'B'),'大阪国際大':UC('#c9302c',null,'OIU'),'桃山学院大':UC('#8a2433',null,'M'),
  '明治国際医療大':UC('#1f6f4a',null,'MUIM'),'北翔大':UC('#0d6e8a',null,'H'),'新潟医療福祉大':UC('#e06a1b',null,'NUHW'),'愛知工業大':UC('#1a4c8b',null,'AIT'),
  '岩手大':UC('#2f7d32',null,'I'),'中京大':UC('#8a2433',null,'C'),'日本大':UC('#e993a8',null,'N'),'日本福祉大':UC('#2b8c6a',null,'NFU'),'成蹊大':UC('#1f3fa8',null,'S'),
- '熊本大':UC('#3b2a6e','#f0b323','K'),'東海大北海道':UC('#0b3f9a',null,'T'),'広島大':UC('#1f7a4c','#1b5fad','H'),'日本体育大':UC('#f7f7f7','#1f5fbf','日本体育大学','#1f5fbf'),
+ '熊本大':UC('#3b2a6e','#f0b323','K'),'東海大北海道':{...UC('#2b3fc6',null,'T','#ffffff'),sc:'#a7a9ad',ss:'#2b3fc6'},'広島大':UC('#1f7a4c','#1b5fad','H'),'日本体育大':UC('#f7f7f7','#1f5fbf','日本体育大学','#1f5fbf'),
  '山形大':UC('#007b43',null,'Y'),'山梨学院大':UC('#0072bc',null,'Y'),'青山学院大':{g:[[0,'#16808a'],[.45,'#1fb0a2'],[1,'#22bcae']],t:'青山学院',tc:'#ffffff',sc:'#167f86',ss:'#ffffff'},'城西大':UC('#f6c800',null,'JOSAI','#1a1a1a'),'慶應義塾大':UC('#0b2a6b','#c8102e','K'),'福岡大':UC('#8a2433',null,'F')};
 const UNIV_KS=['立命館大学','京都産業大学','関西学院大学','同志社大学','関西大学','近畿大学','大阪体育大学','関西福祉大学','大阪大学','神戸大学','大阪公立大学','龍谷大学','大阪教育大学','摂南大学','天理大学','京都教育大学','びわこ成蹊スポーツ大学','びわこ学院大学','大阪国際大学','桃山学院大学','明治国際医療大学'];
 const UNIV_ALL=['早稲田大学','青山学院大学','中央大学','法政大学','順天堂大学','東洋大学','筑波大学','日本大学','日本体育大学','東海大学','国際武道大学','成蹊大学','山梨学院大学','山形大学','岩手大学','新潟医療福祉大学','中京大学','愛知工業大学','日本福祉大学','広島大学','福岡大学','熊本大学','北翔大学'];
