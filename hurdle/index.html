@@ -169,7 +169,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="mgrid" id="lvs"></div>
 <div class="msel"><div class="mt"><p id="modeNote"></p><p class="pb" id="pbline"></p></div><button class="go" id="start">スタート</button></div>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.6（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span><button id="btnLay" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnLand" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnStart" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnVoice" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button><button id="btnAlpha" style="font-size:12px;min-height:30px;padding:2px 10px;margin-right:8px"></button>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 10.7（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
@@ -560,7 +560,7 @@ function recallEnd(){const k=RC;RC=null;if(!k)return;
  t=0;dust=[];floats=[];HOLD=false;if(RPF)RPF=[];state='pre';timer=3;PT=0}
 function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();state='dq';if(SEAR){seasonFoul(msg,code);return}
  const why=code=='TR16.5'?'On your mark のあとに動くと注意（イエローカード）、同じレースで2回目は失格です。':'Set のあと号砲の前に動いたり、反応が0.100秒より速いとフライング。1回目で失格です。';
- document.getElementById('rescard').innerHTML=`<h2>失格（${code}）</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${why}</p><div class="lv"><button class="go" id="again">もう一度</button><button id="back">大会を選ぶ</button></div>`;
+ document.getElementById('rescard').innerHTML=`<h2>失格（${code}）</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${why}</p><div class="lv"><button class="go" id="again">もう一度</button><button id="totop">トップに戻る</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 // Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:'R',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
