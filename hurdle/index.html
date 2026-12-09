@@ -130,6 +130,8 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 #top,#menu,#setp{background:linear-gradient(#0e0b24d0,#0e0b2470 45%,#0e0b2499)}
 #top .tgrid button,#menu .lv button,#setp .slist button{background-color:#1d1840e6}
 .rot{display:none!important}
+/* 画面が出た直後は、ボタンだけ押せないようにする（スクロールはすぐできる） */
+.ov.lk button,.ov.lk a,.ov.lk input,.ov.lk select{pointer-events:none}
 /* ボタンの位置を動かす画面：パソコンでもボタンを出し、点線のわくで動かせることを示す */
 .stage.bedit .tc{display:block!important;opacity:1}
 .stage.bedit .tc button{outline:2px dashed #ffd24acc;outline-offset:3px;cursor:grab}
@@ -199,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.8（2026-12-09）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 17.9（2026-12-09）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -648,10 +650,10 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
 function begin(opp){DEMO=0;audioKick();PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
-const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.style.pointerEvents='none';clearTimeout(el._lk);const t0=performance.now();
+const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.classList.add('lk');clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
- const un=()=>{const n=performance.now();if(id!='res'?n-t0>400:(n-t0>1800&&n-lastTap>1300||n-t0>3000))el.style.pointerEvents='';else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
+ const un=()=>{const n=performance.now();if(id!='res'?n-t0>400:(n-t0>1800&&n-lastTap>1300||n-t0>3000))el.classList.remove('lk');else el._lk=setTimeout(un,150)};el._lk=setTimeout(un,300)}};
 
 // ---- input ----
 // スタートの方式：'hold'＝セットでジャンプを押したまま構え、号砲で離す／'tap'＝号砲のあと左右をタップ
