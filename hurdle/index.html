@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.0（2026-12-10）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.1（2026-12-10）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1987,7 +1987,11 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){syncLine();const el=document.getElementById('who');if(!el)return;const P=prof();
- el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
+ el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wSync">更新</button><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
+ // 更新：記録を同期してから、ページを読み込み直す（最新の版にする）。スマホのアプリ表示には再読み込みのボタンがないため
+ document.getElementById('wSync').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='同期中…';
+  try{if(SYNC_URL&&USER){if(SYNC.busy)await new Promise(r=>{const w=()=>SYNC.busy?setTimeout(w,200):r();w()});else await Promise.race([syncNow(),new Promise(r=>setTimeout(r,8000))])}}catch(_){}
+  b.textContent='読み込み中…';location.replace(location.pathname+'?r='+Date.now()+location.hash)};
  document.getElementById('wRec').onclick=showRecords;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 // 画面の向き：スマホは「横に固定」が既定。Android は全画面にして向きを横に固定、iPhone は縦のときゲームを回して表示
 function landOn(){try{return localStorage.getItem('h110-land')!=='0'}catch(e){return true}}
