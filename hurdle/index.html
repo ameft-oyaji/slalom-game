@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.2（2026-12-10）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.3（2026-12-10）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -677,7 +677,7 @@ const holdOK=()=>STARTM=='hold'&&(state=='pre'||state=='marks'||state=='set');
 function press(k){if(DEMO&&!DEMOK)return;if((k=='J'||k=='JB')&&holdOK()){if(REACT&&(REACT.i<0||REACT.foul))return;if(NET&&me&&me.dq)return;HOLD=true;return}
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='marks')return;if(state=='set'){reactRec(null,true,'号砲の前に動いた');return}
-  if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false)}}
+  if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false);rxAdd(t)}}
  if(state=='pre'||state=='list'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
  if(state=='marks'){warnMe();return}
  if(state=='set'){falseMe('号砲の前に動いた');return}
@@ -686,7 +686,7 @@ function press(k){if(DEMO&&!DEMOK)return;if((k=='J'||k=='JB')&&holdOK()){if(REAC
  if(k=='JB'){if(me.react!=null&&!me.air&&me.st<=0&&me.x<=LAST+1.8){me.air=true;me.vy=VY0;prTk();snd('step')}return}
  if(k=='J'){if(me.x>LAST+1.8){if(!me.dipDone&&!me.air&&me.st<=0){me.dipT=0;me.dipDone=true}return}
   if(me.react!=null&&!me.air&&me.st<=0){me.air=true;me.vy=VY0;prTk();snd('step')}return}
- if(me.react==null){me.react=t;if(t<.1){falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}}
+ if(me.react==null){me.react=t;if(t<.1){falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}rxAdd(t)}
  if(PRAC&&(k=='L'||k=='R')&&state=='race'&&me.fin==null){PRAC.tap++;const sg=HURD.filter(h=>me.x>=h).length;PRAC.seg[sg]=(PRAC.seg[sg]||0)+1}   // 練習の集計：左右ボタンの回数
  if(me.st>0)return;
  // 号砲のあとの一歩目：スタブロの後ろの足のボタンからなら加速が上がる。逆の足だと出遅れる
@@ -701,10 +701,10 @@ function landBonus(q){me.pow=Math.min(1,me.pow+(q==2?.28:.16));me.v*=q==2?1.03:1
 function release(k){if(DEMO&&!DEMOK)return;if(k!='J'&&k!='JB')return;if(!HOLD)return;HOLD=false;if(STARTM!='hold')return;
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='set'){reactRec(null,true,'号砲の前にボタンを離した');return}
-  if(state=='race'&&me.react==null){me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false)}return}
+  if(state=='race'&&me.react==null){me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false);rxAdd(t)}return}
  if(NET&&me&&me.dq)return;
  if(state=='set'){if(NET){netFoul();return}falseMe('号砲の前にボタンを離した');return}
- if(state=='race'&&me.fin==null&&me.react==null){me.react=t;if(t<.1){if(NET){netFoul();return}falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}me.pow=Math.max(me.pow,.17)}}
+ if(state=='race'&&me.fin==null&&me.react==null){me.react=t;if(t<.1){if(NET){netFoul();return}falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}rxAdd(t);me.pow=Math.max(me.pow,.17)}}
 // 自分の注意（On your mark で動いた）：1回目はイエローカードでやり直し、2回目は失格
 function warnMe(){try{speechSynthesis.cancel()}catch(e){}me.warn=(me.warn||0)+1;
  if(me.warn>=2){falseMe('On your mark のあと、2回目の注意（Set の前に動いた）','TR16.5');return}
@@ -904,13 +904,13 @@ const RECS={ic:[WR,NR,UR,['GR','13.04']],gk:[WR,NR,UR,['GR','13.26']],regkanto:[
 // ===== レコード：世界記録・日本記録・大会記録などを破ったら、その記録を残して掲示板にも出す =====
 // この端末の全ユーザー共通（localStorage 'h110-recs'）。ユーザー記録 USR＝この端末で遊んだ全員のいちばん速い記録（追い風2.0m以下）
 // 世界記録などは大会（大会モード・シーズン）の記録だけ。練習モードはユーザー記録だけ。関西インカレは実際の大会記録が確認できないので、ゲーム内の最初の記録から
-RECS.regkansai.push(['GR','']);
+RECS.regkansai.push(['GR','13.66']); // 2018年 鍵本真啓（立命館大）。公表されている結果表の表記による
 const REC_NM={WR:'世界記録',AR:'アジア記録',NR:'日本記録',UR:'日本学生記録',U20WR:'U20世界記録',U20NR:'U20日本記録',HS:'高校記録',GR:'大会記録',CR:'世界選手権記録',OR:'五輪記録',MR:'大会記録',USR:'ユーザー記録'};
 const REC_NEW={WR:'世界新記録',AR:'アジア新記録',NR:'日本新記録',UR:'日本学生新記録',U20WR:'U20世界新記録',U20NR:'U20日本新記録',HS:'高校新記録',GR:'大会新記録',CR:'世界選手権新記録',OR:'五輪新記録',MR:'大会新記録',USR:'ユーザー新記録'};
 // U20・高校の記録（ハードルの高さはゲームと同じ一般規格1.067m）。U20＝その年の12月31日に19歳以下、高校＝日本国籍でその年に18歳以下
 // U20世界 13.12 劉翔 2002／U20日本 13.35 村竹ラシッド 2021（2026年の更新は未確認）／高校 13.45 古賀ジェレミー 2025
 const REC_YOUTH=[['U20WR','13.12'],['U20NR','13.35'],['HS','13.45']];
-const REC_ORIG={U20WR:['LIU Xiang','2002年'],U20NR:['村竹ラシッド','2021年'],HS:['古賀ジェレミー','2025年'],WR:["Ja'Kobe THARP",'2026年'],AR:['LIU Xiang','2006年'],NR:['村竹ラシッド','2025年'],UR:['村竹ラシッド','2023年'],'GR:ic':['村竹ラシッド','2023年'],'GR:gk':['阿部竜希','2025年'],
+const REC_ORIG={'GR:regkansai':['鍵本真啓','2018年'],U20WR:['LIU Xiang','2002年'],U20NR:['村竹ラシッド','2021年'],HS:['古賀ジェレミー','2025年'],WR:["Ja'Kobe THARP",'2026年'],AR:['LIU Xiang','2006年'],NR:['村竹ラシッド','2025年'],UR:['村竹ラシッド','2023年'],'GR:ic':['村竹ラシッド','2023年'],'GR:gk':['阿部竜希','2025年'],
  'GR:regkanto':['泉谷駿介','2021年'],'GR:oda':['金井大旺','2021年'],'MR:ggp':['LIU Xiang','2004年'],'GR:jc':['泉谷駿介','2023年'],'GR:uni':['A. CASAÑAS','1977年'],'CR:wc':['Colin JACKSON','1993年'],'OR:og':['LIU Xiang','2004年']};
 const MEET_RK=[['regkansai','関西インカレ'],['regkanto','関東インカレ'],['gk','日本学生個人選手権'],['ic','日本インカレ（全国インカレ）'],['oda','織田記念国際'],['ggp','ゴールデングランプリ'],['jc','日本選手権'],['uni','ユニバーシティゲームズ'],['wc','世界陸上'],['og','オリンピック']];
 const ASIA=['JPN','CHN','KOR','PHI','VIE','IND','QAT','TPE','HKG','THA','MAS','SGP','INA','KSA','IRI','KAZ','UZB'];
@@ -918,8 +918,14 @@ const isMeetRec=k=>/^(GR|CR|OR|MR)$/.test(k),recKey=(k,rk)=>isMeetRec(k)?k+':'+(
 const today=()=>{const d=new Date();return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 function allRecs(){try{return JSON.parse(localStorage.getItem('h110-recs'))||{}}catch(e){return{}}}
 // 大会中の掲示板の記録欄は現実の記録のまま（実際の値がない関西インカレの大会記録だけゲーム内の記録）。いちばん下にユーザー記録（トップ10の1位）
-function recsFor(rk){const A=allRecs(),u=uTop()[0];return[...(RECS[rk]||[]).map(([k,v])=>{const m=A[recKey(k,rk)];return v===''?[k,m?m.t.toFixed(2):'']:[k,v]}).filter(([,v])=>v!==''),...(u?[['USR',u.t.toFixed(2)]]:[])]}
+function recsFor(rk){const u=uTop()[0];return[...(RECS[rk]||[]).filter(([,v])=>v!==''),...(u?[['USR',u.t.toFixed(2)]]:[])]}
 // ユーザー記録トップ10：この端末のユーザーごとのいちばん速い記録（1人1つ）を速い順に10人
+// リアクションタイム ベスト10（この端末・同じ人が何回入ってもよい）。どこで（モード・大会とラウンド）といつ（日時）を残す
+function rxTop(){try{return JSON.parse(localStorage.getItem('h110-rxtop'))||[]}catch(e){return[]}}
+function rxAdd(r){if(DEMO||r==null||r<.1)return;try{const d=new Date(),R=REACT,where=R?(R.net?'オンライン反応対戦':'リアクションタイムの練習')
+  :BRD&&BRD.hud?BRD.hud:BRD?(BRD.a+' '+String(BRD.a2||'').replace(/^男子110mH\s*/,'')).trim():'レース';
+ const L=rxTop();L.push({user:USER||'',who:PKANJI()||PNAME()||USER||'',r:+r.toFixed(3),where,date:today()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')});
+ L.sort((a,b)=>a.r-b.r);localStorage.setItem('h110-rxtop',JSON.stringify(L.slice(0,10)))}catch(e){}}
 function uTop(){try{return JSON.parse(localStorage.getItem('h110-utop'))||[]}catch(e){return[]}}
 function recElig(k,Y){const cc=PCC(),by=+prof().by||0,age=by?Y-by:99;return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ
  ||k=='U20WR'&&age<=19||k=='U20NR'&&cc=='JPN'&&age<=19||k=='HS'&&cc=='JPN'&&age<=18}
@@ -927,12 +933,12 @@ function recElig(k,Y){const cc=PCC(),by=+prof().by||0,age=by?Y-by:99;return k=='
 // out.real＝現実の記録（ゲーム内で更新される前の値）を上回ったもの。これが掲示板で点滅する。out.urank＝ユーザー記録トップ10での順位
 function recCheck(t,rk,meet,round,date,userOnly,dry){if(t==null||wind>2)return Object.assign([],{real:[]});const tt=+t.toFixed(2),A=allRecs(),out=[],Y=parseInt(date)||new Date().getFullYear(),real=[];
  const LST=userOnly?[]:[WR,AR,NR,UR,...(RECS[rk]||[]).filter(([k])=>isMeetRec(k)),...REC_YOUTH]; // 世界・アジア・日本・学生記録はどの大会でも、大会記録はその大会だけ
- for(const[k,v]of LST){if(!recElig(k,Y))continue;const g=A[recKey(k,rk)],ref=v===''?(g?g.t:99):+v;if(tt<ref)real.push({k,old:ref<99?ref:null,t:tt})}
+ for(const[k,v]of LST){if(!recElig(k,Y)||v==='')continue;const ref=+v;if(tt<ref)real.push({k,old:ref,t:tt})}
  out.real=real;
  if(!dry){const w=(wind>=0?'+':'')+wind.toFixed(1),me1={user:USER||'',who:PKANJI()||PNAME(),t:tt,meet,round,date,wind:w};let L=uTop();const i=L.findIndex(x=>x.user==me1.user);
   if(i<0||tt<L[i].t){if(i>=0)L.splice(i,1);L.push(me1);L.sort((a,b)=>a.t-b.t);L=L.slice(0,10);try{localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}}
   const r=L.findIndex(x=>x.user==me1.user&&x.t==tt);out.urank=r>=0?r+1:0}
- for(const[k,v]of[...LST,['USR','']]){if(!recElig(k,Y))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
+ for(const[k,v]of[['USR','']]){if(!recElig(k,Y))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
   if(tt<cur){out.push({k,old:cur<99?cur:null,t:tt});A[key]={t:tt,who:PKANJI()||PNAME(),meet,round,date,wind:(wind>=0?'+':'')+wind.toFixed(1)}}}
  if(out.length&&!dry)try{localStorage.setItem('h110-recs',JSON.stringify(A))}catch(e){}return out}
 // 新記録の記号（掲示板のタイムの横で赤く点滅）。ユーザー記録は記号に出さない
@@ -943,7 +949,7 @@ const recLabel=N=>N.length?N.filter(x=>x.k!='USR').concat(N)[0].k:undefined;
 function recLine(N){const R=N.real||[],main=N.filter(x=>x.k!='USR'),hd=R.length?R:main.length?main:N,f=x=>`${REC_NM[x.k]} ${x.old!=null?x.old.toFixed(2)+' → ':''}<b>${x.t.toFixed(2)}</b>`;
  return(hd.length?`<p class="big" style="color:#ffd24a;margin:4px 0">${hd.map(x=>REC_NEW[x.k]).join('・')}！</p>`:'')+(R.length?`<p style="font-size:13px;margin:0 0 4px">${R.map(f).join('　')}</p>`:'')
   +((M=>M.length?`<p style="font-size:12px;margin:0 0 4px;color:#c9d4e3">レコード更新：${M.map(f).join('　')}</p>`:'')(N.filter(x=>!R.some(r=>r.k==x.k&&r.old==x.old))))+(N.urank?`<p style="font-size:12px;margin:0 0 6px;color:#c9d4e3">ユーザー記録トップ10：${N.urank}位</p>`:'')}
-function showRecords(){const A=allRecs(),row=(nm,code,key,v)=>{const m=A[key],mine=m&&(v===''||v==null||m.t<+v),o=REC_ORIG[key];
+function showRecords(){const row=(nm,code,key,v)=>{const m=null,mine=false,o=REC_ORIG[key];
   if(!mine&&!v&&v!==0)return`<tr><td>${nm}</td><td class="n">--.--</td><td colspan="2">まだなし</td></tr>`;
   return mine?`<tr class="me"><td>${nm}</td><td class="n">${m.t.toFixed(2)}</td><td>${esc(m.who)}</td><td>${esc(m.meet)} ${esc(m.round||'')}<br><small>${esc(m.date)}・風${m.wind}</small></td></tr>`
    :`<tr><td>${nm}</td><td class="n">${v}</td><td>${esc(o?o[0]:'')}</td><td><small>${esc(o?o[1]:'')}</small></td></tr>`};
@@ -952,10 +958,11 @@ function showRecords(){const A=allRecs(),row=(nm,code,key,v)=>{const m=A[key],mi
  let h='';
  for(const[k,v]of[WR,AR,NR,UR,...REC_YOUTH])h+=row(REC_NM[k],k,k,v);
  let g='';for(const[rk,nm]of MEET_RK){const e=(RECS[rk]||[]).find(([k])=>isMeetRec(k));if(e)g+=row(nm,e[0],recKey(e[0],rk),e[1])}
- document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">追い風2.0m以下の記録だけ。色のついた行は、この端末のユーザーが出した記録です（世界記録などは大会・シーズンの記録、ユーザー記録は練習モードも入ります）。U20記録・高校記録は［選手情報］の「生まれた年」から決めます（U20＝その年に19歳以下、高校＝日本国籍でその年に18歳以下）。${prof().by?'':'<b style="color:#ffd24a">いまは生まれた年が未入力なので対象外です。</b>'}</p>
+ document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">ユーザー記録・リアクションタイムは、このゲームで遊んだ人の記録です（110mHは追い風2.0m以下・1人1つ、自分は色つき）。世界記録・大会記録などは実際の記録をそのまま載せています（ゲームで上回っても書きかわりません）。</p>
  <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10（1人1つ・自分は色つき）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${th}</tbody></table>
- <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
- <h3 style="margin:12px 0 4px;font-size:15px">大会記録</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
+ <h3 style="margin:12px 0 4px;font-size:15px">リアクションタイム ベスト10（同じ人も何回でも）</h3><table><thead><tr><th>順位</th><th class="n">反応</th><th>選手</th><th>どこで・いつ</th></tr></thead><tbody>${(L=>L.length?L.map((x,i)=>`<tr class="${x.user==USER?'me':''}"><td>${i+1}</td><td class="n">${x.r.toFixed(3)}</td><td>${esc(x.who)}</td><td>${esc(x.where)}<br><small>${esc(x.date)}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>')(rxTop())}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など（実際の記録）</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">大会記録（実際の記録）</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
  hide('menu');hide('top');show('res');document.getElementById('recBack').onclick=()=>{hide('res');goTop()}}
 const bibOf=n=>{let h=7;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%997;return h+2};
 function clockSVG(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)*30,mn=d.getMinutes()*6;let tk='';
