@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.3（2026-12-10）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.4（2026-12-10）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -919,13 +919,15 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}/${d.getMonth()+1}/
 function allRecs(){try{return JSON.parse(localStorage.getItem('h110-recs'))||{}}catch(e){return{}}}
 // 大会中の掲示板の記録欄は現実の記録のまま（実際の値がない関西インカレの大会記録だけゲーム内の記録）。いちばん下にユーザー記録（トップ10の1位）
 function recsFor(rk){const u=uTop()[0];return[...(RECS[rk]||[]).filter(([,v])=>v!==''),...(u?[['USR',u.t.toFixed(2)]]:[])]}
-// ユーザー記録トップ10：この端末のユーザーごとのいちばん速い記録（1人1つ）を速い順に10人
-// リアクションタイム ベスト10（この端末・同じ人が何回入ってもよい）。どこで（モード・大会とラウンド）といつ（日時）を残す
+// ユーザー記録トップ10：速い順に10個（1人3つまで）
+// リアクションタイム ベスト10（この端末・1人3つまで）。どこで（モード・大会とラウンド）といつ（日時）を残す
 function rxTop(){try{return JSON.parse(localStorage.getItem('h110-rxtop'))||[]}catch(e){return[]}}
 function rxAdd(r){if(DEMO||r==null||r<.1)return;try{const d=new Date(),R=REACT,where=R?(R.net?'オンライン反応対戦':'リアクションタイムの練習')
   :BRD&&BRD.hud?BRD.hud:BRD?(BRD.a+' '+String(BRD.a2||'').replace(/^男子110mH\s*/,'')).trim():'レース';
  const L=rxTop();L.push({user:USER||'',who:PKANJI()||PNAME()||USER||'',r:+r.toFixed(3),where,date:today()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')});
- L.sort((a,b)=>a.r-b.r);localStorage.setItem('h110-rxtop',JSON.stringify(L.slice(0,10)))}catch(e){}}
+ localStorage.setItem('h110-rxtop',JSON.stringify(top3(L,'r')))}catch(e){}}
+function top3(L,key,n){const seen=new Set(),cnt={},out=[];for(const x of L.slice().sort((a,b)=>a[key]-b[key])){if(!x)continue;const u=String(x.user||x.who||'').toLowerCase(),id=u+'|'+x[key]+'|'+x.date+'|'+(x.meet||x.where||'');
+ if(seen.has(id))continue;seen.add(id);cnt[u]=(cnt[u]||0)+1;if(cnt[u]>3)continue;out.push(x);if(out.length>=(n||10))break}return out}
 function uTop(){try{return JSON.parse(localStorage.getItem('h110-utop'))||[]}catch(e){return[]}}
 function recElig(k,Y){const cc=PCC(),by=+prof().by||0,age=by?Y-by:99;return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ
  ||k=='U20WR'&&age<=19||k=='U20NR'&&cc=='JPN'&&age<=19||k=='HS'&&cc=='JPN'&&age<=18}
@@ -935,8 +937,8 @@ function recCheck(t,rk,meet,round,date,userOnly,dry){if(t==null||wind>2)return O
  const LST=userOnly?[]:[WR,AR,NR,UR,...(RECS[rk]||[]).filter(([k])=>isMeetRec(k)),...REC_YOUTH]; // 世界・アジア・日本・学生記録はどの大会でも、大会記録はその大会だけ
  for(const[k,v]of LST){if(!recElig(k,Y)||v==='')continue;const ref=+v;if(tt<ref)real.push({k,old:ref,t:tt})}
  out.real=real;
- if(!dry){const w=(wind>=0?'+':'')+wind.toFixed(1),me1={user:USER||'',who:PKANJI()||PNAME(),t:tt,meet,round,date,wind:w};let L=uTop();const i=L.findIndex(x=>x.user==me1.user);
-  if(i<0||tt<L[i].t){if(i>=0)L.splice(i,1);L.push(me1);L.sort((a,b)=>a.t-b.t);L=L.slice(0,10);try{localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}}
+ if(!dry){const w=(wind>=0?'+':'')+wind.toFixed(1),me1={user:USER||'',who:PKANJI()||PNAME(),t:tt,meet,round,date,wind:w,rx:me&&me.react!=null?+me.react.toFixed(3):null};let L=top3(uTop().concat([me1]),'t');
+  try{localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}
   const r=L.findIndex(x=>x.user==me1.user&&x.t==tt);out.urank=r>=0?r+1:0}
  for(const[k,v]of[['USR','']]){if(!recElig(k,Y))continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
   if(tt<cur){out.push({k,old:cur<99?cur:null,t:tt});A[key]={t:tt,who:PKANJI()||PNAME(),meet,round,date,wind:(wind>=0?'+':'')+wind.toFixed(1)}}}
@@ -954,13 +956,13 @@ function showRecords(){const row=(nm,code,key,v)=>{const m=null,mine=false,o=REC
   return mine?`<tr class="me"><td>${nm}</td><td class="n">${m.t.toFixed(2)}</td><td>${esc(m.who)}</td><td>${esc(m.meet)} ${esc(m.round||'')}<br><small>${esc(m.date)}・風${m.wind}</small></td></tr>`
    :`<tr><td>${nm}</td><td class="n">${v}</td><td>${esc(o?o[0]:'')}</td><td><small>${esc(o?o[1]:'')}</small></td></tr>`};
  const orig=(code,rk)=>{const x=(RECS[rk]||[]).find(([k])=>k==code);return x?x[1]:null};
- const T=uTop(),th=T.length?T.map((x,i)=>`<tr class="${x.user==USER?'me':''}"><td>${i+1}</td><td class="n">${x.t.toFixed(2)}</td><td>${esc(x.who)}</td><td>${esc(x.meet)} ${esc(x.round||'')}<br><small>${esc(x.date)}・風${x.wind}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>';
+ const T=uTop(),th=T.length?T.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${x.t.toFixed(2)}</td><td>${esc(x.who)}</td><td>${esc(x.meet)} ${esc(x.round||'')}<br><small>${esc(x.date)}・風${x.wind}${x.rx!=null?'・反応'+x.rx.toFixed(3):''}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>';
  let h='';
  for(const[k,v]of[WR,AR,NR,UR,...REC_YOUTH])h+=row(REC_NM[k],k,k,v);
  let g='';for(const[rk,nm]of MEET_RK){const e=(RECS[rk]||[]).find(([k])=>isMeetRec(k));if(e)g+=row(nm,e[0],recKey(e[0],rk),e[1])}
- document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">ユーザー記録・リアクションタイムは、このゲームで遊んだ人の記録です（110mHは追い風2.0m以下・1人1つ、自分は色つき）。世界記録・大会記録などは実際の記録をそのまま載せています（ゲームで上回っても書きかわりません）。</p>
- <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10（1人1つ・自分は色つき）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${th}</tbody></table>
- <h3 style="margin:12px 0 4px;font-size:15px">リアクションタイム ベスト10（同じ人も何回でも）</h3><table><thead><tr><th>順位</th><th class="n">反応</th><th>選手</th><th>どこで・いつ</th></tr></thead><tbody>${(L=>L.length?L.map((x,i)=>`<tr class="${x.user==USER?'me':''}"><td>${i+1}</td><td class="n">${x.r.toFixed(3)}</td><td>${esc(x.who)}</td><td>${esc(x.where)}<br><small>${esc(x.date)}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>')(rxTop())}</tbody></table>
+ document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">ユーザー記録・リアクションタイムは、このゲームで遊んだ人の記録です（どちらも1人3つまで。110mHは追い風2.0m以下）。世界記録・大会記録などは実際の記録をそのまま載せています（ゲームで上回っても書きかわりません）。</p>
+ <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10（1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${th}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">リアクションタイム ベスト10（1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">反応</th><th>選手</th><th>どこで・いつ</th></tr></thead><tbody>${(L=>L.length?L.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${x.r.toFixed(3)}</td><td>${esc(x.who)}</td><td>${esc(x.where)}<br><small>${esc(x.date)}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>')(rxTop())}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など（実際の記録）</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">大会記録（実際の記録）</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
  hide('menu');hide('top');show('res');document.getElementById('recBack').onclick=()=>{hide('res');goTop()}}
@@ -1891,8 +1893,7 @@ function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
  for(const b in snap)if(!out[b]&&snap[b].v!=null)out[b]={v:null,t:now};   // この端末で消した（シーズンをやめた など）
  return out}
 function mergeRecsLocal(recs,utop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
- const best={};for(const x of uTop().concat(utop||[])){if(!x)continue;const key=String(x.user||x.who||'').toLowerCase();if(!best[key]||x.t<best[key].t)best[key]=x}
- const L=Object.values(best).sort((a,b)=>a.t-b.t).slice(0,10);
+ const L=top3(uTop().concat(utop||[]),'t');
  try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}}
 // サーバーの内容をこの端末に入れる。シーズンはメニューにいるときだけ入れかえる（試合の途中で変えないように）
 function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};let seaCh=false;
