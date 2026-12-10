@@ -356,6 +356,7 @@ body.nightrace .ev-gear .up,body.nightrace .ev-gear .dn{color:#fff!important}
 .top-stripe{display:flex;width:min(320px,70vw);height:5px;margin:6px 0 8px}.top-stripe i{flex:1;background:var(--red)}.top-stripe i+i{background:#1F55C8}
 .top-go{font-size:20px;padding:12px 48px;min-width:220px}
 .top-who{margin:0;font-size:13px;color:#C9D2E3;min-height:1em}
+.top-sync{display:flex;flex-direction:column;align-items:center;gap:4px}.top-sync button{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(14,26,46,.7);color:#fff;font:700 13px var(--f-body);border-radius:999px;padding:6px 16px;cursor:pointer}.top-sync button:disabled{opacity:.6;cursor:default}.top-sync small{font-size:12px;color:#C9D2E3;min-height:1em}.top-sync small.err{color:#FCA5A5}
 .top-count{margin:0;font-size:13px;color:#C9D2E3}.top-count b{font:700 17px var(--f-num);color:#fff;margin:0 2px}
 .top-line{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--f-body);color:#fff;text-decoration:none;background:#06C755;border-radius:999px;padding:6px 14px}
 .top-line b{font:800 12px var(--f-body);background:#fff;color:#06C755;border-radius:4px;padding:0 5px}
@@ -705,6 +706,7 @@ body.nightrace .ev-label,body.nightrace .ev-label *,body.nightrace #keys,body.ni
       <button class="btn top-watch" type="button" id="topWatch">観戦モード</button>
       <button class="btn top-watch" type="button" id="topRank" hidden>ポイントランキング</button>
       <p class="top-who" id="topWho"></p>
+      <div class="top-sync" id="topSync" hidden><button type="button" id="topSyncBtn">⟳ 同期</button><small id="topSyncMsg" role="status"></small></div>
       <p class="top-count" id="topCount" hidden></p>
       <a class="top-line" id="topLine" target="_blank" rel="noopener" hidden><b>LINE</b>友だち追加で更新のお知らせ・お問い合わせ</a>
     </div>
@@ -1236,6 +1238,35 @@ function cloudLogout(silent){
   CLOUD.name = null; CLOUD.token = null;
   try { localStorage.removeItem('slalomwc-account'); } catch(e){}
   if (!silent) location.reload();
+}
+// 同期: send this device's unsent records, then take the account's records from the cloud and restart
+async function cloudSync(){
+  clearTimeout(CLOUD.timer);
+  if (Object.keys(CLOUD.queue).length){ await cloudFlush(); if (CLOUD.status !== 'saved') throw new Error(CLOUD.status === 'offline' ? '通信できませんでした。電波のよい所でもう一度押してください。' : '保存に失敗しました。時間をおいて試してください。'); }
+  if (!CLOUD.token) throw new Error(CLOUD_ERR.auth);
+  let d; try { d = await cloudCall({ action: 'load', token: CLOUD.token }); } catch(e){ throw new Error('通信できませんでした。電波のよい所でもう一度押してください。'); }
+  if (!d.ok){ if (d.error === 'auth'){ cloudLogout(true); throw new Error(CLOUD_ERR.auth); } throw new Error('通信に失敗しました。時間をおいて試してください。'); }
+  for (const [k, v] of Object.entries(d.data || {})) if (/^slalomwc-/.test(k) && !CLOUD_SKIP.includes(k)) { try { localStorage.setItem(k, v); } catch(e){} }
+  try { sessionStorage.setItem('slalomwc-synced', String(Date.now())); } catch(e){}
+}
+function topSyncShow(){
+  const box = $('#topSync'); if (!box) return;
+  box.hidden = !CLOUD.url; if (!CLOUD.url) return;
+  const m = $('#topSyncMsg'); m.classList.remove('err');
+  let t = 0; try { t = +sessionStorage.getItem('slalomwc-synced') || 0; } catch(e){}
+  if (!CLOUD.token) m.textContent = 'ログインすると、別のスマホやパソコンと記録をそろえられます';
+  else if (t){ const d = new Date(t); m.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} に同期しました（${CLOUD.name}）`; }
+  else m.textContent = `${CLOUD.name} でログイン中`;
+}
+function bindTopSync(){
+  const b = $('#topSyncBtn'); if (!b) return;
+  b.onclick = async () => {
+    const m = $('#topSyncMsg');
+    if (!CLOUD.token){ showMenu('gear'); return; }   // the login form is at the top of 選手・用具
+    b.disabled = true; m.classList.remove('err'); m.textContent = '同期しています…';
+    try { await cloudSync(); location.reload(); }
+    catch(e){ m.textContent = e.message; m.classList.add('err'); b.disabled = false; }
+  };
 }
 const CLOUD_ERR = { name: '名前は2文字以上にしてください。', pin: '暗証番号は4〜8桁の数字です（ログインのときは、登録した番号と違います）。', taken: 'その名前はもう使われています。別の名前にするか、ログインしてください。', nouser: 'その名前は登録されていません。', locked: '番号を何度も間違えたため、このアカウントはロックされています。', auth: 'もう一度ログインしてください。' };
 async function cloudAuth(kind, name, pin){
@@ -8065,6 +8096,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.7.0', d: '2026.12.10', items: ['トップページに「同期」ボタンを追加。ログインしていると、押すだけで別のスマホやパソコンで遊んだ記録をこの端末にそろえられます（ログインしていないときは、ログインの画面が開きます）'] },
   { v: '5.6.0', d: '2026.12.10', items: ['スマホ・タブレットの操作ボタン（左足・右足・クローチ）を好きな位置へ動かせるようにしました。メニューの「ルールと操作」→「ボタンの位置」→「ボタンを動かす」で、ボタンを指でなぞって動かします。縦向きと横向きで別々に覚えます'] },
   { v: '5.5.0', d: '2026.12.09', items: ['世界選手権（2027年2月・スイスのクラン・モンタナ）の個人4種目を日程に追加。女子は2/4スーパーG・2/6滑降・2/11大回転・2/13回転、男子は2/5スーパーG・2/7滑降・2/12大回転・2/14回転', '世界選手権はワールドカップのポイント対象外で、1〜3位に金・銀・銅メダル。結果表と日程にメダルが出て、表彰式は「メダル授与式」になります'] },
   { v: '5.4.7', d: '2026.12.07', items: ['細かな調整'] },
@@ -8195,7 +8227,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.6.0', APP_DATE = '2026.12.10';
+const APP_VERSION = '5.7.0', APP_DATE = '2026.12.10';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
@@ -8263,12 +8295,13 @@ function showTop(){
   applyDisc();
   $('#topWho').innerHTML = GK.on ? `${esc(pname)}（${flagH(GK.uni)}${esc(uniName(GK.uni))}）でインカレに出場`
     : setupDone ? `${esc(pname)}（${flagH(myNat)}${esc((NAT[myNat] || {}).jp || myNat)}）でプレー` : 'はじめに国と用具を選びます';
-  $('#top').hidden = false;
+  $('#top').hidden = false; topSyncShow();
   showRegCount(); loadRegCount();
   $('#topRank').hidden = !CLOUD.url || GK.on;
   $('#topRank').onclick = () => { $('#top').hidden = true; ac(); showRanking(); };
   loadFisList();
   $('#topWatch').hidden = GK.on;
+  bindTopSync();
   if (/^https:\/\/(lin\.ee|line\.me)\//.test(LINE_OA_URL)){ $('#topLine').href = LINE_OA_URL; $('#topLine').hidden = false; }
   $('#topGo').onclick = () => { $('#top').hidden = true; ac(); if (GK.on){ if (GK.mode !== 'dual' && GK.sec === 'dual') GK.sec = 'race'; showIncol(GK.mode === 'dual' ? 'DUAL' : null); } else bootGame(); };
   $('#tgIncol').onclick = () => { GK.mode = 'incol'; saveGK(); applyDisc(); };
