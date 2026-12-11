@@ -6093,16 +6093,38 @@ function gearRadarSVG(preview){
     g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="700" fill="#C9D2E3">${lab}</text>`;
   });
   g += `<polygon points="${radarPts(radarScores(DEFAULT_GEAR), cx, cy, r)}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-  g += `<polygon class="cur" points="${radarPts(radarScores(myGear), cx, cy, r)}" fill="rgba(255,201,60,.32)" stroke="#FFC93C" stroke-width="2" stroke-linejoin="round"/>`;
-  if (preview) g += `<polygon points="${radarPts(radarScores(preview), cx, cy, r)}" fill="rgba(110,168,255,.18)" stroke="#6EA8FF" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>`;
+  const cs = radarScores(myGear), ps = preview ? radarScores(preview) : cs;
+  g += `<polygon class="cur" data-v="${cs.join(',')}" points="${radarPts(cs, cx, cy, r)}" fill="rgba(255,201,60,.32)" stroke="#FFC93C" stroke-width="2" stroke-linejoin="round"/>`;
+  g += `<polygon class="pvp" data-v="${ps.join(',')}" points="${radarPts(ps, cx, cy, r)}" fill="rgba(110,168,255,.18)" stroke="#6EA8FF" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"${preview ? '' : ' style="display:none"'}/>`;
   return `<svg viewBox="-12 0 224 200" role="img" aria-label="この組み合わせの能力のレーダーチャート">${g}</svg>`;
 }
 function gearRadarHTML(){
   return `<aside class="gradar"><b>能力チャート</b><div class="grsvg">${gearRadarSVG()}</div><div class="lg"><span><i style="border-color:#FFC93C"></i>いまの組み合わせ</span><span><i style="border-color:rgba(255,255,255,.7);border-top-style:dashed"></i>最初の装備</span><span class="pv" hidden><i style="border-color:#6EA8FF;border-top-style:dashed"></i>カードに乗せた道具</span></div></aside>`;
 }
+// the shape glides from where it is to the new values (about 0.4 s, easing out)
+function animPoly(poly, target){
+  if (!poly) return;
+  cancelAnimationFrame(poly._raf);
+  const from = poly._v || (poly.dataset.v || '').split(',').map(Number);
+  if (from.length !== target.length || matchMedia('(prefers-reduced-motion: reduce)').matches){ poly._v = target.slice(); poly.setAttribute('points', radarPts(target, 100, 100, 62)); return; }
+  const t0 = performance.now(), D = 420;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+    poly._v = from.map((f, i) => f + (target[i] - f) * e);
+    poly.setAttribute('points', radarPts(poly._v, 100, 100, 62));
+    if (k < 1) poly._raf = requestAnimationFrame(step);
+  };
+  poly._raf = requestAnimationFrame(step);
+}
 function updRadar(root, preview){
   const box = root && root.querySelector('.grsvg'); if (!box) return;
-  box.innerHTML = gearRadarSVG(preview);
+  if (!box.querySelector('polygon.cur')) box.innerHTML = gearRadarSVG(preview);
+  const cur = box.querySelector('polygon.cur'), pvp = box.querySelector('polygon.pvp');
+  animPoly(cur, radarScores(myGear));
+  if (preview){
+    if (pvp.style.display === 'none'){ cancelAnimationFrame(pvp._raf); pvp._v = (cur._v || cur.dataset.v.split(',').map(Number)).slice(); pvp.style.display = ''; }   // grows out of the current shape
+    animPoly(pvp, radarScores(preview));
+  } else { cancelAnimationFrame(pvp._raf); pvp.style.display = 'none'; }
   const pv = root.querySelector('.gradar .pv'); if (pv) pv.hidden = !preview;
   centerRadar(root); blinkRadar(root);
 }
@@ -8212,6 +8234,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.9.5', d: '2026.12.11', items: ['道具選びの能力チャートで、道具を替えたときに形がなめらかに変わるようにしました'] },
   { v: '5.9.4', d: '2026.12.11', items: ['細かな調整'] },
   { v: '5.9.3', d: '2026.12.11', items: ['細かな調整'] },
   { v: '5.9.2', d: '2026.12.11', items: ['道具選びの画面の能力チャートを、スクロールしても画面の上下まん中に表示するようにしました（スマホの縦画面で上に寄りすぎて見えなかったのを修正）'] },
@@ -8350,7 +8373,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.9.4', APP_DATE = '2026.12.11';
+const APP_VERSION = '5.9.5', APP_DATE = '2026.12.11';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
