@@ -308,6 +308,13 @@ button.slcard{cursor:pointer}.slcard.on{border-color:var(--amber)}
 .gstat s{background:var(--board)}
 .gsum{background:var(--board-2);border-left:4px solid var(--amber);padding:8px 10px;border-radius:4px;font-size:13px;display:flex;flex-direction:column;gap:3px}
 .gsum span{color:#C9D2E3}
+.gearwrap{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:10px;align-items:start}
+.gearmain{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gradar{position:sticky;top:6px;background:var(--board-2);border-radius:8px;padding:8px 6px 6px;display:flex;flex-direction:column;gap:4px}
+.gradar b{font-size:12px;text-align:center}
+.gradar svg{display:block;width:100%;height:auto;overflow:visible}
+.gradar .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:10px;color:#C9D2E3}.gradar .lg i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:3px}
+@media (max-width:560px){ .gearwrap{grid-template-columns:minmax(0,1fr) 128px;gap:6px} .gradar{padding:6px 2px 4px} .gradar .lg{font-size:9px} .gearmain .gcards{grid-template-columns:minmax(0,1fr)} }
 .wxbox{display:flex;gap:12px;align-items:center;background:var(--board-2);border-radius:4px;padding:8px 12px}
 .wxbox .rows{flex:1}
 .wx-icon{font-size:40px;line-height:1;color:var(--amber);flex:none}
@@ -2962,7 +2969,7 @@ function showIncol(focus){
 }
 // choosing your gear from the インカレ screen (the same skis, boots and so on as everywhere else)
 function showIncolGear(){
-  const html = `<div class="gear">${Object.entries(GEAR).map(([cat, g]) => `<h3>${g.label}</h3><div class="gcards" role="group" aria-label="${g.label}">${g.items.map(it => gearCard(cat, it)).join('')}</div>`).join('')}
+  const html = `<div class="gear"><div class="gearwrap"><div class="gearmain">${Object.entries(GEAR).map(([cat, g]) => `<h3>${g.label}</h3><div class="gcards" role="group" aria-label="${g.label}">${g.items.map(it => gearCard(cat, it)).join('')}</div>`).join('')}</div>${gearRadarHTML()}</div>
     <div class="gsum"><b>この組み合わせの性能</b><span id="gSum">${gearSummary() || '標準'}</span></div>
     <p class="note">ブランド名・ロゴはすべてこのゲームのための架空のデザインです。性能差は数％の小さなもので、組み合わせで乗り味が変わります。</p></div>
     <div class="btns"><button class="btn primary" type="button" id="ikGearDone">インカレのメニューに戻る</button></div>`;
@@ -2972,7 +2979,9 @@ function showIncolGear(){
     myGear[b.dataset.cat] = b.dataset.id; savePrefs();
     root.querySelectorAll(`.gcard[data-cat="${b.dataset.cat}"]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     const sm = root.querySelector('#gSum'); if (sm) sm.textContent = gearSummary() || '標準';
+    updRadar(root);
   });
+  bindRadar(root);
   $('#ikGearDone').onclick = () => showIncol();
 }
 // ---- online インカレ: up to four players in one race; they ski one at a time in bib order, the others watch ----
@@ -6029,11 +6038,75 @@ const TABS = [['tDual','dual'],['tCal','cal'],['tStand','stand'],['tTa','ta'],['
 // ---- athlete & equipment picker ----
 const MOD_LABEL = { turn: ['ターンのキレ', 1], drag: ['空気・雪の抵抗', -1], carve: ['ターン中の減速', -1], tuck: ['クローチの抵抗', -1], pole: ['ポール接触の減速', -1], net: ['ネット接触の減速', -1], night: ['ナイターの暗さ', -1], haze: ['曇り・雪のかすみ', -1], glare: ['晴天のまぶしさ', -1] };
 function gearSummary(){
-  const m = gearMods(myGear), out = [];
+  const m = radarMods(myGear), out = [];
   for (const [k, [label]] of Object.entries(MOD_LABEL)){ if (Math.abs(m[k] - 1) > .004) out.push(`${label} ${m[k] > 1 ? '+' : '−'}${Math.round(Math.abs(m[k] - 1) * 100)}%`); }
   if (m.push) out.push(`スタートの押し出し +${Math.round(m.push * .36)} km/h`);
   if (m.carveGain) out.push(`ターン中の加速 +${Math.round(m.carveGain * 50)}%`);
   return out.join(' · ');
+}
+const RADAR_AX = [
+  ['キレ', m => m.turn, 1],
+  ['滑走', m => m.drag, -1],
+  ['伸び', m => m.carve - m.carveGain, -1],
+  ['スタート', m => m.push, 1],
+  ['クローチ', m => m.tuck, -1],
+  ['安全', m => (m.pole + m.net) / 2, -1],
+  ['視界', m => (m.night + m.haze + m.glare) / 3, -1],
+];
+// each axis is the combination's place among every possible combination (0 = weakest, 1 = strongest)
+// shown values: the gear's own numbers plus VAN DOOR's binding x boot pairing (the secret sets stay out: they need race conditions)
+const radarMods = eq => gearMods(eq, null);
+let RADAR_RANGE = null;
+function radarRange(){
+  if (RADAR_RANGE) return RADAR_RANGE;
+  const cats = Object.keys(GEAR), vals = RADAR_AX.map(() => []);
+  const walk = (i, eq) => {
+    if (i === cats.length){ const m = radarMods(eq); RADAR_AX.forEach(([, f], k) => vals[k].push(Math.round(f(m) * 1e6) / 1e6)); return; }
+    for (const it of GEAR[cats[i]].items){ eq[cats[i]] = it.id; walk(i + 1, eq); }
+  };
+  walk(0, {});
+  vals.forEach(a => a.sort((x, y) => x - y));
+  return RADAR_RANGE = vals;
+}
+function radarScores(eq){
+  const vals = radarRange(), m = radarMods(eq);
+  const below = (a, v, strict) => { let lo = 0, hi = a.length; while (lo < hi){ const md = (lo + hi) >> 1; if (strict ? a[md] < v : a[md] <= v) lo = md + 1; else hi = md; } return lo; };
+  return RADAR_AX.map(([, f, dir], k) => {
+    const a = vals[k], v = Math.round(f(m) * 1e6) / 1e6, lt = below(a, v, true), le = below(a, v, false);
+    const t = (lt + (le - lt) / 2) / a.length;      // mid-rank: ties share the middle of their place
+    return .1 + .9 * (dir > 0 ? t : 1 - t);
+  });
+}
+function radarPts(sc, cx, cy, r){ return sc.map((v, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / sc.length; return `${(cx + Math.cos(a) * r * v).toFixed(1)},${(cy + Math.sin(a) * r * v).toFixed(1)}`; }).join(' '); }
+function gearRadarSVG(preview){
+  const cx = 100, cy = 100, r = 62, n = RADAR_AX.length;
+  let g = '';
+  for (const f of [.25, .5, .75, 1]) g += `<polygon points="${radarPts(RADAR_AX.map(() => f), cx, cy, r)}" fill="none" stroke="rgba(255,255,255,${f === 1 ? .35 : .14})" stroke-width="1"/>`;
+  RADAR_AX.forEach(([lab], k) => {
+    const a = -Math.PI / 2 + k * 2 * Math.PI / n, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.14)"/>`;
+    const lx = cx + Math.cos(a) * (r + 14), ly = cy + Math.sin(a) * (r + 12) + 4, anc = Math.abs(Math.cos(a)) < .25 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
+    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="700" fill="#C9D2E3">${lab}</text>`;
+  });
+  g += `<polygon points="${radarPts(radarScores(DEFAULT_GEAR), cx, cy, r)}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  g += `<polygon class="cur" points="${radarPts(radarScores(myGear), cx, cy, r)}" fill="rgba(255,201,60,.32)" stroke="#FFC93C" stroke-width="2" stroke-linejoin="round"/>`;
+  if (preview) g += `<polygon points="${radarPts(radarScores(preview), cx, cy, r)}" fill="rgba(110,168,255,.18)" stroke="#6EA8FF" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>`;
+  return `<svg viewBox="-12 0 224 200" role="img" aria-label="この組み合わせの能力のレーダーチャート">${g}</svg>`;
+}
+function gearRadarHTML(){
+  return `<aside class="gradar"><b>能力チャート</b><div class="grsvg">${gearRadarSVG()}</div><div class="lg"><span><i style="border-color:#FFC93C"></i>いまの組み合わせ</span><span><i style="border-color:rgba(255,255,255,.7);border-top-style:dashed"></i>最初の装備</span><span class="pv" hidden><i style="border-color:#6EA8FF;border-top-style:dashed"></i>カードに乗せた道具</span></div></aside>`;
+}
+function updRadar(root, preview){
+  const box = root && root.querySelector('.grsvg'); if (!box) return;
+  box.innerHTML = gearRadarSVG(preview);
+  const pv = root.querySelector('.gradar .pv'); if (pv) pv.hidden = !preview;
+}
+// selecting a card redraws the chart; pointing at one (mouse) previews what it would change
+function bindRadar(root){
+  root.querySelectorAll('.gcard').forEach(b => {
+    b.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || myGear[b.dataset.cat] === b.dataset.id) return; updRadar(root, { ...myGear, [b.dataset.cat]: b.dataset.id }); });
+    b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') updRadar(root); });
+  });
 }
 function gearCard(cat, it){
   const on = myGear[cat] === it.id;
@@ -6078,7 +6151,7 @@ function gearEditorHTML(){
     <p class="note">国を選ぶと、レースのウェアの色と中継画面の国旗が変わります。</p>
     <h3>回転のスタイル（ポールの倒し方）</h3>${slStyleCards(true)}
     <p class="note">回転でポールを倒すとき、どちらの手を多く使うかの好みです（選んだほうを約9割）。見た目だけで、タイムには影響しません。</p>
-    ${Object.entries(GEAR).map(([cat, g]) => `<h3>${g.label}</h3><div class="gcards" role="group" aria-label="${g.label}">${g.items.map(it => gearCard(cat, it)).join('')}</div>`).join('')}
+    <div class="gearwrap"><div class="gearmain">${Object.entries(GEAR).map(([cat, g]) => `<h3>${g.label}</h3><div class="gcards" role="group" aria-label="${g.label}">${g.items.map(it => gearCard(cat, it)).join('')}</div>`).join('')}</div>${gearRadarHTML()}</div>
     <div class="gsum"><b>この組み合わせの性能</b><span id="gSum">${gearSummary() || '標準'}</span></div>
     <p class="note">ブランド名・ロゴはすべてこのゲームのための架空のデザインです。性能差は数％の小さなもので、組み合わせで乗り味が変わります。</p>
   </div>`;
@@ -6093,7 +6166,9 @@ function bindGear(root){
     myGear[b.dataset.cat] = b.dataset.id; savePrefs();
     root.querySelectorAll(`.gcard[data-cat="${b.dataset.cat}"]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     const sm = root.querySelector('#gSum'); if (sm) sm.textContent = gearSummary() || '標準';
+    updRadar(root);
   });
+  bindRadar(root);
   const nat = root.querySelector('#gNat'), fl = root.querySelector('#gFlag');
   if (nat){ setFlag(fl, myNat); nat.onchange = () => { myNat = nat.value; setFlag(fl, myNat); savePrefs(); }; }
   const nm = root.querySelector('#gName');
@@ -8110,6 +8185,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.9.0', d: '2026.12.11', items: ['道具選びの画面の右側に能力のレーダーチャートを追加。キレ・滑走・伸び・スタート・クローチ・安全・視界の7つが、道具を選ぶたびにその場で変わり、最初の装備（点線）と比べられます。パソコンではカードにマウスを乗せると、その道具に替えたときの形（青い点線）も重なります'] },
   { v: '5.8.1', d: '2026.12.11', items: ['細かな調整'] },
   { v: '5.8.0', d: '2026.12.11', items: ['新しいスキー「VAN DOOR」（オーストリア製 Deur SL 165）を追加'] },
   { v: '5.7.0', d: '2026.12.10', items: ['トップページに「同期」ボタンを追加。ログインしていると、押すだけで別のスマホやパソコンで遊んだ記録をこの端末にそろえられます（ログインしていないときは、ログインの画面が開きます）'] },
@@ -8243,7 +8319,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.8.1', APP_DATE = '2026.12.11';
+const APP_VERSION = '5.9.0', APP_DATE = '2026.12.11';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
