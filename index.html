@@ -628,6 +628,11 @@ body.nightrace .ev-label,body.nightrace .ev-label *,body.nightrace #keys,body.ni
 .keys span{white-space:nowrap}
 .touch .keys{display:none}
 @media (prefers-reduced-motion:reduce){ .msg{transition:none} }
+.scrhint{position:fixed;z-index:9000;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));animation:scrhint 1.2s ease-in-out infinite;transform:translateX(-50%)}
+.scrhint.up{border-bottom:14px solid #FFC93C}
+.scrhint.dn{border-top:14px solid #FFC93C}
+@keyframes scrhint{0%,100%{opacity:.95}50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){ .scrhint{animation:none;opacity:.85} }
 </style>
 
 </head>
@@ -8384,6 +8389,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.12.2', d: '2026.12.12', items: ['どの画面でも、上や下にまだ続きがあるときは、画面の上下の真ん中に黄色い三角が点滅して知らせるようにしました（表の中の続きも同じ）'] },
   { v: '5.12.1', d: '2026.12.12', items: ['道具選びの「この組み合わせの性能」を分かりやすい言葉に。「よく曲がる」「スピードが伸びる」のように書き、良い効果は緑の▲、悪い効果は赤の▼で表示します（ターン中の減速 −100% は「ターンで減速しない」と表示）'] },
   { v: '5.12.0', d: '2026.12.12', items: ['インカレのコースに、出場している大学の横断幕（大学の色と校章の文字入り）を並べ、ネットの外に大学カラーの応援団が立つようにしました', 'インカレでは、ゴールが近づくと太鼓と三三七拍子の手拍子、「いけー！」「ファイトー！」の掛け声で応援。ゴール後も「ナイスラーン！」などの声がかかります（日本語の声が使えるスマホ・パソコンのみ）'] },
   { v: '5.11.1', d: '2026.12.12', items: ['最近追加した道具（VAN DOOR・FISHPEPER・SALUTブーツ）のカードの左上に、赤い「NEW」が点滅するようにしました（追加から30日間）'] },
@@ -8528,7 +8534,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.12.1', APP_DATE = '2026.12.12';
+const APP_VERSION = '5.12.2', APP_DATE = '2026.12.12';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
@@ -8642,6 +8648,34 @@ startDemo();
 if (gateOpen()) showTop(); else showLock();
 initTA();
 requestAnimationFrame(frame);
+})();
+
+// ---- more above / below: blinking triangles at the centre of the top and bottom edge of any scrolling screen ----
+(function(){
+  const SEL = '.panel, .topscr, .cer, .tbl-wrap, .sppick';
+  const marks = new Map();
+  const mk = cls => { const e = document.createElement('div'); e.className = 'scrhint ' + cls; e.hidden = true; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); return e; };
+  function update(){
+    const seen = new Set();
+    document.querySelectorAll(SEL).forEach(el => {
+      seen.add(el);
+      let m = marks.get(el); if (!m){ m = { up: mk('up'), dn: mk('dn') }; marks.set(el, m); }
+      const r = el.getBoundingClientRect(), shown = el.offsetParent !== null && r.width > 40 && r.height > 60 && getComputedStyle(el).visibility !== 'hidden';
+      const room = el.scrollHeight - el.clientHeight;
+      const up = shown && room > 6 && el.scrollTop > 6, dn = shown && room > 6 && el.scrollTop < room - 6;
+      const top = Math.max(r.top, 0), bot = Math.min(r.bottom, innerHeight), cx = r.left + r.width / 2;
+      m.up.hidden = !up; m.dn.hidden = !dn;
+      if (up){ m.up.style.left = cx + 'px'; m.up.style.top = (top + 4) + 'px'; }
+      if (dn){ m.dn.style.left = cx + 'px'; m.dn.style.top = (bot - 18) + 'px'; }
+    });
+    for (const [el, m] of marks) if (!seen.has(el) || !el.isConnected){ m.up.remove(); m.dn.remove(); marks.delete(el); }
+  }
+  let queued = false;
+  const soon = () => { if (!queued){ queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+  document.addEventListener('scroll', soon, true);
+  addEventListener('resize', soon);
+  setInterval(update, 400);                 // screens opening, closing and filling in
+  soon();
 })();
 </script>
 
