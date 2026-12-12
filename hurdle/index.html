@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.8（2026-12-12）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.9（2026-12-12）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2381,7 +2381,19 @@ function showOnline(msg){state='menu';REACT=null;BRD=BRD0;
  <p style="margin-top:14px">部屋に入るときは、作った人から聞いた4けたの番号を入れてください</p>
  <div class="lv"><input id="codeIn" inputmode="numeric" maxlength="4" placeholder="1234" style="font-size:22px;padding:6px 10px;width:5em;text-align:center;letter-spacing:.2em"><button class="go" id="joinRoom">部屋に入る</button></div>
  <p class="pb" id="onMsg">${esc(msg||'')}</p>
- <div class="lv"><button id="onBack">モードを選ぶ</button></div>`);
+ <div class="lv"><button id="tethBtn">電波の弱い所で遊ぶ（テザリング）</button><button id="onBack">モードを選ぶ</button></div>
+ <div id="teth" hidden style="text-align:left;font-size:14px;line-height:1.6;background:#ffffff10;border:1px solid #ffffff30;border-radius:12px;padding:10px 14px;margin-top:8px">
+ <b style="font-size:15px">テザリングでみんなをつなぐ</b><br>
+ 電波のよいスマホ1台の「インターネット共有」に全員がWi-Fiでつなぎます。いつもの「部屋を作る・入る」がそのまま使えます。
+ <p style="margin:8px 0 2px;color:#ffd24a"><b>① 電波のよい1台（部屋を作る人がおすすめ）</b></p>
+ ・iPhone：設定 →「インターネット共有」→「ほかの人の接続を許可」をオン。その画面のWi-Fiのパスワードをみんなに伝える<br>
+ ・Android：設定 →「ネットワークとインターネット」→「アクセスポイントとテザリング」→「Wi-Fiアクセスポイント」をオン（機種によって名前が少しちがいます）
+ <p style="margin:8px 0 2px;color:#ffd24a"><b>② ほかの人</b></p>
+ ・設定 →「Wi-Fi」で①のスマホの名前を選び、パスワードを入れる
+ <p style="margin:8px 0 2px;color:#ffd24a"><b>③ 全員つながったら</b></p>
+ ・トップの［更新］かページの読み込み直しをしてから、いつもどおり「部屋を作る」「部屋に入る」
+ <p style="margin:8px 0 0;font-size:13px;color:#c9d4e3">※①のスマホがインターネットにつながっている必要があります（部屋に入るときのつなぎ役にインターネットのサーバーを使うため）。圏外では使えません。<br>※つなげる台数には機種ごとの上限があります（8人そろわないときは、Androidのほうが多くつなげることが多いです）。①のスマホは電池の減りが早くなります。</p></div>`);
+ document.getElementById('tethBtn').onclick=()=>{const t=document.getElementById('teth');t.hidden=!t.hidden};
  const nm=()=>{const v=(document.getElementById('nmIn').value||'').trim().toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').slice(0,14)||'PLAYER';try{localStorage.setItem(UK('h110-name'),v)}catch(e){}return v};
  document.getElementById('mkRoom').onclick=()=>netHost(nm());
  document.getElementById('joinRoom').onclick=()=>{const c=(document.getElementById('codeIn').value||'').replace(/\D/g,'');if(c.length!=4){document.getElementById('onMsg').textContent='4けたの番号を入れてください';return}netJoin(nm(),c)};
@@ -2391,15 +2403,15 @@ function netLeave(){if(NET){try{NET.peer.destroy()}catch(e){}}NET=null}
 // 同じ選手が二重に入らないように：参加するときに「選手のしるし」（ログイン名、なければこの端末の番号）を送る。
 // 部屋を作った人は、同じしるしの人がもういれば古いほうを外して入れかえる（電波が切れて入り直したとき、前の自分が残っていた）。
 // また、ボタンを2回押して接続が2本できないよう、新しく始めたら前の接続は捨てる
-let NETTOK=0;
+let NETTOK=0;const NETHINT='。電波が弱いときは、下の［電波の弱い所で遊ぶ（テザリング）］を見てください';
 function netKey(){if(USER)return'u:'+String(USER).toLowerCase();let c='';try{c=localStorage.getItem('h110-cid')||'';if(!c){c=Math.random().toString(36).slice(2,10);localStorage.setItem('h110-cid',c)}}catch(e){c='x'}return'c:'+c}
 function netHost(name){onMsg('部屋を作っています…');const tok=++NETTOK;
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
   NET={host:true,code,peer,id:'H',name,players:[{id:'H',name,skin:PSKIN()}],conns:{},n:0,keys:{H:netKey()}};
   peer.on('open',()=>lobby());
-  peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください')}});
+  peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください'+NETHINT)}});
   peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
- .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'))}
+ .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'+NETHINT))}
 function netJoin(name,code){onMsg('部屋に入っています…');const tok=++NETTOK;
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const peer=new Peer();NET={host:false,code,peer,id:null,name,players:[]};
   peer.on('open',()=>{const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
@@ -2407,8 +2419,8 @@ function netJoin(name,code){onMsg('部屋に入っています…');const tok=++
    c.on('open',()=>c.send({t:'hi',name,skin:PSKIN(),key:netKey()}));
    c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
    c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='pre'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
-  peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）')})})
- .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'))}
+  peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）'+NETHINT)})})
+ .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'+NETHINT))}
 // ホスト側
 function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
 function hostData(c,d){if(!NET)return;
