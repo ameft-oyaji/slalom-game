@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.5（2026-12-10）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.6（2026-12-12）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2136,12 +2136,12 @@ function anthemPlay(){if(!ac)return null;try{ac.resume&&ac.resume()}catch(e){}
   for(const[ty,k,dt,v]of[['sawtooth',1,0,.35],['sawtooth',1,7,.25],['triangle',.5,0,.6],['sine',2,0,.08]]){const o=ac.createOscillator(),og=ac.createGain();
    o.type=ty;o.frequency.value=f*k;o.detune.value=dt;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+d+.3)}t+=d}
  return out}
-function anthemStop(o){if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}
+function anthemStop(o){if(o&&o.kimi){bgmPlay(BGM5,false);return}if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}
 function cerStart(fn){const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
- const an=!!(BRD.world&&top[0]&&top[0].me&&ccOf({me:true})=='JPN');
- CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:an?KMG_LEN:4,end:an?5+KMG_LEN+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
+ const an=!!((FLAGS||BRD.world)&&top[0]&&ccOf({me:top[0].me,c:top[0].cc})=='JPN'),al=an?(BGM_ON&&!BGM5._err?kimiLen():KMG_LEN):4;
+ CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:al,end:an?5+al+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
 function cerEnd(){if(!CER)return;const fn=CER.fn;anthemStop(CER.ao);CER=null;skipBtn(false);state='race';fn()}
-function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&!C.ao&&C.t>=C.a0)C.ao=anthemPlay()||1;
+function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&C.ao&&!C.ao.kimi&&C.alen>KMG_LEN+1){C.alen=KMG_LEN;C.end=C.a0+KMG_LEN+2}if(C.an&&!C.ao&&C.t>=C.a0)C.ao=kimiPlay()||anthemPlay()||1;
  const inA=C.an&&C.t>C.a0-.4&&C.t<C.a0+C.alen+.3;if(C.t>2.8&&C.t<C.end-.6&&!inA)for(let i=0;i<3;i++)C.cf.push({x:rnd(0,W),y:-10,vx:rnd(-40,40),vy:rnd(70,150),a:rnd(0,6),va:rnd(-6,6),c:['#ffd24a','#e5322b','#2d4fe6','#7dffb0','#fff','#c33ae0'][Math.random()*6|0]});
  for(const p of C.cf){p.x+=p.vx*dt+Math.sin(p.a)*20*dt;p.y+=p.vy*dt;p.a+=p.va*dt}C.cf=C.cf.filter(p=>p.y<H+10);if(C.t>C.end)cerEnd()}
 const cerName=r=>(r.me?(BRD.kanji&&PKANJI()||r.name):(BRD.kanji&&r.e&&r.e.k||r.name))+(BRD.gr?GRS(grOf(r.me?{me:1}:r.e)):'');
@@ -2475,6 +2475,11 @@ const bgmPlay=(A,w,rew,fi)=>{if(A._v0==null)A._v0=A.volume;
 const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='auto';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
 // 五輪・世界選手権の表彰式は Triumphal Procession（ceremony_world.mp3）。どちらもくり返さない
 const BGM4=new Audio('ceremony_world.mp3');BGM4.loop=false;BGM4.volume=.5;BGM4.preload='auto';BGM4.setAttribute('playsinline','');BGM4.addEventListener('ended',()=>{BGM4._done=true});
+// 国際大会で日本の選手が優勝したときの表彰式は、君が代（kimi.m4a・約81秒）を1回だけ流す（くり返さない）。読み込めないときや BGM オフのときは、これまでの電子音の君が代
+const BGM5=new Audio('kimi.m4a');BGM5.loop=false;BGM5.volume=.7;BGM5.preload='auto';BGM5.setAttribute('playsinline','');BGM5.addEventListener('error',()=>{BGM5._err=true});
+const kimiLen=()=>isFinite(BGM5.duration)&&BGM5.duration>10?BGM5.duration:81.3;
+function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={kimi:1};bgmFadeEnd(BGM5);BGM5.pause();try{BGM5.currentTime=0}catch(e){}
+ const p=BGM5.play();if(p&&p.catch)p.catch(()=>{BGM5._err=true;if(CER&&CER.ao===o)CER.ao=anthemPlay()||1});return o}
 const cerBig=()=>/五輪|オリンピック|世界選手権|世界陸上/.test((BRD&&BRD.a||'')+(BRD&&BRD.hud||'')+(CER&&CER.nm||''));
 function bgmTick(){{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
