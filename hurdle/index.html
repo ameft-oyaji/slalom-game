@@ -201,7 +201,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.7（2026-12-12）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.8（2026-12-12）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -648,7 +648,7 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
  if(o.k=='sea'){SEA=loadS();if(!SEA||!SEA.cur||SEA.mi!==o.mi||SEA.cur.ri!==o.ri||!SEA.cur.mine){resumeClear();return false}RESBRD=o.brd;hide('menu');roundStart(true);return true}
  return false}
 function begin(opp){DEMO=0;audioKick();PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
- if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();
+ if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();preloadSigns();
  DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.classList.add('lk');clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
@@ -848,7 +848,7 @@ function update(dt){
  for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
  post(dt);cam+=(p.x-cam)*Math.min(1,6*dt);
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
- if(RPF&&RPF.length<5000)RPF.push(rpSnap());
+ if(RPF&&RPF.length<2600&&(RPF._f=(RPF._f|0)+1)%2)RPF.push(rpSnap());
  const dn=r=>r.fin!=null||r.dq;if(NET)netTick(dt);if(dn(p)&&(runners.every(dn)&&t-endT>3.2&&runners.every(r=>r.dq||r.fin==null||t-r.fin>2.4)||t-endT>(p.dq?25:NET?9:7)))endRace()}
 function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);
  for(const r of runners){if(r.fin==null||r.dq)continue;r.af=(r.af||0)+dt;if(r.af<.3)continue;r.air=false;r.y=0;
@@ -1229,7 +1229,10 @@ function boardTxt(){return txtTex('brd:'+EB().a+'|'+(EB().a2||''),1556,200,(g,w,
  if(EB().a2){g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillText(EB().a2,w/2,h*.82,w*.9)}})}
 function adTxt(i){const bg=['#ffffff','#5b46d6',BRD.b[2]=='WORLD CLASS'?'#0b1d57':'#e5322b'][i],fg=[BRD.en?'#0b1d57':'#e5322b','#fff','#fff'][i];
  return txtTex('ad'+i+':'+BRD.b[i],1220,100,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`400 ${Math.round(h*.52)}px "Dela Gothic One",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[i],w/2,h*.54,w*.9)})}
-function preloadSigns(){for(const k of Object.values(BKEY)){imgOf('boards/'+k+'.png');imgOf('boards/ads/'+k+'.png')}for(const k of['round','tf','world'])imgOf('boards/ads/'+k+'.png');imgOf('boards/tower.png')}
+function preloadSigns(){const k=BRD&&!BRD.en&&BKEY[BRD.a],need=['boards/tower.png','boards/ads/round.png','boards/ads/'+(BRD&&BRD.b&&BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png'];
+ if(k)need.push('boards/'+k+'.png','boards/ads/'+k+'.png');
+ for(const src in BIMG)if(!need.includes(src)){const im=BIMG[src];try{im.onload=null;im.src=''}catch(e){}delete BIMG[src]}   // 使わない画像はメモリから外す
+ for(const src of need)imgOf(src)}
 function texTri(img,P,T){const[[x0,y0],[x1,y1],[x2,y2]]=P,[[u0,v0],[u1,v1],[u2,v2]]=T,d=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0);if(!d)return;
  const a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/d,b=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/d,c=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/d,e=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/d;
  const mx=(x0+x1+x2)/3,my=(y0+y1+y2)/3,ex=q=>{const dx=q[0]-mx,dy=q[1]-my,l=Math.hypot(dx,dy)||1;return[q[0]+dx/l*.7,q[1]+dy/l*.7]},Q=P.map(ex);
@@ -1242,7 +1245,6 @@ function planeDraw(img,A,B,h,N){let l=pr(...A),r=pr(...B);if(!l||!r)return false
  for(let i=0;i<N;i++){const[t0,b0]=S[i],[t1,b1]=S[i+1];
   texTri(img,[t0,t1,b0],[[U[i],0],[U[i+1],0],[U[i],H0]]);texTri(img,[t1,b1,b0],[[U[i+1],0],[U[i+1],H0],[U[i],H0]])}return true}
 function boardDraw(img,x){planeDraw(img,[x,1.9,-2.5],[x,1.9,TW+2.5],1.9,12)}
-preloadSigns();
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
@@ -2137,7 +2139,7 @@ function anthemPlay(){if(!ac)return null;try{ac.resume&&ac.resume()}catch(e){}
    o.type=ty;o.frequency.value=f*k;o.detune.value=dt;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+d+.3)}t+=d}
  return out}
 function anthemStop(o){if(o&&o.kimi){bgmPlay(BGM5,false);return}if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}
-function cerStart(fn){const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
+function cerStart(fn){cerPreload();const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
  const an=!!((FLAGS||BRD.world)&&top[0]&&ccOf({me:top[0].me,c:top[0].cc})=='JPN'),al=an?(BGM_ON&&!BGM5._err?kimiLen():KMG_LEN):4;
  CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:al,end:an?5+al+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
 function cerEnd(){if(!CER)return;const fn=CER.fn;anthemStop(CER.ao);CER=null;skipBtn(false);state='race';fn()}
@@ -2262,7 +2264,9 @@ function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.s
 function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
  return{t,cam,d,r:runners.map(r=>{let k=0;for(const i of r.knock)k|=1<<i;return[r.x,r.y,r.v,r.air?1:0,r.ph,r.st,r.dipT,r.fin,r.af||0,r.react,k,r.fs]})}}
 // スタート（号砲の0.6秒前〜1.7秒）、中盤（先頭のタイムの45%あたりから1.5秒）、フィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
-function endRace(){if(DEMO){demoStart();return}if(!RPF||RPF.length<30||REACT||NET){result();return}
+// 表彰式の曲は、レースが終わったところで読み込みを始める（スローのリプレイの間に届く）
+function cerPreload(){if(!BGM_ON)return;const L=[cerBig()?BGM4:BGM3];if(FLAGS||BRD&&BRD.world)L.push(BGM5);for(const A of L)if(A.preload!='auto'&&!A._err){A.preload='auto';try{A.load()}catch(e){}}}
+function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();if(!RPF||RPF.length<30||REACT||NET){result();return}
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート'}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
   if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1})}
@@ -2480,11 +2484,11 @@ const bgmPlay=(A,w,rew,fi)=>{if(A._v0==null)A._v0=A.volume;
  if(w){if(A._fd&&!rew){bgmFadeEnd(A);return}if(A.paused||A._fd){bgmFadeEnd(A);if(rew){A.pause();try{A.currentTime=0}catch(e){}}if(A.paused){const p=A.play();if(p&&p.catch)p.catch(()=>{});if(fi)bgmFadeIn(A)}}}
  else if(!A.paused&&!A._fd){if(A._fi){clearInterval(A._fi);A._fi=null}let n=0;A._fd=setInterval(()=>{n++;try{A.volume=Math.max(0,A._v0*(1-n/13))}catch(e){}if(n>=13){clearInterval(A._fd);A._fd=null;A.pause();try{A.volume=A._v0}catch(e){}}},60)}};   // iPhone は音量を変えられない（いつも1のまま）ので、回数で数えて約0.8秒後にかならず止める
 // 表彰式のBGM（Triumph of the Champion）：表彰式が始まったら頭から。表彰式が終わる（スキップ含む）と止まる。日本代表が世界大会で優勝して国歌が流れるときはかけない
-const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='auto';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
+const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='none';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
 // 五輪・世界選手権の表彰式は Triumphal Procession（ceremony_world.mp3）。どちらもくり返さない
-const BGM4=new Audio('ceremony_world.mp3');BGM4.loop=false;BGM4.volume=.5;BGM4.preload='auto';BGM4.setAttribute('playsinline','');BGM4.addEventListener('ended',()=>{BGM4._done=true});
+const BGM4=new Audio('ceremony_world.mp3');BGM4.loop=false;BGM4.volume=.5;BGM4.preload='none';BGM4.setAttribute('playsinline','');BGM4.addEventListener('ended',()=>{BGM4._done=true});
 // 国際大会で日本の選手が優勝したときの表彰式は、君が代（kimi.m4a・約81秒）を1回だけ流す（くり返さない）。読み込めないときや BGM オフのときは、これまでの電子音の君が代
-const BGM5=new Audio('kimi.m4a');BGM5.loop=false;BGM5.volume=.7;BGM5.preload='auto';BGM5.setAttribute('playsinline','');BGM5.addEventListener('error',()=>{BGM5._err=true});
+const BGM5=new Audio('kimi.m4a');BGM5.loop=false;BGM5.volume=.7;BGM5.preload='none';BGM5.setAttribute('playsinline','');BGM5.addEventListener('error',()=>{BGM5._err=true});
 const kimiLen=()=>isFinite(BGM5.duration)&&BGM5.duration>10?BGM5.duration:81.3;
 function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={kimi:1};bgmFadeEnd(BGM5);BGM5.pause();try{BGM5.currentTime=0}catch(e){}
  const p=BGM5.play();if(p&&p.catch)p.catch(()=>{BGM5._err=true;if(CER&&CER.ao===o)CER.ao=anthemPlay()||1});return o}
