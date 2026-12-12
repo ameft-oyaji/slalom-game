@@ -1,0 +1,15 @@
+name: LINE 画像のお知らせ
+# news/line-send.json を書き換えて送ると、そこに書いた画像と文を LINE公式アカウントの友だち全員に送る
+on:
+  push:
+    branches: [main]
+    paths: [news/line-send.json]
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 画像と文を送る
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+        run: python3 .github/line_image.py
