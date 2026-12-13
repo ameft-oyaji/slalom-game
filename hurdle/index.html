@@ -124,6 +124,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .thead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}
 .thead img{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 14px #0008;border:2px solid #ffffff33;flex:none}
 .thead h2{font:400 clamp(28px,5vw,40px)/1 "Dela Gothic One",sans-serif!important;margin:0!important;color:#fff;text-align:left}
+.nusr{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;background:#ffffff1a;border:1px solid #ffd24a66;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#fff}.nusr b{color:#ffd24a;font-size:15px;margin:0 2px}
 .thead small{display:block;text-align:left;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.25em;color:#ffd24a;margin-top:6px}
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
 /* トップ・選ぶ画面・設定は、後ろのデモレースが見えるように背景を薄く */
@@ -197,11 +198,11 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="bedbar" hidden><b>ボタンを指で動かす</b><span id="bedSel">動かしたいボタンを押してください</span><span class="bb"><button id="bedS">小さく</button><button id="bedL">大きく</button><button id="bedR">はじめの配置に戻す</button><button id="bedOK" class="go">決定</button></span></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="top" hidden><div class="card menu">
-<div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small></div></div>
+<div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small><span id="nUsr" class="nusr" hidden></span></div></div>
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 18.9（2026-12-12）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.0（2026-12-13）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1883,7 +1884,7 @@ let SYNC={busy:false,again:false,ok:null,at:0,last:0,err:''};
 async function syncApi(q){let r;const ac=typeof AbortController!='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),30000);
  try{r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...q,reset:syncResetNo()}),redirect:'follow',credentials:'omit',signal:ac?ac.signal:undefined})}
  catch(e){throw new Error(e&&e.name=='AbortError'?'30秒たっても返事がありません':'通信できません（'+(e&&e.message||e)+'）')}finally{if(tm)clearTimeout(tm)}
- const tx=await r.text();try{const o=JSON.parse(tx);syncResetApply(o);return o}catch(e){throw new Error('返事が読めません（'+r.status+' '+tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60)+'）')}}
+ const tx=await r.text();try{const o=JSON.parse(tx);syncResetApply(o);if(o&&o.ok&&o.n>0){try{localStorage.setItem('h110-nusers',String(o.n))}catch(e){}nUsrLine()}return o}catch(e){throw new Error('返事が読めません（'+r.status+' '+tx.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,60)+'）')}}
 // レコードの一斉リセット：サーバーのリセット番号が変わったら、この端末のレコード表とユーザー記録トップ10を消す
 function syncResetNo(){try{return +localStorage.getItem('h110-reset')||0}catch(e){return 0}}
 function syncResetApply(o){if(!o||!o.ok||o.reset==null||+o.reset===syncResetNo())return;
@@ -1915,6 +1916,9 @@ async function syncNow(){if(!SYNC_URL||!USER)return;if(SYNC.busy){SYNC.again=tru
  finally{SYNC.busy=false;syncLine();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}}
 // 結果画面やメニューに出たとき：前回から20秒たっていたら同期
 function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syncNow,400)}
+// トップ画面の「登録選手 N人」：サーバーが数えた人数（最後に同期したときの数）
+function nUsrLine(){const el=document.getElementById('nUsr');if(!el)return;let n=0;try{n=+localStorage.getItem('h110-nusers')||0}catch(e){}
+ el.hidden=!n;if(n)el.innerHTML='登録選手<b>'+n.toLocaleString()+'</b>人'}
 function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(!SYNC_URL){el.textContent='';return}
  const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
  el.textContent=SYNC.busy?'記録の同期中…':SYNC.ok?'記録の同期：済み（'+hm(SYNC.at)+'）':SYNC.ok===false?'記録の同期：できませんでした（'+SYNC.err+'）［ここを押すともう一度］':'';el.style.color=SYNC.ok===false?'#ffb36b':'';
@@ -1996,7 +2000,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   // はじめての登録のときは、登録前のこの端末の記録（自己ベスト・シーズン）を引き継ぐ
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
-function whoLine(){syncLine();const el=document.getElementById('who');if(!el)return;const P=prof();
+function whoLine(){syncLine();nUsrLine();const el=document.getElementById('who');if(!el)return;const P=prof();
  el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wSync">更新</button><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  // 更新：記録を同期してから、ページを読み込み直す（最新の版にする）。スマホのアプリ表示には再読み込みのボタンがないため
  document.getElementById('wSync').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='同期中…';
