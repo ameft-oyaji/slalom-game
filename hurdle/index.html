@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.1（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.2（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1039,11 +1039,18 @@ const LANE=1.22,TW=8*LANE,ZL=L=>(L-.5)*LANE;const BEND_X=FIN-84.39,BEND_R0=36.5;
 const V={dx:15,h:8.5,dz:4,lx:2,foc:1300,cy:.64};
 let CM;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)};
-function setCam(){const C=[cam+V.dx,V.h,TW+V.dz],T=[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
- CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]]}}
-function pr(x,y,z){const d=[x-CM.C[0],y-CM.C[1],z-CM.C[2]],zc=dot(d,CM.f);if(zc<1)return null;const s=V.foc/zc;return[W/2+dot(d,CM.r)*s,H*V.cy-dot(d,CM.u)*s,s]}
-function poly(pts,fill){const p=pts.map(q=>pr(...q));if(p.some(q=>!q))return null;cx.fillStyle=fill;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();return p}
-function seg(a,b,w,col){const p=pr(...a),q=pr(...b);if(!p||!q)return;cx.strokeStyle=col;cx.lineWidth=Math.max(1,w*(p[2]+q[2])/2);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
+// レールカメラ（世界選手権・五輪）：8レーンの外のレールを、先頭の選手に合わせて走る。僅差のゴールは、このカメラの目線でもう一度スローで流す
+const RAIL_Z=TW+.9,RAIL_AHEAD=2.6;let RAILX=-2;   // カメラは先頭の少し前を走り、うしろの選手たちのほうを向く
+const railView=()=>!!(RP&&!RP.live&&RP.segs[RP.si]&&RP.segs[RP.si].rail);
+function setCam(){const rv=railView(),C=rv?[RAILX,1.15,RAIL_Z]:[cam+V.dx,V.h,TW+V.dz],T=rv?[RAILX-3.2,.85,ZL(3.6)]:[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
+ CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rail:rv,foc:rv?W*.62:V.foc,cy:rv?.56:V.cy}}
+// カメラのすぐ横や後ろにかかる面・線は、カメラの前の部分だけ切りとって描く（レールカメラの目線のとき）
+function clipNear(pts,closed){const zf=q=>dot([q[0]-CM.C[0],q[1]-CM.C[1],q[2]-CM.C[2]],CM.f),N=1.05,o=[],n=pts.length,m=closed?n:n-1;
+ for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],za=zf(a),zb=zf(b);if(za>=N)o.push(a);if((za>=N)!=(zb>=N)){const k=(N-za)/(zb-za);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k])}}
+ if(!closed&&zf(pts[n-1])>=N)o.push(pts[n-1]);return o}
+function pr(x,y,z){const d=[x-CM.C[0],y-CM.C[1],z-CM.C[2]],zc=dot(d,CM.f);if(zc<1)return null;const s=CM.foc/zc;return[W/2+dot(d,CM.r)*s,H*CM.cy-dot(d,CM.u)*s,s]}
+function poly(pts,fill){let p=pts.map(q=>pr(...q));if(p.some(q=>!q)){if(!CM.rail)return null;const c=clipNear(pts,true);if(c.length<3)return null;p=c.map(q=>pr(...q));if(p.some(q=>!q))return null}cx.fillStyle=fill;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();return p}
+function seg(a,b,w,col){let p=pr(...a),q=pr(...b);if(!p||!q){if(!CM.rail)return;const c=clipNear([a,b],false);if(c.length<2)return;p=pr(...c[0]);q=pr(...c[1]);if(!p||!q)return}cx.strokeStyle=col;cx.lineWidth=Math.max(1,w*(p[2]+q[2])/2);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
 function txt(s,x,y,z,size,col,font){const p=pr(x,y,z);if(!p)return;cx.fillStyle=col;cx.font=`${font||'700'} ${Math.max(6,size*p[2])}px "Zen Kaku Gothic New",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,p[0],p[1]);cx.textBaseline='alphabetic'}
 
 // ---- スタンド ----
@@ -1283,7 +1290,7 @@ function boardDraw(img,x,big){if(big)planeDraw(img,[x,BBH,BBZ0],[x,BBH,BBZ1],BBH
 // ===== スタート後ろの大型ビジョン（電光掲示板）=====
 // 低い解像度（LED_W×LED_Hの点）に描いてから、1つずつ丸いLEDの粒に見えるように拡大する。
 // 「大会名」→「広告」→「組・ラウンド」を順に出し、切りかわりは左からのワイプ・下からのスライド・ブラインドを使い分ける
-const LED_W=320,LED_H=48,LED_S=6,BBX=-5,BBH=2.6,BBZ0=-4.5,BBZ1=TW+4.5;
+const LED_W=276,LED_H=48,LED_S=6,BBX=-5,BBH=2.6,BBZ0=-2.6,BBZ1=TW+2.6;   // 幅は直線の広告ボード（内側 z=-2.6）に合わせる
 const LED_ADS=['広告募集中'];   // 当面の広告（文字だけ）
 const LED_SC=[['meet',6],['ad',4.5],['round',3.5]];
 const LEDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
@@ -1344,7 +1351,7 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
- const far=pr(X0,0,-6),topY=far?far[1]:120;
+ const far=CM.rail?pr(cam,0,-30):pr(X0,0,-6),topY=far?far[1]:120;
  if(!crowd)mkCrowd();const off=((cam*7)%W+W)%W;cx.drawImage(crowd,-off,topY-230);cx.drawImage(crowd,W-off,topY-230);
  cx.fillStyle='#d8dce2';cx.fillRect(0,topY-34,W,34);cx.fillStyle='#b9bec6';cx.fillRect(0,topY-6,W,6);
  cx.fillStyle='#8e3d36';cx.fillRect(0,topY,W,H-topY);
@@ -1415,6 +1422,16 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
    let pose=r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='recall'?(r.x<.3?'stand':'run'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+1){mu=e-r.wk;return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
    if(r.me&&!DEMO){const m=pr(r.x-(r.off||0),2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText(FLAGS?'YOU':'あなた',m[0],m[1]-18);cx.fillText(FLAGS?'YOU':'あなた',m[0],m[1]-18)}}}
   for(const [hx,i] of hs)if(!hb(hx))hurdle3(hx,L,r.knock.has(i))}
+ // レールカメラ（世界選手権・五輪だけ）：8レーンの外のレールと、先頭に合わせて走るカメラ
+ if(BRD&&BRD.world&&!DEMO){if(!RP){let ld=-2;for(const r of runners)if(!r.dq)ld=Math.max(ld,r.x);RAILX=Math.min(FIN+2.6,Math.max(-2,ld+RAIL_AHEAD))}
+  if(!CM.rail){const z0=RAIL_Z-.18,z1=RAIL_Z+.18,a=Math.max(X0,-6),b=Math.min(X1,FIN+9);
+   if(b>a){poly([[a,0,z0-.12],[b,0,z0-.12],[b,0,z1+.12],[a,0,z1+.12]],'#2b2b33');seg([a,.06,z0],[b,.06,z0],.05,'#c9ced6');seg([a,.06,z1],[b,.06,z1],.05,'#c9ced6')}
+   const x=RAILX;if(x>X0-2&&x<X1+2){const bx=(x0,x1,y0,y1,za,zb,c1,c2,c3)=>{poly([[x0,y1,za],[x1,y1,za],[x1,y1,zb],[x0,y1,zb]],c1);poly([[x0,y0,zb],[x1,y0,zb],[x1,y1,zb],[x0,y1,zb]],c2);poly([[x1,y0,za],[x1,y0,zb],[x1,y1,zb],[x1,y1,za]],c3)};
+    bx(x-.55,x+.55,.06,.34,RAIL_Z-.42,RAIL_Z+.42,'#4a4f5a','#2a2e36','#373b44');            // 台車
+    seg([x,.34,RAIL_Z],[x,.95,RAIL_Z],.09,'#1c1f25');                                         // 支柱
+    bx(x-.3,x+.22,.92,1.3,RAIL_Z-.2,RAIL_Z+.2,'#3a3f49','#16181d','#262a31');                // カメラ本体
+    bx(x-.42,x-.22,1.0,1.2,RAIL_Z-.36,RAIL_Z-.04,'#2a2e36','#0d0e11','#1a1c21');              // レンズ（選手の方を向く）
+    const L=pr(x,1.36,RAIL_Z);if(L){cx.fillStyle=(performance.now()/400|0)%2?'#ff3b30':'#7a1a16';cx.beginPath();cx.arc(L[0],L[1],Math.max(2,.05*L[2]),0,7);cx.fill()}}}}
  for(const d of dust){const q=pr(d.x,d.y,d.z);if(!q)continue;cx.globalAlpha=.55*(1-d.l/.8);cx.fillStyle='#d9a089';cx.beginPath();cx.arc(q[0],q[1],(.05+d.l*.12)*q[2],0,7);cx.fill()}cx.globalAlpha=1;
  let fi=0;for(const f of floats.slice().reverse()){const fo=f.fol&&me,p=fo?pr(me.x,2.25+me.y*.35,ZL(me.lane)):pr(f.x,2.7,ZL(PL));if(!p)continue;const y=fo?Math.max(40,p[1]-88)-f.t*26-28*(fi++):p[1]-f.t*40;   // 選手について動く文字は、頭の上の合図（着地・トルソー）のさらに上へ
   cx.globalAlpha=Math.max(0,1-f.t/1.2);cx.fillStyle=f.col;cx.font=`400 ${fo?24:28}px "Dela Gothic One",sans-serif`;cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#1b1030';cx.strokeText(f.txt,p[0],y);cx.fillText(f.txt,p[0],y);cx.globalAlpha=1}
@@ -2445,7 +2462,9 @@ function cerPreload(){if(!BGM_ON)return;const L=[cerBig()?BGM4:BGM3];if(FLAGS||B
 function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();if(!RPF||RPF.length<30||REACT||NET){result();return}
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート'}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
-  if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1})}
+  if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1});
+  // 世界選手権・五輪で1着と2着が0.05秒以内の僅差なら、レールカメラの目線でゴールの瞬間をもう一度（0.12倍のスロー）
+  const fs=fins.slice().sort((a,b)=>a-b);if(BRD&&BRD.world&&fs.length>1&&fs[1]-fs[0]<=.05)segs.push({a:Math.max(1.8,fl-.75),b:Math.min(last,fs[1]+.3),sp:.12,nm:'ゴール　レールカメラ',fin:1,rail:1})}
  RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam};floats=[];state='replay';skipBtn(true)}
 function rpStep(dt){const R=RP;if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
  const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
@@ -2456,7 +2475,7 @@ function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
   r.dipT=a[6]!=null&&b[6]!=null?L(a[6],b[6]):a[6];r.fin=a[7];r.af=a[8];r.react=a[9];r.fs=a[11]!=null&&b[11]!=null&&b[11]>=a[11]?L(a[11],b[11]):a[11];if(!r.dq)lead=Math.max(lead,r.x);
   if(r._k!==a[10]){r._k=a[10];r.knock=new Set(HURD.map((h,j)=>j).filter(j=>a[10]>>j&1))}});
  dust=[];for(let j=0;j<A.d.length;j+=4)dust.push({x:A.d[j],y:A.d[j+1],z:A.d[j+2],l:A.d[j+3]});
- t=tt;const s=RP.segs[RP.si];cam=s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam)}
+ t=tt;const s=RP.segs[RP.si];cam=s.rail?lead:s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam);RAILX=Math.min(FIN+2.6,Math.max(-2,lead+RAIL_AHEAD))}
 function rpEnd(){if(!RP)return;const F=RPF;rpApply(F[F.length-1].t);t=RP.t1;cam=RP.c1;dust=[];RP=null;RPF=null;skipBtn(false);state='race';result()}
 function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
  if(!R.live){const s=R.segs[R.si];
