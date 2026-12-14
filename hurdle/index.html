@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.8（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.9（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1279,7 +1279,44 @@ function planeDraw(img,A,B,h,N){let l=pr(...A),r=pr(...B);if(!l||!r)return false
  for(let i=0;i<=N;i++){const f=i/N,q=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f],t=pr(...q),b=pr(q[0],q[1]-h,q[2]);if(!t||!b)return false;S.push([t,b]);U.push(f*W0)}
  for(let i=0;i<N;i++){const[t0,b0]=S[i],[t1,b1]=S[i+1];
   texTri(img,[t0,t1,b0],[[U[i],0],[U[i+1],0],[U[i],H0]]);texTri(img,[t1,b1,b0],[[U[i+1],0],[U[i+1],H0],[U[i],H0]])}return true}
-function boardDraw(img,x){planeDraw(img,[x,1.9,-2.5],[x,1.9,TW+2.5],1.9,12)}
+function boardDraw(img,x){planeDraw(img,[x,BBH,BBZ0],[x,BBH,BBZ1],BBH,16)}
+// ===== スタート後ろの大型ビジョン（電光掲示板）=====
+// 低い解像度（LED_W×LED_Hの点）に描いてから、1つずつ丸いLEDの粒に見えるように拡大する。
+// 「大会名」→「広告」→「組・ラウンド」を順に出し、切りかわりは左からのワイプ・下からのスライド・ブラインドを使い分ける
+const LED_W=320,LED_H=48,LED_S=6,BBX=-5,BBH=2.6,BBZ0=-4.5,BBZ1=TW+4.5;
+const LED_ADS=['広告募集中'];   // 当面の広告（文字だけ）
+const LED_SC=[['meet',6],['ad',4.5],['round',3.5]];
+const LEDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
+function ledCv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function ledMask(){const c=ledCv(LED_W*LED_S,LED_H*LED_S),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
+ g.globalCompositeOperation='destination-out';const r=LED_S*.42;for(let y=0;y<LED_H;y++)for(let x=0;x<LED_W;x++){g.beginPath();g.arc(x*LED_S+LED_S/2,y*LED_S+LED_S/2,r,0,7);g.fill()}return c}
+function ledScene(g,sc,n){const w=LED_W,h=LED_H;g.save();g.fillStyle='#0b0b16';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+ if(sc=='meet'){const t=boardTex();if(t){const th=w*t.height/t.width;g.drawImage(t,0,(h-th)/2,w,th)}
+  g.fillStyle='#ffd24a';g.fillRect(0,0,w,2);g.fillRect(0,h-2,w,2)}
+ else if(sc=='ad'){const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'#141a3a');G.addColorStop(1,'#2a1240');g.fillStyle=G;g.fillRect(0,0,w,h);
+  g.fillStyle='#ffe25a';g.font='400 27px "Dela Gothic One",sans-serif';g.fillText(LED_ADS[n%LED_ADS.length],w/2,h*.42,w*.92);
+  g.fillStyle='#9fd0ff';g.font='700 10px "Zen Kaku Gothic New",sans-serif';g.fillText('ADVERTISE HERE',w/2,h*.84);
+  g.fillStyle='#ffffff';g.fillRect(6,6,4,4);g.fillRect(w-10,h-10,4,4)}
+ else{const big=BRD&&(BRD.a2||BRD.hud)||'110m HURDLES',sm=BRD&&BRD.a||'';g.fillStyle='#d0213a';g.fillRect(0,0,w,15);
+  g.fillStyle='#fff';g.font='700 10px "Zen Kaku Gothic New",sans-serif';g.fillText(sm,w/2,8,w*.94);
+  g.fillStyle='#fff';g.font='400 22px "Dela Gothic One",sans-serif';g.fillText(big,w/2,h*.64,w*.94)}
+ g.restore()}
+function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[1],0),cyc=Math.floor(now/tot);let u=now-cyc*tot,i=0;
+ while(u>=LED_SC[i][1]){u-=LED_SC[i][1];i++}
+ const TR=.55,e=Math.min(1,u/TR),pi=(i+LED_SC.length-1)%LED_SC.length,n=cyc,fk=document.fonts&&document.fonts.status=='loaded'?1:0;
+ if(!LEDC.lo){LEDC.lo=ledCv(LED_W,LED_H);LEDC.pv=ledCv(LED_W,LED_H);LEDC.nx=ledCv(LED_W,LED_H);LEDC.out=ledCv(LED_W*LED_S,LED_H*LED_S);LEDC.mask=ledMask()}
+ const key=[i,e<1?Math.round(e*30):'s',n%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.a2,BRD&&BRD.hud,FLAGS?1:0,fk].join('|');if(key===LEDC.k)return LEDC.out;LEDC.k=key;
+ const g=LEDC.lo.getContext('2d'),sc=LED_SC[i][0];
+ if(e>=1)ledScene(g,sc,n);
+ else{const P=LEDC.pv.getContext('2d'),N=LEDC.nx.getContext('2d');ledScene(P,LED_SC[pi][0],n);ledScene(N,sc,n);const E=1-Math.pow(1-e,3),w=LED_W,h=LED_H;
+  if(sc=='ad'){// 左からのワイプ（先頭に光の帯）
+   g.drawImage(LEDC.pv,0,0);const x=Math.round(w*E);g.drawImage(LEDC.nx,0,0,x,h,0,0,x,h);g.fillStyle='#fff';g.fillRect(x-3,0,3,h);g.fillStyle='#ffffff66';g.fillRect(x,0,5,h)}
+  else if(sc=='round'){// 下からのスライド
+   const y=Math.round(h*E);g.drawImage(LEDC.pv,0,-y);g.drawImage(LEDC.nx,0,h-y)}
+  else{// ブラインド
+   g.drawImage(LEDC.pv,0,0);const B=6;for(let b=0;b<h;b+=B){const bh=Math.ceil(B*E);g.drawImage(LEDC.nx,0,b,w,bh,0,b,w,bh)}}}
+ const o=LEDC.out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(LEDC.lo,0,0,LEDC.out.width,LEDC.out.height);o.drawImage(LEDC.mask,0,0);return LEDC.out}
+
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
@@ -1309,9 +1346,8 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  {for(let k=0;k<8;k++)for(let j=0;j<2;j++)poly([[FIN-.05+j*.0,0,k*LANE],[FIN+.05,0,k*LANE],[FIN+.05,0,(k+1)*LANE],[FIN-.05,0,(k+1)*LANE]],'#fff')}
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,0],[m,0,-.4],.06,'#fff');txt(m+'m',m,0,-1,.5,'#ffffffdd')}
  // スタート後ろのLEDボード
- if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
-  if(p){const tex=boardTex();if(tex)boardDraw(tex,-5);
-   else{const g=cx.createLinearGradient(p[1][0],0,p[0][0],0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fill();if(BRD.a2){txt(BRD.a,-5,1.34,TW/2,.62,'#fff');txt(BRD.a2,-5,.55,TW/2,.52,'#ffe25a')}else txt(BRD.a,-5,.95,TW/2,.8,'#fff')}}}
+ if(X0<0){const p=poly([[BBX,-.05,BBZ0-.12],[BBX,-.05,BBZ1+.12],[BBX,BBH+.12,BBZ1+.12],[BBX,BBH+.12,BBZ0-.12]],'#1a1a22');
+  if(p){boardDraw(ledTex(),BBX);poly([[BBX,BBH,BBZ0],[BBX,BBH,BBZ1],[BBX,BBH+.12,BBZ1],[BBX,BBH+.12,BBZ0]],'#1a1a22')}}
  // 内側の広告ボード
  for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;if(a+11.6>FIN-GB-.2&&a<FIN+GB+.2)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
