@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.0（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.1（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1301,6 +1301,30 @@ function ledScene(g,sc,n){const w=LED_W,h=LED_H;g.save();g.fillStyle='#0b0b16';g
   g.fillStyle='#fff';g.font='700 10px "Zen Kaku Gothic New",sans-serif';g.fillText(sm,w/2,8,w*.94);
   g.fillStyle='#fff';g.font='400 22px "Dela Gothic One",sans-serif';g.fillText(big,w/2,h*.64,w*.94)}
  g.restore()}
+// 内側の広告ボードの絵（0＝大会、1＝ラウンド、2＝TRACK & FIELD / WORLD CLASS）
+function adTexOf(i){const k=BKEY[BRD.a],im=i==0?(!BRD.en&&k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
+ return !im?adTxt(i):(i==1?texOf('ad1:'+BRD.b[1],im,(g,w,h)=>{g.font=`400 ${Math.round(h*.5)}px "Dela Gothic One",sans-serif`;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[1],w/2,h*.54)}):im)}
+// ===== 直線の内側の広告ボード（世界選手権・五輪）：電光掲示。大会→広告（右から流れる）→ラウンド→WORLD CLASS を、左からのワイプで切りかえる =====
+const SD_W=244,SD_H=20,SD_S=6,SD_SC=[['ad0',4],['ad',6],['ad1',3.5],['ad2',3.5]];
+const SDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
+function sdMask(){const c=ledCv(SD_W*SD_S,SD_H*SD_S),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
+ g.globalCompositeOperation='destination-out';const r=SD_S*.42;for(let y=0;y<SD_H;y++)for(let x=0;x<SD_W;x++){g.beginPath();g.arc(x*SD_S+SD_S/2,y*SD_S+SD_S/2,r,0,7);g.fill()}return c}
+function sdScene(g,sc,n,u){const w=SD_W,h=SD_H;g.save();g.fillStyle='#0b0b16';g.fillRect(0,0,w,h);
+ if(sc=='ad'){const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'#141a3a');G.addColorStop(1,'#2a1240');g.fillStyle=G;g.fillRect(0,0,w,h);
+  const msg=LED_ADS[n%LED_ADS.length]+'　★　ADVERTISE HERE　★　';g.font='400 15px "Dela Gothic One",sans-serif';g.textBaseline='middle';g.textAlign='left';
+  const tw=g.measureText(msg).width,x0=w-((u*60)%tw);g.fillStyle='#ffe25a';for(let x=x0-tw;x<w;x+=tw)g.fillText(msg,Math.round(x),h/2+1)}
+ else{const t=adTexOf(+sc[2]);if(t)g.drawImage(t,0,0,w,h)}
+ g.restore()}
+function sideTex(){const now=performance.now()/1000,tot=SD_SC.reduce((a,b)=>a+b[1],0),cyc=Math.floor(now/tot);let u=now-cyc*tot,i=0;
+ while(u>=SD_SC[i][1]){u-=SD_SC[i][1];i++}
+ const TR=.45,e=Math.min(1,u/TR),pi=(i+SD_SC.length-1)%SD_SC.length,sc=SD_SC[i][0],fk=document.fonts&&document.fonts.status=='loaded'?1:0;
+ if(!SDC.lo){SDC.lo=ledCv(SD_W,SD_H);SDC.pv=ledCv(SD_W,SD_H);SDC.nx=ledCv(SD_W,SD_H);SDC.out=ledCv(SD_W*SD_S,SD_H*SD_S);SDC.mask=sdMask()}
+ const key=[i,e<1?Math.round(e*30):'s',sc=='ad'?Math.floor(u*60):0,cyc%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.b&&BRD.b.join(),fk].join('|');if(key===SDC.k)return SDC.out;SDC.k=key;
+ const g=SDC.lo.getContext('2d');
+ if(e>=1)sdScene(g,sc,cyc,u);
+ else{sdScene(SDC.pv.getContext('2d'),SD_SC[pi][0],cyc,SD_SC[pi][1]);sdScene(SDC.nx.getContext('2d'),sc,cyc,u);const x=Math.round(SD_W*(1-Math.pow(1-e,3)));
+  g.drawImage(SDC.pv,0,0);g.drawImage(SDC.nx,0,0,x,SD_H,0,0,x,SD_H);g.fillStyle='#fff';g.fillRect(x-2,0,2,SD_H);g.fillStyle='#ffffff66';g.fillRect(x,0,4,SD_H)}
+ const o=SDC.out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(SDC.lo,0,0,SDC.out.width,SDC.out.height);o.drawImage(SDC.mask,0,0);return SDC.out}
 function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[1],0),cyc=Math.floor(now/tot);let u=now-cyc*tot,i=0;
  while(u>=LED_SC[i][1]){u-=LED_SC[i][1];i++}
  const TR=.55,e=Math.min(1,u/TR),pi=(i+LED_SC.length-1)%LED_SC.length,n=cyc,fk=document.fonts&&document.fonts.status=='loaded'?1:0;
@@ -1355,8 +1379,8 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // 内側の広告ボード
  for(let a=-5;a<140;a+=12){if(a+12<X0||a>X1)continue;if(a+11.6>FIN-GB-.2&&a<FIN+GB+.2)continue;const i=Math.round((a+5)/12)%3,b=a+11.6;
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
-  const k=BKEY[BRD.a],im=i==0?(!BRD.en&&k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
-  const tx=!im?adTxt(i):(i==1?texOf('ad1:'+BRD.b[1],im,(g,w,h)=>{g.font=`400 ${Math.round(h*.5)}px "Dela Gothic One",sans-serif`;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[1],w/2,h*.54)}):im);
+  if(BRD.world){planeDraw(sideTex(),[a,.95,-2.6],[b,.95,-2.6],.95,6);continue}   // 世界選手権・五輪：電光掲示（全部のボードが同じ映像）
+  const tx=adTexOf(i);
   if(!(tx&&planeDraw(tx,[a,.95,-2.6],[b,.95,-2.6],.95,6)))txt(BRD.b[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
  // ゴール後ろの大会ボード（スタート側と同じ画像）：カメラから見てゴールラインの向こう（内側）に立てる
  if(FIN+GB>X0&&FIN-GB<X1+10){const z=-3.1,tex=boardTex(),p=poly([[FIN-GB,0,z],[FIN+GB,0,z],[FIN+GB,1.9,z],[FIN-GB,1.9,z]],'#3a46e0');
