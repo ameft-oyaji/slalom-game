@@ -202,7 +202,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.0（2026-12-13）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.1（2026-12-13）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1888,16 +1888,16 @@ async function syncApi(q){let r;const ac=typeof AbortController!='undefined'?new
 // レコードの一斉リセット：サーバーのリセット番号が変わったら、この端末のレコード表とユーザー記録トップ10を消す
 function syncResetNo(){try{return +localStorage.getItem('h110-reset')||0}catch(e){return 0}}
 function syncResetApply(o){if(!o||!o.ok||o.reset==null||+o.reset===syncResetNo())return;
- try{localStorage.removeItem('h110-recs');localStorage.removeItem('h110-utop');localStorage.setItem('h110-reset',String(o.reset))}catch(e){}}
+ try{localStorage.removeItem('h110-recs');localStorage.removeItem('h110-utop');localStorage.removeItem('h110-rxtop');localStorage.setItem('h110-reset',String(o.reset))}catch(e){}}
 function syncSnap(){try{return JSON.parse(localStorage.getItem(UK('h110-syn')))||{}}catch(e){return{}}}
 // この端末の同期する項目を {v:値, t:変えた時刻} で。前回の同期から変わっていなければ前回の時刻のまま
 function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
  for(const k of Object.keys(localStorage)){if(!k.endsWith(suf))continue;const b=k.slice(0,-suf.length);if(!SYNC_KEYS.test(b))continue;const v=localStorage.getItem(k);out[b]={v,t:snap[b]&&snap[b].v===v?snap[b].t:now}}
  for(const b in snap)if(!out[b]&&snap[b].v!=null)out[b]={v:null,t:now};   // この端末で消した（シーズンをやめた など）
  return out}
-function mergeRecsLocal(recs,utop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
+function mergeRecsLocal(recs,utop,rxtop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
  const L=top3(uTop().concat(utop||[]),'t');
- try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}}
+ try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L));if(rxtop)localStorage.setItem('h110-rxtop',JSON.stringify(top3(rxTop().concat(rxtop),'r')))}catch(e){}}
 // サーバーの内容をこの端末に入れる。シーズンはメニューにいるときだけ入れかえる（試合の途中で変えないように）
 function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};let seaCh=false;
  for(const b in D){const d=D[b];if(!SYNC_KEYS.test(b))continue;const cur=localStorage.getItem(UK(b));
@@ -1909,9 +1909,9 @@ function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};l
  const U=users(),me0=U[USER];if(me0&&user.prof&&(user.pt||0)>(me0.pt||me0.at||0)){U[USER]={...me0,...user.prof,h:me0.h,pt:user.pt};saveUsers(U)}}
 async function syncNow(){if(!SYNC_URL||!USER)return;if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;SYNC.last=Date.now();
  try{const U=users()[USER];if(!U)return;const{h,...pf}=U;
-  const r=await syncApi({a:'push',u:USER,h,name:USER,prof:pf,pt:U.pt||U.at||0,data:syncData(),recs:allRecs(),utop:uTop()});
+  const r=await syncApi({a:'push',u:USER,h,name:USER,prof:pf,pt:U.pt||U.at||0,data:syncData(),recs:allRecs(),utop:uTop(),rxtop:rxTop()});
   if(!r.ok){SYNC.ok=false;SYNC.err=r.err=='badpin'?'同じユーザー名でPWがちがう登録があります':'サーバーの返事：'+r.err}
-  else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('top').hidden){whoLine();syncLine()}}}
+  else{if(USER&&USER.toLowerCase()==String(r.user&&r.user.name||USER).toLowerCase())syncApply(r.user);mergeRecsLocal(r.recs,r.utop,r.rxtop);SYNC.ok=true;SYNC.err='';SYNC.at=Date.now();if(state=='menu'&&!document.getElementById('top').hidden){whoLine();syncLine()}}}
  catch(e){SYNC.ok=false;SYNC.err=String(e&&e.message||e)}
  finally{SYNC.busy=false;syncLine();if(SYNC.again){SYNC.again=false;setTimeout(syncNow,500)}}}
 // 結果画面やメニューに出たとき：前回から20秒たっていたら同期
