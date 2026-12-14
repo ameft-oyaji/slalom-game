@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.6（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.7（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1035,7 +1035,7 @@ function bindRes(){{const bk=document.getElementById('back'),rc=document.getElem
 
 // ---- 中継カメラ（前方・外側レーン寄りの上から見下ろす透視投影）----
 // x：走る方向、y：高さ、z：レーンを横切る向き（1レーン=0側、カメラは8レーンの外側）
-const LANE=1.22,TW=8*LANE,ZL=L=>(L-.5)*LANE;
+const LANE=1.22,TW=8*LANE,ZL=L=>(L-.5)*LANE;const BEND_X=FIN-84.39,BEND_R0=36.5;   // 直線の入り口（スタートから25.61m）と、カーブのいちばん内側の半径
 const V={dx:15,h:8.5,dz:4,lx:2,foc:1300,cy:.64};
 let CM;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)};
@@ -1290,6 +1290,14 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // 地面：外周のエプロン、内側の芝、レーン
  poly([[X0,0,-14],[X1,0,-14],[X1,0,-3.4],[X0,0,-3.4]],'#3e7b47');
  poly([[X0,0,-.15],[X1,0,-.15],[X1,0,TW],[X0,0,TW]],'#c25c4c');
+ // 第4コーナー：400mトラックのカーブが、スタートから約25.6m（ゴールの84.39m手前＝直線の入り口）で直線につながる。
+ // スタート〜第1ハードル付近では、カーブのレーンの線が内側（芝の側）へ曲がりながら、まっすぐなレーンの線を横切って見える
+ if(X0<BEND_X){const xa=Math.max(X0,BEND_X-BEND_R0-TW),arc=(k,x)=>{const r=BEND_R0+k*LANE,d=BEND_X-x;return d>=r?null:[x,0,k*LANE-(r-Math.sqrt(r*r-d*d))]},
+  xs=[];for(let x=Math.min(X1,BEND_X);x>=xa-.01;x-=.5)xs.push(x);
+  const o=xs.map(x=>arc(8,x)).filter(Boolean),i=xs.map(x=>arc(0,x)).filter(Boolean);
+  if(o.length>1&&i.length>1)poly(o.concat(i.reverse()),'#c25c4c');           // カーブのぶんのタータン
+  for(let k=0;k<=8;k++){const q=xs.map(x=>arc(k,x)).filter(Boolean).map(v=>pr(...v)).filter(Boolean);if(q.length<2)continue;
+   cx.strokeStyle=k?'#f4efe9':'#ffffff';cx.lineWidth=Math.max(1,(k?.05:.09)*q[q.length>>1][2]);cx.beginPath();q.forEach((v,j)=>j?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()}}
  cx.lineCap='butt';for(let k=0;k<=8;k++)seg([X0,0,k*LANE],[X1,0,k*LANE],.05,'#f4efe9');
  seg([0,0,0],[0,0,TW],.06,'#fff');
  {for(let k=0;k<8;k++)for(let j=0;j<2;j++)poly([[FIN-.05+j*.0,0,k*LANE],[FIN+.05,0,k*LANE],[FIN+.05,0,(k+1)*LANE],[FIN-.05,0,(k+1)*LANE]],'#fff')}
