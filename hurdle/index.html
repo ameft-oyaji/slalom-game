@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.3（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.4（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1042,10 +1042,10 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);
 // レールカメラ（世界選手権・五輪）：8レーンの外のレールを、先頭の選手に合わせて走る。僅差のゴールは、このカメラの目線でもう一度スローで流す
 // 電光掲示板・レールカメラを使う大きな大会：世界選手権・世界陸上・五輪（world）と、ワールドユニバーシティゲームズ
 const BIGM=()=>!!(BRD&&(BRD.world||/ユニバーシティゲームズ/.test(BRD.a||'')));
-const RAIL_Z=TW+.9,RAIL_AHEAD=2.6;let RAILX=-2;   // カメラは先頭の少し前を走り、うしろの選手たちのほうを向く
+const RAIL_Z=TW+.9,RAIL_AHEAD=2.6;let RAILX=-2,RVX=0,RVZ=0;   // RVX・RVZ：リプレイでのカメラの位置と寄り具合（選手の真横を並走し、少し前を向いた望遠。ゴールに近づくほど寄る）   // カメラは先頭の少し前を走り、うしろの選手たちのほうを向く
 const railView=()=>!!(RP&&!RP.live&&RP.segs[RP.si]&&RP.segs[RP.si].rail);
-function setCam(){const rv=railView(),C=rv?[RAILX,1.15,RAIL_Z]:[cam+V.dx,V.h,TW+V.dz],T=rv?[RAILX-3.2,.85,ZL(3.6)]:[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
- CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rail:rv,foc:rv?W*.62:V.foc,cy:rv?.56:V.cy}}
+function setCam(){const rv=railView(),C=rv?[RVX,1.5,TW+7]:[cam+V.dx,V.h,TW+V.dz],T=rv?[RVX+1.9,.95,ZL(4.5)]:[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
+ CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rail:rv,foc:rv?W*(1.25+.45*RVZ):V.foc,cy:rv?.6:V.cy}}
 // カメラのすぐ横や後ろにかかる面・線は、カメラの前の部分だけ切りとって描く（レールカメラの目線のとき）
 function clipNear(pts,closed){const zf=q=>dot([q[0]-CM.C[0],q[1]-CM.C[1],q[2]-CM.C[2]],CM.f),N=1.05,o=[],n=pts.length,m=closed?n:n-1;
  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],za=zf(a),zb=zf(b);if(za>=N)o.push(a);if((za>=N)!=(zb>=N)){const k=(N-za)/(zb-za);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k])}}
@@ -2466,7 +2466,7 @@ function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();if(!RPF|
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
   if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1});
   // 世界選手権・五輪で1着と2着が0.05秒以内の僅差なら、レールカメラの目線でゴールの瞬間をもう一度（0.12倍のスロー）
-  const fs=fins.slice().sort((a,b)=>a-b);if(BIGM()&&fs.length>1&&fs[1]-fs[0]<=.05)segs.push({a:Math.max(1.8,fl-.75),b:Math.min(last,fs[1]+.3),sp:.12,nm:'ゴール　レールカメラ',fin:1,rail:1})}
+  const fs=fins.slice().sort((a,b)=>a-b);if(BIGM()&&fs.length>1&&fs[1]-fs[0]<=.05)segs.push({a:Math.max(1.8,fl-1.5),b:Math.min(last,fs[1]+.35),sp:.14,nm:'ゴール　レールカメラ',fin:1,rail:1})}
  RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam};floats=[];state='replay';skipBtn(true)}
 function rpStep(dt){const R=RP;if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
  const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
@@ -2477,7 +2477,7 @@ function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
   r.dipT=a[6]!=null&&b[6]!=null?L(a[6],b[6]):a[6];r.fin=a[7];r.af=a[8];r.react=a[9];r.fs=a[11]!=null&&b[11]!=null&&b[11]>=a[11]?L(a[11],b[11]):a[11];if(!r.dq)lead=Math.max(lead,r.x);
   if(r._k!==a[10]){r._k=a[10];r.knock=new Set(HURD.map((h,j)=>j).filter(j=>a[10]>>j&1))}});
  dust=[];for(let j=0;j<A.d.length;j+=4)dust.push({x:A.d[j],y:A.d[j+1],z:A.d[j+2],l:A.d[j+3]});
- t=tt;const s=RP.segs[RP.si];cam=s.rail?lead:s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam);RAILX=Math.min(FIN+2.6,Math.max(-2,lead+RAIL_AHEAD))}
+ t=tt;const s=RP.segs[RP.si];cam=s.rail?lead:s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam);RAILX=Math.min(FIN+2.6,Math.max(-2,lead+RAIL_AHEAD));if(s.rail){RVX=Math.min(FIN+.3,lead-1.1);RVZ=Math.max(0,Math.min(1,(tt-s.a)/(s.b-s.a||1)))}}
 function rpEnd(){if(!RP)return;const F=RPF;rpApply(F[F.length-1].t);t=RP.t1;cam=RP.c1;dust=[];RP=null;RPF=null;skipBtn(false);state='race';result()}
 function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
  if(!R.live){const s=R.segs[R.si];
