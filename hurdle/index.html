@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.6（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.7（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -894,7 +894,7 @@ function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a
 function pickRx(pl){const R=a=>a[Math.random()*a.length|0];return pl==1?[6,7,6]:pl<=3?[R([7,10,0]),R([9,10,7])]:[R([8,9,10,0,8]),R([10,0,9,8])]}
 function flt(txt,x,col,fol){if(DEMO)return;floats.push({txt,x,col,t:0,fol})}   // fol：選手について動く
 
-function result(){if(REACT)return;stAdd();try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){if(REACT)return;stAdd();try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netFin();if(runners.some(r=>r.fin!=null&&!r.dq)){cerStart(netResult);CER.nm=NET.title||'オンライン対戦';CER.on=1}else netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -2685,7 +2685,7 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
    NET.racing=true;hbcast(d);netGo(d)}}
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');goTop()}}
 // レース
-function netGo(d){FLAGS=false;NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
+function netGo(d){FLAGS=false;if(CER){anthemStop(CER.ao);CER=null;skipBtn(false)}NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  if(d.mode=='react'){hide('online');hide('res');hide('menu');reactStart(d);return}REACT=null;
  const TT=NET.title;BRD={a:'ONLINE MATCH　オンライン対戦',a2:TT||undefined,b:['ONLINE MATCH',TT||'オンライン対戦','TRACK & FIELD'],hud:TT?'オンライン対戦　'+TT:'オンライン対戦'};
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
@@ -2699,7 +2699,9 @@ function netApply(d){if(!NET||d.race!=NET.race)return;const r=runners.find(r=>r.
  r.y=d.y;r.air=d.air;r.st=d.st;r.dipT=d.dipT;r.react=d.react==null?99:d.react;r.fo=d.fo;r.dq=d.dq;if(d.fin!=null)r.fin=d.fin;r.knock=new Set(d.k);r.ph=d.ph}
 function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performance.now()-c.nsAt)/1000),tx=d.x+(d.fin==null?d.v*age:0);
  c.v=d.v;c.x+=c.v*dt;c.x+=(tx-c.x)*Math.min(1,8*dt);c.ph+=(c.v*1.5+(c.v>.3?2.5:0))*dt}
-function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(true);if(NET&&!NET.host&&NET.conn)try{NET.conn.send({t:'st',st:stSum()})}catch(e){}
+// オンライン対戦の終わり：先に結果を相手に送り（netFin）、表彰式のあとで結果画面（netResult）
+function netFin(){if(NET&&NET.host)NET.racing=false;netSend(true);if(NET&&!NET.host&&NET.conn)try{NET.conn.send({t:'st',st:stSum()})}catch(e){}}
+function netResult(){state='result';
  const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;
  const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
  const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
