@@ -202,7 +202,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.1（2026-12-13）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.2（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1896,8 +1896,9 @@ function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
  for(const b in snap)if(!out[b]&&snap[b].v!=null)out[b]={v:null,t:now};   // この端末で消した（シーズンをやめた など）
  return out}
 function mergeRecsLocal(recs,utop,rxtop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
- const L=top3(uTop().concat(utop||[]),'t');
- try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L));if(rxtop)localStorage.setItem('h110-rxtop',JSON.stringify(top3(rxTop().concat(rxtop),'r')))}catch(e){}}
+ // 同じ記録が両方にあるときはサーバーの方を残す（名前の変更やアカウントの統合をサーバーで直したとき、端末にも届くように）
+ const L=utop?top3(utop.concat(uTop()),'t'):uTop();
+ try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L));if(rxtop)localStorage.setItem('h110-rxtop',JSON.stringify(top3(rxtop.concat(rxTop()),'r')))}catch(e){}}
 // サーバーの内容をこの端末に入れる。シーズンはメニューにいるときだけ入れかえる（試合の途中で変えないように）
 function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};let seaCh=false;
  for(const b in D){const d=D[b];if(!SYNC_KEYS.test(b))continue;const cur=localStorage.getItem(UK(b));
