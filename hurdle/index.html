@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.8（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.9（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2658,7 +2658,7 @@ function hostData(c,d){if(!NET)return;
   const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;if(key)NET.keys[id]=key;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14),skin:okSkin(d.skin),st:stClean(d.st)});c.send({t:'welcome',id});sendLobby();return}
  if(d.t=='s'){netApply(d);hbcast(d,d.id)}
  if(d.t=='rx'){rxApply(d);hbcast(d,d.id)}
- if(d.t=='st'&&c.pid){const q=NET.players.find(q=>q.id==c.pid);if(q)q.st=stClean(d.st)}}
+ if(d.t=='st'&&c.pid){const q=NET.players.find(q=>q.id==c.pid);if(q){q.st=stClean(d.st);if(!NET.racing)sendLobby()}}}
 function hostDrop(c){if(!NET||!c.pid)return;delete NET.conns[c.pid];delete NET.keys[c.pid];NET.players=NET.players.filter(q=>q.id!=c.pid);
  const r=runners.find(r=>r.pid==c.pid);if(r&&r.fin==null)r.dq=true;sendLobby()}
 function sendLobby(){hbcast({t:'lobby',players:NET.players,title:NET.title||''});if(state=='menu'&&!document.getElementById('online').hidden)lobby()}
@@ -2670,9 +2670,19 @@ function guestData(d){if(!NET)return;
  else if(d.t=='go')netGo(d)
  else if(d.t=='s')netApply(d)
  else if(d.t=='rx')rxApply(d)}
+// 待ち合わせ画面の戦績テロップ：部屋にいる選手の個人記録を、テレビのテロップのように右から左へ流す
+function lobbyTicker(P){const f=(v,d)=>v==null?'—':(+v).toFixed(d);
+ const it=P.map(q=>{const X=q.id==NET.id?stSum():q.st;const nm=esc((X&&X.k)||q.name),af=X?esc([X.u,X.cc].filter(Boolean).join('・')):'';
+  if(!X)return`<span class="tkI"><b>${nm}</b>　戦績はまだ届いていません</span>`;
+  return`<span class="tkI"><b>${nm}</b>${af?`<i>${af}</i>`:''}　生涯平均 <em>${f(X.avg,2)}</em>（${X.n}レース）　最近5戦 <em>${f(X.l5,2)}</em>　自己ベスト <em>${f(X.pb,2)}</em>　優勝 <em>${X.w||0}</em>回　平均リアクション <em>${f(X.rx,3)}</em></span>`}).join('<span class="tkS">◆</span>');
+ const sec=Math.max(14,P.length*11);
+ return`<style>.tk{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#1b1030,#2d1f5e,#1b1030);border-top:2px solid #ffd24a;border-bottom:2px solid #ffd24a;margin:0 0 10px;padding:6px 0;position:relative}
+ .tk>div{display:inline-block;padding-left:100%;animation:tkM ${sec}s linear infinite}.tkI{color:#fff;font-size:15px}.tkI b{color:#ffd24a;font-size:16px}.tkI i{font-style:normal;color:#cfc8ff;font-size:13px;margin-left:6px}
+ .tkI em{font-style:normal;font-weight:700;color:#7dffb0}.tkS{color:#ffd24a;margin:0 22px}.tkL{position:absolute;left:0;top:0;bottom:0;background:#ffd24a;color:#1b1030;font-weight:700;font-size:12px;padding:0 8px;display:flex;align-items:center;z-index:1}
+ @keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}</style><div class="tk"><span class="tkL">戦績</span><div>${it}</div></div>`}
 function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res').hidden)return;
  const P=NET.players,host=NET.host;
- onlineHTML(`${host?`<p style="margin:0 0 4px"><label>部屋の名前（大会名）<br><input id="rmIn" maxlength="20" value="${esc(NET.title||'')}" placeholder="例：第1回 ハードル杯" style="font-size:18px;padding:6px 10px;width:13em"></label></p>`:NET.title?`<p class="big" style="font-size:24px;margin:0 0 4px;color:#ffd24a">${esc(NET.title)}</p>`:''}<p>部屋の番号</p><p class="big" style="letter-spacing:.2em">${NET.code}</p>
+ onlineHTML(`${lobbyTicker(P)}${host?`<p style="margin:0 0 4px"><label>部屋の名前（大会名）<br><input id="rmIn" maxlength="20" value="${esc(NET.title||'')}" placeholder="例：第1回 ハードル杯" style="font-size:18px;padding:6px 10px;width:13em"></label></p>`:NET.title?`<p class="big" style="font-size:24px;margin:0 0 4px;color:#ffd24a">${esc(NET.title)}</p>`:''}<p>部屋の番号</p><p class="big" style="letter-spacing:.2em">${NET.code}</p>
  <p>${host?'この番号を相手に伝えてください。そろったら「スタート」。':'部屋を作った人がスタートするのを待っています。'}</p>
  <table><tbody>${P.map((q,i)=>`<tr class="${q.id==NET.id?'me':''}"><td>${i+1}</td><td>${esc(q.name)}${q.id=='H'?' <small>（部屋を作った人）</small>':''}</td></tr>`).join('')}</tbody></table>
  <p class="pb">${esc(msg||'')}</p>
