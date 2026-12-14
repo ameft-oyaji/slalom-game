@@ -111,7 +111,8 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .card.menu{width:min(640px,100%)}
 .who{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#ffffff10;border-radius:12px;padding:5px 8px 5px 12px;margin:0 0 8px;text-align:left}
 .who .wn{font-size:14px;color:#c9d4e3;line-height:1.35}.who .wn b{color:#fff;font-size:16px;margin-right:6px}
-.who .wb{display:flex;gap:6px}.who .wb button{font-size:13px;min-height:34px;padding:2px 12px}
+.who .wb{display:flex;gap:6px;flex-wrap:wrap}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0}.stg div{background:#ffffff12;border-radius:12px;padding:8px 10px;text-align:center}.stg small{display:block;color:#c9d4e3;font-size:12px}.stg b{display:block;font:400 28px "Dela Gothic One",sans-serif;color:#ffd24a;margin:2px 0}.stg i{font-style:normal;font-size:12px;color:#c9d4e3}.who .wb button{font-size:13px;min-height:34px;padding:2px 12px}
 .card.menu h2{margin:0 0 10px}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
 .mgrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;min-height:50px;line-height:1.15}
@@ -202,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.3（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 19.4（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -246,6 +247,9 @@ const COLS=['#2f6fd6','#1f9e6e','#f2c318','#7b4bc9','#e2e6ee','#22a6c4','#e0742a
 const SKIN=['#c68a5e','#8a5a3c','#e0b08a','#6b4228','#b87a52','#f0c9a4','#9c6a46','#d9a074'];
 const SKINS=['#f6d7bd','#f0c9a4','#e0b08a','#d9a074','#c68a5e','#b87a52','#9c6a46','#8a5a3c','#6b4228','#4a2c1a'];
 const okSkin=c=>SKINS.includes(c)?c:null;
+// オンラインで受け取った個人記録（数字と短い文字だけ通す）
+const stClean=o=>{if(!o||typeof o!='object')return null;const nu=v=>typeof v=='number'&&isFinite(v)?v:null,tx=v=>String(v||'').slice(0,24);
+ return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),cc:tx(o.cc).slice(0,3)}};
 // 顔：髪型（h）・髪の色（hc）・ひげ（b：stub＝無精ひげ、full＝あごひげ、goat＝口まわり）・目の色（ey）・眉の太さ（bw）。写真は使わず、雰囲気を絵で
 const FACES=[{n:'ショート',h:'crop',hc:'#2a1c14',b:'',ey:'#55705f',bw:.09},{n:'ツンツン',h:'spiky',hc:'#5a3a22',b:'',ey:'#6aa0c8',bw:.09},
  {n:'サイド',h:'side',hc:'#141414',b:'stub',ey:'#3a2414',bw:.07},{n:'あごひげ',h:'curly',hc:'#120d0a',b:'full',ey:'#2a1a10',bw:.07},
@@ -556,7 +560,7 @@ function beep(fr){if(DEMO||!ac)return;const o=ac.createOscillator(),g=ac.createG
 // 学生の大会のライバル（学年のある選手）はひげなし
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
-   const r={lane,me:isMe,net:!isMe,pid:q.id,e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+   const r={lane,me:isMe,net:!isMe,pid:q.id,ps:isMe?stSum():stClean(q.st),e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
@@ -650,7 +654,7 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
  return false}
 function begin(opp){DEMO=0;audioKick();PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();preloadSigns();
- DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':'pre';timer=RPF?LIST_T:PRE_T;LT=0;PT=0;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
+ DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':NET&&!REACT&&opp&&opp.net&&opp.net.players.some(q=>'st' in q)?'intro':'pre';timer=RPF?LIST_T:state=='intro'?introLen(runners.length):PRE_T;LT=0;PT=0;INK=-1;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.classList.add('lk');clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
@@ -679,7 +683,7 @@ function press(k){if(DEMO&&!DEMOK)return;if((k=='J'||k=='JB')&&holdOK()){if(REAC
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='marks')return;if(state=='set'){reactRec(null,true,'号砲の前に動いた');return}
   if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false);rxAdd(t)}}
- if(state=='pre'||state=='list'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
+ if(state=='pre'||state=='list'||state=='intro'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
  if(state=='marks'){warnMe();return}
  if(state=='set'){falseMe('号砲の前に動いた');return}
  if(state!='race'||me.fin!=null)return;
@@ -757,7 +761,7 @@ for(const b of document.querySelectorAll('.tc button')){b.addEventListener('poin
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(BEDIT)return;b.classList.remove('on');release(b.dataset.k)})}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
-const racing=()=>!DEMO&&(state=='list'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer');
+const racing=()=>!DEMO&&(state=='list'||state=='intro'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer');
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()||state=='result'||state=='dq')lastTap=performance.now();if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -812,6 +816,7 @@ function update(dt){
  if(DEMO)demoAuto(dt);
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
  if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
+ if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
@@ -861,7 +866,7 @@ function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a
 function pickRx(pl){const R=a=>a[Math.random()*a.length|0];return pl==1?[6,7,6]:pl<=3?[R([7,10,0]),R([9,10,7])]:[R([8,9,10,0,8]),R([10,0,9,8])]}
 function flt(txt,x,col,fol){if(DEMO)return;floats.push({txt,x,col,t:0,fol})}   // fol：選手について動く
 
-function result(){if(REACT)return;try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){if(REACT)return;stAdd();try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -932,6 +937,29 @@ function rxAdd(r){if(DEMO||r==null||r<.1)return;try{const d=new Date(),R=REACT,w
 function top3(L,key,n){const seen=new Set(),cnt={},out=[];for(const x of L.slice().sort((a,b)=>a[key]-b[key])){if(!x)continue;const u=String(x.user||x.who||'').toLowerCase(),id=u+'|'+x[key]+'|'+x.date+'|'+(x.meet||x.where||'');
  if(seen.has(id))continue;seen.add(id);cnt[u]=(cnt[u]||0)+1;if(cnt[u]>3)continue;out.push(x);if(out.length>=(n||10))break}return out}
 function uTop(){try{return JSON.parse(localStorage.getItem('h110-utop'))||[]}catch(e){return[]}}
+// ===== 個人記録：試合（個別大会・シーズン）とオンライン対戦で完走したレースだけ数える（練習は入れない）=====
+// h110-stats@ユーザー = {n:レース数, sum:合計タイム, last:[最近5戦], rn:反応の回数, rs:反応の合計, w:勝利数（1着）, mb:{大会名:その大会の自己ベスト}}
+function stGet(){try{return JSON.parse(localStorage.getItem(UK('h110-stats')))||{}}catch(e){return{}}}
+function stAdd(){if(DEMO||REACT||!me||me._st||me.dq||me.fin==null||!(EV||SEAR||NET))return;me._st=1;
+ const S=stGet(),t=+me.fin.toFixed(2),fin=runners.filter(r=>!r.dq&&r.fin!=null).sort((a,b)=>a.fin-b.fin);
+ S.n=(S.n||0)+1;S.sum=+((S.sum||0)+t).toFixed(2);S.last=(S.last||[]).concat(t).slice(-5);
+ if(me.react!=null&&me.react>=.1&&me.react<3){S.rn=(S.rn||0)+1;S.rs=+((S.rs||0)+me.react).toFixed(3)}
+ if(fin[0]===me)S.w=(S.w||0)+1;
+ const mk=NET?'オンライン対戦':String(BRD&&BRD.a||'大会').trim();S.mb=S.mb||{};if(!S.mb[mk]||t<S.mb[mk])S.mb[mk]=t;
+ try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
+// まとめ（画面とオンラインの選手紹介に使う）
+function stSum(S){S=S||stGet();const L=S.last||[],mb=Object.entries(S.mb||{}).sort((a,b)=>a[1]-b[1]);
+ return{n:S.n||0,avg:S.n?+(S.sum/S.n).toFixed(2):null,l5:L.length?+(L.reduce((p,q)=>p+q,0)/L.length).toFixed(2):null,ln:L.length,
+  rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PUNIV()||'',cc:PCC()||''}}
+function showStats(){const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet(),mb=Object.entries(S.mb||{}).sort((a,b)=>a[1]-b[1]);
+ document.getElementById('rescard').innerHTML=`<h2>個人記録</h2><p style="font-size:13px;margin:0 0 8px">${esc(PKANJI()||PNAME())}　試合（個別大会・シーズン）とオンライン対戦で完走したレースを数えています（練習は入りません）。</p>
+ <div class="stg"><div><small>生涯平均タイム</small><b>${f(X.avg,2)}</b><i>${X.n}レース</i></div><div><small>最近5戦の平均</small><b>${f(X.l5,2)}</b><i>${X.ln}レース</i></div>
+ <div><small>平均リアクションタイム</small><b>${f(X.rx,3)}</b><i>${S.rn||0}回</i></div><div><small>勝利数（1着）</small><b>${X.w}</b><i>勝率 ${X.n?Math.round(X.w/X.n*100):0}%</i></div></div>
+ <h3 style="margin:12px 0 4px;font-size:15px">戦績：大会ごとの自己ベスト</h3><table><thead><tr><th>大会</th><th class="n">自己ベスト</th></tr></thead><tbody>${mb.length?mb.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.toFixed(2)}</td></tr>`).join(''):'<tr><td colspan="2">まだなし</td></tr>'}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">最近5戦</h3><p>${(S.last||[]).length?(S.last||[]).slice().reverse().map(v=>v.toFixed(2)).join('　'):'まだなし'}</p>
+ <div class="lv"><button class="go" id="stBack">メニューへ</button></div>`;
+ hide('menu');hide('top');show('res');document.getElementById('stBack').onclick=()=>{hide('res');goTop()}}
+
 function recElig(k,Y){const cc=PCC(),by=+prof().by||0,age=by?Y-by:99;return k=='USR'||k=='WR'||isMeetRec(k)||k=='AR'&&ASIA.includes(cc)||k=='NR'&&cc=='JPN'||k=='UR'&&cc=='JPN'&&!!prof().univ
  ||k=='U20WR'&&age<=19||k=='U20NR'&&cc=='JPN'&&age<=19||k=='HS'&&cc=='JPN'&&age<=18}
 // 記録を破ったか調べて、破っていたら残す。同じタイム（タイ記録）は更新にしない
@@ -1880,7 +1908,7 @@ async function pinHash(u,pin){const d=new TextEncoder().encode('h110:'+u.toLower
 // 同期するもの：選手情報、自己ベスト、シーズンの進み具合、リアクションタイムのベスト、レコード、ユーザー記録トップ10
 // ボタンの並びや濃さ、画面の向きなどの設定は端末ごと（同期しない）
 const SYNC_URL=(()=>{try{return localStorage.getItem('h110-sync-url')}catch(e){}})()||'https://script.google.com/macros/s/AKfycbzgTFWyS2Uf3yKKM2a-ApJWnaZsF-wn5HO5byulY6dXckJLzYiCtx0Kse5cAAivS8wl/exec';   // Apps Script（同期用GAS.js）を「ウェブアプリ」で公開したURL。記録はスプレッドシート「110mハードル 記録同期」に入る（h110-sync-url は確かめ用）
-const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg)$/,SYNC_MIN=/^h110-(best-\d+|rx-best|rx-avg)$/;
+const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg|stats)$/,SYNC_MIN=/^h110-(best-\d+|rx-best|rx-avg)$/;
 let SYNC={busy:false,again:false,ok:null,at:0,last:0,err:''};
 // サーバーとのやりとり。失敗したときは、どこで止まったか（通信／返事の中身）を文字で残す
 async function syncApi(q){let r;const ac=typeof AbortController!='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),30000);
@@ -2004,12 +2032,12 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){syncLine();nUsrLine();const el=document.getElementById('who');if(!el)return;const P=prof();
- el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wSync">更新</button><button id="wRec">レコード</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
+ el.innerHTML=`<span class="wn"><b>${esc(PKANJI())}</b>${esc(PNAME())}<br>${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span><span class="wb"><button id="wSync">更新</button><button id="wRec">レコード</button><button id="wStat">個人記録</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  // 更新：記録を同期してから、ページを読み込み直す（最新の版にする）。スマホのアプリ表示には再読み込みのボタンがないため
  document.getElementById('wSync').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='同期中…';
   try{if(SYNC_URL&&USER){if(SYNC.busy)await new Promise(r=>{const w=()=>SYNC.busy?setTimeout(w,200):r();w()});else await Promise.race([syncNow(),new Promise(r=>setTimeout(r,8000))])}}catch(_){}
   b.textContent='読み込み中…';location.replace(location.pathname+'?r='+Date.now()+location.hash)};
- document.getElementById('wRec').onclick=showRecords;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
+ document.getElementById('wRec').onclick=showRecords;document.getElementById('wStat').onclick=showStats;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 // 画面の向き：スマホは「横に固定」が既定。Android は全画面にして向きを横に固定、iPhone は縦のときゲームを回して表示
 function landOn(){try{return localStorage.getItem('h110-land')!=='0'}catch(e){return true}}
 function landLock(){if(!landOn()||!matchMedia('(pointer:coarse)').matches)return;try{const so=screen.orientation,de=document.documentElement;if(!so||!so.lock)return;
@@ -2248,7 +2276,66 @@ function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+
  cx.restore()}
 function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
- if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}draw0()}
+ if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
+ if(state=='intro'){state='pre';try{draw0()}finally{state='intro'}drawIntro();return}draw0()}
+// ===== オンライン対戦の選手紹介：スタートの前に、レーン順に一人ずつ個人記録をテレビ中継ふうに出す（全員同じ長さなので、スキップなし）=====
+const INTRO_0=1.4,INTRO_P=2.3;let INK=-1;
+const introLen=n=>INTRO_0+n*INTRO_P+.4;
+const eOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),eBack=x=>{x=Math.max(0,Math.min(1,x));const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.length,T=LT,cxW=W/2;
+ cx.save();cx.textBaseline='middle';
+ cx.fillStyle='rgba(5,5,18,.78)';cx.fillRect(0,0,W,H);
+ // 流れる光の線（スピード感）
+ for(let i=0;i<34;i++){const sp=900+(i%7)*260,len=60+(i*53%220),y=(i*131+17)%H,x=W+200-((T*sp+i*377)%(W+600));
+  cx.globalAlpha=.12+(i%4)*.07;cx.fillStyle=i%5?'#6fa8ff':'#ffffff';cx.fillRect(x,y,len,i%3?2:4)}
+ cx.globalAlpha=1;
+ // 左上のロゴと右上の人数
+ cx.fillStyle='#e5322b';cx.beginPath();cx.arc(26,26,6,0,7);cx.fill();
+ cx.textAlign='left';cx.fillStyle='#fff';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText('ONLINE MATCH ｜ 選手紹介',40,27);
+ if(T<INTRO_0){// タイトル
+  const a=eOut(T/.35),z=1+(1-eBack(T/.45))*.6,out=T>INTRO_0-.25?eOut((T-INTRO_0+.25)/.25):0;
+  cx.save();cx.translate(cxW-out*W,H/2-20);cx.scale(z,z);cx.globalAlpha=a;
+  const g=cx.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;
+  cx.beginPath();cx.moveTo(-330,-52);cx.lineTo(350,-52);cx.lineTo(330,52);cx.lineTo(-350,52);cx.fill();
+  cx.textAlign='center';cx.fillStyle='#fff';cx.font='400 44px "Dela Gothic One",sans-serif';cx.fillText('PLAYER INTRODUCTION',0,-8);
+  cx.fillStyle='#ffe25a';cx.font='700 18px "Zen Kaku Gothic New",sans-serif';cx.fillText(`今日の出場選手　${n}人`,0,32);cx.restore()}
+ else{const k=Math.min(n-1,Math.floor((T-INTRO_0)/INTRO_P)),u=T-INTRO_0-k*INTRO_P,r=rs[k],X=r.ps||null,col=COLS[r.lane-1]||'#888';
+  const out=u>INTRO_P-.2?eOut((u-INTRO_P+.2)/.2):0,ox=-out*W*1.1;
+  // レーン色の帯（左から斜めに差し込む）
+  const bx=-W+eOut(u/.2)*W+ox,by=118,bh=150;
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+W*.78+60,by);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.fill();
+  cx.fillStyle='#0008';cx.beginPath();cx.moveTo(bx,by+bh-34);cx.lineTo(bx+W*.78+11,by+bh-34);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.fill();
+  // 大きなレーン番号
+  const dark=r.lane==3||r.lane==5;cx.textAlign='center';cx.fillStyle=dark?'#1b1030':'#fff';cx.font='400 118px "Dela Gothic One",sans-serif';cx.fillText(r.lane,bx+W*.08+40,by+bh/2-6);
+  cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('LANE',bx+W*.08+40,by+18);
+  // 名前（右から飛び込む・残像つき）
+  const nm=(X&&X.k)||r.name,sub=[r.name!=nm?r.name:'',X&&X.u||'',X&&X.cc||''].filter(Boolean).join('　'),ne=eOut((u-.08)/.22),nx=W*.22+(1-ne)*W*.8+ox;
+  cx.textAlign='left';cx.font='400 52px "Dela Gothic One",sans-serif';
+  for(let j=3;j>=1;j--){cx.globalAlpha=(1-ne)*.25*j/3;cx.fillStyle='#fff';cx.fillText(nm,nx+j*46*(1-ne),by+bh/2-14)}
+  cx.globalAlpha=1;cx.fillStyle=dark?'#1b1030':'#fff';cx.fillText(nm,nx,by+bh/2-14);
+  if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',nx+wn+14,by+bh/2-10)}
+  cx.fillStyle='#fff';cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub||' ',nx,by+bh-17);
+  // 個人記録のパネル（順にはじけるように出る・数字はルーレットのように回って止まる）
+  const items=X?[['生涯平均',X.avg,2,X.n+'レース'],['最近5戦',X.l5,2,X.ln+'レース'],['平均反応',X.rx,3,'秒'],['勝利数',X.w,0,X.n?'勝率'+Math.round(X.w/X.n*100)+'%':''],['自己ベスト',X.pb,2,'試合']]:[];
+  const m=Math.max(1,items.length),gap=12,bw=Math.min(168,(W-60-gap*(m-1))/m),x0=cxW-(m*bw+(m-1)*gap)/2+ox,y0=by+bh+26,bh2=96;
+  if(!X||!X.n){const a=eOut((u-.35)/.2);cx.globalAlpha=a;cx.textAlign='center';cx.fillStyle='#c9d4e3';cx.font='700 22px "Zen Kaku Gothic New",sans-serif';cx.fillText(X?'これがデビュー戦！':'個人記録なし',cxW+ox,y0+40);cx.globalAlpha=1}
+  else items.forEach(([lb,v,d,note],j)=>{const st=.32+j*.09,p=(u-st)/.3;if(p<=0)return;const z=eBack(p),cxb=x0+j*(bw+gap)+bw/2,cyb=y0+bh2/2;
+   cx.save();cx.translate(cxb,cyb);cx.scale(z,z);cx.globalAlpha=Math.min(1,p*3);
+   cx.fillStyle='#0b0a1aee';cx.fillRect(-bw/2,-bh2/2,bw,bh2);cx.fillStyle=col;cx.fillRect(-bw/2,-bh2/2,bw,5);
+   cx.textAlign='center';cx.fillStyle='#c9d4e3';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText(lb,0,-bh2/2+20);
+   const q=Math.max(0,Math.min(1,(u-st-.05)/.45)),sv=v==null?null:d?v+(1-q)*(1-q)*(d==3?.4:4)*((j*7%3)+1)/2:Math.round(v*q);
+   cx.fillStyle=q>=1?'#ffd24a':'#fff';cx.font=`400 ${bw<130?24:30}px "Dela Gothic One",sans-serif`;cx.fillText(sv==null?'—':d?sv.toFixed(d):String(sv),0,4);
+   cx.fillStyle='#c9d4e3';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(note,0,bh2/2-14);cx.restore()});
+  // 大会ごとの自己ベスト（下のテロップ）
+  if(X&&X.mb&&X.mb.length){const a=eOut((u-.85)/.25);if(a>0){const ty=y0+bh2+22,tx=(1-a)*W*.5+ox;cx.globalAlpha=a;
+   cx.fillStyle='#ffffffe6';cx.fillRect(tx,ty-15,W,30);cx.fillStyle=col;cx.fillRect(tx,ty-15,8,30);
+   cx.textAlign='left';cx.fillStyle='#1b1030';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';
+   cx.fillText('戦績　'+X.mb.map(([a,b])=>a+' '+b.toFixed(2)).join('　／　'),tx+20,ty+1,W-40);cx.globalAlpha=1}}
+  // 右上の番号
+  cx.textAlign='left';cx.fillStyle='#ffd24a';cx.font='400 20px "Dela Gothic One",sans-serif';cx.fillText(`${k+1} / ${n}`,40,56);
+  // 切りかわりの白いフラッシュ
+  if(u<.12){cx.globalAlpha=(1-u/.12)*.55;cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}}
+ cx.restore()}
 function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
  cx.save();cx.globalAlpha=a;const est=rs.some(r=>listPB(r)[1]);cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10+(est?22:0));
  if(est){cx.fillStyle='#c9d4e3';cx.textAlign='left';cx.textBaseline='middle';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText('＊ はランキングのポイントから見積もった目安（本人の実際の自己ベストではありません）',x0+18,y0+rs.length*rh+12)}
@@ -2414,7 +2501,7 @@ let NETTOK=0;const NETHINT='。電波が弱いときは、下の［電波の弱�
 function netKey(){if(USER)return'u:'+String(USER).toLowerCase();let c='';try{c=localStorage.getItem('h110-cid')||'';if(!c){c=Math.random().toString(36).slice(2,10);localStorage.setItem('h110-cid',c)}}catch(e){c='x'}return'c:'+c}
 function netHost(name){onMsg('部屋を作っています…');const tok=++NETTOK;
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
-  NET={host:true,code,peer,id:'H',name,players:[{id:'H',name,skin:PSKIN()}],conns:{},n:0,keys:{H:netKey()}};
+  NET={host:true,code,peer,id:'H',name,players:[{id:'H',name,skin:PSKIN(),st:stSum()}],conns:{},n:0,keys:{H:netKey()}};
   peer.on('open',()=>lobby());
   peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください'+NETHINT)}});
   peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
@@ -2423,7 +2510,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');const tok=++
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const peer=new Peer();NET={host:false,code,peer,id:null,name,players:[]};
   peer.on('open',()=>{const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
    const to=setTimeout(()=>{if(NET&&!NET.id){netLeave();showOnline('部屋が見つかりませんでした。番号を確かめてください')}},9000);
-   c.on('open',()=>c.send({t:'hi',name,skin:PSKIN(),key:netKey()}));
+   c.on('open',()=>c.send({t:'hi',name,skin:PSKIN(),key:netKey(),st:stSum()}));
    c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
    c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='pre'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
   peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）'+NETHINT)})})
@@ -2432,12 +2519,14 @@ function netJoin(name,code){onMsg('部屋に入っています…');const tok=++
 function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
 function hostData(c,d){if(!NET)return;
  if(d.t=='hi'){if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
-  if(c.pid){c.send({t:'welcome',id:c.pid});sendLobby();return}            // 同じ接続から2回目の「入ります」
+  if(c.pid){c.send({t:'welcome',id:c.pid});sendLobby();return}
+  if(!('st' in d)){c.send({t:'full',why:'ゲームの版が古いため入れません。トップの［更新］を押して新しい版にしてから入ってください'});setTimeout(()=>c.close(),300);return}   // 選手紹介のない古い版が入ると、スタートの時間がずれるため            // 同じ接続から2回目の「入ります」
   const key=String(d.key||'');if(key&&key==NET.keys.H){c.send({t:'full',why:'同じ選手が、この部屋を作った人として入っています'});setTimeout(()=>c.close(),300);return}
   if(key)for(const pid in NET.keys)if(pid!='H'&&NET.keys[pid]==key){const oc=NET.conns[pid];if(oc){oc.pid=null;try{oc.close()}catch(e){}}delete NET.conns[pid];delete NET.keys[pid];NET.players=NET.players.filter(q=>q.id!=pid)}
-  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;if(key)NET.keys[id]=key;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14),skin:okSkin(d.skin)});c.send({t:'welcome',id});sendLobby();return}
+  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;if(key)NET.keys[id]=key;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14),skin:okSkin(d.skin),st:stClean(d.st)});c.send({t:'welcome',id});sendLobby();return}
  if(d.t=='s'){netApply(d);hbcast(d,d.id)}
- if(d.t=='rx'){rxApply(d);hbcast(d,d.id)}}
+ if(d.t=='rx'){rxApply(d);hbcast(d,d.id)}
+ if(d.t=='st'&&c.pid){const q=NET.players.find(q=>q.id==c.pid);if(q)q.st=stClean(d.st)}}
 function hostDrop(c){if(!NET||!c.pid)return;delete NET.conns[c.pid];delete NET.keys[c.pid];NET.players=NET.players.filter(q=>q.id!=c.pid);
  const r=runners.find(r=>r.pid==c.pid);if(r&&r.fin==null)r.dq=true;sendLobby()}
 function sendLobby(){hbcast({t:'lobby',players:NET.players});if(state=='menu'&&!document.getElementById('online').hidden)lobby()}
@@ -2457,12 +2546,12 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  <p class="pb">${esc(msg||'')}</p>
  <div class="lv">${host?`<button class="go" id="netStart" ${P.length<2?'disabled style="opacity:.5"':''}>レースでスタート</button><button class="go" id="netRx" ${P.length<2?'disabled style="opacity:.5"':''}>反応対戦でスタート</button>`:''}<button id="netExit">部屋を出る</button></div>
  <p style="font-size:13px">反応対戦：On your mark → Set → 号砲を${RX_N}回。号砲からタップまでの平均が短い人の勝ち</p>`);
- if(host){const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;
-  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,lane:NET_LANES[i]}));
+ if(host){NET.players[0].st=stSum();const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;NET.players[0].st=stSum();
+  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]}));
   const d={t:'go',players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
   NET.racing=true;hbcast(d);netGo(d)}
   const rb=document.getElementById('netRx');if(rb)rb.onclick=()=>{if(NET.players.length<2)return;
-   const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,lane:NET_LANES[i]}));
+   const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]}));
    const d={t:'go',mode:'react',players:pl,wind:0,sets:Array.from({length:RX_N},()=>Math.round(rnd(1.2,2.6)*100)/100),race:Date.now()};
    NET.racing=true;hbcast(d);netGo(d)}}
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');goTop()}}
@@ -2481,7 +2570,7 @@ function netApply(d){if(!NET||d.race!=NET.race)return;const r=runners.find(r=>r.
  r.y=d.y;r.air=d.air;r.st=d.st;r.dipT=d.dipT;r.react=d.react==null?99:d.react;r.fo=d.fo;r.dq=d.dq;if(d.fin!=null)r.fin=d.fin;r.knock=new Set(d.k);r.ph=d.ph}
 function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performance.now()-c.nsAt)/1000),tx=d.x+(d.fin==null?d.v*age:0);
  c.v=d.v;c.x+=c.v*dt;c.x+=(tx-c.x)*Math.min(1,8*dt);c.ph+=(c.v*1.5+(c.v>.3?2.5:0))*dt}
-function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(true);
+function netResult(){state='result';if(NET&&NET.host)NET.racing=false;netSend(true);if(NET&&!NET.host&&NET.conn)try{NET.conn.send({t:'st',st:stSum()})}catch(e){}
  const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;
  const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
  const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
@@ -2514,7 +2603,7 @@ function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={
 const cerBig=()=>/五輪|オリンピック|世界選手権|世界陸上/.test((BRD&&BRD.a||'')+(BRD&&BRD.hud||'')+(CER&&CER.nm||''));
 function bgmTick(){{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
-{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true,true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL=state=='list';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
+{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true,true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL=state=='list'||state=='intro';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
 window.__h={get BGM(){return BGM},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
