@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.7（2026-12-14）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 20.8（2026-12-14）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -894,7 +894,7 @@ function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a
 function pickRx(pl){const R=a=>a[Math.random()*a.length|0];return pl==1?[6,7,6]:pl<=3?[R([7,10,0]),R([9,10,7])]:[R([8,9,10,0,8]),R([10,0,9,8])]}
 function flt(txt,x,col,fol){if(DEMO)return;floats.push({txt,x,col,t:0,fol})}   // fol：選手について動く
 
-function result(){if(REACT)return;stAdd();try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netFin();if(runners.some(r=>r.fin!=null&&!r.dq)){cerStart(netResult);CER.nm=NET.title||'オンライン対戦';CER.on=1}else netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
+function result(){if(REACT)return;stAdd();try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();if(NET){netFin();if(runners.some(r=>r.fin!=null&&!r.dq)){cerStart(netResult);CER.nm=NET.title||BRD.a2||'オンライン対戦';CER.on=1}else netResult();return}if(SEAR||EV){const fn=SEAR?seasonResult:evResult;if(cerWanted()){cerStart(fn);return}fn();return}if(LV[lv].solo){practiceResult();return}state='result';const L=LV[lv],rs=runners.slice().sort((a,b)=>(a.fin??99)-(b.fin??99)),rank=rs.indexOf(me)+1;
  const pb=best(lv),legal=wind<=2,isPB=legal&&(!pb||me.fin<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),me.fin.toFixed(2))}catch(e){}
  const photo=rs.some(r=>!r.me&&r.fin!=null&&me.fin!=null&&Math.abs(r.fin-me.fin)<.01),f=v=>v==null?'DNF':v.toFixed(photo?3:2),w=(wind>=0?'+':'')+wind.toFixed(1);
  document.getElementById('rescard').innerHTML=`<h2>${L.name} 決勝</h2><p class="big">${f(me.fin)}<span style="font-size:.45em"> 秒　${rank}位</span></p>
@@ -2328,8 +2328,12 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
  cx.fillStyle='#c25c4c';cx.fillRect(0,300,W,H-300);cx.strokeStyle='#f4efe9';cx.lineWidth=2;for(let k=0;k<6;k++){cx.beginPath();cx.moveTo(0,330+k*40);cx.lineTo(W,318+k*44);cx.stroke()}
  // 上の電光掲示板
  const g=cx.createLinearGradient(220,0,740,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fillRect(200,14,560,74);
- cx.fillStyle='#fff';cx.textAlign='center';cx.font='400 25px "Dela Gothic One",sans-serif';cx.fillText('表彰式　VICTORY CEREMONY',480,42);
- cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#ffe25a';cx.fillText(`${C.nm}　男子110mハードル`,480,72);
+ cx.fillStyle='#fff';cx.textAlign='center';
+ if(C.on){   // オンライン対戦：部屋の名前（大会名）を大きく、下の段に「オンライン対戦 表彰式」
+  cx.font='400 27px "Dela Gothic One",sans-serif';cx.fillText(C.nm,480,42,530);
+  cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#ffe25a';cx.fillText('オンライン対戦　表彰式　男子110mハードル',480,72,530)}
+ else{cx.font='400 25px "Dela Gothic One",sans-serif';cx.fillText('表彰式　VICTORY CEREMONY',480,42);
+ cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#ffe25a';cx.fillText(`${C.nm}　男子110mハードル`,480,72)}
  // 旗（3位・2位・1位の順に並べ、1位がいちばん高く上がる）
  const pos=[[480,372,1],[340,404,2],[620,420,3]],fk=Math.max(0,Math.min(1,(T-C.a0)/C.alen)),fe=1-Math.pow(1-fk,2);
  pos.forEach(([x,,pl],i)=>{const r=C.top[pl-1];if(!r)return;const px=x+(pl==1?0:pl==2?-60:60)*0,top=pl==1?112:136,bot=270,fy=bot-(bot-top)*fe;
