@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.2（2026-12-15）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.3（2026-12-15）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -966,7 +966,9 @@ function rxAdd(r){if(DEMO||r==null||r<.1)return;try{const d=new Date(),R=REACT,w
  const L=rxTop();L.push(o);localStorage.setItem('h110-rxtop',JSON.stringify(top3(L,'r')))}catch(e){}}
 function top3(L,key,n){const seen=new Set(),cnt={},out=[];for(const x of L.slice().sort((a,b)=>a[key]-b[key])){if(!x)continue;const u=String(x.user||x.who||'').toLowerCase(),id=u+'|'+x[key]+'|'+x.date+'|'+(x.meet||x.where||'');
  if(seen.has(id))continue;seen.add(id);cnt[u]=(cnt[u]||0)+1;if(cnt[u]>3)continue;out.push(x);if(out.length>=(n||10))break}return out}
-function uTop(){try{return JSON.parse(localStorage.getItem('h110-utop'))||[]}catch(e){return[]}}
+// 消したユーザー記録（ユーザー名|タイム|日付）。端末に残っていても、サーバーから届いても入れない
+const UDEL=new Set(['nippon|12.44|2026/12/9']),uOK=x=>!!x&&!UDEL.has(String(x.user||'').toLowerCase()+'|'+x.t+'|'+x.date);
+function uTop(){try{return(JSON.parse(localStorage.getItem('h110-utop'))||[]).filter(uOK)}catch(e){return[]}}
 // ユーザー記録は「大会」（大会モード・シーズン・オンライン対戦）と「練習」（練習モード）を別々にトップ10（どちらも1人3つまで）
 const isPr=x=>!!x&&x.meet=='練習モード',utop10=L=>top3(L.filter(x=>x&&!isPr(x)),'t').concat(top3(L.filter(isPr),'t'));
 const uTopM=()=>uTop().filter(x=>!isPr(x)),uTopP=()=>uTop().filter(isPr);
@@ -2060,7 +2062,7 @@ function syncData(){const out={},snap=syncSnap(),now=Date.now(),suf='@'+USER;
  return out}
 function mergeRecsLocal(recs,utop,rxtop){const A=allRecs();let ch=false;for(const k in recs||{}){const r=recs[k];if(r&&!(k=='USR'&&usrPr(r))&&(!A[k]||r.t<A[k].t)){A[k]=r;ch=true}}
  // 同じ記録が両方にあるときはサーバーの方を残す（名前の変更やアカウントの統合をサーバーで直したとき、端末にも届くように）
- const L=utop?utop10(utop.concat(uTop())):uTop();
+ const L=utop?utop10(utop.filter(uOK).concat(uTop())):uTop();
  try{if(ch)localStorage.setItem('h110-recs',JSON.stringify(A));localStorage.setItem('h110-utop',JSON.stringify(L));if(rxtop)localStorage.setItem('h110-rxtop',JSON.stringify(top3(rxtop.filter(rxOK).concat(rxTop()),'r')))}catch(e){}}
 // サーバーの内容をこの端末に入れる。シーズンはメニューにいるときだけ入れかえる（試合の途中で変えないように）
 function syncApply(user){if(!user)return;const snap=syncSnap(),D=user.data||{};let seaCh=false;
