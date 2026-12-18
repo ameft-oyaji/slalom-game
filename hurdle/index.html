@@ -108,6 +108,8 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .scroll{overflow-x:auto}
 .sched td,.sched th{font-size:13px}.sched td:first-child{white-space:nowrap}.sched td{white-space:normal}
 .sched tr.cur td{background:#5b46d666;font-weight:700}
+.wq{font-size:11.5px;font-weight:400;line-height:1.5;margin-top:3px;opacity:.9}.wq .ok{color:#7dffb0;font-weight:700}
+.wqm{margin:6px 0;font-size:18px;font-weight:800;color:#ffd24a;text-shadow:0 0 8px #ffd24a66}
 .src{font-size:13px!important;color:#9aa6b8!important;text-align:left}
 .card.menu{width:min(640px,100%)}
 .who{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#ffffff10;border-radius:12px;padding:5px 8px 5px 12px;margin:0 0 8px;text-align:left}
@@ -204,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.8（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.9（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1958,6 +1960,18 @@ function elig(m){const r=m.req;if(!r)return[true,''];const R=SEA.res,y=m.y%100;
  if(r.k=='uni')return[[`gk${y}`,`reg${y}`].some(id=>R[id]&&R[id].place==1)||((R[`jc${y}`]||{}).place||99)<=8,r.t];
  if(r.k=='wc')return[((R.jc27||{}).place||99)<=3&&(SEA.sb[2027]||99)<=13.27,r.t];
  return[((R.jc28||{}).place||99)<=3&&Math.min(SEA.sb[2027]||99,SEA.sb[2028]||99)<=13.18,r.t]}
+// 世界大会の日本代表の条件：日本選手権3位以内＋参加標準（決められた年の追い風2.0m以下の記録）
+const WQ=[{id:'wc27',n:'世界陸上 北京',std:13.27,yrs:[2027],jc:'jc27',per:'2027年中'},{id:'og28',n:'ロサンゼルス五輪',std:13.18,yrs:[2027,2028],jc:'jc28',per:'2027年以降'}];
+function wqSt(q){const sb=Math.min(...q.yrs.map(y=>SEA.sb[y]||99)),jp=(SEA.res[q.jc]||{}).place||0;return{sb,std:sb<=q.std,jp,jc:jp>0&&jp<=3,jcDone:!!SEA.res[q.jc]}}
+function wqCell(q){const S=wqSt(q);
+ return`<div class="wq"><b>日本代表の条件</b>：日本選手権3位以内＋参加標準 ${q.std.toFixed(2)}（${q.per}・追い風2.0m以下）<br>`
+  +`<span class="${S.std?'ok':''}">標準記録 ${S.std?'突破 ✓（'+S.sb.toFixed(2)+'）':'未突破'+(S.sb<99?'（最高 '+S.sb.toFixed(2)+'）':'')}</span>　`
+  +`<span class="${S.jc?'ok':''}">日本選手権 ${S.jp?S.jp+'位'+(S.jc?' ✓':''):S.jcDone?'×':'これから'}</span>`
+  +(S.std&&S.jc?'　<span class="ok">出場決定 ✓</span>':'')+`</div>`}
+// レースの前後で、標準記録突破・出場決定が新しく決まったかを調べて、試合後に出す
+function wqDiff(pre,mi){const out=[];WQ.forEach((q,i)=>{if(MEETS.findIndex(x=>x.id==q.id)<=mi)return;const a=pre[i],b=wqSt(q);
+ if(b.std&&b.jc&&!(a.std&&a.jc))out.push(`🎉 世界大会出場決定！（${q.n}）`);else if(b.std&&!a.std)out.push(`世界大会標準記録突破！（${q.n} 参加標準 ${q.std.toFixed(2)}）`)});
+ return out.map(t=>`<p class="wqm">${esc(t)}</p>`).join('')}
 const grade=y=>SEA.g0+(y-2027);
 const spd=()=>Math.round((SEA.vmax-9)*100);
 // ---- 大会とラウンドの進行 ----
@@ -1970,7 +1984,7 @@ function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).p
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
  list.filter(x=>!x.q).sort((a,b)=>a.t-b.t).slice(0,R.qx).forEach(x=>{x.q='q';adv.push(x)});return adv}
 function simRound(field,R){const sh=shuffle(field),list=sh.map((e,i)=>({e,t:sample(e.T),h:i>>3}));return qualify(list,R).map(x=>x.e)}
-function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1,meE=c.field.find(e=>e.me);
+function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1,meE=c.field.find(e=>e.me),wqPre=WQ.map(wqSt),miNow=SEA.mi;
  const legal=wind<=2,t=me.fin;
  if(t!=null&&legal){SEA.pb=Math.min(SEA.pb||99,t);SEA.sb[m.y]=Math.min(SEA.sb[m.y]||99,t)}
  const isPB=t!=null&&legal&&SEA.pb==t;
@@ -1993,7 +2007,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  const rows=mineQ.slice().sort((a,b)=>a.t-b.t);
  let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;const rk=vk,NRS=recCheck(t,rk,nm,BRD.round||R.n,m.y+'年（シーズン）');
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:!WORLDK.includes(vk),gr:vk=='ic'||vk=='regkansai'||vk=='regkanto',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),nrs:recCodes(NRS.real),time:f(t??99),rows,f})}
- ${recLine(NRS)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
+ ${recLine(NRS)}${wqDiff(wqPre,miNow)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
  <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button>`:`<button class="go" id="toSea">シーズンに戻る</button>`}<button class="totop">トップに戻る</button></div>`;
  show('res');
@@ -2026,7 +2040,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
    <div class="lv">${cur?`<button class="go" id="sgo">続き：${m.R[cur.ri].n}</button>`:ok?`<button class="go" id="sgo">出場する</button><button id="sskip">欠場する</button>`:`<button class="go" id="swatch">テレビで観戦して次へ</button>`}</div></div>`}
   const yNow=done?2028:m.y;
   el.innerHTML=`<h2>シーズンモード</h2><p>${esc(SEA.name)}（${SEA.u?esc(UFULL(SEA.u))+'・':''}${SEA.reg=='kanto'?'関東':'関西'}・${grade(yNow)}年）　自己ベスト ${SEA.pb?SEA.pb.toFixed(2):'－'}　2027年 ${SEA.sb[2027]?SEA.sb[2027].toFixed(2):'－'}　2028年 ${SEA.sb[2028]?SEA.sb[2028].toFixed(2):'－'}　スピード ${spd()}</p>${top}
-  <div class="scroll"><table class="sched"><thead><tr><th>日程</th><th>大会</th><th>結果</th></tr></thead><tbody>${MEETS.map((x,i)=>`<tr class="${i==SEA.mi?'cur':''}"><td>${esc(pick(x.d))}</td><td>${esc(pick(x.n))}</td><td>${SEA.res[x.id]?esc(SEA.res[x.id].txt):i==SEA.mi?'次の大会':''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="sched"><thead><tr><th>日程</th><th>大会</th><th>結果</th></tr></thead><tbody>${MEETS.map((x,i)=>`<tr class="${i==SEA.mi?'cur':''}"><td>${esc(pick(x.d))}</td><td>${esc(pick(x.n))}${(()=>{const q=WQ.find(q=>q.id==x.id);return q?wqCell(q):''})()}</td><td>${SEA.res[x.id]?esc(SEA.res[x.id].txt):i==SEA.mi?'次の大会':''}</td></tr>`).join('')}</tbody></table></div>
   <p class="src">日程は2026年12月時点の発表（日本陸連・関東学連・月刊陸上競技・World Athletics・FISU）。「予定」は未発表で前年をもとにした見込みです。世界ランキングと日本人ランキングは2026年12月1日付、実力はランキングスコアからの推定です。地区インカレは所属が分からないため、大学生年代の選手から抽選で出場します。ユニバの海外選手は架空です。</p>
   <div class="lv"><button id="toMenu">メニューへ</button><button id="sreset">最初からやり直す</button></div>`;
   const g=document.getElementById('sgo');if(g)g.onclick=()=>SEA.cur?roundStart():meetStart();
