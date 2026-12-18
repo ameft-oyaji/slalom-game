@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.9（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.10（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -850,6 +850,7 @@ function update(dt){
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
+ if(state=='ending'){if(END)endStep(dt);return}
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
@@ -2034,7 +2035,8 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   {const sv=document.getElementById('suv'),sr=document.getElementById('sreg'),up=()=>{sr.textContent='地区：'+(regOfU(sv.value)=='kansai'?'関西（関西インカレに出場）':'関東（関東インカレに出場）')};sv.onchange=up;up()}
   document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:1,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
  }else{const done=SEA.mi>=MEETS.length,m=MEETS[SEA.mi];let top='';
-  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p></div>`}
+  if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();endStart();return}
+  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p><div class="lv"><button class="go" id="sEnd">エンディングをもう一度</button></div></div>`}
   else{const [ok,why]=elig(m),cur=SEA.cur;
    top=`<div class="next"><small>次の大会</small><b>${esc(pick(m.n))}</b><p>${esc(pick(m.d))}・${esc(pick(m.v))}</p>${why?`<p class="${ok?'ok':'ng'}">${ok?'出場資格あり':'出場資格なし'}：${esc(why)}</p>`:''}
    <div class="lv">${cur?`<button class="go" id="sgo">続き：${m.R[cur.ri].n}</button>`:ok?`<button class="go" id="sgo">出場する</button><button id="sskip">欠場する</button>`:`<button class="go" id="swatch">テレビで観戦して次へ</button>`}</div></div>`}
@@ -2044,6 +2046,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   <p class="src">日程は2026年12月時点の発表（日本陸連・関東学連・月刊陸上競技・World Athletics・FISU）。「予定」は未発表で前年をもとにした見込みです。世界ランキングと日本人ランキングは2026年12月1日付、実力はランキングスコアからの推定です。地区インカレは所属が分からないため、大学生年代の選手から抽選で出場します。ユニバの海外選手は架空です。</p>
   <div class="lv"><button id="toMenu">メニューへ</button><button id="sreset">最初からやり直す</button></div>`;
   const g=document.getElementById('sgo');if(g)g.onclick=()=>SEA.cur?roundStart():meetStart();
+  const se=document.getElementById('sEnd');if(se)se.onclick=()=>endStart();
   const sk=document.getElementById('sskip');if(sk)sk.onclick=()=>skipMeet(false);
   const wt=document.getElementById('swatch');if(wt)wt.onclick=()=>skipMeet(true);
   const rs=document.getElementById('sreset');rs.onclick=()=>{if(rs.dataset.c){SEA=null;try{localStorage.removeItem(UK('h110-season'))}catch(e){}showSeason()}else{rs.dataset.c=1;rs.textContent='記録が消えます。もう一度押すとやり直し'}}}
@@ -2340,6 +2343,7 @@ function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;t
  if(gap>250&&gap>DIAG.gap&&racing()&&document.visibilityState=='visible')DIAG={...DIAG,gap,where:({pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中'}[state]||state)+(me&&state=='race'?' '+me.x.toFixed(0)+'m':'')};
  try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+cv.addEventListener('pointerdown',()=>{if(state=='ending'&&END&&END.t>END.tc+6)endFin()});
 
 
 // ===== テレビ中継ふうの演出：スタートリスト・電光掲示板の組・リプレイ =====
@@ -2352,7 +2356,7 @@ function listPB(r){if(r.me){const v=SEAR?SEA.pb:Math.min(...[1,2,3,4,5,6].map(be
 const skipEl=document.getElementById('rpSkip');
 function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
-function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd()}
+function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending')endFin()}
 // ===== 表彰式：大会の決勝で優勝したら、結果画面の前に流す（11秒、スキップ可）=====
 // 3位→2位→1位の順に表彰台へ。メダル → 国旗（国内大会は大学の旗）が上がる → 紙吹雪
 const CER_T=11;let CER=null;
@@ -2476,7 +2480,97 @@ function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+
  {const ly=y+50;if(FLAGS){const lb='M 110M HURDLES'+(cd?' '+cd:'');cx.font='500 20px "Segoe UI",Arial,sans-serif';const lw=cx.measureText(lb).width+28;cx.fillStyle='#16766e';cx.fillRect(W-14-lw,ly,lw,32);cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(lb,W-28,ly+17)}
   else if(HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';const lw=cx.measureText(BRD.hud).width+16;cx.fillStyle='#c6a8ff';cx.fillRect(W-14-lw,ly,lw,24);cx.fillStyle='#1b1030';cx.textAlign='right';cx.fillText(BRD.hud,W-22,ly+13)}}
  cx.restore()}
-function draw(){if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
+// ===== シーズンのエンディング：メインテーマを流し、左に成績のテロップ（映画のエンドロール）、右に走る自分。
+// 最後に自己ベストとタイトルがフェードで出て、両側に日本代表のユニフォームと大学のユニフォームの自分が正面で立つ（成績でポーズが変わる）=====
+let END=null;
+function endPart(x){return!!x&&!/^出場資格|^欠場/.test(x.txt||'')}
+function endPoses(){const R=SEA.res,og=R.og28,wc=R.wc27,wins=Object.values(R).filter(x=>x&&x.place==1).length,pl=og&&og.place;
+ if(pl==1)return['jump','jump','ロサンゼルス五輪　金メダル！'];
+ if(pl&&pl<=3)return['jump','guts',`ロサンゼルス五輪　${pl==2?'銀':'銅'}メダル！`];
+ if(pl)return['wave','smile',`ロサンゼルス五輪　決勝 ${pl}位入賞`];
+ if(endPart(og))return['guts','wave','ロサンゼルス五輪　出場'];
+ if(endPart(wc))return['frus','smile',wc.place?`世界陸上 北京　決勝 ${wc.place}位`:'世界陸上 北京　出場'];
+ if(wins)return['frus','guts',`優勝 ${wins}回　世界の舞台へはあと一歩`];
+ return['cry','frus','世界の舞台には届かなかった']}
+function endLines(){const L=[],A=(t,z,c,g)=>L.push({t,z,c:c||'#fff',g:g==null?10:g}),R=SEA.res,f=v=>v&&v<99?v.toFixed(2):'－';
+ A('110mハードル',34,'#ffd24a',4);A('ROAD TO LA',20,'#c6a8ff',40);
+ A('主演',14,'#9fb0ff',4);A(PKANJI()||SEA.name,26,'#fff',4);A(`${SEA.name}　${UFULL(SEA.u||'')}`,15,'#d8d4ff',44);
+ let y0=0;for(const m of MEETS){if(m.y!==y0){y0=m.y;A(`${y0}年`,22,'#ffd24a',14)}
+  const r=R[m.id];A(`${pick(m.d).replace(/（.*?）/g,'')}　${pick(m.n)}`,14,'#9fb0ff',3);A(r?r.txt:'－',19,r&&r.place==1?'#ffd24a':r&&r.place&&r.place<=3?'#7dffb0':'#fff',16)}
+ A('',10,'#fff',30);A('自己ベスト',14,'#9fb0ff',4);A(f(SEA.pb),30,'#fff',14);
+ A(`2027年 ${f(SEA.sb[2027])}　　2028年 ${f(SEA.sb[2028])}`,16,'#d8d4ff',14);
+ const wins=Object.values(R).filter(x=>x&&x.place==1).length,meds=Object.values(R).filter(x=>x&&x.place&&x.place<=3).length;
+ A(`優勝 ${wins}回　　表彰台 ${meds}回`,16,'#d8d4ff',40);
+ A('日本代表',14,'#9fb0ff',4);A(`世界陸上 北京　${endPart(R.wc27)?'出場':'－'}`,17,'#fff',4);A(`ロサンゼルス五輪　${endPart(R.og28)?'出場':'－'}`,17,'#fff',50);
+ A('THANK YOU FOR PLAYING',18,'#ffd24a',0);return L}
+function endStart(){hide('sea');hide('res');hide('menu');hide('top');
+ const r={lane:4,me:true,e:null,name:SEA.name,cc:'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:60,v:9.6,y:0,vy:0,air:false,ph:0,pf:0,knock:new Set(),fin:null,react:0,vtop:9.6,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null};
+ const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0),v=30,tc=(H+tot)/v;
+ END={t:0,r,L,tot,v,tc,ps:endPoses(),cam0:cam,fl0:FLAGS};FLAGS=false;state='ending';skipBtn(true)}
+function endFin(){if(!END)return;cam=END.cam0;FLAGS=END.fl0;END=null;skipBtn(false);showSeason()}
+function endStep(dt){const E=END;E.t+=dt;E.r.ph+=(E.r.v*1.5+2.5)*dt}
+// 正面の立ち姿（表彰式の絵と同じ作り）。pose：smile 笑顔／jump 飛び上がる／wave 両手を振る／guts ガッツポーズ／cry 泣く／frus 悔しがる
+function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
+ let lift=0,sh=0,ex='smile';if(pose=='jump'){const u=(T*1.4)%1;lift=Math.max(0,S(Math.PI*u))*46}if(pose=='cry')sh=S(T*18)*1.2;if(pose=='frus')sh=S(T*25)*1.5;
+ cx.save();cx.translate(x,y);cx.scale(sc,sc);
+ cx.fillStyle='#0006';cx.beginPath();cx.ellipse(0,0,34*(1-lift/120),7*(1-lift/120),0,0,7);cx.fill();
+ cx.translate(sh,-lift);cx.lineCap='round';
+ const bend=pose=='jump'&&lift>4?8:0;cx.strokeStyle=sk;cx.lineWidth=10;
+ L(-7,-50,-8-bend,-4+bend*.3);L(7,-50,8+bend,-4+bend*.3);
+ {const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-5-bend,-5],[-25-bend,0],12,7,Sh);drawShoe(cx,[5+bend,-5],[25+bend,0],12,7,Sh)}
+ cx.fillStyle=U&&U.sc||'#1b1d2e';cx.fillRect(-15,-66,30,20);if(U&&U.ss){cx.fillStyle=U.ss;cx.fillRect(-15,-66,4,20);cx.fillRect(11,-66,4,20)}
+ if(U){const g=cx.createLinearGradient(0,-62,0,-104);for(const[o,c]of U.g)g.addColorStop(Math.min(1,o),c);cx.fillStyle=g}else cx.fillStyle='#e5322b';
+ cx.fillRect(-15,-104,30,42);if(U){const im=nameTex(U);if(im&&im.width)cx.drawImage(im,-13,-100,26,26*im.height/im.width)}
+ if(medal){cx.strokeStyle='#2d4fe6';cx.lineWidth=3;L(-8,-104,0,-80);L(8,-104,0,-80);cx.fillStyle=medal;cx.beginPath();cx.arc(0,-76,7,0,7);cx.fill()}
+ // 腕：[ひじ, 手]（右側の形。左は左右反転）
+ const arm=sd=>{const w=S(T*9),q=S(T*6);
+  switch(pose){case'jump':return[[27,-124],[36,-150]];
+   case'wave':return[[29,-120],[30+13*w*sd,-146]];
+   case'guts':return sd>0?[[37,-100+3*q],[37,-130+8*q]]:[[21,-82],[20,-62]];
+   case'cry':return[[26,-88],[11,-114]];
+   case'frus':return sd>0?[[31,-128],[7,-144]]:[[21,-82],[19,-60]];
+   default:return[[20,-80],[22+2*S(T*2),-60]]}};
+ cx.strokeStyle=sk;cx.lineWidth=8;for(const sd of[-1,1]){const[e,h]=arm(sd);L(sd*15,-100,sd*e[0],e[1]);L(sd*e[0],e[1],sd*h[0],h[1])}
+ ex=pose=='guts'?'max':pose=='cry'?'sad':pose=='frus'?'push':'smile';
+ drawFace(cx,0,-124,15,r.face||(r.face=rndFace()),sk,ex);
+ if(pose=='cry'||pose=='frus'){cx.fillStyle=sk;for(const sd of[-1,1]){const[,h]=arm(sd);if(pose=='cry'||sd<0){cx.beginPath();cx.arc(sd*h[0],h[1],5.5,0,7);cx.fill()}}}   // 手（にぎりこぶし）
+ if(pose=='guts'){cx.fillStyle=sk;const[,h]=arm(1);cx.beginPath();cx.arc(h[0],h[1],6,0,7);cx.fill()}
+ if(pose=='cry'){cx.fillStyle='#7cc8ff';for(const sd of[-1,1])for(let k=0;k<2;k++){const u=((T*1.3+k*.5+(sd>0?.25:0))%1);cx.globalAlpha=1-u;cx.beginPath();cx.ellipse(sd*9,-118+u*26,2.2,3.4,0,0,7);cx.fill()}cx.globalAlpha=1}
+ if(pose=='frus'){cx.strokeStyle='#ffffffaa';cx.lineWidth=2;for(const sd of[-1,1]){L(sd*24,-150,sd*30,-158);L(sd*27,-143,sd*35,-146)}}
+ cx.restore()}
+function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
+ {const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07061a');g.addColorStop(1,'#1d1240');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ const half=W*.5,a1=Math.max(0,Math.min(1,(tf-T)/1.5));   // テロップと走る姿は最後にフェードアウト
+ if(a1>0){cx.globalAlpha=a1;
+  // 右：走る自分（人物だけ）。足元に流れる光の線
+  const r=E.r,z=ZL(r.lane);cam=r.x;setCam();const hp=pr(r.x,0,z),tp=pr(r.x,1.8,z);
+  if(hp&&tp){const k=Math.min(3.2,300/Math.max(1,hp[1]-tp[1])),gx=W*.74,gy=H*.8;
+   cx.strokeStyle='#c6a8ff55';cx.lineWidth=2;for(let i=0;i<9;i++){const u=((T*1.6+i/9)%1),lx=gx+180-u*420,ly=gy+4+i%3*7;cx.globalAlpha=a1*(1-u)*.8;cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx-60,ly);cx.stroke()}
+   cx.globalAlpha=a1;cx.fillStyle='#0007';cx.beginPath();cx.ellipse(gx,gy,70,9,0,0,7);cx.fill();
+   cx.save();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);try{fig3(r,'run')}catch(e){}cx.restore()}
+  // 左：成績のテロップ（下から上へ流れる）
+  cx.save();cx.beginPath();cx.rect(0,0,half,H);cx.clip();cx.textAlign='center';cx.textBaseline='top';
+  let y=H+10-T*E.v;for(const l of E.L){if(y>-60&&y<H+40){cx.fillStyle=l.c;cx.font=(l.z>=24?'400 ':'700 ')+l.z+'px '+(l.z>=24?'"Dela Gothic One",':'"Zen Kaku Gothic New",')+'sans-serif';cx.fillText(l.t,half*.5,y,half-40)}y+=l.z+l.g}
+  for(const[y0,y1,c]of[[0,70,'#07061a'],[H,H-70,'#1d1240']]){const g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c);g.addColorStop(1,c+'00');cx.fillStyle=g;cx.fillRect(0,Math.min(y0,y1),half,70)}
+  cx.restore();cx.globalAlpha=1}
+ // 最後：自己ベストとタイトル、両側に日本代表と大学のユニフォームの自分
+ const b=Math.max(0,Math.min(1,(T-tf)/2));
+ if(b>0){const E2=x=>x*x*(3-2*x);cx.globalAlpha=E2(b);
+  {const g=cx.createRadialGradient(W/2,H*.42,20,W/2,H*.42,W*.55);g.addColorStop(0,'#3a2a7a');g.addColorStop(1,'#07061a00');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';
+  cx.font='400 54px "Dela Gothic One",sans-serif';cx.fillText('110mハードル',W/2,H*.3);
+  cx.font='700 22px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillText('ROAD TO LA',W/2,H*.3+46);
+  const b2=Math.max(0,Math.min(1,(T-tf-1.2)/1.6));cx.globalAlpha=E2(b2);
+  cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#9fb0ff';cx.fillText('PERSONAL BEST',W/2,H*.56);
+  cx.font='400 58px "Dela Gothic One",sans-serif';cx.fillStyle='#ffd24a';cx.fillText(SEA.pb?SEA.pb.toFixed(2):'－',W/2,H*.56+44);
+  cx.font='700 18px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#fff';cx.fillText(E.ps[2],W/2,H*.56+96,W*.5);
+  const b3=Math.max(0,Math.min(1,(T-tf-.6)/1.6)),og=SEA.res.og28,md=og&&og.place&&og.place<=3?['#e8b923','#c9ccd3','#c88a4a'][og.place-1]:null;cx.globalAlpha=E2(b3);
+  const fs=Math.min(1.75,W/560);figEnd(W*.15,H*.9,fs,NAT.JPN,E.r,E.ps[0],T,md);
+  figEnd(W*.85,H*.9,fs,UNIF[SEA.u]||uniOf({me:true}),E.r,E.ps[1],T+.37,null);
+  cx.globalAlpha=E2(b3)*.85;cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#d8d4ff';cx.fillText('日本代表',W*.15,H*.9+22);cx.fillText(UFULL(SEA.u||''),W*.85,H*.9+22);
+  if(T>tf+5){cx.globalAlpha=.5+.4*Math.sin(T*3);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#fff';cx.fillText('画面をタップするとシーズン画面に戻ります',W/2,H-16)}}
+ cx.restore()}
+function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
  if(state=='intro'){state='pre';try{draw0()}finally{state='intro'}drawIntro();return}draw0()}
@@ -2797,7 +2891,7 @@ function netResult(){state='result';
 // オープニングBGM（Track Team Takeoff）：ログインしたあとのメニュー画面だけで流す（ログイン・選手登録の画面では流さない）。ブラウザの決まりで、最初のタップ（クリック）から鳴り始める
 const BGM=new Audio('opening2.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto';BGM.setAttribute('playsinline','');
 let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){return true}})();
-const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return v('menu')||v('top')||v('setp')||v('helpov')};
+const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};return state=='ending'||v('menu')||v('top')||v('setp')||v('helpov')};
 // スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
 const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
 // 止めるときは約0.8秒かけて音を小さくしてから止める（フェードアウト）
