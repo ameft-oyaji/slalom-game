@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.21（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.22（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2504,7 +2504,7 @@ function endLines(){const L=[],A=(t,z,c,g)=>L.push({t,z,c:c||'#fff',g:g==null?10
  A('日本代表',14,'#9fb0ff',4);A(`世界陸上 北京　${endPart(R.wc27)?'出場':'－'}`,17,'#fff',4);A(`ロサンゼルス五輪　${endPart(R.og28)?'出場':'－'}`,17,'#fff',0);return L}
 // 曲（メインテーマ）は1回だけ。テロップは曲の長さに合わせて流し、曲が終わったら全体をフェードアウト →「Thank you for playing」→ ボタン
 const END_FB=150;   // 曲の長さが分からない・BGMがオフのときの長さ（秒）
-function endTiming(E,dur){E.dur=dur;E.v=Math.max(16,Math.min(40,(H+E.tot)/Math.max(30,dur-24)));E.tc=(H+E.tot)/E.v}
+function endTiming(E,dur){E.dur=dur;dur+=MUS0;E.v=Math.max(16,Math.min(40,(H+E.tot)/Math.max(30,dur-24)));E.tc=(H+E.tot)/E.v}
 function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide('top');let ds=null,dc=0;try{demoStart();if(DEMO){ds=state;dc=cam}}catch(e){}
  const r={lane:4,me:false,e:null,name:SEA.name,cc:PUNIV()||SEA.u||'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,vtop:9.7,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null,sp:0,pow:1,rp:0};
  const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0);
@@ -2519,10 +2519,18 @@ function endBtns(on){let b=document.getElementById('endBtns');
   b.innerHTML='<button class="go" id="endTop">トップへ戻る</button><button id="endAgain">もう一度見る</button>';cv.parentElement.appendChild(b);
   document.getElementById('endTop').onclick=e=>{e.stopPropagation();endTop()};document.getElementById('endAgain').onclick=e=>{e.stopPropagation();endStart()}}
  if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.6)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
+const MUS0=3.4;   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
+// キーボードを打つ音（1文字ごと）。WebAudio で短い雑音をつくる
+function keyClick(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.state!='running')ac.resume();const n=ac.currentTime,len=.035,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++){const u=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-u,3)}
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=1800+Math.random()*1600;f.Q.value=1.2;g.gain.value=.35+Math.random()*.15;
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start(n);
+ const o=ac.createOscillator(),g2=ac.createGain();o.frequency.value=140+Math.random()*40;g2.gain.setValueAtTime(.12,n);g2.gain.exponentialRampToValueAtTime(.001,n+.04);o.connect(g2);g2.connect(ac.destination);o.start(n);o.stop(n+.05)}catch(e){}}
 function endStep(dt){const E=END;E.t+=dt;
+ {const L=MK_CHAT[0][0].length,nc=Math.max(0,Math.min(L,Math.floor((E.t-.5)/.09)));if(nc>(E.kc||0)){E.kc=nc;keyClick()}}   // 最初の言葉を1文字打つごとに音
  if(E.t<1.5&&E.song&&BGM.duration>0&&E.dur!==BGM.duration)endTiming(E,BGM.duration);   // 曲の長さが後から分かったら合わせ直す
  if(E.out==null){const songEnd=E.song?(BGM.ended||BGM.duration>0&&BGM.currentTime>=BGM.duration-.08)&&E.t>5:false;
-  if(songEnd||E.t>=E.dur+(E.song?8:0))E.out=E.t}   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
+  if(songEnd||E.t>=E.dur+MUS0+(E.song?8:0))E.out=E.t}   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
  else if(E.t-E.out>4.8&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // Thank you が出てから1秒おいてボタン
  // テロップが終わる少し前からスロー再生（走り・瞬き・髪・震えもいっしょにゆっくり）
  const sl=E.t<E.tc-4.5?1:Math.max(.25,1-(E.t-(E.tc-4.5))/1.3*.75);E.r.clk=(E.r.clk||0)+dt*sl;
@@ -3053,7 +3061,7 @@ function netResult(){state='result';
 // オープニングBGM（Track Team Takeoff）：ログインしたあとのメニュー画面だけで流す（ログイン・選手登録の画面では流さない）。ブラウザの決まりで、最初のタップ（クリック）から鳴り始める
 const BGM=new Audio('opening2.mp3');BGM.loop=true;BGM.volume=.5;BGM.preload='auto';BGM.setAttribute('playsinline','');
 let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){return true}})();
-const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(state=='ending')return!!(END&&END.out==null&&!BGM.ended);return v('menu')||v('top')||v('setp')||v('helpov')};
+const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(state=='ending')return!!(END&&END.out==null&&END.t>=MUS0&&!BGM.ended);return v('menu')||v('top')||v('setp')||v('helpov')};
 // スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
 const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
 // 止めるときは約0.8秒かけて音を小さくしてから止める（フェードアウト）
