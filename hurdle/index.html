@@ -204,7 +204,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.7（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.8（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1381,7 +1381,7 @@ function sideTex(){const now=performance.now()/1000,tot=SD_SC.reduce((a,b)=>a+b[
  while(u>=SD_SC[i][1]){u-=SD_SC[i][1];i++}
  const TR=.45,e=Math.min(1,u/TR),pi=(i+SD_SC.length-1)%SD_SC.length,sc=SD_SC[i][0],fk=document.fonts&&document.fonts.status=='loaded'?1:0;
  if(!SDC.lo){SDC.lo=ledCv(SD_W,SD_H);SDC.pv=ledCv(SD_W,SD_H);SDC.nx=ledCv(SD_W,SD_H);SDC.out=ledCv(SD_W*SD_S,SD_H*SD_S);SDC.mask=sdMask()}
- const key=[i,e<1?Math.round(e*30):'s',sc=='ad'?Math.floor(u*60):0,cyc%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.b&&BRD.b.join(),fk].join('|');if(key===SDC.k)return SDC.out;SDC.k=key;
+ const key=[i,e<1?Math.round(e*8):'s',sc=='ad'?Math.floor(u*12):0,cyc%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.b&&BRD.b.join(),fk].join('|');if(key===SDC.k)return SDC.out;SDC.k=key;
  const g=SDC.lo.getContext('2d');
  if(e>=1)sdScene(g,sc,cyc,u);
  else{sdScene(SDC.pv.getContext('2d'),SD_SC[pi][0],cyc,SD_SC[pi][1]);sdScene(SDC.nx.getContext('2d'),sc,cyc,u);const x=Math.round(SD_W*(1-Math.pow(1-e,3)));
@@ -1391,7 +1391,7 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
  while(u>=LED_SC[i][1]){u-=LED_SC[i][1];i++}
  const TR=.55,e=Math.min(1,u/TR),pi=(i+LED_SC.length-1)%LED_SC.length,n=cyc,fk=document.fonts&&document.fonts.status=='loaded'?1:0;
  if(!LEDC.lo){LEDC.lo=ledCv(LED_W,LED_H);LEDC.pv=ledCv(LED_W,LED_H);LEDC.nx=ledCv(LED_W,LED_H);LEDC.out=ledCv(LED_W*LED_S,LED_H*LED_S);LEDC.mask=ledMask()}
- const key=[i,e<1?Math.round(e*30):'s',n%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.a2,BRD&&BRD.hud,FLAGS?1:0,fk].join('|');if(key===LEDC.k)return LEDC.out;LEDC.k=key;
+ const key=[i,e<1?Math.round(e*8):'s',n%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.a2,BRD&&BRD.hud,FLAGS?1:0,fk].join('|');if(key===LEDC.k)return LEDC.out;LEDC.k=key;
  const g=LEDC.lo.getContext('2d'),sc=LED_SC[i][0];
  if(e>=1)ledScene(g,sc,n);
  else{const P=LEDC.pv.getContext('2d'),N=LEDC.nx.getContext('2d');ledScene(P,LED_SC[pi][0],n);ledScene(N,sc,n);const E=1-Math.pow(1-e,3),w=LED_W,h=LED_H;
@@ -1450,10 +1450,13 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // フィニッシュの計時塔
  if(FIN>X0&&FIN<X1+20){seg([FIN,0,-1.6],[FIN,3.2,-1.6],.12,'#e9ecf1');const p=pr(FIN,3.6,-1.6);
   const tv=(state=='race'||state=='result'?(me.fin??t):0).toFixed(2),ti=imgOf('boards/tower.png');
-  if(TEXC['t:tower0']&&TEXC['t:tower0'].tv!==tv)TEXC['t:tower0'].k=-1;if(TEXC.tower&&TEXC.tower.tv!==tv)TEXC.tower.k='';
-  const tt=!ti?txtTex('tower0',200,74,(g,w,h)=>{g.fillStyle='#0b0a1a';g.fillRect(0,0,w,h);g.fillStyle='#ffd24a';g.font=`700 ${Math.round(h*.62)}px ui-monospace,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(tv,w/2,h*.55)}):texOf('tower',ti,(g,w,h)=>{g.fillStyle='#ffd24a';g.font=`700 ${Math.round(h*.62)}px ui-monospace,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(tv,w/2,h*.6)});
-  if(TEXC.tower)TEXC.tower.tv=tv;if(TEXC['t:tower0'])TEXC['t:tower0'].tv=tv;
-  if(!(tt&&planeDraw(tt,[FIN-.95,3.95,-1.6],[FIN+.95,3.95,-1.6],.7,2))&&p){const w=1.9*p[2],hh=.7*p[2];cx.fillStyle='#0b0a1a';cx.fillRect(p[0]-w/2,p[1]-hh/2,w,hh);cx.fillStyle='#ffd24a';cx.font=`700 ${.5*p[2]}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv,p[0],p[1]);cx.textBaseline='alphabetic'}}
+  // 塔の絵は1回だけ作る。時計の数字は毎コマ絵を作り直さず、塔の面（左上・右上・左下の3点）に合わせて画面に直接書く
+  //（iPhone では、毎コマ描き直した絵を貼るたびに絵の写しが作られ、ゴール前後やリプレイで落ちる原因になっていた疑いがある）
+  const tt=!ti?txtTex('tower0b',200,74,(g,w,h)=>{g.fillStyle='#0b0a1a';g.fillRect(0,0,w,h)}):texOf('tower',ti);
+  if(tt&&planeDraw(tt,[FIN-.95,3.95,-1.6],[FIN+.95,3.95,-1.6],.7,2)){const A=pr(FIN-.95,3.95,-1.6),B=pr(FIN+.95,3.95,-1.6),C=pr(FIN-.95,3.25,-1.6);
+   if(A&&B&&C){const w=tt.width,h=tt.height;cx.save();cx.transform((B[0]-A[0])/w,(B[1]-A[1])/w,(C[0]-A[0])/h,(C[1]-A[1])/h,A[0],A[1]);
+    cx.fillStyle='#ffd24a';cx.font=`700 ${Math.round(h*.62)}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv,w/2,h*(ti?.6:.55));cx.restore()}}
+  else if(p){const w=1.9*p[2],hh=.7*p[2];cx.fillStyle='#0b0a1a';cx.fillRect(p[0]-w/2,p[1]-hh/2,w,hh);cx.fillStyle='#ffd24a';cx.font=`700 ${.5*p[2]}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv,p[0],p[1]);cx.textBaseline='alphabetic'}}
  // レーンごと（遠い1レーンから手前の8レーンへ）
  for(let L=1;L<=8;L++){const r=runners.find(q=>q.lane==L)||{x:-99,y:0,knock:new Set(),lane:L},z0=ZL(L);
   if(X0<0){// レーン番号の台（台形の柱）：国際大会は黄色、国内は白
