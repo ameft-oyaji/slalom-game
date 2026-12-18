@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.14（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.15（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2552,8 +2552,8 @@ function endRun(E,dt){const r=E.r,R=E.rs;R.pt+=dt;const two=R.run==2,E3=x=>{x=Ma
  else if(R.ph=='tomarks'){r.exo='calm';r.tilt=.12*(1-E3(R.pt/1.6));if(R.pt>2.2){R.ph='marks';R.pt=0;R.run=2}}}   // ゆっくりクラウチングへ
 // 走る自分を、右側の決まった位置に描く（カメラは自分について行く）
 function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS,c0=r.cc;cam=r.x;setCam();
- const hp=pr(r.x,0,z),tp=pr(r.x,1.8,z);if(!hp||!tp)return;const k=Math.min(2.6,230/Math.max(1,hp[1]-tp[1])),gx=W*.71,gy=H*.74;
- cx.save();cx.beginPath();cx.rect(W*.5,0,W*.5,H);cx.clip();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);
+ const hp=pr(r.x,0,z),tp=pr(r.x,1.8,z);if(!hp||!tp)return;const k=Math.min(2.6,230/Math.max(1,hp[1]-tp[1])),gx=W*.83,gy=H*.74;
+ cx.save();cx.beginPath();cx.rect(W*.66,0,W*.34,H);cx.clip();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);
  try{{const g=pr(r.x,0,z);if(g){cx.fillStyle='#0007';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}}   // 足元の影だけ
   if(R.run==2&&E.jpn){FLAGS=true;r.cc='JPN'}   // 2回目：日本代表のユニフォーム
   const look=R.ph=='look'||R.ph=='tilt';r.nochest=look;
@@ -2611,10 +2611,10 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  if(a1>0){cx.globalAlpha=a1;
   // 右：走る自分（人物だけ）。足元に流れる光の線
   endDrawRun(E,a1);
-  // 左：成績のテロップ（下から上へ流れる）
-  cx.save();cx.beginPath();cx.rect(0,0,half,H);cx.clip();cx.textAlign='center';cx.textBaseline='top';
-  let y=H+10-T*E.v;for(const l of E.L){if(y>-60&&y<H+40){cx.fillStyle=l.c;cx.font=(l.z>=24?'400 ':'700 ')+l.z+'px '+(l.z>=24?'"Dela Gothic One",':'"Zen Kaku Gothic New",')+'sans-serif';cx.fillText(l.t,half*.5,y,half-40)}y+=l.z+l.g}
-  for(const[y0,y1,c]of[[0,70,'#07061a'],[H,H-70,'#1d1240']]){const g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c);g.addColorStop(1,c+'00');cx.fillStyle=g;cx.fillRect(0,Math.min(y0,y1),half,70)}
+  // 中央：成績のテロップ（下から上へ流れる）
+  cx.save();cx.textAlign='center';cx.textBaseline='top';
+  let y=H+10-T*E.v;for(const l of E.L){if(y>-60&&y<H+40){cx.fillStyle=l.c;cx.font=(l.z>=24?'400 ':'700 ')+l.z+'px '+(l.z>=24?'"Dela Gothic One",':'"Zen Kaku Gothic New",')+'sans-serif';cx.fillText(l.t,W/2,y,half-40)}y+=l.z+l.g}
+  for(const[y0,y1,c]of[[0,70,'#07061a'],[H,H-70,'#1d1240']]){const g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c);g.addColorStop(1,c+'00');cx.fillStyle=g;cx.fillRect(0,Math.min(y0,y1),W,70)}
   cx.restore();cx.globalAlpha=1}
  // 最後：自己ベストとタイトル、両側に日本代表と大学のユニフォームの自分
  const b=Math.max(0,Math.min(1,(T-tf)/2));
