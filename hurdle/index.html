@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.25（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.26（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2375,7 +2375,7 @@ function anthemPlay(){if(!ac)return null;try{ac.resume&&ac.resume()}catch(e){}
   for(const[ty,k,dt,v]of[['sawtooth',1,0,.35],['sawtooth',1,7,.25],['triangle',.5,0,.6],['sine',2,0,.08]]){const o=ac.createOscillator(),og=ac.createGain();
    o.type=ty;o.frequency.value=f*k;o.detune.value=dt;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+d+.3)}t+=d}
  return out}
-function anthemStop(o){if(o&&o.kimi){bgmPlay(BGM5,false);return}if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}}
+function anthemStop(o){if(o&&o.kimi){bgmPlay(BGM5,false);return}if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>{try{o.disconnect()}catch(e){}},1800)}catch(e){}}
 function cerStart(fn){cerPreload();const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
  const an=!!((FLAGS||BRD.world)&&top[0]&&ccOf({me:top[0].me,c:top[0].cc})=='JPN'),al=an?(BGM_ON&&!BGM5._err?kimiLen():KMG_LEN):4;
  CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:al,end:an?5+al+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
@@ -2509,7 +2509,7 @@ function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide(
  const r={lane:4,me:false,e:null,name:SEA.name,cc:PUNIV()||SEA.u||'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,vtop:9.7,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null,sp:0,pow:1,rp:0};
  const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0);
  END={t:0,r,rs:{ph:'marks',pt:0,run:1},ds,dcam:dc,jpn:endPart(SEA.res.wc27)||endPart(SEA.res.og28),L,tot,ps:endPoses(),cam0:cam,fl0:FLAGS,out:null,song:BGM_ON};endTiming(END,BGM_ON&&BGM.duration>0?BGM.duration:END_FB);
- {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}BGM.loop=false;try{BGM.pause();BGM.currentTime=0}catch(e){}BGM._was=false;FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
+ {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}BGM.loop=false;FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
 function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;skipBtn(false);endBtns(false)}
 function endFin(){endClean();showSeason()}
 function endTop(){endClean();goTop()}
@@ -3064,13 +3064,21 @@ let BGM_ON=(()=>{try{return localStorage.getItem('h110-bgm')!=='0'}catch(e){retu
 const bgmWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(state=='ending')return!!(END&&END.out==null&&END.t>=MUS0&&!BGM.ended);return v('menu')||v('top')||v('setp')||v('helpov')};
 // スタートリスト紹介のBGM（The Athlete's Entrance）：スタートリストが出たら頭から1回だけ（くり返さない）
 const BGM2=new Audio('entrance.mp3');BGM2.loop=false;BGM2.addEventListener('ended',()=>{BGM2._done=true});BGM2.volume=.45;BGM2.preload='auto';BGM2.setAttribute('playsinline','');
-// 止めるときは約0.8秒かけて音を小さくしてから止める（フェードアウト）
-const bgmFadeEnd=A=>{if(A._fd){clearInterval(A._fd);A._fd=null}if(A._fi){clearInterval(A._fi);A._fi=null}if(A._v0!=null)try{A.volume=A._v0}catch(e){}};
-// フェードイン：音量0から約1.5秒かけて元の大きさへ（オープニングBGM）
-const bgmFadeIn=A=>{if(A._fi)clearInterval(A._fi);let n=0;try{A.volume=0}catch(e){}A._fi=setInterval(()=>{n++;try{A.volume=A._v0*Math.min(1,n/25)}catch(e){}if(n>=25){clearInterval(A._fi);A._fi=null}},60)};
-const bgmPlay=(A,w,rew,fi)=>{if(A._v0==null)A._v0=A.volume;
- if(w){if(A._fd&&!rew){bgmFadeEnd(A);return}if(A.paused||A._fd){bgmFadeEnd(A);if(rew){A.pause();try{A.currentTime=0}catch(e){}}if(A.paused){const p=A.play();if(p&&p.catch)p.catch(()=>{});if(fi)bgmFadeIn(A)}}}
- else if(!A.paused&&!A._fd){if(A._fi){clearInterval(A._fi);A._fi=null}let n=0;A._fd=setInterval(()=>{n++;try{A.volume=Math.max(0,A._v0*(1-n/13))}catch(e){}if(n>=13){clearInterval(A._fd);A._fd=null;A.pause();try{A.volume=A._v0}catch(e){}}},60)}};   // iPhone は音量を変えられない（いつも1のまま）ので、回数で数えて約0.8秒後にかならず止める
+// ===== 曲の切りかえ：止めるときはかならずフェードアウト、始めるときはかならずフェードイン（どちらも約1.2秒）。同時に起きるとクロスフェードになる =====
+const FADE_N=20,FADE_MS=60;   // 20回×60ミリ秒＝1.2秒
+// iPhone は <audio> の音量を変えられないので、WebAudio の音量つまみ（GainNode）を通して鳴らす（iPhone のときだけ）
+const VOL_RO=(()=>{try{const a=new Audio();a.volume=.3;return Math.abs(a.volume-.3)>.01}catch(e){return false}})();
+const bgmG=A=>{if(A._g)return A._g;if(!VOL_RO||A._gx||!ac||ac.state!='running')return null;try{const src=ac.createMediaElementSource(A),g=ac.createGain();g.gain.value=A._v0!=null?A._v0:A.volume;src.connect(g);g.connect(ac.destination);A._g=g}catch(e){A._gx=1}return A._g};
+const bgmVol=(A,v)=>{const g=A._g;if(g){try{g.gain.value=v;if(ac&&ac.state!='running'&&ac.resume)ac.resume()}catch(e){}}else try{A.volume=v}catch(e){}};
+const bgmFadeEnd=A=>{if(A._fd){clearInterval(A._fd);A._fd=null}if(A._fi){clearInterval(A._fi);A._fi=null}if(A._v0!=null)bgmVol(A,A._v0)};
+// フェードイン：音量0から約1.2秒かけて元の大きさへ
+const bgmFadeIn=A=>{if(A._v0==null)A._v0=A.volume;if(A._fi)clearInterval(A._fi);let n=0;bgmG(A);bgmVol(A,0);A._fi=setInterval(()=>{n++;bgmVol(A,A._v0*Math.min(1,n/FADE_N));if(n>=FADE_N){clearInterval(A._fi);A._fi=null}},FADE_MS)};
+// フェードアウトして止める（iPhone で音量つまみが使えないときも、回数で数えて約1.2秒後にかならず止める）
+const bgmFadeOut=A=>{if(A.paused||A._fd)return;if(A._v0==null)A._v0=A.volume;let v0=A._v0;if(A._fi){clearInterval(A._fi);A._fi=null;v0=A._g?A._g.gain.value:A.volume}let n=0;
+ A._fd=setInterval(()=>{n++;bgmVol(A,Math.max(0,v0*(1-n/FADE_N)));if(n>=FADE_N){clearInterval(A._fd);A._fd=null;A.pause();bgmVol(A,A._v0)}},FADE_MS)};
+const bgmPlay=(A,w,rew)=>{if(A._v0==null)A._v0=A.volume;
+ if(w){if(A._fd&&!rew){bgmFadeEnd(A);return}if(A.paused||A._fd){bgmFadeEnd(A);if(rew){A.pause();try{A.currentTime=0}catch(e){}}if(A.paused){bgmG(A);bgmVol(A,0);const p=A.play();if(p&&p.catch)p.catch(()=>{});bgmFadeIn(A)}}}
+ else bgmFadeOut(A)};
 // 表彰式のBGM（Triumph of the Champion）：表彰式が始まったら頭から。表彰式が終わる（スキップ含む）と止まる。日本代表が世界大会で優勝して国歌が流れるときはかけない
 const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='none';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
 // 五輪・世界選手権の表彰式は Triumphal Procession（ceremony_world.mp3）。どちらもくり返さない
@@ -3079,11 +3087,11 @@ const BGM4=new Audio('ceremony_world.mp3');BGM4.loop=false;BGM4.volume=.5;BGM4.p
 const BGM5=new Audio('kimi.m4a');BGM5.loop=false;BGM5.volume=.7;BGM5.preload='none';BGM5.setAttribute('playsinline','');BGM5.addEventListener('error',()=>{BGM5._err=true});
 const kimiLen=()=>isFinite(BGM5.duration)&&BGM5.duration>10?BGM5.duration:81.3;
 function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={kimi:1};bgmFadeEnd(BGM5);BGM5.pause();try{BGM5.currentTime=0}catch(e){}
- const p=BGM5.play();if(p&&p.catch)p.catch(()=>{BGM5._err=true;if(CER&&CER.ao===o)CER.ao=anthemPlay()||1});return o}
+ if(BGM5._v0==null)BGM5._v0=BGM5.volume;bgmG(BGM5);bgmVol(BGM5,0);const p=BGM5.play();bgmFadeIn(BGM5);if(p&&p.catch)p.catch(()=>{BGM5._err=true;if(CER&&CER.ao===o)CER.ao=anthemPlay()||1});return o}
 const cerBig=()=>/五輪|オリンピック|世界選手権|世界陸上/.test((BRD&&BRD.a||'')+(BRD&&BRD.hud||'')+(CER&&CER.nm||''));
 function bgmTick(){{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
-{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true,true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL=state=='list'||state=='intro';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
+{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL=state=='list'||state=='intro';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
 window.__h={get BGM(){return BGM},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
