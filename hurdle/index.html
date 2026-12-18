@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.18（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.19（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -850,7 +850,7 @@ function update(dt){
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
- if(state=='ending'){if(END){endStep(dt);if(END&&END.ds){state=END.ds;cam=END.dcam;try{update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}if(END&&END.out==null&&skipEl.hidden)skipBtn(true)}}return}   // ds：後ろのデモレースの状態
+ if(state=='ending'){if(END){endStep(dt);if(END&&END.ds&&END.t>=MK2-.6){state=END.ds;cam=END.dcam;try{for(let i=END.t<MK3?2:1;i--;)update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}if(END&&END.out==null&&skipEl.hidden)skipBtn(true)}}return}   // ds：後ろのデモレースの状態
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
@@ -2605,15 +2605,54 @@ const PXF={T:'#####|..#..|..#..|..#..|..#..|..#..|..#..',h:'#....|#....|#.##.|##
 function pxText(str,x,y,px,col,sh){const w=str.length*6*px-px;let x0=Math.round(x-w/2);const y0=Math.round(y-3.5*px);
  const put=(c,dx,dy)=>{cx.fillStyle=c;let cx0=x0+dx;for(const ch of str){const g=PXF[ch];if(g)g.split('|').forEach((row,j)=>{for(let i=0;i<5;i++)if(row[i]=='#')cx.fillRect(cx0+i*px,y0+dy+j*px,px,px)});cx0+=6*px}};
  if(sh)put(sh,px,px);put(col,0,0)}
+// ===== エンディング：メイキング（ゲーム制作のチャット・スクリプト・テスト画面を倍速で）→ そのあとデモレース =====
+const MK1=10,MK2=17,MK3=23;   // チャット 0〜10秒、スクリプト 10〜17秒、テスト画面 17〜23秒、そのあとはふつうの速さのデモレース
+const MK_CHAT=[['顔を円ではなく立体的に3次元表現に直して','顔を立体的に描き直しました。'],['サイドカメラのリプレイ画像やめて','サイドカメラのリプレイを外しました。'],['オンライン対決の後は表彰式も行う','オンライン対決のあとに表彰式を入れました。'],['表彰式の上の掲示板にオンライン対戦の部屋名を出して','掲示板に部屋名を出しました。'],['待ち合わせ画面中は各選手の戦績がスクロールで流れるようにして','待ち合わせ中に戦績が流れるようにしました。'],['レース前に予想画面を出して、競馬予想のように','予想画面を作りました。'],['やっぱりこの予想は無し','予想画面を外しました。'],['走り幅跳び作って','走り幅跳びを作りました。'],['走り幅跳び消して','走り幅跳びを消しました。'],['練習記録と大会記録と別にして残して','練習と大会の記録を分けて残すようにしました。'],['レース中に画面が一瞬止まることがある、原因調べて','描き直しの多い看板を見直しました。'],['落ちたからcrashシート見て','crashシートを見ました。決勝の100m付近で落ちています。'],['戦績に優勝回数と RB・UB の差を表記して','優勝回数と RB＋1.06 UB－0.06 の形で出しました。'],['日程表に日本代表の出場資格を明記して','世界陸上と五輪に出場資格を書き加えました。'],['シーズンを終えるとエンディングが流れる','エンディングを作りました。'],['曲は一回だけ流す','1回だけ流して Thank you for playing を出します。'],['首をかしげて頭の上に「？」が一個二個','「？」を2つ出しました。'],['「？」は頭中心に放射状に、小さめに','頭から外へ2つ出るようにしました。'],['80年代のゲーム画面のような文字にして','ドット文字にしました。'],['文字スクロール位置は中央に変更','テロップを中央に移しました。'],['左側にはダミーレースを流して','デモレースを流しました。'],['全体を暗くする表現にして','全体を暗くしました。'],['ボタンを1秒遅らせてフェードインで','1秒おいてフェードインにしました。'],['チャットのやり取りを倍速で見せて','いま流れているこれです。']];
+function mkWrap(t,w){const out=[];let l='';for(const ch of t){if(cx.measureText(l+ch).width>w&&l){out.push(l);l=ch}else l+=ch}if(l)out.push(l);return out}
+function mkChat(E,T,a){const M=E.mk||(E.mk={}),cw=Math.min(560,W*.62),x0=(W-cw)/2,bw=cw*.72,lh=19;cx.save();cx.globalAlpha=a;
+ cx.fillStyle='#15161c';cx.fillRect(0,0,W,H);cx.fillStyle='#1f2029';cx.fillRect(x0-16,0,cw+32,H);
+ cx.font='500 13px "Zen Kaku Gothic New",sans-serif';
+ if(!M.ch){M.ch=[];let y=0;for(const[u,c]of MK_CHAT)for(const[who,tx]of[[0,u],[1,c]]){const L=mkWrap(tx,bw-24),h=L.length*lh+16;M.ch.push({who,L,y,h});y+=h+(who?22:10)}M.sy=0}
+ const n=Math.min(M.ch.length,Math.floor(T/.2)+1),last=M.ch[n-1],ty=Math.max(0,last.y+last.h-(H-90));M.sy+=(ty-M.sy)*.25;
+ cx.textBaseline='top';
+ for(let i=0;i<n;i++){const m=M.ch[i],y=56+m.y-M.sy;if(y>H||y+m.h<40)continue;const k=Math.min(1,(T-i*.2)/.15),w=Math.min(bw,Math.max(...m.L.map(l=>cx.measureText(l).width))+24);
+  cx.globalAlpha=a*k;const x=m.who?x0:x0+cw-w;
+  if(m.who){cx.fillStyle='#d97757';cx.beginPath();cx.arc(x+7,y-7,4,0,7);cx.fill();cx.fillStyle='#b9b5c8';cx.font='700 11px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';cx.fillText('Claude',x+15,y-13)}
+  cx.fillStyle=m.who?'#2b2c36':'#3b3d63';cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,m.h,10):cx.rect(x,y,w,m.h);cx.fill();
+  cx.fillStyle=m.who?'#e8e6f0':'#fff';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';m.L.forEach((l,j)=>cx.fillText(l,x+12,y+8+j*lh))}
+ cx.globalAlpha=a;cx.fillStyle='#15161c';cx.fillRect(0,0,W,44);cx.fillStyle='#e8e6f0';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('110mハードル ― ゲーム制作のやり取り',W/2,22);
+ cx.restore()}
+function mkCode(E,T,a){const M=E.mk||(E.mk={});
+ if(!M.code){let src='';try{src=[...document.scripts].map(s=>s.text||'').sort((p,q)=>q.length-p.length)[0]||''}catch(e){}
+  const L=src.split('\n');let i0=L.findIndex(l=>l.startsWith('function fig3('));if(i0<0)i0=0;M.code=L.slice(i0,i0+420).map(l=>l.length>120?l.slice(0,120)+'…':l);M.c0=i0+1}
+ const lh=16,top=40,sp=48,off=T*sp,i0=Math.floor(off),fy=off-i0;cx.save();cx.globalAlpha=a;cx.fillStyle='#16171d';cx.fillRect(0,0,W,H);
+ cx.font='12px Consolas,Menlo,monospace';cx.textBaseline='top';cx.textAlign='left';
+ for(let k=0;k*lh<H;k++){const i=i0+k,l=M.code[i];if(l==null)break;const y=top+k*lh-fy*lh;if(y<top-lh)continue;
+  cx.fillStyle='#55576a';cx.textAlign='right';cx.fillText(String(M.c0+i),48,y);cx.textAlign='left';
+  const c=l.indexOf('//');const code=c>=0?l.slice(0,c):l,cm=c>=0?l.slice(c):'';cx.fillStyle=/^\s*(function|const|let)\b/.test(l)?'#c9a7ff':'#d6d8e4';cx.fillText(code,60,y);
+  if(cm){cx.fillStyle='#6fbf73';cx.fillText(cm,60+cx.measureText(code).width,y)}}
+ const cy=top+Math.floor(H*.5/lh)*lh-fy*lh;cx.fillStyle='#ffffff10';cx.fillRect(0,cy,W,lh);   // いま書いている行
+ cx.fillStyle='#1f2029';cx.fillRect(0,0,W,30);cx.fillStyle='#2b2c36';cx.fillRect(10,4,120,26);cx.fillStyle='#e8e6f0';cx.font='12px Consolas,Menlo,monospace';cx.textBaseline='middle';cx.fillText('hurdle.html',22,17);
+ cx.restore()}
+function mkTest(E,T,a){cx.save();cx.globalAlpha=a*.5;cx.strokeStyle='#39ff8a';cx.lineWidth=1;for(let x=0;x<W;x+=60){cx.beginPath();cx.moveTo(x+.5,0);cx.lineTo(x+.5,H);cx.stroke()}for(let y=0;y<H;y+=60){cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(W,y+.5);cx.stroke()}
+ cx.globalAlpha=a;cx.strokeStyle='#39ff8a';cx.lineWidth=2;cx.strokeRect(6,6,W-12,H-12);
+ const ld=(runners||[]).reduce((p,r)=>!p||r.x>p.x?r:p,null);
+ const L=['localhost:47851/_endtest.html','state='+E.ds+'  t='+(t||0).toFixed(2)+'  x='+(ld?ld.x.toFixed(1):'-'),'update(1/60) ×2  draw()','console: 0 errors ✓'];
+ cx.font='13px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#0009';cx.fillRect(14,36,300,L.length*18+10);cx.fillStyle='#39ff8a';L.forEach((l,i)=>cx.fillText(l,22,41+i*18));
+ cx.restore()}
 function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  {const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07061a');g.addColorStop(1,'#1d1240');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  const half=W*.5,a1=Math.max(0,Math.min(1,(tf-T)/1.5));   // テロップと走る姿は最後にフェードアウト
  if(a1>0){cx.globalAlpha=a1;
   // 右：走る自分（人物だけ）。足元に流れる光の線
-  if(E.ds){const s0=state,c0=cam;   // 後ろ：デモレース（本物のレース画面）を画面いっぱいに流し、全体を暗くして文字を見やすく
-   cx.save();cx.globalAlpha=a1;state=E.ds;cam=E.dcam;try{draw0()}catch(e){}finally{state=s0;cam=c0}cx.restore();
+  {const C=x=>Math.max(0,Math.min(1,x)),io=(t0,t1,f)=>C((T-t0)/f)*(1-C((T-t1)/f));   // 後ろ：メイキング（倍速）→ デモレース
+   const ac=io(-1,MK1,.6),ad=io(MK1-.3,MK2,.6),ar=C((T-MK2+.6)/.6);
+   if(ac>0)mkChat(E,T,a1*ac);if(ad>0)mkCode(E,T-MK1,a1*ad);
+   if(E.ds&&ar>0){const s0=state,c0=cam;cx.save();cx.globalAlpha=a1*ar;state=E.ds;cam=E.dcam;try{draw0()}catch(e){}finally{state=s0;cam=c0}cx.restore();
+    const at=a1*ar*(1-C((T-MK3)/.6));if(at>0)mkTest(E,T,at)}   // テスト画面：デバッグ表示つき
    cx.save();cx.globalAlpha=a1;cx.fillStyle='rgba(8,6,28,.62)';cx.fillRect(0,0,W,H);
    {const g=cx.createLinearGradient(0,0,W,0);g.addColorStop(.2,'rgba(8,6,28,0)');g.addColorStop(.5,'rgba(8,6,28,.35)');g.addColorStop(.8,'rgba(8,6,28,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}   // 真ん中（テロップ）は少しだけ濃く
+   if(T<MK3+.6){cx.globalAlpha=a1*(1-C((T-MK3)/.6))*(.55+.45*(Math.floor(T*2.5)%2));cx.font='700 15px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#fff';cx.fillText('▶▶ ×2  MAKING',14,12)}   // 倍速の印
    cx.restore();cx.globalAlpha=a1}
   endDrawRun(E,a1);
   // 中央：成績のテロップ（下から上へ流れる）
