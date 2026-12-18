@@ -203,7 +203,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.4（2026-12-15）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.5（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2273,7 +2273,34 @@ try{const T='0123456789.:+-/m秒 On your mark Set Go 黄色い線でトルソー
 function BRD_ALL(){try{return Object.values(LV).map(l=>l&&l.name||'').join('')+'関西インカレ関東インカレ全国インカレ日本選手権世界選手権予選準決勝決勝練習モード組男子110mHスタートリストSTART LIST REPLAYスローフィニッシュスキップ着所属'}catch(e){return''}}
 // 止まりの記録：レース中に0.25秒以上コマが止まったら、いつ・どこでかを覚えて画面の右下に出す
 let DIAG={gap:0,where:'',err:''};
-function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;
+// ===== 落ちたときの手がかり =====
+// レース中（スタートリスト〜表彰式）は約1秒ごとに localStorage 'h110-crumb' へ「いまの様子」を書く。止まった（0.25秒以上）ときはすぐ書く。
+// レースが終わってメニューなどに戻れば消す。次に開いたとき書きかけのまま残っていたら「レース中に落ちた」とみなし、
+// 'h110-crashq' にためて、サーバー（スプレッドシートの「crash」シート）へ送る。送れたら消す（送れなければ次に開いたときにまた送る）
+const CR={fr:0,slow:0,t:0,mx:0,stl:[],races:0,live:0,load:Date.now()};
+function crWhere(){return({list:'スタートリスト',intro:'選手紹介',pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中',recall:'やり直し',replay:'リプレイ',cer:'表彰式'}[state]||state)+(me&&(state=='race'||state=='replay')?' '+me.x.toFixed(0)+'m':'')}
+function crumbTick(n,gap){if(DEMO||REACT)return;
+ if(!racing()){if(CR.live){CR.live=0;try{localStorage.removeItem('h110-crumb')}catch(e){}}return}
+ if(!CR.live){CR.live=1;CR.t0=Date.now();CR.races++;CR.stl=[];CR.mx=0;CR.fr=0;CR.slow=0;CR.t=n}
+ CR.fr++;if(gap>50)CR.slow++;if(gap>CR.mx&&gap<60e3)CR.mx=gap;
+ if(gap>250&&gap<60e3&&document.visibilityState=='visible'){CR.stl.push([Math.round(gap),crWhere()]);CR.stl=CR.stl.slice(-6);crumbSave(n)}
+ else if(n-CR.t>=1000)crumbSave(n)}
+function crumbSave(n){const dt=Math.max(1,n-CR.t),m=performance.memory,vt=(document.querySelector('.mfoot')||{}).textContent||'',ver=(vt.match(/ver [\d.]+/)||[''])[0];
+ const o={live:1,ts:Date.now(),t0:CR.t0,ver,st:crWhere(),meet:BRD?(m=>(m.includes(BRD.round||'@@')?m:m+' '+(BRD.round||'')).replace(/\s+/g,' ').trim())((BRD.a||'')+' '+(BRD.a2||'').replace(/^男子110mH\s*/,'')):'',
+  mode:NET?'オンライン':PRAC?'練習':SEAR?'シーズン':EV?'大会':'',fps:Math.round(CR.fr*1000/dt),slow:CR.slow,mx:Math.round(CR.mx),stl:CR.stl.map(x=>x[0]+'ms '+x[1]).join(' / '),
+  heap:m?Math.round(m.usedJSHeapSize/1e6):'',tex:Object.keys(TEXC).length,rpf:RPF?RPF.length:'',races:CR.races,up:Math.round((Date.now()-CR.load)/1000),err:DIAG.err||''};
+ CR.fr=0;CR.slow=0;CR.t=n;try{localStorage.setItem('h110-crumb',JSON.stringify(o))}catch(e){}}
+// 開いたとき：前回レース中に落ちていたら送る分にためる
+try{const c=JSON.parse(localStorage.getItem('h110-crumb')||'null');localStorage.removeItem('h110-crumb');
+ if(c&&c.live&&Date.now()-c.ts<60*60e3){c.gone=Math.round((Date.now()-c.ts)/1000);c.diag=diagText(c.t0||c.ts).replace(/^原因の手がかり：/,'');
+  try{c.dl=(JSON.parse(localStorage.getItem('h110-diag')||'[]')).filter(x=>x.ts>=(c.t0||c.ts)-1000).map(x=>x.ev+(x.edge?'('+x.edge+x.ed+'px'+(x.m?' '+x.m+'px動かす':'')+')':'')).slice(-8).join(', ')}catch(e){}
+  const Q=JSON.parse(localStorage.getItem('h110-crashq')||'[]');Q.push(c);localStorage.setItem('h110-crashq',JSON.stringify(Q.slice(-5)))}}catch(e){}
+async function crashSend(){if(!SYNC_URL)return;let Q=[];try{Q=JSON.parse(localStorage.getItem('h110-crashq')||'[]')}catch(e){}if(!Q.length)return;
+ let pwa=0;try{pwa=matchMedia('(display-mode: standalone)').matches||navigator.standalone?1:0}catch(e){}
+ const dev={ua:navigator.userAgent.slice(0,200),scr:screen.width+'x'+screen.height+' / '+innerWidth+'x'+innerHeight,dpr:devicePixelRatio,dmem:navigator.deviceMemory||'',pwa};
+ try{const r=await syncApi({a:'crash',u:USER||'',L:Q.map(c=>({...c,...dev}))});if(r&&r.ok)localStorage.removeItem('h110-crashq')}catch(e){}}
+setTimeout(crashSend,4000);
+function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;try{crumbTick(n,gap)}catch(e){}
  if(gap>250&&gap>DIAG.gap&&racing()&&document.visibilityState=='visible')DIAG={...DIAG,gap,where:({pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中'}[state]||state)+(me&&state=='race'?' '+me.x.toFixed(0)+'m':'')};
  try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
