@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.12（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.13（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2563,10 +2563,12 @@ function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS
   else fig3(r,R.ph=='marks'?'marks':R.ph=='set'?'set':R.ph=='race'?(r.fin!=null&&r.v<1.3?'stand0':r.air?'air':'run'):'stand0');
   cx.restore();
   // 「？」マーク：首をかしげてから1つ目、少しして2つ目（ぽんと出る）
-  if(R.ph=='tilt'||R.ph=='sigh'){const m=pr(r.x,2.2,z);if(m){const q=m[2];cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
-   [[.7,-.32,0],[1.35,-.62,-.3]].forEach(([at,dx,dy],i)=>{const e=R.ph=='tilt'?R.pt-at:9;if(e<0)return;const pop=e<.25?e/.25*1.25:e<.4?1.25-(e-.25)/.15*.25:1,
-    fa=R.ph=='sigh'?Math.max(0,1-R.pt/.5):1;if(fa<=0)return;cx.save();cx.globalAlpha*=fa;cx.translate(m[0]+dx*q,m[1]+dy*q);cx.scale(pop,pop);
-    cx.font=`900 ${(.42-.06*i)*q}px "Zen Kaku Gothic New",sans-serif`;cx.lineWidth=.06*q;cx.strokeStyle='#1b1030';cx.strokeText('？',0,0);cx.fillStyle='#ffd24a';cx.fillText('？',0,0);cx.restore()})}}
+  // 頭の中心から外へ飛び出すように（放射状に）2つ。1つ目は左上（テロップ側）、2つ目は右上
+  if(R.ph=='tilt'||R.ph=='sigh'){const m=pr(r.x,1.74,z);if(m){const q=m[2];cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+   [[.7,-2.15],[1.35,-1.0]].forEach(([at,an],i)=>{const e=R.ph=='tilt'?R.pt-at:9;if(e<0)return;const pop=e<.25?e/.25*1.25:e<.4?1.25-(e-.25)/.15*.25:1,
+    fa=R.ph=='sigh'?Math.max(0,1-R.pt/.5):1;if(fa<=0)return;const u=Math.min(1,e/.3),rd=(.16+.2*(1-(1-u)*(1-u)))*q;
+    cx.save();cx.globalAlpha*=fa*Math.min(1,e/.12);cx.translate(m[0]+Math.cos(an)*rd,m[1]+Math.sin(an)*rd);cx.rotate((an+Math.PI/2)*.35);cx.scale(pop,pop);
+    cx.font=`900 ${(.24-.02*i)*q}px "Zen Kaku Gothic New",sans-serif`;cx.lineWidth=.06*q;cx.strokeStyle='#1b1030';cx.strokeText('？',0,0);cx.fillStyle='#ffd24a';cx.fillText('？',0,0);cx.restore()})}}
  }catch(e){}finally{state=s0;t=t0;FLAGS=f0;r.cc=c0}
  cx.restore()}
 // 正面の立ち姿（表彰式の絵と同じ作り）。pose：smile 笑顔／jump 飛び上がる／wave 両手を振る／guts ガッツポーズ／cry 泣く／frus 悔しがる
