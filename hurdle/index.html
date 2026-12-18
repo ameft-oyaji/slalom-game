@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.16（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.17（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2610,11 +2610,10 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  const half=W*.5,a1=Math.max(0,Math.min(1,(tf-T)/1.5));   // テロップと走る姿は最後にフェードアウト
  if(a1>0){cx.globalAlpha=a1;
   // 右：走る自分（人物だけ）。足元に流れる光の線
-  if(E.ds){const s0=state,lw=W*.36,sc=Math.max(.6,Math.min(1,H/540*.8)),c0=cam;   // 左：デモレース（リプレイのような本物のレース画面）
-   cx.save();cx.beginPath();cx.rect(0,0,lw,H);cx.clip();cx.globalAlpha=a1*.5;cx.translate(lw/2,H/2);cx.scale(sc,sc);cx.translate(-W/2,-H/2);
-   state=E.ds;cam=E.dcam;try{draw0()}catch(e){}finally{state=s0;cam=c0}cx.restore();
-   cx.save();cx.globalAlpha=a1;{const g=cx.createLinearGradient(lw*.55,0,lw,0);g.addColorStop(0,'#0c0a2400');g.addColorStop(1,'#0c0a24');cx.fillStyle=g;cx.fillRect(lw*.55,0,lw*.45+1,H)}   // 右のふちを背景になじませる
-   for(const[y0,y1,c]of[[0,90,'#07061a'],[H,H-90,'#1d1240']]){const g=cx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c);g.addColorStop(1,c+'00');cx.fillStyle=g;cx.fillRect(0,Math.min(y0,y1),lw,90)}
+  if(E.ds){const s0=state,c0=cam;   // 後ろ：デモレース（本物のレース画面）を画面いっぱいに流し、全体を暗くして文字を見やすく
+   cx.save();cx.globalAlpha=a1;state=E.ds;cam=E.dcam;try{draw0()}catch(e){}finally{state=s0;cam=c0}cx.restore();
+   cx.save();cx.globalAlpha=a1;cx.fillStyle='rgba(8,6,28,.62)';cx.fillRect(0,0,W,H);
+   {const g=cx.createLinearGradient(0,0,W,0);g.addColorStop(.2,'rgba(8,6,28,0)');g.addColorStop(.5,'rgba(8,6,28,.35)');g.addColorStop(.8,'rgba(8,6,28,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}   // 真ん中（テロップ）は少しだけ濃く
    cx.restore();cx.globalAlpha=a1}
   endDrawRun(E,a1);
   // 中央：成績のテロップ（下から上へ流れる）
