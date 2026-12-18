@@ -1416,7 +1416,7 @@ const FIELDS = { men: buildField('men'), women: buildField('women') };
 // how much slower than the reference run the winner of the simulated field is (bigger = easier rivals)
 const LEVEL_K = { wc: 1.00, ec: 1.04, jpn: 1.075, incol: 1.11, kansai: 1.15, ih: 1.19 };
 const WC_SL_K = 0.95;          // slalom: the computer rivals are 5% quicker than the level alone gives (since 5.2.8)
-const CP_K = 0.96 * 0.95;      // every computer rival, in every discipline and in the dual races, is quicker: 4% since 5.12.3, 5% more since 5.12.4
+const CP_K = 0.96 * 0.95 * 1.03;   // every computer rival, in every discipline and in the dual races, is quicker: 4% since 5.12.3, 5% more since 5.12.4, eased back 3% in 5.12.5
 const discK = d => CP_K * (d === 'GS' ? WC_GS_K : d === 'SL' || !d ? WC_SL_K : 1);   // the rivals' pace factor for each discipline
 const WC_GS_K = 0.97 * 0.93;   // giant slalom: the computer rivals are quicker than the level alone gives (3%, then 7% more since 5.2.9;
                                // 5.2.6 tried 10%, 5.2.7 5%: players were beating the World Cup pace by about 10%)
@@ -8390,6 +8390,7 @@ function bootGame(){ if (setupDone) showMenu(playMode === 'DUAL' ? 'dual' : 'cal
 // title screen with the game's version
 // what changed in each version (shown on the rules tab)
 const CHANGELOG = [
+  { v: '5.12.5', d: '2026.12.18', items: ['コンピューターのライバル（CPライバル）をどの種目でも3%遅く（5.12.4で速くした5%のうち3%を戻しました。ワールドカップ・インカレ・デュアル対戦・トーナメント・タイムアタックのワールドカップ優勝ペースとも）'] },
   { v: '5.12.4', d: '2026.12.17', items: ['コンピューターのライバル（CPライバル）をどの種目でもさらに5%速く（5.12.3の4%に上乗せ。ワールドカップ・インカレ・デュアル対戦・トーナメント・タイムアタックのワールドカップ優勝ペースとも）'] },
   { v: '5.12.3', d: '2026.12.16', items: ['コンピューターのライバル（CPライバル）をどの種目でも4%速く（ワールドカップ・インカレ・デュアル対戦・トーナメント・タイムアタックのワールドカップ優勝ペースとも）'] },
   { v: '5.12.2', d: '2026.12.12', items: ['どの画面でも、上や下にまだ続きがあるときは、画面の上下の真ん中に黄色い三角が点滅して知らせるようにしました（表の中の続きも同じ）'] },
@@ -8537,7 +8538,7 @@ const CHANGELOG = [
   { v: '1.1.0', d: '2026.11.20', items: ['トップ画面とバージョン表示を追加', '公式コースデータを参考に、緩斜面・急斜面のスピード変化を追加', 'スピードを調整', 'いろいろランキング（総合・優勝回数・最高速度・使用マテリアルなど）を追加', '1レース80人出場（ランキング74位まで＋75位以下から抽選）', '男子回転のライバルを実在の選手リストに変更'] },
   { v: '1.0.0', d: '', items: ['キッツビューエル風の表彰式、フリースキー（リズム旗門・用具の性能グラフ）', 'ナイターの照明、ゴーグルの影響、スタートゲートとスタートバー、高いスタート台', 'FISのスタート手順（10秒前・ブザー5回・遅れたら失格）', 'コースに残る滑走の跡、清水さん仕様、MARKSビンディング、ゴール後の隠しコマンド'] }
 ];
-const APP_VERSION = '5.12.4', APP_DATE = '2026.12.17';
+const APP_VERSION = '5.12.5', APP_DATE = '2026.12.18';
 // the number of registered players, shown on the title screen (kept for 5 minutes; the last one is shown at once)
 const REGN = { n: null, at: 0 };
 try { const x = JSON.parse(localStorage.getItem('slalomwc-regn') || 'null'); if (x && x.n > 0) REGN.n = x.n; } catch(_){}
