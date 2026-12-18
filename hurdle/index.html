@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.20（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.21（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1189,7 +1189,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const leg=(l,s,tr)=>{const kz=s*.11-(s<0?.46*.62*abA:0),fz=s*.11-(s<0?.3*abA:0),pts=[J(hip,s*.1),J(l[0],kz),J(l[1],fz)];
   // 太もも（付け根が太い）→ 膝 → ふくらはぎ（少しふくらむ）→ 足首
   const z1=s*.1,mz=(a,b,t)=>a+(b-a)*t;
-  tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45)),pts[1],J(mix(l[0],l[1],.32),mz(kz,fz,.32)),pts[2]],[.23,.2,.14,.145,.08],s<0?shade(r.skin):r.skin);
+  tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45)),pts[1],J(mix(l[0],l[1],.32),mz(kz,fz,.32)),pts[2]],[.23,.2,.14,.145,.08].map(v=>v*(r.thin||1)),s<0?shade(r.skin):r.skin);
   tp([pts[0],J(mix(hip,l[0],.45),mz(z1,kz,.45))],[.255,.225],s<0?shade(SPc):SPc);
   if(SU&&SU.ss)tp([J(hip,z1+s*.16),J(mix(hip,l[0],.43),mz(z1,kz,.43)+s*.15)],[.075,.07],s<0?shade(SU.ss):SU.ss);   // パンツの横のライン
   // 足先：すねの向きに合わせる（かかとを上げると つま先が下、接地前は つま先を上げる）。地面より下には入れない
@@ -1198,7 +1198,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   {const c=Math.cos(th),sn=Math.sin(th),qa=pr(...J([l[1][0]-.05*c,l[1][1]-.05*sn],fz)),qt=pr(...J([l[1][0]+.216*c,l[1][1]+.216*sn+.013],fz));if(qa&&qt)drawShoe(cx,qa,qt,.165*qa[2],.102*qt[2],r.shoe||(r.shoe=rndShoe()))}};
  const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,z0a=s*.19,z1a=s*(.22+.12*abA),z2a=s*(hz+.1*abA),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
-  tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064],c);
+  tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064].map(v=>v*(r.thin||1)),c);
   if(!crouch)tp([J(hd2,z2a)],[.088],c);
   if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.085,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
@@ -1236,7 +1236,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   const tl=r.tilt||0,ck=r.clk;   // tl：首をかしげる角度、ck：この選手だけの時計（エンディングのスロー再生用）
  if(h){if(kd>0||tl){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd+tl);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=ck!=null?ck*1000:performance.now(),mx=ex=='max',hr=.185*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
+  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;if(r.flat==1){cx.fillStyle=r.skin;cx.beginPath();cx.arc(hx,hy,hr,0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(hx-.08*hr,hy-.2*hr,hr*.96,Math.PI*.9,Math.PI*2.05);cx.fill()}else if(r.flat==2)drawFace(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);else drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
   if(mx&&hr>=4)sweat(cx,hx,hy,hr,T,r.lane)}
  leg(legs[0],1);arm(arms[0],1)}
 
@@ -2526,7 +2526,7 @@ function endStep(dt){const E=END;E.t+=dt;
  else if(E.t-E.out>4.8&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // Thank you が出てから1秒おいてボタン
  // テロップが終わる少し前からスロー再生（走り・瞬き・髪・震えもいっしょにゆっくり）
  const sl=E.t<E.tc-4.5?1:Math.max(.25,1-(E.t-(E.tc-4.5))/1.3*.75);E.r.clk=(E.r.clk||0)+dt*sl;
- if(E.t<E.tc+2)endRun(E,dt*sl)}
+ if(E.t<EVO1){E.r.ph+=dt*10;E.r.v=8.5;E.r.x=50;E.r.exo='focus'}else if(E.t<E.tc+2){if(!E.evd){E.evd=1;E.r.exo=null;E.rs={ph:'marks',pt:0,run:1}}endRun(E,dt*sl)}}
 // 右側の走り（人物だけ。レーン・ハードルは描かない）
 // 1回目（大学のユニフォーム）：クラウチングスタート → ハードル10台を跳ぶ動き → 最後の全力ダッシュ（汗）→ トルソー → ゴール
 // → テロップの方を見る → 首をかしげて頭の上に「？」が1つ、2つ → 前を向き直して、仕方なさそうにゆっくりクラウチングへ
@@ -2550,9 +2550,40 @@ function endRun(E,dt){const r=E.r,R=E.rs;R.pt+=dt;const two=R.run==2,E3=x=>{x=Ma
  else if(R.ph=='tilt'){r.exo='oh';r.tilt=-.3*E3(R.pt/.6);if(R.pt>2.9){R.ph='sigh';R.pt=0}}   // 首をかしげる・「？」が1つ、2つ
  else if(R.ph=='sigh'){r.exo='calm';r.tilt=-.3*(1-E3(R.pt/.5))+.12*E3((R.pt-.4)/.5);if(R.pt>1.1){R.ph='tomarks';R.pt=0;r.x=0}}   // 前を向き直して、うつむく（仕方ない…）
  else if(R.ph=='tomarks'){r.exo='calm';r.tilt=.12*(1-E3(R.pt/1.6));if(R.pt>2.2){R.ph='marks';R.pt=0;R.run=2}}}   // ゆっくりクラウチングへ
+// ===== エンディング：選手の進化（いちばん最初のモデルから最終形まで）→ そのあと走り始める =====
+const EVO0=5,EVOD=1.6,EVO=[['12月6日','はじめのモデル'],['12月6日','中継カメラの視点に'],['12月7日','体をなめらかに・腕と脚を太く'],['12月9日','顔と髪型を選べるように'],['12月14日','立体の顔・最終形']],EVO1=EVO0+EVO.length*EVOD;
+// ver 1.0 の選手（横から見た平面の絵。いちばん最初のコードをそのまま使う）
+function figV1(r,X,Y,k){const ky=k*Math.SQRT1_2,P=(x,y)=>[X+x*k,Y-y*ky];
+ const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
+ const ph=r.ph,hip=[0,.92+.04*Math.abs(Math.cos(ph))],ta=.22;
+ const ls=[0,1].map(i=>{const q=ph+i*Math.PI,a=.62*Math.sin(q);return[a,a-.2-1.5*Math.max(0,Math.cos(q-.3))]}),as=[0,1].map(i=>{const q=ph+i*Math.PI,a=-.75*Math.sin(q);return[a,a+1.4]});
+ const sh=[hip[0]+Math.sin(ta)*.6,hip[1]+Math.cos(ta)*.6],legs=ls.map(([a,b])=>lim(hip,a,b,.46,.46)),arms=as.map(([a,b])=>lim(sh,a,b,.3,.3));
+ const hd=[sh[0]+(sh[0]-hip[0])*.32,sh[1]+(sh[1]-hip[1])*.32+.02],ln=(pts,w,col)=>{cx.strokeStyle=col;cx.lineWidth=w*k;cx.beginPath();cx.moveTo(...P(...pts[0]));for(const q of pts.slice(1))cx.lineTo(...P(...q));cx.stroke()};
+ cx.lineCap='round';cx.lineJoin='round';const dk='#00000033';
+ const leg=(l,back)=>{ln([hip,l[0],l[1]],.12,r.skin);if(back)ln([hip,l[0],l[1]],.12,dk);ln([hip,[hip[0]+(l[0][0]-hip[0])*.45,hip[1]+(l[0][1]-hip[1])*.45]],.17,'#1b2333');cx.fillStyle='#f4f6fa';const f=P(...l[1]);cx.beginPath();cx.ellipse(f[0]+.04*k,f[1],.09*k,.05*k,0,0,7);cx.fill()};
+ const arm=(a,back)=>{ln([sh,a[0],a[1]],.09,r.skin);if(back)ln([sh,a[0],a[1]],.09,dk)};
+ arm(arms[1],1);leg(legs[1],1);ln([hip,sh],.24,'#e5322b');
+ cx.fillStyle='#fff';cx.font=`700 ${Math.round(.11*k)}px sans-serif`;cx.textAlign='center';cx.textBaseline='alphabetic';const mid=P((hip[0]+sh[0])/2,(hip[1]+sh[1])/2);cx.fillText(r.lane,mid[0],mid[1]+.04*k);
+ leg(legs[0]);arm(arms[0]);const h=P(...hd);cx.fillStyle=r.skin;cx.beginPath();cx.arc(h[0],h[1],.12*k,0,7);cx.fill();
+ cx.fillStyle='#1a1410';cx.beginPath();cx.arc(h[0]-.02*k,h[1]-.03*k,.115*k,Math.PI*.9,Math.PI*2.05);cx.fill()}
+function endEvo(E,gx,gy,k0,T){const u=(T-EVO0)/EVOD,i=Math.max(0,Math.min(EVO.length-1,Math.floor(u))),f=u-Math.floor(u),r=E.r;
+ const pop=i>0&&f<.25?1+.12*Math.sin(f/.25*Math.PI):1;   // 進化した瞬間に少しはずむ
+ cx.save();cx.translate(gx,gy);cx.scale(pop,pop);cx.translate(-gx,-gy);
+ if(i==0)figV1(r,gx,gy,k0*1.05);
+ else{const s0=state,t0=t,th=r.thin,fl=r.flat;r.thin=[0,.5,.85,1,1][i];r.flat=[0,1,1,2,0][i];state='race';t=6;r.react=0;r.sp=1;r.fin=null;r.air=false;r.y=0;r.dipT=null;
+  try{const z=ZL(r.lane),hp=pr(r.x,0,z),tp=pr(r.x,1.8,z);if(hp&&tp){const k=Math.min(2.6,230/Math.max(1,hp[1]-tp[1]));cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);fig3(r,'run')}}catch(e){}finally{state=s0;t=t0;r.thin=th;r.flat=fl}}
+ cx.restore();
+ // 光って変わる
+ const fl=i>0&&f<.3?1-f/.3:0;if(fl>0){cx.save();cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(gx,gy-110,10,gx,gy-110,170);g.addColorStop(0,`rgba(255,255,255,${.75*fl})`);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(gx-200,gy-300,400,380);cx.restore()}
+ // 説明
+ cx.save();cx.textAlign='center';cx.textBaseline='top';const ca=Math.min(1,f/.2)*(i==EVO.length-1?1:Math.min(1,(1-f)/.15));cx.globalAlpha*=ca;
+ cx.font='700 11px Consolas,Menlo,monospace';cx.fillStyle='#ffd24a';cx.fillText('EVOLUTION  '+(i+1)+' / '+EVO.length,gx,gy+18);
+ cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#fff';cx.fillText(EVO[i][1],gx,gy+34);
+ cx.font='500 11px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#b9b5c8';cx.fillText(EVO[i][0],gx,gy+54);cx.restore()}
 // 走る自分を、右側の決まった位置に描く（カメラは自分について行く）
 function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS,c0=r.cc;cam=r.x;setCam();
  const hp=pr(r.x,0,z),tp=pr(r.x,1.8,z);if(!hp||!tp)return;const k=Math.min(2.6,230/Math.max(1,hp[1]-tp[1])),gx=W*.83,gy=H*.74;
+ if(E.t<EVO1){cx.save();cx.fillStyle='#0007';cx.beginPath();cx.ellipse(gx,gy,60,10,0,0,7);cx.fill();endEvo(E,gx,gy,130,E.t);cx.restore();return}   // 進化のあいだ
  cx.save();cx.beginPath();cx.rect(W*.66,0,W*.34,H);cx.clip();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);
  try{{const g=pr(r.x,0,z);if(g){cx.fillStyle='#0007';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}}   // 足元の影だけ
   if(R.run==2&&E.jpn){FLAGS=true;r.cc='JPN'}   // 2回目：日本代表のユニフォーム
