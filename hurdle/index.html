@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.24（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.25（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2038,7 +2038,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:1,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
  }else{const done=SEA.mi>=MEETS.length,m=MEETS[SEA.mi];let top='';
   if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();endStart();return}
-  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p><div class="lv"><button class="go" id="sEnd">エンディングをもう一度</button></div></div>`}
+  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p></div>`}
   else{const [ok,why]=elig(m),cur=SEA.cur;
    top=`<div class="next"><small>次の大会</small><b>${esc(pick(m.n))}</b><p>${esc(pick(m.d))}・${esc(pick(m.v))}</p>${why?`<p class="${ok?'ok':'ng'}">${ok?'出場資格あり':'出場資格なし'}：${esc(why)}</p>`:''}
    <div class="lv">${cur?`<button class="go" id="sgo">続き：${m.R[cur.ri].n}</button>`:ok?`<button class="go" id="sgo">出場する</button><button id="sskip">欠場する</button>`:`<button class="go" id="swatch">テレビで観戦して次へ</button>`}</div></div>`}
@@ -2048,7 +2048,6 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   <p class="src">日程は2026年12月時点の発表（日本陸連・関東学連・月刊陸上競技・World Athletics・FISU）。「予定」は未発表で前年をもとにした見込みです。世界ランキングと日本人ランキングは2026年12月1日付、実力はランキングスコアからの推定です。地区インカレは所属が分からないため、大学生年代の選手から抽選で出場します。ユニバの海外選手は架空です。</p>
   <div class="lv"><button id="toMenu">メニューへ</button><button id="sreset">最初からやり直す</button></div>`;
   const g=document.getElementById('sgo');if(g)g.onclick=()=>SEA.cur?roundStart():meetStart();
-  const se=document.getElementById('sEnd');if(se)se.onclick=()=>endStart();
   const sk=document.getElementById('sskip');if(sk)sk.onclick=()=>skipMeet(false);
   const wt=document.getElementById('swatch');if(wt)wt.onclick=()=>skipMeet(true);
   const rs=document.getElementById('sreset');rs.onclick=()=>{if(rs.dataset.c){SEA=null;try{localStorage.removeItem(UK('h110-season'))}catch(e){}showSeason()}else{rs.dataset.c=1;rs.textContent='記録が消えます。もう一度押すとやり直し'}}}
@@ -2514,11 +2513,11 @@ function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide(
 function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;skipBtn(false);endBtns(false)}
 function endFin(){endClean();showSeason()}
 function endTop(){endClean();goTop()}
-// 最後のボタン（トップへ戻る／もう一度見る）
+// 最後のボタン（トップへ戻る）
 function endBtns(on){let b=document.getElementById('endBtns');
  if(!b){b=document.createElement('div');b.id='endBtns';b.style.cssText='position:absolute;display:none;justify-content:center;gap:14px;z-index:5';
-  b.innerHTML='<button class="go" id="endTop">トップへ戻る</button><button id="endAgain">もう一度見る</button>';cv.parentElement.appendChild(b);
-  document.getElementById('endTop').onclick=e=>{e.stopPropagation();endTop()};document.getElementById('endAgain').onclick=e=>{e.stopPropagation();endStart()}}
+  b.innerHTML='<button class="go" id="endTop">トップへ戻る</button>';cv.parentElement.appendChild(b);
+  document.getElementById('endTop').onclick=e=>{e.stopPropagation();endTop()}}
  if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.6)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
 const MUS0=3.4;   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
 // キーボードを打つ音（1文字ごと）。WebAudio で短い雑音をつくる
