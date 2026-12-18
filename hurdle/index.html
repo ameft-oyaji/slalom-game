@@ -206,7 +206,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.19（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.20（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2605,33 +2605,53 @@ const PXF={T:'#####|..#..|..#..|..#..|..#..|..#..|..#..',h:'#....|#....|#.##.|##
 function pxText(str,x,y,px,col,sh){const w=str.length*6*px-px;let x0=Math.round(x-w/2);const y0=Math.round(y-3.5*px);
  const put=(c,dx,dy)=>{cx.fillStyle=c;let cx0=x0+dx;for(const ch of str){const g=PXF[ch];if(g)g.split('|').forEach((row,j)=>{for(let i=0;i<5;i++)if(row[i]=='#')cx.fillRect(cx0+i*px,y0+dy+j*px,px,px)});cx0+=6*px}};
  if(sh)put(sh,px,px);put(col,0,0)}
-// ===== エンディング：メイキング（ゲーム制作のチャット・スクリプト・テスト画面を倍速で）→ そのあとデモレース =====
-const MK1=10,MK2=17,MK3=23;   // チャット 0〜10秒、スクリプト 10〜17秒、テスト画面 17〜23秒、そのあとはふつうの速さのデモレース
-const MK_CHAT=[['顔を円ではなく立体的に3次元表現に直して','顔を立体的に描き直しました。'],['サイドカメラのリプレイ画像やめて','サイドカメラのリプレイを外しました。'],['オンライン対決の後は表彰式も行う','オンライン対決のあとに表彰式を入れました。'],['表彰式の上の掲示板にオンライン対戦の部屋名を出して','掲示板に部屋名を出しました。'],['待ち合わせ画面中は各選手の戦績がスクロールで流れるようにして','待ち合わせ中に戦績が流れるようにしました。'],['レース前に予想画面を出して、競馬予想のように','予想画面を作りました。'],['やっぱりこの予想は無し','予想画面を外しました。'],['走り幅跳び作って','走り幅跳びを作りました。'],['走り幅跳び消して','走り幅跳びを消しました。'],['練習記録と大会記録と別にして残して','練習と大会の記録を分けて残すようにしました。'],['レース中に画面が一瞬止まることがある、原因調べて','描き直しの多い看板を見直しました。'],['落ちたからcrashシート見て','crashシートを見ました。決勝の100m付近で落ちています。'],['戦績に優勝回数と RB・UB の差を表記して','優勝回数と RB＋1.06 UB－0.06 の形で出しました。'],['日程表に日本代表の出場資格を明記して','世界陸上と五輪に出場資格を書き加えました。'],['シーズンを終えるとエンディングが流れる','エンディングを作りました。'],['曲は一回だけ流す','1回だけ流して Thank you for playing を出します。'],['首をかしげて頭の上に「？」が一個二個','「？」を2つ出しました。'],['「？」は頭中心に放射状に、小さめに','頭から外へ2つ出るようにしました。'],['80年代のゲーム画面のような文字にして','ドット文字にしました。'],['文字スクロール位置は中央に変更','テロップを中央に移しました。'],['左側にはダミーレースを流して','デモレースを流しました。'],['全体を暗くする表現にして','全体を暗くしました。'],['ボタンを1秒遅らせてフェードインで','1秒おいてフェードインにしました。'],['チャットのやり取りを倍速で見せて','いま流れているこれです。']];
+// ===== エンディング：メイキング（倍速）→ そのあとデモレース =====
+// 0〜5秒：いちばん最初の言葉をズームインで打ち込み → ズームアウト。5〜13.5秒：チャットが流れる（ときどきコードを打つ小窓）
+// 13.5〜16.5秒：コードを自動で打つ画面。16.5〜21秒：スクリプトが流れる。21〜27秒：テスト画面（レースは倍速）。そのあとふつうの速さのデモレース
+const MKZ=5,MK1=13.5,MKT=16.5,MK2=21,MK3=27;
+const MK_CHAT=[['横スクロールの１１０Mハードルゲーム作って','横スクロールの110mハードルゲームを作りました。'],['この視点にして。左右は画面の左端と右端、ジャンプは真ん中に','中継の視点にして、ボタンを並べ直しました。'],['トルソーも作って','トルソーを入れました。'],['2028年ロサンゼルスオリンピックまでのシーズンモード作って','シーズンモード「Road to LA」を作りました。'],['スタートの瞬間の姿勢をもっと躍動感出して','スタートの姿勢を作り直しました。'],['同時に走れる形で','オンライン対戦を作りました。'],['電光掲示板の表示は大会ごとに実際に合わせる','大会ごとの掲示板にしました。'],['世界選手権や世界大会では国旗を入れるようにして','国旗を入れました。'],['選手の肌の色も自分で変更できるようにして','肌の色を選べるようにしました。'],['スタート反応の練習とオンラインスタート反応対戦も作って','反応の練習と反応対戦を作りました。'],['レース後にリプレイを流す（テレビの中継のように）','テレビ中継のようなリプレイを入れました。'],['大会の優勝後にセレモニーを入れて','表彰式を入れました。'],['U20記録と高校記録も作って','U20記録と高校記録を入れました。'],['ハードルを越える動きもなめらかにして','踏み切りから着地までをなめらかにしました。'],['腕をもう少し太くして','腕を太くしました。'],['脚ももう少し太くして','脚を太くしました。'],['顔を円ではなく立体的に3次元表現に直して','顔を立体的に描き直しました。'],['オンライン対決の後は表彰式も行う','オンライン対決のあとに表彰式を入れました。'],['走り幅跳び作って','走り幅跳びを作りました。'],['走り幅跳び消して','走り幅跳びを消しました。'],['レース中に画面が一瞬止まることがある、原因調べて','描き直しの多い看板を見直しました。'],['戦績に優勝回数と RB・UB の差を表記して','RB＋1.06 UB－0.06 の形で出しました。'],['シーズンを終えるとエンディングが流れる','エンディングを作りました。'],['80年代のゲーム画面のような文字にして','ドット文字にしました。'],['チャットのやり取りを倍速で見せて','メイキングを入れました。'],['一番最初に入れた言葉はズームインして出して','いま見ていただいたとおりです。']];
 function mkWrap(t,w){const out=[];let l='';for(const ch of t){if(cx.measureText(l+ch).width>w&&l){out.push(l);l=ch}else l+=ch}if(l)out.push(l);return out}
-function mkChat(E,T,a){const M=E.mk||(E.mk={}),cw=Math.min(560,W*.62),x0=(W-cw)/2,bw=cw*.72,lh=19;cx.save();cx.globalAlpha=a;
+function mkSrc(E){const M=E.mk||(E.mk={});if(!M.src){let s='';try{s=[...document.scripts].map(x=>x.text||'').sort((p,q)=>q.length-p.length)[0]||''}catch(e){}M.src=s.split('\n')}return M.src}
+function mkLines(E,key,from,n){const M=E.mk||(E.mk={});if(!M[key]){const L=mkSrc(E);let i=L.findIndex(l=>l.startsWith(from));if(i<0)i=0;M[key]={i0:i+1,L:L.slice(i,i+n).map(l=>l.length>110?l.slice(0,110)+'…':l)}}return M[key]}
+function mkCodeLine(l,x,y){const c=l.indexOf('//'),code=c>=0?l.slice(0,c):l,cm=c>=0?l.slice(c):'';cx.fillStyle=/^\s*(function|const|let)\b/.test(l)?'#c9a7ff':'#d6d8e4';cx.fillText(code,x,y);if(cm){cx.fillStyle='#6fbf73';cx.fillText(cm,x+cx.measureText(code).width,y)}}
+function mkChat(E,T,a){const M=E.mk||(E.mk={}),cw=Math.min(560,W*.62),x0=(W-cw)/2,bw=cw*.72,lh=19,E3=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};cx.save();cx.globalAlpha=a;
  cx.fillStyle='#15161c';cx.fillRect(0,0,W,H);cx.fillStyle='#1f2029';cx.fillRect(x0-16,0,cw+32,H);
  cx.font='500 13px "Zen Kaku Gothic New",sans-serif';
- if(!M.ch){M.ch=[];let y=0;for(const[u,c]of MK_CHAT)for(const[who,tx]of[[0,u],[1,c]]){const L=mkWrap(tx,bw-24),h=L.length*lh+16;M.ch.push({who,L,y,h});y+=h+(who?22:10)}M.sy=0}
- const n=Math.min(M.ch.length,Math.floor(T/.2)+1),last=M.ch[n-1],ty=Math.max(0,last.y+last.h-(H-90));M.sy+=(ty-M.sy)*.25;
- cx.textBaseline='top';
- for(let i=0;i<n;i++){const m=M.ch[i],y=56+m.y-M.sy;if(y>H||y+m.h<40)continue;const k=Math.min(1,(T-i*.2)/.15),w=Math.min(bw,Math.max(...m.L.map(l=>cx.measureText(l).width))+24);
-  cx.globalAlpha=a*k;const x=m.who?x0:x0+cw-w;
+ if(!M.ch){M.ch=[];let y=26;for(const[u,c]of MK_CHAT)for(const[who,tx]of[[0,u],[1,c]]){const L=mkWrap(tx,bw-24),h=L.length*lh+16;M.ch.push({who,L,y,h,w:Math.min(bw,Math.max(...L.map(l=>cx.measureText(l).width))+24)});y+=h+(who?22:10)}M.sy=0}
+ const n=T<MKZ?1:Math.min(M.ch.length,2+Math.floor((T-MKZ)/.17)),last=M.ch[n-1],ty=Math.max(0,last.y+last.h-(H-90));M.sy+=(ty-M.sy)*.25;
+ // ズーム：最初の言葉を画面の真ん中に大きく → 引いていく
+ const f=M.ch[0],fx=x0+cw-f.w/2,fy=56+f.y+f.h/2,z=1+(Math.min(2.7,W*.86/f.w)-1)*(1-E3((T-3.4)/1.6)),k=E3((T-3.4)/1.6);
+ cx.save();cx.translate(W/2+(fx-W/2)*k,H/2+(fy-H/2)*k);cx.scale(z,z);cx.translate(-fx,-fy);
+ cx.textBaseline='top';cx.textAlign='center';cx.fillStyle='#8d89a6';cx.font='700 11px "Zen Kaku Gothic New",sans-serif';cx.fillText('2026年12月6日（日）',W/2,56-M.sy+2);
+ for(let i=0;i<n;i++){const m=M.ch[i],y=56+m.y-M.sy;if(y>H*1.5||y+m.h<-H*.5)continue;const kk=i==0?1:Math.min(1,(T-MKZ-(i-1)*.17)/.15),w=m.w;
+  cx.globalAlpha=a*Math.max(0,kk);const x=m.who?x0:x0+cw-w;
   if(m.who){cx.fillStyle='#d97757';cx.beginPath();cx.arc(x+7,y-7,4,0,7);cx.fill();cx.fillStyle='#b9b5c8';cx.font='700 11px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';cx.fillText('Claude',x+15,y-13)}
   cx.fillStyle=m.who?'#2b2c36':'#3b3d63';cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,m.h,10):cx.rect(x,y,w,m.h);cx.fill();
-  cx.fillStyle=m.who?'#e8e6f0':'#fff';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';m.L.forEach((l,j)=>cx.fillText(l,x+12,y+8+j*lh))}
- cx.globalAlpha=a;cx.fillStyle='#15161c';cx.fillRect(0,0,W,44);cx.fillStyle='#e8e6f0';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('110mハードル ― ゲーム制作のやり取り',W/2,22);
+  cx.fillStyle=m.who?'#e8e6f0':'#fff';cx.font='500 13px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';
+  if(i==0){const tx=m.L.join(''),nc=Math.max(0,Math.min(tx.length,Math.floor((T-.5)/.09)));let r=nc;m.L.forEach((l,j)=>{const s=l.slice(0,Math.max(0,r));r-=l.length;cx.fillText(s,x+12,y+8+j*lh);if(r<0&&r>-l.length-1||r==0&&j==m.L.length-1){if(Math.floor(T*3)%2==0&&nc<tx.length+12){cx.fillRect(x+12+cx.measureText(s).width+1,y+8+j*lh,1.5,15)}}})}   // 打ち込み
+  else m.L.forEach((l,j)=>cx.fillText(l,x+12,y+8+j*lh))}
+ cx.restore();
+ cx.globalAlpha=a*E3((T-3.6)/1);cx.fillStyle='#15161c';cx.fillRect(0,0,W,44);cx.fillStyle='#e8e6f0';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('110mハードル ― ゲーム制作のやり取り',W/2,22);
+ // ときどき、コードを自動で打っている小窓が出る
+ for(const[t0,t1,from]of[[7.2,9.6,'function endRun('],[10.6,13.2,'function figEnd(']]){const cps=300;const q=E3((T-t0)/.35)*(1-E3((T-t1+.35)/.35));if(q<=0)continue;
+  const rw=Math.min(430,W*.46),rh=H*.46,rx=W*.03-(1-q)*40,ry=H*.3;cx.globalAlpha=a*q;mkType(E,T-t0,{x:rx,y:ry,w:rw,h:rh},from,cps)}
  cx.restore()}
-function mkCode(E,T,a){const M=E.mk||(E.mk={});
- if(!M.code){let src='';try{src=[...document.scripts].map(s=>s.text||'').sort((p,q)=>q.length-p.length)[0]||''}catch(e){}
-  const L=src.split('\n');let i0=L.findIndex(l=>l.startsWith('function fig3('));if(i0<0)i0=0;M.code=L.slice(i0,i0+420).map(l=>l.length>120?l.slice(0,120)+'…':l);M.c0=i0+1}
+// コードを自動で打つ画面（r：枠。打つ速さ cps 文字/秒）
+function mkType(E,T,r,from,cps){const C0=mkLines(E,'ty:'+from,from,40),M=E.mk,kk='tw:'+from;if(!M[kk]){const L=[];for(const l of C0.L)for(let i=0;i<Math.max(1,l.length);i+=64)L.push((i?'    ':'')+l.slice(i,i+64));M[kk]={i0:C0.i0,L}}const C=M[kk],lh=15,nv=Math.floor((r.h-34)/lh);let left=Math.floor(T*cps),k=0;const shown=[];
+ for(const l of C.L){if(left<=0)break;shown.push(l.slice(0,left));left-=l.length+1;k++}
+ cx.save();cx.fillStyle='#0f1015';cx.fillRect(r.x,r.y,r.w,r.h);cx.strokeStyle='#3b3d50';cx.lineWidth=1;cx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
+ cx.fillStyle='#1f2029';cx.fillRect(r.x,r.y,r.w,24);for(const[i,c]of[[0,'#ff5f57'],[1,'#febc2e'],[2,'#28c840']]){cx.fillStyle=c;cx.beginPath();cx.arc(r.x+12+i*14,r.y+12,4,0,7);cx.fill()}
+ cx.fillStyle='#b9b5c8';cx.font='11px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='middle';cx.fillText('hurdle.html — 編集中',r.x+58,r.y+12);
+ cx.beginPath();cx.rect(r.x,r.y+24,r.w,r.h-24);cx.clip();cx.font='12px Consolas,Menlo,monospace';cx.textBaseline='top';
+ const s0=Math.max(0,shown.length-nv);for(let i=s0;i<shown.length;i++){const y=r.y+30+(i-s0)*lh;cx.fillStyle='#55576a';cx.textAlign='right';cx.fillText(String(C.i0+i),r.x+40,y);cx.textAlign='left';mkCodeLine(shown[i],r.x+48,y)}
+ if(shown.length){const i=shown.length-1,y=r.y+30+(i-s0)*lh;cx.fillStyle='#ffd24a';cx.fillRect(r.x+48+cx.measureText(shown[i]).width+1,y,7,13)}   // カーソル
+ cx.restore()}
+function mkCode(E,T,a){const C=mkLines(E,'sc','function fig3(',420);
  const lh=16,top=40,sp=48,off=T*sp,i0=Math.floor(off),fy=off-i0;cx.save();cx.globalAlpha=a;cx.fillStyle='#16171d';cx.fillRect(0,0,W,H);
  cx.font='12px Consolas,Menlo,monospace';cx.textBaseline='top';cx.textAlign='left';
- for(let k=0;k*lh<H;k++){const i=i0+k,l=M.code[i];if(l==null)break;const y=top+k*lh-fy*lh;if(y<top-lh)continue;
-  cx.fillStyle='#55576a';cx.textAlign='right';cx.fillText(String(M.c0+i),48,y);cx.textAlign='left';
-  const c=l.indexOf('//');const code=c>=0?l.slice(0,c):l,cm=c>=0?l.slice(c):'';cx.fillStyle=/^\s*(function|const|let)\b/.test(l)?'#c9a7ff':'#d6d8e4';cx.fillText(code,60,y);
-  if(cm){cx.fillStyle='#6fbf73';cx.fillText(cm,60+cx.measureText(code).width,y)}}
- const cy=top+Math.floor(H*.5/lh)*lh-fy*lh;cx.fillStyle='#ffffff10';cx.fillRect(0,cy,W,lh);   // いま書いている行
+ for(let k=0;k*lh<H;k++){const i=i0+k,l=C.L[i];if(l==null)break;const y=top+k*lh-fy*lh;if(y<top-lh)continue;
+  cx.fillStyle='#55576a';cx.textAlign='right';cx.fillText(String(C.i0+i),48,y);cx.textAlign='left';mkCodeLine(l,60,y)}
+ const cy=top+Math.floor(H*.5/lh)*lh-fy*lh;cx.fillStyle='#ffffff10';cx.fillRect(0,cy,W,lh);
  cx.fillStyle='#1f2029';cx.fillRect(0,0,W,30);cx.fillStyle='#2b2c36';cx.fillRect(10,4,120,26);cx.fillStyle='#e8e6f0';cx.font='12px Consolas,Menlo,monospace';cx.textBaseline='middle';cx.fillText('hurdle.html',22,17);
  cx.restore()}
 function mkTest(E,T,a){cx.save();cx.globalAlpha=a*.5;cx.strokeStyle='#39ff8a';cx.lineWidth=1;for(let x=0;x<W;x+=60){cx.beginPath();cx.moveTo(x+.5,0);cx.lineTo(x+.5,H);cx.stroke()}for(let y=0;y<H;y+=60){cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(W,y+.5);cx.stroke()}
@@ -2646,15 +2666,15 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  if(a1>0){cx.globalAlpha=a1;
   // 右：走る自分（人物だけ）。足元に流れる光の線
   {const C=x=>Math.max(0,Math.min(1,x)),io=(t0,t1,f)=>C((T-t0)/f)*(1-C((T-t1)/f));   // 後ろ：メイキング（倍速）→ デモレース
-   const ac=io(-1,MK1,.6),ad=io(MK1-.3,MK2,.6),ar=C((T-MK2+.6)/.6);
-   if(ac>0)mkChat(E,T,a1*ac);if(ad>0)mkCode(E,T-MK1,a1*ad);
+   const ac=io(-1,MK1,.5),at=io(MK1-.3,MKT,.5),ad=io(MKT-.3,MK2,.6),ar=C((T-MK2+.6)/.6);
+   if(ac>0)mkChat(E,T,a1*ac);if(at>0){cx.save();cx.globalAlpha=a1*at;cx.fillStyle='#16171d';cx.fillRect(0,0,W,H);mkType(E,T-MK1+.4,{x:0,y:0,w:W,h:H},'function endStart(',480);cx.restore()}if(ad>0)mkCode(E,T-MKT,a1*ad);
    if(E.ds&&ar>0){const s0=state,c0=cam;cx.save();cx.globalAlpha=a1*ar;state=E.ds;cam=E.dcam;try{draw0()}catch(e){}finally{state=s0;cam=c0}cx.restore();
     const at=a1*ar*(1-C((T-MK3)/.6));if(at>0)mkTest(E,T,at)}   // テスト画面：デバッグ表示つき
-   cx.save();cx.globalAlpha=a1;cx.fillStyle='rgba(8,6,28,.62)';cx.fillRect(0,0,W,H);
+   cx.save();cx.globalAlpha=a1*(T<MKZ?.45+.55*C((T-3.4)/1.6):1);cx.fillStyle='rgba(8,6,28,.62)';cx.fillRect(0,0,W,H);cx.globalAlpha=a1;
    {const g=cx.createLinearGradient(0,0,W,0);g.addColorStop(.2,'rgba(8,6,28,0)');g.addColorStop(.5,'rgba(8,6,28,.35)');g.addColorStop(.8,'rgba(8,6,28,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}   // 真ん中（テロップ）は少しだけ濃く
    if(T<MK3+.6){cx.globalAlpha=a1*(1-C((T-MK3)/.6))*(.55+.45*(Math.floor(T*2.5)%2));cx.font='700 15px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#fff';cx.fillText('▶▶ ×2  MAKING',14,12)}   // 倍速の印
    cx.restore();cx.globalAlpha=a1}
-  endDrawRun(E,a1);
+  {const ga=cx.globalAlpha;cx.globalAlpha=ga*Math.max(0,Math.min(1,(T-4)/1.5));endDrawRun(E,a1);cx.globalAlpha=ga}   // 走る姿はズームアウトのあとに出す
   // 中央：成績のテロップ（下から上へ流れる）
   cx.save();cx.textAlign='center';cx.textBaseline='top';
   let y=H+10-T*E.v;for(const l of E.L){if(y>-60&&y<H+40){cx.fillStyle=l.c;cx.font=(l.z>=24?'400 ':'700 ')+l.z+'px '+(l.z>=24?'"Dela Gothic One",':'"Zen Kaku Gothic New",')+'sans-serif';cx.fillText(l.t,W/2,y,W*.3)}y+=l.z+l.g}
