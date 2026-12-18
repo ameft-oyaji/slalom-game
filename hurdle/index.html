@@ -139,6 +139,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .ov.lk button,.ov.lk a,.ov.lk input,.ov.lk select{pointer-events:none}
 /* ボタンの位置を動かす画面：パソコンでもボタンを出し、点線のわくで動かせることを示す */
 .stage.bedit .tc{display:block!important;opacity:1}
+.stage.endg .tc{display:none!important}   /* エンディング中は操作ボタンを消す */
 .stage.bedit .tc button{outline:2px dashed #ffd24acc;outline-offset:3px;cursor:grab}
 .stage.bedit .tc button.sel{outline:3px solid #7dffb0}
 #bedbar{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);width:min(92%,620px);background:#0e0b24e8;border:2px solid #6b5cff;border-radius:14px;padding:8px 10px;color:#fff;text-align:center;font-size:14px}
@@ -206,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.22（2026-12-18）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.23（2026-12-18）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -850,7 +851,7 @@ function update(dt){
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
- if(state=='ending'){if(END){endStep(dt);if(END&&END.ds&&END.t>=MK2-.6){state=END.ds;cam=END.dcam;try{for(let i=END.t<MK3?2:1;i--;)update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}if(END&&END.out==null&&skipEl.hidden)skipBtn(true)}}return}   // ds：後ろのデモレースの状態
+ if(state=='ending'){if(END){endStep(dt);if(END&&END.ds&&END.t>=MK2-.6){state=END.ds;cam=END.dcam;try{for(let i=END.t<MK3?2:1;i--;)update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}}}return}   // ds：後ろのデモレースの状態
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
@@ -2509,8 +2510,8 @@ function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide(
  const r={lane:4,me:false,e:null,name:SEA.name,cc:PUNIV()||SEA.u||'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,vtop:9.7,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null,sp:0,pow:1,rp:0};
  const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0);
  END={t:0,r,rs:{ph:'marks',pt:0,run:1},ds,dcam:dc,jpn:endPart(SEA.res.wc27)||endPart(SEA.res.og28),L,tot,ps:endPoses(),cam0:cam,fl0:FLAGS,out:null,song:BGM_ON};endTiming(END,BGM_ON&&BGM.duration>0?BGM.duration:END_FB);
- BGM.loop=false;try{BGM.pause();BGM.currentTime=0}catch(e){}BGM._was=false;FLAGS=false;state='ending';skipBtn(true);endBtns(false)}
-function endClean(){if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;skipBtn(false);endBtns(false)}
+ {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}BGM.loop=false;try{BGM.pause();BGM.currentTime=0}catch(e){}BGM._was=false;FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
+function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;skipBtn(false);endBtns(false)}
 function endFin(){endClean();showSeason()}
 function endTop(){endClean();goTop()}
 // 最後のボタン（トップへ戻る／もう一度見る）
