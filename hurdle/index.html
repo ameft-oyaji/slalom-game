@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.30（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.31（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1230,10 +1230,11 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
      if(f3[0]*(cam3[0]-w[0])+f3[1]*(cam3[1]-w[1])<=0)return;            // 前の面がカメラから見えないとき（かがんでいるなど）は描かない
      const Q=(a2,bz)=>pr(...J([c[0]+u3[0]*a2,c[1]+u3[1]*a2],bz));let L=Q(hh,hw),R=Q(hh,-hw);if(!L||!R)return;let zl=hw,zr=-hw;if(L[0]>R[0]){[zl,zr]=[zr,zl];[L,R]=[R,L]}
      const BL=Q(-hh,zl),BR=Q(-hh,zr);if(!BL||!BR)return;const W0=img.width,H0=img.height;
-     texTri(img,[L,R,BL],[[0,0],[W0,0],[0,H0]]);texTri(img,[R,BR,BL],[[W0,0],[W0,H0],[0,H0]])};
-    if(k*.2>=5&&!r.nochest){if(U)fpl(nameTex(U),.76,.115,.15,.06);fpl(bibTex(r),.45,.12,.12,.08)}}}   // nochest：左右反転して描くとき（エンディングでテロップの方を向く）は胸の文字を出さない
+     const a0=r.mir?W0:0,a1=W0-a0;   // r.mir：絵全体を左右反転して描くとき（エンディングでテロップの方を向く）は、胸の絵も裏返して貼る → 画面では正しい向きで読める
+     texTri(img,[L,R,BL],[[a0,0],[a1,0],[a0,H0]]);texTri(img,[R,BR,BL],[[a1,0],[a1,H0],[a0,H0]])};
+    if(k*.2>=5&&!r.nochest){if(U)fpl(nameTex(U),.76,.115,.15,.06);fpl(bibTex(r),.45,.12,.12,.08)}}}
   // 右の腰：小さなレーン番号のシール
-  {const m=pr(...J([hip[0]+.03,hip[1]+.03],.17));if(m&&m[2]*.09>=4){cx.fillStyle='#fff';cx.fillRect(m[0]-.045*m[2],m[1]-.04*m[2],.09*m[2],.08*m[2]);cx.fillStyle='#111';cx.font=`700 ${.065*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.lane,m[0],m[1]+.004*m[2])}}
+  {const m=pr(...J([hip[0]+.03,hip[1]+.03],.17));if(m&&m[2]*.09>=4){cx.fillStyle='#fff';cx.fillRect(m[0]-.045*m[2],m[1]-.04*m[2],.09*m[2],.08*m[2]);cx.fillStyle='#111';cx.font=`700 ${.065*m[2]}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';if(r.mir){cx.save();cx.translate(m[0],0);cx.scale(-1,1);cx.translate(-m[0],0)}cx.fillText(r.lane,m[0],m[1]+.004*m[2]);if(r.mir)cx.restore()}}   // 反転のときも数字は正しい向き
   cx.textBaseline='alphabetic'}
  const bu0=sh[0]-hip[0],bu1=sh[1]-hip[1],bl=Math.hypot(bu0,bu1)||1,h=pr(...J([hd[0]+bu0/bl*.045,hd[1]+bu1/bl*.045],0));
  const ex=exOf(r);
@@ -2632,7 +2633,7 @@ function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS
  cx.save();cx.beginPath();cx.rect(W*.66,0,W*.34,H);cx.clip();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);
  try{{const g=pr(r.x,0,z);if(g){cx.fillStyle='#0007';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}}   // 足元の影だけ
   if(R.run==2&&E.jpn){FLAGS=true;r.cc='JPN'}   // 2回目：日本代表のユニフォーム
-  const look=R.ph=='look'||R.ph=='tilt';r.nochest=look;
+  const look=R.ph=='look'||R.ph=='tilt';r.nochest=false;r.mir=look;
   cx.save();if(look){const g=pr(r.x,0,z);cx.translate(g[0],0);cx.scale(-1,1);cx.translate(-g[0],0)}
   state=R.ph=='marks'||R.ph=='tomarks'?'marks':R.ph=='set'?'set':R.ph=='race'?'race':'result';t=R.ph=='race'?R.pt:0;
   if(R.ph=='tomarks'){const u=Math.min(1,R.pt/2);fig3(r,'tomarks',u*u*(3-2*u))}
