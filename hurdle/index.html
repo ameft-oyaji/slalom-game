@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.28（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.29（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2511,7 +2511,7 @@ function endTiming(E,dur){E.dur=dur;dur+=MUS0;E.v=Math.max(16,Math.min(40,(H+E.t
 function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide('top');let ds=null,dc=0;try{demoStart();if(DEMO){ds=state;dc=cam}}catch(e){}
  const r={lane:4,me:false,e:null,name:SEA.name,cc:PUNIV()||SEA.u||'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,vtop:9.7,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null,sp:0,pow:1,rp:0};
  const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0);
- END={t:0,r,rs:{ph:'marks',pt:0,run:1},ds,dcam:dc,jpn:endPart(SEA.res.wc27)||endPart(SEA.res.og28),L,tot,ps:endPoses(),cam0:cam,fl0:FLAGS,out:null,song:BGM_ON};endTiming(END,BGM_ON&&BGM.duration>0?BGM.duration:END_FB);
+ END={t:0,r,rs:{ph:'marks',pt:0,run:1},ds,dcam:dc,jpn:endPart(SEA.res.wc27)||endPart(SEA.res.og28),L,tot,ps:endPoses(),cam0:cam,fl0:FLAGS,out:null,song:BGM_ON,mq:mqPick()};endTiming(END,BGM_ON&&BGM.duration>0?BGM.duration:END_FB);
  {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}BGM.loop=false;FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
 function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}endAsk(false);if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;skipBtn(false);endBtns(false)}
 function endFin(){endClean();showSeason()}
@@ -2521,7 +2521,7 @@ function endBtns(on){let b=document.getElementById('endBtns');
  if(!b){b=document.createElement('div');b.id='endBtns';b.style.cssText='position:absolute;display:none;justify-content:center;gap:14px;z-index:5';
   b.innerHTML='<button class="go" id="endTop">トップへ戻る</button>';cv.parentElement.appendChild(b);
   document.getElementById('endTop').onclick=e=>{e.stopPropagation();endTop()}}
- if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.6)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
+ if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.86)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
 // エンディング中に画面をタップすると「スキップしますか？」を出す。［はい］で最後の Thank you へ、［いいえ］でそのまま続ける
 function endAsk(on){let b=document.getElementById('endAsk');
  if(!b){if(!on)return;b=document.createElement('div');b.id='endAsk';b.style.cssText='position:absolute;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;background:rgba(0,0,0,.45);color:#fff;font:700 20px sans-serif';
@@ -2532,6 +2532,28 @@ function endAsk(on){let b=document.getElementById('endAsk');
   document.getElementById('endAskN').onclick=e=>{e.stopPropagation();endAsk(false)}}
  if(on){b.style.left=cv.offsetLeft+'px';b.style.top=cv.offsetTop+'px';b.style.width=cv.offsetWidth+'px';b.style.height=cv.offsetHeight+'px'}b.style.display=on?'flex':'none'}
 cv.addEventListener('click',()=>{if(state=='ending'&&END&&END.out==null){const b=document.getElementById('endAsk');if(!b||b.style.display=='none')endAsk(true)}});
+// ===== 陸上選手名言集：エンディングの Thank you のあとに1つ選んで出す（陸上選手名言集.md と同じ中身。足したときはここにも足す）=====
+const MEIGEN=[
+ {q:['すべての事は、まず頭の中で起こらなければならない。','イメージ出来ないことは達成できない。'],n:'カール・ルイス',img:'meigen/01.jpg'},
+ {q:['不安とは、君自身が君を試すときの感情だ。','栄光を前に対価を差し出さなきゃならない時','ちっぽけな細胞の寄せ集めの人生なんて、くれてやればいい。'],n:'財津一',s:'『ひゃくえむ。』より'},
+ {q:['限界は自分が作るもの。'],n:'室伏広治',img:'meigen/03.jpg'}];
+const MQ0=9.6,MQ_IN=1.4,MQ_PH=3.2,MQ_OUT=11,MQ_FO=1.6;   // 曲が終わってから9.6秒で名言（Thank you が消えたあと）。3.2秒後に写真と名前、11秒後からフェードアウト
+function mqPick(){const m=MEIGEN[Math.random()*MEIGEN.length|0];if(m.img&&!m.im){m.im=new Image();m.im.src=m.img}return m}
+function drawMeigen(E,T){const m=E.mq;if(!m||E.out==null)return;const t0=T-E.out-MQ0;if(t0<=0)return;
+ const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>x*x*(3-2*x),fo=sm(1-cl((t0-MQ_OUT)/MQ_FO));if(fo<=0)return;
+ const a1=sm(cl(t0/MQ_IN))*fo,a2=sm(cl((t0-MQ_PH)/1.2))*fo,ph=m.im&&m.im.complete&&m.im.naturalWidth>0;
+ cx.save();cx.textAlign='center';cx.textBaseline='middle';
+ // 名言：いちばん長い行が画面の86%に収まる大きさ
+ const mx=Math.max(...m.q.map(l=>l.length)),fz=Math.max(14,Math.min(28,W*.86/mx)),lh=fz*1.7,qy=(ph||!a2?H*.27:H*.33)-(m.q.length-1)*lh/2;
+ cx.globalAlpha=a1;cx.fillStyle='#fff';cx.font='700 '+fz+'px "Zen Kaku Gothic New",sans-serif';
+ cx.shadowColor='#000a';cx.shadowBlur=8;m.q.forEach((l,i)=>cx.fillText(l,W/2,qy+i*lh,W*.92));cx.shadowBlur=0;
+ // 写真（あれば）と名前
+ cx.globalAlpha=a2;let ny=H*.55;
+ if(ph){const ih=H*.3,iw=ih*m.im.naturalWidth/m.im.naturalHeight,ix=W/2-iw/2,iy=H*.43;
+  cx.fillStyle='#fff';cx.fillRect(ix-5,iy-5,iw+10,ih+10);cx.drawImage(m.im,ix,iy,iw,ih);ny=iy+ih+30}
+ cx.fillStyle='#ffd24a';cx.font='700 '+Math.round(fz*.95)+'px "Zen Kaku Gothic New",sans-serif';cx.fillText('― '+m.n,W/2,ny);
+ if(m.s){cx.fillStyle='#c6a8ff';cx.font='700 '+Math.round(fz*.62)+'px "Zen Kaku Gothic New",sans-serif';cx.fillText(m.s,W/2,ny+fz*1.3)}
+ cx.restore()}
 const MUS0=3.4;   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
 // キーボードを打つ音（1文字ごと）。WebAudio で短い雑音をつくる
 function keyClick(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.state!='running')ac.resume();const n=ac.currentTime,len=.035,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
@@ -2752,7 +2774,7 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  // 曲が終わったら：全体をフェードアウト → 真ん中に小さめの「Thank you for playing」
  if(E.out!=null){const o=Math.max(0,Math.min(1,(T-E.out)/2.2));cx.globalAlpha=o;cx.fillStyle='#07061a';cx.fillRect(0,0,W,H);
   const q=Math.max(0,Math.min(1,(T-E.out-2)/1.6)),qo=1-Math.max(0,Math.min(1,(T-E.out-7.8)/1.4));cx.globalAlpha=q*q*(3-2*q)*qo*qo*(3-2*qo);   // ボタンが出きったら Thank you はフェードアウトcx.textAlign='center';cx.textBaseline='middle';
-  pxText('Thank you for playing',W/2,H*.44,Math.max(2,Math.round(Math.min(W,960)/320)),'#fff3a8','#d0306a')}   // ドット文字＋ずらした影
+  pxText('Thank you for playing',W/2,H*.44,Math.max(2,Math.round(Math.min(W,960)/320)),'#fff3a8','#d0306a');cx.globalAlpha=1;drawMeigen(E,T)}   // ドット文字＋ずらした影
  cx.restore()}
 function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
