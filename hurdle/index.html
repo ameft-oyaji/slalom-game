@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.31（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.32（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1241,7 +1241,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   const tl=r.tilt||0,ck=r.clk;   // tl：首をかしげる角度、ck：この選手だけの時計（エンディングのスロー再生用）
  if(h){if(kd>0||tl){cx.save();cx.translate(h[0],h[1]);cx.rotate(.6*kd+tl);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=ck!=null?ck*1000:performance.now(),mx=ex=='max',hr=.185*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;if(r.flat==1){cx.fillStyle=r.skin;cx.beginPath();cx.arc(hx,hy,hr,0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(hx-.08*hr,hy-.2*hr,hr*.96,Math.PI*.9,Math.PI*2.05);cx.fill()}else if(r.flat==2)drawFace(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);else drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
+  if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);if(r.eyeC!=null)BLINK=Math.min(BLINK,1-r.eyeC);/* eyeC：目をゆっくり閉じる（エンディングの最後） */HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;if(r.flat==1){cx.fillStyle=r.skin;cx.beginPath();cx.arc(hx,hy,hr,0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(hx-.08*hr,hy-.2*hr,hr*.96,Math.PI*.9,Math.PI*2.05);cx.fill()}else if(r.flat==2)drawFace(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);else drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
   if(mx&&hr>=4)sweat(cx,hx,hy,hr,T,r.lane)}
  leg(legs[0],1);arm(arms[0],1)}
 
@@ -2579,13 +2579,15 @@ function endStep(dt){const E=END;E.t+=dt;
 // 2回目（日本代表に選ばれていれば代表のユニフォーム）：ハードルなしでただ走る（表情は変わっていく）。テロップが終わる少し前からスロー
 const END_EX=[['push',2.2],['focus',2.6],['push',2],['max',2.6],['smile',2.4],['focus',2]];
 function endRun(E,dt){const r=E.r,R=E.rs;R.pt+=dt;const two=R.run==2,E3=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- if(R.ph=='marks'){Object.assign(r,{x:0,v:0,y:0,air:false,fs:null,fin:null,dipT:null,sp:0,react:null,ph:4.1,tilt:0,exo:null});if(R.pt>1.5){R.ph='set';R.pt=0}}
+ if(R.ph=='marks'){Object.assign(r,{x:0,v:0,y:0,air:false,fs:null,fin:null,dipT:null,sp:0,react:null,ph:4.1,tilt:0,exo:null,eyeC:null});if(R.pt>1.5){R.ph='set';R.pt=0}}
  else if(R.ph=='set'){r.sp=Math.min(1,R.pt/.45);if(R.pt>1.2){R.ph='race';R.pt=0;r.react=0;r.sp=1}}
  else if(R.ph=='race'){const tt=R.pt;
   if(r.fin==null){if(tt>.12)r.v+=(9.7-r.v)*Math.min(1,dt/1.05)}else r.v=Math.max(0,r.v-3.2*dt);
   r.x+=r.v*dt;r.ph+=(r.v*1.5+2.5)*dt;
   if(two){   // 2回目：ハードルもゴールもなく、ずっと走る。表情を順に変える
-   r.air=false;r.y=0;r.fs=null;let u=tt,i=0;const tot=END_EX.reduce((a,x)=>a+x[1],0);if(u<1.6)r.exo='push';else{u=(u-1.6)%tot;while(u>=END_EX[i][1]){u-=END_EX[i][1];i++}r.exo=END_EX[i][0]}}
+   r.air=false;r.y=0;r.fs=null;let u=tt,i=0;const tot=END_EX.reduce((a,x)=>a+x[1],0);if(u<1.6)r.exo='push';else{u=(u-1.6)%tot;while(u>=END_EX[i][1]){u-=END_EX[i][1];i++}r.exo=END_EX[i][0]}
+   // 最後：スローのままトルソー（胸を突き出したところで止める）、両目をゆっくり閉じていき、そのままフェードアウト
+   const q=E.t-E.tc;if(q>-3.4){r.exo='push';r.dipT=Math.min(DIP/2,(r.dipT||0)+dt)}r.eyeC=q>-2.6?E3((q+2.6)/2.2):null}
   else{let f=null;if(r.fin==null)for(const hx of HURD)if(r.x>hx-2.1&&r.x<hx+1.6)f=(r.x-hx+2.1)/3.7;
    r.air=f!=null;r.y=f!=null?5.2*f*(1-f):0;try{flightStep(r,dt)}catch(e){}
    if(r.fin==null&&r.dipT==null&&r.x>FIN-1.8)r.dipT=0;if(r.dipT!=null)r.dipT+=dt;
