@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.32（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.33（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2546,7 +2546,7 @@ function drawMeigen(E,T){const m=E.mq;if(!m||E.out==null)return;const t0=T-E.out
  const a1=sm(cl(t0/MQ_IN))*fo,a2=sm(cl((t0-MQ_PH)/1.2))*fo,ph=m.im&&m.im.complete&&m.im.naturalWidth>0;
  cx.save();cx.textAlign='center';cx.textBaseline='middle';
  // 名言：いちばん長い行が画面の86%に収まる大きさ
- const mx=Math.max(...m.q.map(l=>l.length)),fz=Math.max(14,Math.min(28,W*.86/mx)),lh=fz*1.7,qy=(ph||!a2?H*.27:H*.33)-(m.q.length-1)*lh/2;
+ const mx=Math.max(...m.q.map(l=>l.length)),fz=Math.max(14,Math.min(28,W*.86/mx)),lh=fz*1.7,qy=(m.img?H*.27:H*.33)-(m.q.length-1)*lh/2;   // 名言の位置は最初から最後まで動かさない（写真のある名言は少し上）
  cx.globalAlpha=a1;cx.fillStyle='#fff';cx.font='700 '+fz+'px '+MQF;
  cx.shadowColor='#000a';cx.shadowBlur=8;m.q.forEach((l,i)=>cx.fillText(l,W/2,qy+i*lh,W*.92));cx.shadowBlur=0;
  // 写真（あれば）と名前
