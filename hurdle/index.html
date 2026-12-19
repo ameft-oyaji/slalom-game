@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>練習モード</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.33（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.34（2026-12-19）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2522,7 +2522,7 @@ function endBtns(on){let b=document.getElementById('endBtns');
  if(!b){b=document.createElement('div');b.id='endBtns';b.style.cssText='position:absolute;display:none;justify-content:center;gap:14px;z-index:5';
   b.innerHTML='<button class="go" id="endTop">トップへ戻る</button>';cv.parentElement.appendChild(b);
   document.getElementById('endTop').onclick=e=>{e.stopPropagation();endTop()}}
- if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.86)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
+ if(on){b.style.left=cv.offsetLeft+'px';b.style.width=cv.offsetWidth+'px';b.style.top=(cv.offsetTop+cv.offsetHeight*.5-22)+'px'}b.style.transition='none';b.style.opacity=0;b.style.display=on?'flex':'none';if(on){void b.offsetWidth;b.style.transition='opacity .8s ease';b.style.opacity=1}}   // ボタンはフェードインで出す   // ゲーム画面の中、Thank you の下に置く
 // エンディング中に画面をタップすると「スキップしますか？」を出す。［はい］で最後の Thank you へ、［いいえ］でそのまま続ける
 function endAsk(on){let b=document.getElementById('endAsk');
  if(!b){if(!on)return;b=document.createElement('div');b.id='endAsk';b.style.cssText='position:absolute;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;background:rgba(0,0,0,.45);color:#fff;font:700 20px sans-serif';
@@ -2569,7 +2569,7 @@ function endStep(dt){const E=END;E.t+=dt;
  if(E.out!=null)endAsk(false);   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
  if(E.out==null){const songEnd=E.song?(BGM.ended||BGM.duration>0&&BGM.currentTime>=BGM.duration-.08)&&E.t>5:false;
   if(songEnd||E.t>=E.dur+MUS0+(E.song?8:0))E.out=E.t}   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
- else if(E.t-E.out>6.8&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // Thank you が出てから1秒おいてボタン
+ else if(E.t-E.out>(E.mq?MQ0+MQ_OUT+MQ_FO+.4:6.8)&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // ボタンは名言がフェードアウトしきってから
  // テロップが終わる少し前からスロー再生（走り・瞬き・髪・震えもいっしょにゆっくり）
  const sl=E.t<E.tc-4.5?1:Math.max(.25,1-(E.t-(E.tc-4.5))/1.3*.75);E.r.clk=(E.r.clk||0)+dt*sl;
  if(E.t<EVO1){E.r.ph+=dt*10;E.r.v=8.5;E.r.x=50;E.r.exo='focus'}else if(E.t<E.tc+2){if(!E.evd){E.evd=1;E.r.exo=null;E.rs={ph:'marks',pt:0,run:1}}endRun(E,dt*sl)}}
