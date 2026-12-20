@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.45（2026-12-20）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.46（2026-12-20）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1217,8 +1217,9 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
  const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,z0a=s*.19,z1a=s*(.22+.12*abA),z2a=s*(hz+.1*abA),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
   tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064].map(v=>v*(r.thin||1)),c);
-  if(!crouch)tp([J(hd2,z2a)],[.088],c);
-  if(crouch)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.085,c)};
+  // 手：地面についているとき（手首が地面の近く）だけ、地面に置いた拳。まだ下ろしている途中は手首の先に丸い手（拳だけ先に地面に描かない）
+  const gnd=crouch&&a[1][1]<=.06;if(!gnd)tp([J(hd2,z2a)],[.088],c);
+  else ln([J([a[1][0]-.05,a[1][1]+.01],s*hz),J([a[1][0]+.02,a[1][1]+.01],s*(hz+.02))],.085,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
  tp([J(mix(hip,sh,.9),0),J(sh,0),J(mix(sh,hd,.8),0)],[.13,.125,.11],shade(r.skin));   // 首：太く短く、頭の中までつなぐ（頭が浮かないように）
  // ユニフォーム：世界大会は国旗の色、国内の大会は大学のスクールカラー（わからない所属はレーンの色）
