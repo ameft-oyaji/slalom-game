@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.43（2026-12-20）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.44（2026-12-20）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -719,7 +719,7 @@ function press(k){if(DEMO&&!DEMOK)return;if((k=='J'||k=='JB')&&holdOK()){if(REAC
  if(REACT){if(REACT.i<0||REACT.foul||state=='dq'||state=='result')return;
   if(state=='marks')return;if(state=='set'){reactRec(null,true,'号砲の前に動いた');return}
   if(state=='race'&&me.react==null){if(k!='L'&&k!='R')k='L';me.react=t;if(t<.1){reactRec(t,true,'反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}reactRec(t,false);rxAdd(t)}}
- if(state=='pre'||state=='list'||state=='intro'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
+ if(state=='pre'||state=='title'||state=='list'||state=='intro'||state=='replay'||state=='cer'||state=='recall')return;if(NET&&me&&me.dq)return;if(NET&&state=='marks')return;if(NET&&(state=='set'||(state=='race'&&me.react==null&&t<.1&&k!='J'&&k!='JB'&&k!='T'))){netFoul();return}
  if(state=='marks'){warnMe();return}
  if(state=='set'){falseMe('号砲の前に動いた');return}
  if(state!='race'||me.fin!=null)return;
@@ -768,7 +768,7 @@ function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-
  show('res');bindRes()}
 // Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:'R',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
-addEventListener('keydown',e=>{if((state=='list'||state=='replay'||state=='cer')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||DEMO||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
+addEventListener('keydown',e=>{if((state=='title'||state=='list'||state=='replay'||state=='cer')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||DEMO||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat){if(k=='J'&&!HOLD&&holdOK())press(k);return}press(k)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)release(k)});
 // ===== ボタンの位置を指で動かす =====
@@ -799,7 +799,7 @@ for(const b of document.querySelectorAll('.tc button')){b.addEventListener('poin
  for(const ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(BEDIT)return;b.classList.remove('on');release(b.dataset.k)})}
 
 // レース中は、指のずれによる「引っ張って再読み込み」「スクロール」「拡大」「戻る」を止める
-const racing=()=>!DEMO&&(state=='list'||state=='intro'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer');
+const racing=()=>!DEMO&&(state=='title'||state=='list'||state=='intro'||state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall'||state=='replay'||state=='cer');
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(racing()||e.target.closest('.stage')&&!e.target.closest('.ov'))e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(racing()||state=='result'||state=='dq')lastTap=performance.now();if(racing()&&e.touches.length>1)e.cancelable&&e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
@@ -853,6 +853,7 @@ function airK(s){s=Math.max(0,Math.min(1,s));let i=0;while(i<AIRK.length-2&&s>AI
 function update(dt){
  if(DEMO)demoAuto(dt);
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
+ if(state=='title'){TITLE.t+=dt;timer-=dt;if(timer<=0)titleEnd();return}
  if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
@@ -1996,7 +1997,7 @@ function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name
 function roundStart(keep){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
  if(!(keep&&c.mine)){const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7)}saveS();
  const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai'||vk=='regkanto');RKNOW={rk:vk,date:m.y+'年'}}
- SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine)}
+ SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine);if(m.id=='wc27'&&c.ri==0&&state=='list')titleStart()}
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
  list.filter(x=>!x.q).sort((a,b)=>a.t-b.t).slice(0,R.qx).forEach(x=>{x.q='q';adv.push(x)});return adv}
@@ -2409,13 +2410,26 @@ requestAnimationFrame(loop);
 // スタートリスト：レースの前に組の顔ぶれを7秒出す（右上のスキップで飛ばせる）
 // リプレイ：全員ゴールしたあと、スタートとフィニッシュをスローモーションで流す（レース中の動きを毎コマ覚えておき、それを再生）
 const LIST_T=7;
+// ===== 世界陸上 北京（シーズン）：予選の前に大会のタイトル画面（マーク＋大会名）。スタートリストの曲と一緒に出し、フェードアウトしてスタートリストへ =====
+const TITLE_T=7.2,TITLE_IN=.7,TITLE_OUT=1.2;let TITLE=null,TIMG=null;
+function titleStart(){if(!TIMG){TIMG=new Image();TIMG.src='wc27_title.png'}TITLE={t:0};state='title';timer=TITLE_T;skipBtn(true)}
+function titleEnd(){TITLE=null;state='list';timer=LIST_T;LT=0;skipBtn(true)}
+function drawTitle(){if(!TITLE)return;const a=Math.max(0,Math.min(1,TITLE.t/TITLE_IN,timer/TITLE_OUT));cx.save();cx.globalAlpha=a;
+ cx.fillStyle='#25282c';cx.fillRect(0,0,W,H);
+ const im=TIMG&&TIMG.complete&&TIMG.naturalWidth?TIMG:null,iw=Math.min(W*.72,700),ih=iw*730/2000,iy=58;
+ if(im)cx.drawImage(im,(W-iw)/2,iy,iw,ih);
+ const k=Math.min(1,TITLE.t/1.4),y1=iy+ih+64;cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#f4f1ea';
+ cx.globalAlpha=a*k;cx.font='700 26px "Zen Kaku Gothic New",sans-serif';try{cx.letterSpacing='3px'}catch(e){}cx.fillText('WORLD ATHLETICS CHAMPIONSHIPS IN BEIJING',W/2,y1,W*.9);try{cx.letterSpacing='0px'}catch(e){}
+ cx.fillStyle='#e8212e';cx.fillRect(W/2-60,y1+22,120,3);
+ cx.fillStyle='#f4f1ea';cx.font='700 38px "Zen Kaku Gothic New",sans-serif';cx.fillText('世界陸上競技選手権大会2027',W/2,y1+78,W*.9);
+ cx.restore()}
 // スタートリストの記録：自分は自己ベスト（シーズンはシーズン中のベスト）、学生は大会エントリーの資格記録、ほかはランキングからの見積もり（＊つき）
 function listPB(r){if(r.me){const v=SEAR?SEA.pb:Math.min(...[1,2,3,4,5,6].map(best).filter(x=>x>0));return v&&v<99?[v.toFixed(2),0]:['--.--',0]}
  const e=r.e||{};return e.rec?[e.rec.toFixed(2),0]:e.T?[e.T.toFixed(2),1]:['--.--',0]}let LT=0,RPF=null,RP=null,RPON=0;
 const skipEl=document.getElementById('rpSkip');
 function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
-function skipTV(){if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
+function skipTV(){if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
 // ===== 表彰式：大会の決勝で優勝したら、結果画面の前に流す（11秒、スキップ可）=====
 // 3位→2位→1位の順に表彰台へ。メダル → 国旗（国内大会は大学の旗）が上がる → 紙吹雪
 const CER_T=11;let CER=null;
@@ -2837,6 +2851,7 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  cx.restore()}
 function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
+ if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
  if(state=='intro'){state='pre';try{draw0()}finally{state='intro'}drawIntro();return}draw0()}
 // ===== オンライン対戦の選手紹介：スタートの前に、レーン順に一人ずつ個人記録をテレビ中継ふうに出す（全員同じ長さなので、スキップなし）=====
@@ -3195,7 +3210,7 @@ const BGM7=new Audio('olympic_entry.mp4');BGM7.loop=false;BGM7.volume=.45;BGM7.p
 const BGM9=new Audio('worlds_entry.mp4');BGM9.loop=false;BGM9.volume=.45;BGM9.preload='none';BGM9.setAttribute('playsinline','');BGM9.addEventListener('ended',()=>{BGM9._done=true});
 function bgmTick(){if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant();if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
-{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL0=state=='list'||state=='intro',ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
+{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL0=state=='list'||state=='intro'||state=='title',ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
  if(ogL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&ogL&&!BGM7._done,BGM7._was!==true);BGM7._was=ogL;
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
