@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.36（2026-12-19）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.37（2026-12-20）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -331,7 +331,7 @@ function radarSVG(S){const n=S.ax.length,cxp=150,cyp=128,R=88,pt=(k,r)=>{const a
  g+=`<polygon points="${P(S.ax.map(([,v],k)=>pt(k,R*v/20)))}" fill="#7dffb055" stroke="#7dffb0" stroke-width="2"/>`;
  S.ax.forEach(([nm,v],k)=>{const[x,y]=pt(k,R+24);g+=`<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="middle" fill="#c9d4e3" font-size="13" font-weight="700">${nm}</text><text x="${x.toFixed(1)}" y="${(y+14).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="13">${Math.round(v)}/20</text>`});
  return`<svg viewBox="0 0 300 262" width="300" style="max-width:100%;display:block;margin:0 auto">${g}</svg>`}
-var DEMO=0,DEMOK=0,DEMOA=0;   // メニュー・トップ画面の後ろで流すデモレース（DEMOK＝デモの自動操作が押しているとき）
+var SIMQ=0;var DEMO=0,DEMOK=0,DEMOA=0;   // メニュー・トップ画面の後ろで流すデモレース（DEMOK＝デモの自動操作が押しているとき）
 let BLINK=1,HAIRW=0,HAIRT=0;   // HAIRW＝髪がなびく強さ（0〜1、走る速さから）、HAIRT＝なびきの時計（秒）
 // 実在選手の顔・髪・肌（写真から）。h:'izu'＝センター分けで眉にかかる前髪、耳がかくれる長さの茶色がかった黒髪
 const STAR={'Rachid MURATAKE':{skin:'#a8714c',face:{n:'村竹',h:'mura',hc:'#141110',b:'',ey:'#2a1a10',bw:.07}},'Shunsuke IZUMIYA':{skin:'#f3d3b6',face:{n:'泉谷',h:'izu',hc:'#2e1d14',hc2:'#6b4128',b:'',ey:'#2a1a10',bw:.06}}};
@@ -581,7 +581,7 @@ const best=i=>{try{return +localStorage.getItem(UK('h110-best-'+i))||0}catch(e){
 
 // ---- sound ----
 const SBUF={};
-function snd(type){if(DEMO)return;if(type=='gun'&&VEL.gun&&VEL.gun._ok&&playVoice('gun',1))return;if(!ac)return;if(ac.state!='running'){try{ac.resume()}catch(e){}}const n=ac.currentTime,kk=type=='gun'?'gun':'s';let b=SBUF[kk];
+function snd(type){if(DEMO||SIMQ)return;if(type=='gun'&&VEL.gun&&VEL.gun._ok&&playVoice('gun',1))return;if(!ac)return;if(ac.state!='running'){try{ac.resume()}catch(e){}}const n=ac.currentTime,kk=type=='gun'?'gun':'s';let b=SBUF[kk];
  if(!b){const len=kk=='gun'?.5:.15;b=SBUF[kk]=ac.createBuffer(1,ac.sampleRate*len|0,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kk=='gun'?6:3)}
  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type='lowpass';f.frequency.value=type=='gun'?4000:type=='hit'?1800:type=='foot'?560+Math.random()*120:900;
  g.gain.value=type=='gun'?.9:type=='hit'?.6:type=='foot'?.32:.25;s.connect(f).connect(g).connect(ac.destination);s.start(n)}
@@ -596,7 +596,8 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,5,6,7,8]);runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
- for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL,nm=pool[lane],e=opp&&!isMe?opp[ln.indexOf(lane)]:null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
+ const W8=Array.isArray(opp)&&opp.length==8;   // W8：8人ぜんぶCPU（ほかの組のレース）
+ for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL&&!W8,nm=pool[lane],e=opp&&!isMe?(W8?opp[lane-1]:opp[ln.indexOf(lane)]):null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
   const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||(e&&STAR[e.n]?STAR[e.n].skin:SKIN[lane-1]),shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():e&&STAR[e.n]?STAR[e.n].face:e&&(e.g||BRD&&BRD.kanji)?mkFace(Math.random()*FACES.length|0,0):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
@@ -878,13 +879,7 @@ function update(dt){
  if(p.dipT!=null){p.dipT+=dt;if(p.dipT>DIP){p.dipT=null;if(p.fin==null){p.v*=.9;p.pow*=.85;flt('早すぎ！',p.x+1,'#ff8a70',1);prTorso(0,DIP,true)}}}
  {const o=dipOff(p);if(p.fin==null&&p.x+o>=FIN){p.fin=t-(p.x+o-FIN)/Math.max(p.v,.1);endT=t;p.fo=o;if(PRAC&&!PRAC.to)prTorso(o,p.dipT,false);
   if(o>.3)flt('トルソー完璧！',FIN,'#7dffb0',1);else if(o>.1)flt('トルソー！',FIN,'#ffd24a',1)}}}
- for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}if(c.dq)continue;const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)continue;
-  c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
-  c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
-  for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
-  HURD.forEach((hx,i)=>{if(cxp<hx&&c.x>=hx&&Math.random()<c.hit){c.knock.add(i);c.slow=.5;if(Math.abs(c.lane-PL)<2)snd('hit')}});
-  if(c.dipT==null&&!c.dipDone&&c.x>=c.dipAt){c.dipT=0;c.dipDone=true}if(c.dipT!=null){c.dipT+=dt;if(c.dipT>DIP)c.dipT=null}
-  {const o=dipOff(c);if(c.fin==null&&c.x+o>=FIN){c.fin=t-(c.x+o-FIN)/c.v;c.fo=o}}}
+ for(const c of runners){if(c.me)continue;if(c.net){netStep(c,dt);continue}cpuStep(c,dt,wf)}
  for(const r of runners)flightStep(r,dt);
  for(const r of runners)if(r.react!=null&&!r.pf&&t>=r.react){r.pf=1;for(let k=0;k<8;k++)dust.push({x:rnd(-1.05,-.5),z:ZL(r.lane)+rnd(-.25,.25),y:.04,vx:rnd(-1.8,-.3),vy:rnd(.5,1.7),l:0})}
  for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
@@ -892,6 +887,13 @@ function update(dt){
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.2);
  if(RPF&&RPF.length<2600&&(RPF._f=(RPF._f|0)+1)%2)RPF.push(rpSnap());
  const dn=r=>r.fin!=null||r.dq;if(NET)netTick(dt);if(dn(p)&&(runners.every(dn)&&t-endT>3.2&&runners.every(r=>r.dq||r.fin==null||t-r.fin>2.4)||t-endT>(p.dq?25:NET?9:7)))endRace()}
+function cpuStep(c,dt,wf){if(c.dq)return;const cxp=c.x;if(t<c.react||c.fin!=null&&t-c.fin>.3)return;
+  c.slow=Math.max(0,c.slow-dt);let vt=c.vtop*wf*(c.slow>0?.75:1);if(c.fin!=null&&t-c.fin>.4)vt=c.v*.97;
+  c.v+=(vt-c.v)*Math.min(1,c.k*dt);c.x+=c.v*dt;c.ph+=(c.v*1.5+2.5)*dt;c.air=false;c.y=0;
+  for(const hx of HURD)if(c.x>hx-2.1&&c.x<hx+1.6){const s=(c.x-hx+2.1)/3.7;c.y=5.2*s*(1-s);c.air=true}
+  HURD.forEach((hx,i)=>{if(cxp<hx&&c.x>=hx&&Math.random()<c.hit){c.knock.add(i);c.slow=.5;if(Math.abs(c.lane-PL)<2)snd('hit')}});
+  if(c.dipT==null&&!c.dipDone&&c.x>=c.dipAt){c.dipT=0;c.dipDone=true}if(c.dipT!=null){c.dipT+=dt;if(c.dipT>DIP)c.dipT=null}
+  {const o=dipOff(c);if(c.fin==null&&c.x+o>=FIN){c.fin=t-(c.x+o-FIN)/c.v;c.fo=o}}}
 function post(dt){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);
  for(const r of runners){if(r.fin==null||r.dq)continue;r.af=(r.af||0)+dt;if(r.af<.3)continue;r.air=false;r.y=0;
   if(r.net){if(r.v<.05&&r.rx==null)r.rx=pickRx(done.indexOf(r)+1);continue}
@@ -1996,7 +1998,7 @@ function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).p
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
  list.filter(x=>!x.q).sort((a,b)=>a.t-b.t).slice(0,R.qx).forEach(x=>{x.q='q';adv.push(x)});return adv}
 function simRound(field,R){const sh=shuffle(field),list=sh.map((e,i)=>({e,t:sample(e.T),h:i>>3}));return qualify(list,R).map(x=>x.e)}
-function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1,meE=c.field.find(e=>e.me),wqPre=WQ.map(wqSt),miNow=SEA.mi;
+function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1,meE=c.field.find(e=>e.me),wqPre=WQ.map(wqSt),miNow=SEA.mi,OGH=m.id=='og28'&&R.n=='予選'&&!last;HEATS=null;
  const legal=wind<=2,t=me.fin;
  if(t!=null&&legal){SEA.pb=Math.min(SEA.pb||99,t);SEA.sb[m.y]=Math.min(SEA.sb[m.y]||99,t)}
  const isPB=t!=null&&legal&&SEA.pb==t;
@@ -2006,7 +2008,9 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  const nm=pick(m.n);
  if(last){mine.sort((a,b)=>a.t-b.t).forEach((x,i)=>x.pl=i+1);const pl=mine.find(x=>x.e.me).pl;
   SEA.res[m.id]={txt:`決勝 ${pl}位　${t.toFixed(2)}`,place:pl};msg=pl==1?`${nm} 優勝！`:`決勝 ${pl}位`;SEA.mi++;SEA.cur=null}
- else{const list=mine.slice();c.rest.forEach((e,i)=>list.push({e,t:sample(e.T),h:1+(i>>3)}));
+ else{const list=mine.slice();
+  if(OGH){mine.forEach(x=>x.h=(BRD&&BRD.h)||1);HEATS=heatsRun(c.rest,(BRD&&BRD.h)||1,mine);for(const H of HEATS)if(!H.mine)list.push(...H.res)}   // 五輪の予選：ほかの組も実際に走らせる（あとで全組をリプレイで見せる）
+  else c.rest.forEach((e,i)=>list.push({e,t:sample(e.T),h:1+(i>>3)}));
   const adv=qualify(list,R),advE=adv.map(x=>x.e),meAdv=advE.includes(meE);
   if(R.rep){const repF=c.field.filter(e=>!advE.includes(e));
    if(meAdv){c.field=[...advE,...simRound(repF,m.R[c.ri+1])];c.ri+=2}else{c.direct=advE;c.field=repF;c.ri+=1}}
@@ -2021,10 +2025,53 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:!WORLDK.includes(vk),gr:vk=='ic'||vk=='regkansai'||vk=='regkanto',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),nrs:recCodes(NRS.real),time:f(t??99),rows,f})}
  ${recLine(NRS)}${wqDiff(wqPre,miNow)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
- <div class="lv">${next?`<button class="go" id="nextR">${next}へ</button>`:`<button class="go" id="toSea">シーズンに戻る</button>`}<button class="totop">トップに戻る</button></div>`;
+ <div class="lv">${HEATS?`<button class="go" id="watchH">予選 全組のリプレイと結果</button>`:''}${next?`<button class="${HEATS?'':'go'}" id="nextR">${next}へ</button>`:`<button class="${HEATS?'':'go'}" id="toSea">シーズンに戻る</button>`}<button class="totop">トップに戻る</button></div>`;
  show('res');
  const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');roundStart()};
- const sb=document.getElementById('toSea');if(sb)sb.onclick=()=>{hide('res');showSeason()}}
+ const sb=document.getElementById('toSea');if(sb)sb.onclick=()=>{hide('res');showSeason()};
+ const wb=document.getElementById('watchH');if(wb)wb.onclick=()=>heatsWatch({nm,R,n:c.field.length,next,me:meE})}
+// ---- 五輪の予選：全組のレースとリプレイ ----
+// 自分の組以外の組も、画面に出さずに最後まで走らせて、そのタイムで通過を決める（記録したコマをあとでリプレイとして流す）
+let LASTR=null,HEATS=null,HSEQ=null;
+function heatSim(es,h){const S={runners,t,cam,dust,floats,wind,endT,RAILX};SIMQ=1;let H=null;
+ try{setup(es);for(const r of runners){r.rb=Math.random()<.5?'R':'L';r.fs1=null;rbPh(r);r.sp=1;r.sw=0;r.sd=0}
+  const F=[],dt=1/60,wf=1+wind*.006;t=0;cam=0;let end=null;
+  for(let i=0;i<60*40;i++){t+=dt;for(const c of runners)cpuStep(c,dt,wf);for(const r of runners)flightStep(r,dt);
+   for(const r of runners)if(r.react!=null&&!r.pf&&t>=r.react){r.pf=1;for(let k=0;k<8;k++)dust.push({x:rnd(-1.05,-.5),z:ZL(r.lane)+rnd(-.25,.25),y:.04,vx:rnd(-1.8,-.3),vy:rnd(.5,1.7),l:0})}
+   for(const d of dust){d.x+=d.vx*dt;d.y=Math.max(0,d.y+d.vy*dt);d.vy-=3.5*dt;d.l+=dt}dust=dust.filter(d=>d.l<.8);
+   post(dt);let ld=-2;for(const r of runners)ld=Math.max(ld,r.x);cam+=(ld-cam)*Math.min(1,6*dt);
+   if(i%2)F.push(rpSnap());if(end==null&&runners.every(r=>r.fin!=null))end=t;if(end!=null&&t-end>3.2)break}
+  const rs=runners;H={h,wind,F,rs,res:rs.map(r=>({e:r.e,t:r.fin??99,h,r}))}}
+ finally{SIMQ=0;({runners,t,cam,dust,floats,wind,endT,RAILX}=S)}return H}
+function heatsRun(rest,myH,mine){const n=Math.ceil(rest.length/8)+1,hs=[];let k=0;
+ for(let h=1;h<=n;h++){if(h==myH){const ok=LASTR&&LASTR.rs.includes(me);hs.push({h,mine:1,res:mine,rs:ok?LASTR.rs:null,F:ok?LASTR.F:null,wind,brd:BRD});continue}
+  const g=shuffle(rest.slice(k*8,k*8+8));k++;if(!g.length)continue;
+  const H=g.length==8?heatSim(g,h):null;hs.push(H||{h,res:g.map(e=>({e,t:sample(e.T),h}))})}
+ return hs}
+function heatsWatch(o){if(!HEATS)return;HSEQ={...o,i:0,sv:{runners,wind,BRD,t,cam}};heatPlay()}
+function heatPlay(){const S=HSEQ,H=HEATS[S.i];if(!H.F||!H.rs){heatRes();return}hide('res');
+ runners=H.rs;wind=H.wind;if(H.mine)BRD=H.brd;else heatBoard(S.nm,S.R,false,S.n,true,false,H.h);H.brd=BRD;RPF=H.F;
+ const F=H.F,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin).sort((a,b)=>a-b),fl=fins.length?fins[0]:last,f3=fins.length?fins[Math.min(2,fins.length-1)]:fl;
+ const segs=[{a:-.6,b:Math.min(last,fl+1),sp:1,nm:BRD.round},{a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,f3)+.5),sp:.3,nm:'フィニッシュ',fin:1}];
+ RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:null,live:false,t1:t,c1:cam,cb:heatRes};floats=[];rpApply(segs[0].a);state='replay';skipBtn(true)}
+function heatRule(R){return`各組${R.qn}着（Q）${R.qx?`と、それ以外でタイム上位${R.qx}人（q）`:''}が準決勝へ。ほかの選手は敗者復活ラウンドへ`}
+function heatRes(){const S=HSEQ;if(!S)return;const H=HEATS[S.i],lastH=S.i>=HEATS.length-1;state='result';skipBtn(false);
+ const rows=H.res.slice().sort((a,b)=>a.t-b.t),f=v=>v>=99?'DNF':v.toFixed(2),w=(H.wind>=0?'+':'')+H.wind.toFixed(1);
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(S.nm)}　予選 ${H.h}組${H.mine?'（あなたの組）':''}　<small>${S.i+1}／${HEATS.length}レース目</small></p>
+ ${H.rs?boardHTML({flags:true,kanji:false,gr:false,venue:VENUE.og,round:(H.brd&&H.brd.round)||`${S.R.n} ${H.h}組`,recs:recsFor('og'),time:f(rows[0].t),rows,f}):''}
+ <p style="font-size:13px">風 ${w}m/s　${heatRule(S.R)}</p>
+ <div class="lv"><button class="go" id="hNext">${lastH?'予選 全体の結果':`${HEATS[S.i+1].h}組のレースへ`}</button>${lastH?'':'<button id="hAll">とばして全体の結果へ</button>'}<button class="totop">トップに戻る</button></div>`;
+ show('res');document.getElementById('hNext').onclick=()=>{if(lastH)heatsSum();else{S.i++;heatPlay()}};const ha=document.getElementById('hAll');if(ha)ha.onclick=heatsSum}
+function heatsSum(){const S=HSEQ;if(!S)return;state='result';skipBtn(false);RP=null;RPF=null;({runners,wind,BRD,t,cam}=S.sv);
+ const f=v=>v>=99?'DNF':v.toFixed(2);let body='';
+ for(const H of HEATS){const rows=H.res.slice().sort((a,b)=>a.t-b.t);
+  body+=`<tr><th colspan="5" style="text-align:left;padding-top:10px">${H.h}組${H.mine?'（あなたの組）':''}　<small>風 ${(H.wind>=0?'+':'')+H.wind.toFixed(1)}</small></th></tr>`
+   +rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td>${i+1}</td><td>${esc(x.e.me?(FLAGS?'YOU':'あなた')+'（'+x.e.n+'）':x.e.n)}</td><td>${esc(ccOf(x.e))}</td><td class="n">${x.r&&x.r.dq?'DQ':f(x.t)}</td><td>${x.q||''}</td></tr>`).join('')}
+ const nq=HEATS.reduce((a,H)=>a+H.res.filter(x=>x.q).length,0);
+ document.getElementById('rescard').innerHTML=`<h2>${esc(S.nm)}　予選 全体の結果</h2><p style="font-size:13px">${heatRule(S.R)}（準決勝進出 ${nq}人）</p>
+ <table><thead><tr><th>着</th><th>選手</th><th>国</th><th class="n">記録</th><th>通過</th></tr></thead><tbody>${body}</tbody></table>
+ <div class="lv"><button class="go" id="hGo">${S.next?S.next+'へ':'シーズンに戻る'}</button><button class="totop">トップに戻る</button></div>`;
+ show('res');document.getElementById('hGo').onclick=()=>{const nx=S.next;HSEQ=null;hide('res');if(nx)roundStart();else showSeason()}}
 function seasonFoul(msg,code){const m=MEETS[SEA.mi],R=m.R[SEA.cur.ri];SEA.res[m.id]={txt:`${R.n} 失格（${code=='TR16.5'?'注意2回':'フライング'}）`};SEA.mi++;SEA.cur=null;saveS();
  document.getElementById('rescard').innerHTML=`<h2>失格</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${esc(pick(m.n))}は${R.n}で失格になりました。</p><div class="lv"><button class="go" id="toSea">シーズンに戻る</button><button class="totop">トップに戻る</button></div>`;
  show('res');document.getElementById('toSea').onclick=()=>{hide('res');showSeason()}}
@@ -2446,9 +2493,9 @@ skipEl.addEventListener('click',e=>{e.stopPropagation();skipTV()});
 // 国際大会の看板は英語で
 const ENM={wc:'WORLD CHAMPIONSHIPS',wcbj:'WORLD CHAMPIONSHIPS BEIJING',og:'LOS ANGELES 2028',uni:'WORLD UNIVERSITY GAMES',ggp:'GOLDEN GRAND PRIX',oda:'ODA MEMORIAL'},
  ENR={予選:'HEAT',準決勝:'SEMI-FINAL',決勝:'FINAL',敗者復活:'REPECHAGE'};
-function heatBoard(nm,R,last,n,world,gr){const kanji=!FLAGS;const h=last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
+function heatBoard(nm,R,last,n,world,gr,hf){const kanji=!FLAGS;const h=hf!=null?hf:last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
  const enA=FLAGS&&(ENM[BKEY[nm]]||(/[ぁ-んァ-ヶ一-龠]/.test(nm)?'':nm)),enR=(ENR[R.n]||R.n)+(h?' '+h:'');
- BRD={a:nm,a2:`男子110mH　${rd}`,b:enA?[enA,enR,'WORLD CLASS']:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],en:enA?{a:enA,a2:"MEN'S 110M HURDLES  "+enR}:null,world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,gr,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||'')}}
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:enA?[enA,enR,'WORLD CLASS']:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],en:enA?{a:enA,a2:"MEN'S 110M HURDLES  "+enR}:null,world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,gr,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||''),h}}
 // 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
 function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
   s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),pg=/五輪|オリンピック|世界選手権|世界陸上/.test((BRD.a||'')+(BRD.hud||''))?1:/インカレ/.test((BRD.a||'')+(BRD.hud||''))?2:0,R=W-14-(pg?50:0),CW=112,y=40;
@@ -2871,7 +2918,7 @@ function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
 // スタート（号砲の0.6秒前〜1.7秒）、中盤（先頭のタイムの45%あたりから1.5秒）、フィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
 // 表彰式の曲は、レースが終わったところで読み込みを始める（スローのリプレイの間に届く）
 function cerPreload(){if(!BGM_ON)return;const L=[cerBig()?BGM4:BGM3];if(FLAGS||BRD&&BRD.world)L.push(BGM5);for(const A of L)if(A.preload!='auto'&&!A._err){A.preload='auto';try{A.load()}catch(e){}}}
-function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();if(!RPF||RPF.length<30||REACT||NET){result();return}
+function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();LASTR=RPF&&RPF.length>=30?{rs:runners.slice(),F:RPF,wind,brd:BRD}:null;if(!RPF||RPF.length<30||REACT||NET){result();return}
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート'}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
   if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1});}
@@ -2886,15 +2933,15 @@ function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
   if(r._k!==a[10]){r._k=a[10];r.knock=new Set(HURD.map((h,j)=>j).filter(j=>a[10]>>j&1))}});
  dust=[];for(let j=0;j<A.d.length;j+=4)dust.push({x:A.d[j],y:A.d[j+1],z:A.d[j+2],l:A.d[j+3]});
  t=tt;const s=RP.segs[RP.si];cam=s.rail?lead:s.fin?Math.min(FIN-2,lead-4):L(A.cam,B.cam);RAILX=Math.min(FIN+2.6,Math.max(-2,lead+RAIL_AHEAD));if(s.rail){RVX=Math.min(FIN+.3,lead-1.1);RVZ=Math.max(0,Math.min(1,(tt-s.a)/(s.b-s.a||1)))}}
-function rpEnd(){if(!RP)return;const F=RPF;rpApply(F[F.length-1].t);t=RP.t1;cam=RP.c1;dust=[];RP=null;RPF=null;skipBtn(false);state='race';result()}
+function rpEnd(){if(!RP)return;const F=RPF,cb=RP.cb;rpApply(F[F.length-1].t);t=RP.t1;cam=RP.c1;dust=[];RP=null;RPF=null;skipBtn(false);if(cb){cb();return}state='race';result()}
 function rpHud(){const R=RP;if(!R)return;cx.save();cx.textBaseline='alphabetic';
  if(!R.live){const s=R.segs[R.si];
   cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,206,64);cx.fillStyle='#e5322b';if((performance.now()/500|0)%2){cx.beginPath();cx.arc(31,35,7,0,7);cx.fill()}
   cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.textAlign='left';cx.fillText('REPLAY',46,44);
-  cx.fillStyle='#ffd24a';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${s.nm}　スローモーション`,24,66);
+  cx.fillStyle='#ffd24a';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${s.nm}${s.sp<1?'　スローモーション':''}`,24,66);
   tvClock(Math.max(0,R.rt));
   if(s.fin){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
-   done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?(FLAGS?'YOU':'あなた'):''}`,20,y+15);cx.textAlign='right';cx.fillText(tieK(r.fin,done.map(q=>q.fin))?r.fin.toFixed(3):r.fin.toFixed(2),210,y+15)})}
+   done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?(FLAGS?'YOU':'あなた'):R.cb?(r.cc?r.cc+' ':'')+String(r.name).split(' ').pop():''}`,20,y+15,150);cx.textAlign='right';cx.fillText(tieK(r.fin,done.map(q=>q.fin))?r.fin.toFixed(3):r.fin.toFixed(2),210,y+15)})}
   if(!HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}}
  if(R.wipe>0){const p=1-R.wipe/.7,bx=(-.6+p*2.2)*W,hw=.72*W,sl=220;
   const g=cx.createLinearGradient(bx-hw,0,bx+hw,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(.5,'#5b46d6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;
