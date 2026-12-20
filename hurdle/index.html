@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.46（2026-12-20）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.47（2026-12-20）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -629,7 +629,7 @@ function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1
  ${recLine(NRS)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':pb?'　自己ベスト '+pb.toFixed(2)+'秒':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  ${photo?'<p class="pb">写真判定！トルソーの差で決着（1000分の1秒まで表示）</p>':''}${rule?`<p style="font-size:13px">${rule}（Q＝着順で通過、q＝タイムで通過）</p>`:''}
- <div class="lv">${HEATS&&!last?`<button class="go" id="watchH">予選 全組のリプレイと結果</button>`:''}${next?`<button class="${HEATS&&!last?'':'go'}" id="nextR">${next}へ</button><button class="totop">トップに戻る</button><button id="back">大会を選ぶ</button>`:`<button class="${HEATS&&!last?'':'go'}" id="again">もう一度（予選から）</button><button class="totop">トップに戻る</button><button id="back">大会を選ぶ</button>`}</div>`;
+ <div class="lv">${HEATS&&!last?`<button class="go" id="watchH">予選 ほかの組のリプレイと結果</button>`:''}${next?`<button class="${HEATS&&!last?'':'go'}" id="nextR">${next}へ</button><button class="totop">トップに戻る</button><button id="back">大会を選ぶ</button>`:`<button class="${HEATS&&!last?'':'go'}" id="again">もう一度（予選から）</button><button class="totop">トップに戻る</button><button id="back">大会を選ぶ</button>`}</div>`;
  show('res');bindRes();const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');evRound()};
  const wb=document.getElementById('watchH');if(wb)wb.onclick=()=>heatsWatch({nm:EV.F.n,R,n:HEATS?HEATS.length*8:40,next,me:meE,venue:VENUE[vk]||VENUE.wc,rk,go:()=>{if(next)evRound();else freeRace()},goL:next?next+'へ':'もう一度（予選から）'})}
 let VOICE;function pickVoice(){const sy=window.speechSynthesis;if(!sy)return;const vs=sy.getVoices();if(!vs.length)return;VOICE=vs.find(v=>/^en(-|_)US/i.test(v.lang)&&/male|david|alex|daniel|fred/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null}
@@ -2033,7 +2033,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(nm)}</p>${boardHTML({flags:WORLDK.includes(vk),kanji:!WORLDK.includes(vk),gr:vk=='ic'||vk=='regkansai'||vk=='regkanto',venue:VENUE[vk]||VENUE.ic,round:BRD.round||R.n,recs:recsFor(rk),nrs:recCodes(NRS.real),time:f(t??99),rows,f})}
  ${recLine(NRS)}${wqDiff(wqPre,miNow)}<p class="pb">${esc(msg)}${isPB?'　自己ベスト更新！':''}</p>
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}${grew?'・スピードが上がった':''}</p>
- <div class="lv">${HEATS?`<button class="go" id="watchH">予選 全組のリプレイと結果</button>`:''}${next?`<button class="${HEATS?'':'go'}" id="nextR">${next}へ</button>`:`<button class="${HEATS?'':'go'}" id="toSea">シーズンに戻る</button>`}<button class="totop">トップに戻る</button></div>`;
+ <div class="lv">${HEATS?`<button class="go" id="watchH">予選 ほかの組のリプレイと結果</button>`:''}${next?`<button class="${HEATS?'':'go'}" id="nextR">${next}へ</button>`:`<button class="${HEATS?'':'go'}" id="toSea">シーズンに戻る</button>`}<button class="totop">トップに戻る</button></div>`;
  show('res');
  const nb=document.getElementById('nextR');if(nb)nb.onclick=()=>{hide('res');roundStart()};
  const sb=document.getElementById('toSea');if(sb)sb.onclick=()=>{hide('res');showSeason()};
@@ -2056,19 +2056,20 @@ function heatsRun(rest,myH,mine){const n=Math.ceil(rest.length/8)+1,hs=[];let k=
   const g=shuffle(rest.slice(k*8,k*8+8));k++;if(!g.length)continue;
   const H=g.length==8?heatSim(g,h):null;hs.push(H||{h,res:g.map(e=>({e,t:sample(e.T),h}))})}
  return hs}
-function heatsWatch(o){if(!HEATS)return;HSEQ={...o,i:0,sv:{runners,wind,BRD,t,cam}};heatPlay()}
-function heatPlay(){const S=HSEQ,H=HEATS[S.i];if(!H.F||!H.rs){heatRes();return}hide('res');texFree();
+function heatsWatch(o){if(!HEATS)return;const L=HEATS.filter(H=>!H.mine&&H.F&&H.rs);HSEQ={...o,i:0,L,sv:{runners,wind,BRD,t,cam}};if(!L.length){heatsSum();return}heatPlay()}   // L：見せる組（自分の組は見たばかりなので外す）
+function heatPlay(){const S=HSEQ,H=S.L[S.i];if(!H.F||!H.rs){heatRes();return}hide('res');texFree();
  runners=H.rs;wind=H.wind;if(H.mine)BRD=H.brd;else heatBoard(S.nm,S.R,false,S.n,true,false,H.h);H.brd=BRD;RPF=H.F;
  const F=H.F,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin).sort((a,b)=>a-b),fl=fins.length?fins[0]:last,f3=fins.length?fins[Math.min(2,fins.length-1)]:fl;
- const segs=[{a:-.6,b:Math.min(last,fl+1),sp:1,nm:BRD.round},{a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,f3)+.5),sp:.3,nm:'フィニッシュ',fin:1}];
+ // 短縮版：スタート（号砲の0.4秒前〜1.4秒、0.5倍）とフィニッシュ（先頭の0.9秒前〜3着の0.4秒あと、0.4倍）だけ
+ const segs=[{a:-.4,b:Math.min(last,1.4),sp:.5,nm:BRD.round+'　スタート'},{a:Math.max(1.8,fl-.9),b:Math.min(last,Math.max(fl,f3)+.4),sp:.4,nm:'フィニッシュ',fin:1}];
  RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:null,live:false,t1:t,c1:cam,cb:heatRes};floats=[];rpApply(segs[0].a);state='replay';skipBtn(true)}
 function heatRule(R){return`各組${R.qn}着（Q）${R.qx?`と、それ以外でタイム上位${R.qx}人（q）`:''}が準決勝へ。${R.rep?'ほかの選手は敗者復活ラウンドへ':'ほかの選手はここで敗退'}`}
-function heatRes(){const S=HSEQ;if(!S)return;const H=HEATS[S.i],lastH=S.i>=HEATS.length-1;state='result';skipBtn(false);
+function heatRes(){const S=HSEQ;if(!S)return;const H=S.L[S.i],lastH=S.i>=S.L.length-1;state='result';skipBtn(false);
  const rows=H.res.slice().sort((a,b)=>a.t-b.t),f=v=>v>=99?'DNF':v.toFixed(2),w=(H.wind>=0?'+':'')+H.wind.toFixed(1);
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(S.nm)}　予選 ${H.h}組${H.mine?'（あなたの組）':''}　<small>${S.i+1}／${HEATS.length}レース目</small></p>
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">${esc(S.nm)}　予選 ${H.h}組${H.mine?'（あなたの組）':''}　<small>${S.i+1}／${S.L.length}レース目</small></p>
  ${H.rs?boardHTML({flags:true,kanji:false,gr:false,venue:S.venue||VENUE.og,round:(H.brd&&H.brd.round)||`${S.R.n} ${H.h}組`,recs:recsFor(S.rk||'og'),time:f(rows[0].t),rows,f}):''}
  <p style="font-size:13px">風 ${w}m/s　${heatRule(S.R)}</p>
- <div class="lv"><button class="go" id="hNext">${lastH?'予選 全体の結果':`${HEATS[S.i+1].h}組のレースへ`}</button>${lastH?'':'<button id="hAll">とばして全体の結果へ</button>'}<button class="totop">トップに戻る</button></div>`;
+ <div class="lv"><button class="go" id="hNext">${lastH?'予選 全体の結果':`${S.L[S.i+1].h}組のレースへ`}</button>${lastH?'':'<button id="hAll">とばして全体の結果へ</button>'}<button class="totop">トップに戻る</button></div>`;
  show('res');document.getElementById('hNext').onclick=()=>{if(lastH)heatsSum();else{S.i++;heatPlay()}};const ha=document.getElementById('hAll');if(ha)ha.onclick=heatsSum}
 function heatsSum(){const S=HSEQ;if(!S)return;state='result';skipBtn(false);RP=null;RPF=null;({runners,wind,BRD,t,cam}=S.sv);texFree();for(const H of HEATS){H.F=null;if(!H.mine)H.rs=null}LASTR=null;
  const f=v=>v>=99?'DNF':v.toFixed(2);let body='';
