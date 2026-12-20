@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.38（2026-12-20）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.39（2026-12-20）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3184,12 +3184,15 @@ const kimiLen=()=>isFinite(BGM5.duration)&&BGM5.duration>10?BGM5.duration:81.3;
 function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={kimi:1};bgmFadeEnd(BGM5);BGM5.pause();try{BGM5.currentTime=0}catch(e){}
  if(BGM5._v0==null)BGM5._v0=BGM5.volume;bgmG(BGM5);bgmVol(BGM5,0);const p=BGM5.play();bgmFadeIn(BGM5);if(p&&p.catch)p.catch(()=>{BGM5._err=true;if(CER&&CER.ao===o)CER.ao=anthemPlay()||1});return o}
 const cerBig=()=>/五輪|オリンピック|世界選手権|世界陸上/.test((BRD&&BRD.a||'')+(BRD&&BRD.hud||'')+(CER&&CER.nm||''));
-function bgmTick(){{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
+// 五輪のBGM（Run Toward the Morning）：シーズン画面で、次の大会がロサンゼルス五輪のときだけ流す（くり返し）
+const BGM6=new Audio('olympic.m4a');BGM6.loop=true;BGM6.volume=.5;BGM6.preload='none';BGM6.setAttribute('playsinline','');
+const ogWant=()=>{if(!BGM_ON||document.hidden)return false;const e=document.getElementById('sea');if(!e||e.hidden||!SEA)return false;const m=MEETS[SEA.mi];return!!(m&&m.id=='og28')};
+function bgmTick(){{const ow=ogWant();if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL=state=='list'||state=='intro';if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL}
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
-window.__h={get BGM(){return BGM},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
+window.__h={get BGM(){return BGM},get BGM6(){return BGM6},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
 }
 </script>
 </body>
