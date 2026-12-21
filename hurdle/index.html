@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.49（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.50（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2716,14 +2716,14 @@ function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS
  cx.save();cx.beginPath();cx.rect(W*.66,0,W*.34,H);cx.clip();cx.translate(gx,gy);cx.scale(k,k);cx.translate(-hp[0],-hp[1]);
  try{{const g=pr(r.x,0,z);if(g){cx.fillStyle='#0007';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}}   // 足元の影だけ
   if((R.run==2||R.jpd)&&E.jpn){FLAGS=true;r.cc='JPN'}   // 2回目：日本代表のユニフォーム
-  const jp=R.ph=='jp'&&E.jpn,jpU=jp?Math.max(0,Math.min(1,(R.pt-.3)/.9)):0;if(jp)jpFx(r,z,R.pt,0);   // 変身：後ろに後光
+  const jp=R.ph=='jp'&&E.jpn,jpU=jp?Math.max(0,Math.min(1,(R.pt-.3)/.9)):0;if(jp){const m=pr(r.x,1.2,z);if(m){const T=cx.getTransform(),P=T.transformPoint(new DOMPoint(m[0],m[1]));E.jpP={x:P.x,y:P.y,q:m[2]*Math.hypot(T.a,T.b)}}}else E.jpP=null;   // 変身：光の中心（画面の上の位置）を覚えておく
   const look=R.ph=='look'||R.ph=='tilt';r.nochest=false;r.mir=look;
   cx.save();if(look){const g=pr(r.x,0,z);cx.translate(g[0],0);cx.scale(-1,1);cx.translate(-g[0],0)}
   state=R.ph=='marks'||R.ph=='tomarks'?'marks':R.ph=='set'?'set':R.ph=='race'?'race':'result';t=R.ph=='race'?R.pt:0;
   if(R.ph=='tomarks'){const u=Math.min(1,R.pt/2);fig3(r,'tomarks',u*u*(3-2*u))}
   else fig3(r,R.ph=='marks'?'marks':R.ph=='set'?'set':R.ph=='race'?(r.fin!=null&&r.v<1.3?'stand0':r.air?'air':'run'):'stand0');
   if(jpU>0){const f1=FLAGS,c1=r.cc;cx.save();cx.globalAlpha*=jpU*jpU*(3-2*jpU);FLAGS=true;r.cc='JPN';try{fig3(r,'stand0')}finally{FLAGS=f1;r.cc=c1;cx.restore()}}   // 代表のユニフォームがフェードイン
-  cx.restore();if(jp)jpFx(r,z,R.pt,1);   // 変身：フラッシュとキラキラ（前）
+  cx.restore();
   // 「？」マーク：首をかしげてから1つ目、少しして2つ目（ぽんと出る）
   // 頭の中心から外へ飛び出すように（放射状に）2つ。1つ目は左上（テロップ側）、2つ目は右上
   if(R.ph=='tilt'||R.ph=='sigh'){const m=pr(r.x,1.74,z);if(m){const q=m[2];cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
@@ -2734,19 +2734,18 @@ function endDrawRun(E,a1){const r=E.r,R=E.rs,z=ZL(r.lane),s0=state,t0=t,f0=FLAGS
  }catch(e){}finally{state=s0;t=t0;FLAGS=f0;r.cc=c0}
  cx.restore()}
 // 日本代表への変身の光（エンディング）。front=0：体の後ろの後光　front=1：体の前のフラッシュとキラキラ
-function jpFx(r,z,p,front){const m=pr(r.x,1.2,z);if(!m)return;const q=m[2],c=[m[0],m[1]],cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)};
- cx.save();cx.globalCompositeOperation='lighter';
- if(!front){const a=sm(p/.5)*(1-sm((p-3.2)/.9));if(a>0){   // 後光：ゆっくり回る金色の光の筋
-   const g=cx.createRadialGradient(c[0],c[1],0,c[0],c[1],1.3*q);g.addColorStop(0,`rgba(255,236,170,${.55*a})`);g.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=g;cx.beginPath();cx.arc(c[0],c[1],1.3*q,0,7);cx.fill();
-   const n=16,R=1.9*q*(.7+.3*sm(p/.6)),rot=p*.35;for(let i=0;i<n;i++){const an=rot+i/n*Math.PI*2,w=Math.PI/n*(i%2?.35:.6),gr=cx.createRadialGradient(c[0],c[1],.1*q,c[0],c[1],R);
-    gr.addColorStop(0,`rgba(255,240,190,${(i%2?.35:.55)*a})`);gr.addColorStop(1,'rgba(255,210,90,0)');cx.fillStyle=gr;cx.beginPath();cx.moveTo(c[0],c[1]);cx.arc(c[0],c[1],R,an-w,an+w);cx.closePath();cx.fill()}}}
- else{const fl=p<.55?sm(p/.55):1-sm((p-.55)/.9);if(fl>0){   // フラッシュ：ユニフォームが変わる瞬間にぱっと白く
-   const g=cx.createRadialGradient(c[0],c[1],0,c[0],c[1],1.6*q);g.addColorStop(0,`rgba(255,255,255,${.95*fl})`);g.addColorStop(.45,`rgba(255,248,215,${.5*fl})`);g.addColorStop(1,'rgba(255,240,200,0)');cx.fillStyle=g;cx.fillRect(c[0]-3*q,c[1]-3*q,6*q,6*q);
-   cx.fillStyle=`rgba(255,255,255,${.22*fl})`;cx.fillRect(c[0]-6*q,c[1]-6*q,12*q,12*q)}
-  const sa=sm((p-.2)/.3)*(1-sm((p-3.3)/.8));if(sa>0)for(let i=0;i<26;i++){   // キラキラ：体のまわりで瞬きながら少しずつ昇る星
-   const h=Math.sin(i*127.1)*43758.5453,u=h-Math.floor(h),h2=Math.sin(i*311.7)*24634.6345,v=h2-Math.floor(h2),
-    an=u*Math.PI*2,rd=(.35+.75*v)*q,x=c[0]+Math.cos(an)*rd*.8,y=c[1]+Math.sin(an)*rd*1.1-((p*.25+v)%1)*.5*q,tw=Math.max(0,Math.sin(p*7+i*1.7)),sz=(.03+.05*u)*q*(.4+.8*tw);
-   if(sz<=0)continue;cx.globalAlpha=sa*(.35+.65*tw);cx.fillStyle=i%3?'#fff6cf':'#ffffff';cx.beginPath();
+function jpFx(P,p,front){const c=[P.x,P.y],q=P.q,Wd=cv.width,Hd=cv.height,RR=Math.hypot(Math.max(c[0],Wd-c[0]),Math.max(c[1],Hd-c[1]))*1.05,cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)};
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='lighter';   // 画面のピクセルで、全体に描く
+ if(!front){const a=sm(p/.5)*(1-sm((p-3.2)/.9));if(a>0){   // 後光：画面の端まで届く金色の光の筋が、ゆっくり回る
+   const g=cx.createRadialGradient(c[0],c[1],0,c[0],c[1],RR*.6);g.addColorStop(0,`rgba(255,236,170,${.5*a})`);g.addColorStop(.25,`rgba(255,214,120,${.2*a})`);g.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=g;cx.fillRect(0,0,Wd,Hd);
+   const n=22,R=RR*(.55+.45*sm(p/.7)),rot=p*.25;for(let i=0;i<n;i++){const an=rot+i/n*Math.PI*2,w=Math.PI/n*(i%2?.3:.55),gr=cx.createRadialGradient(c[0],c[1],.1*q,c[0],c[1],R);
+    gr.addColorStop(0,`rgba(255,242,195,${(i%2?.32:.5)*a})`);gr.addColorStop(.5,`rgba(255,220,130,${(i%2?.12:.2)*a})`);gr.addColorStop(1,'rgba(255,210,90,0)');cx.fillStyle=gr;cx.beginPath();cx.moveTo(c[0],c[1]);cx.arc(c[0],c[1],R,an-w,an+w);cx.closePath();cx.fill()}}}
+ else{const fl=p<.55?sm(p/.55):1-sm((p-.55)/.9);if(fl>0){   // フラッシュ：画面全体がぱっと白く光る
+   const g=cx.createRadialGradient(c[0],c[1],0,c[0],c[1],RR);g.addColorStop(0,`rgba(255,255,255,${.95*fl})`);g.addColorStop(.25,`rgba(255,250,225,${.55*fl})`);g.addColorStop(1,`rgba(255,240,210,${.25*fl})`);cx.fillStyle=g;cx.fillRect(0,0,Wd,Hd)}
+  const sa=sm((p-.2)/.3)*(1-sm((p-3.3)/.8));if(sa>0)for(let i=0;i<70;i++){   // キラキラ：画面じゅうで瞬きながら昇る星（選手のまわりほど多い）
+   const h=Math.sin(i*127.1)*43758.5453,u=h-Math.floor(h),h2=Math.sin(i*311.7)*24634.6345,v=h2-Math.floor(h2),near=i<26,
+    an=u*Math.PI*2,rd=near?(.35+.75*v)*q:(.15+.85*v)*RR,x=c[0]+Math.cos(an)*rd*(near?.8:1),y=c[1]+Math.sin(an)*rd*(near?1.1:.8)-((p*.25+v)%1)*.5*q,tw=Math.max(0,Math.sin(p*7+i*1.7)),sz=(near?(.03+.05*u)*q:(.012+.03*u)*Hd)*(.4+.8*tw);
+   if(sz<=0||x<-20||x>Wd+20||y<-20||y>Hd+20)continue;cx.globalAlpha=sa*(.35+.65*tw);cx.fillStyle=i%3?'#fff6cf':'#ffffff';cx.beginPath();
    for(let k=0;k<8;k++){const a2=k*Math.PI/4,l=k%2?sz*.28:sz;cx.lineTo(x+Math.cos(a2)*l,y+Math.sin(a2)*l)}cx.closePath();cx.fill()}}
  cx.restore()}
 // 変身の音：きらきらと上がっていく鈴の音（WebAudio）
@@ -2856,7 +2855,9 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
    {const g=cx.createLinearGradient(0,0,W,0);g.addColorStop(.2,'rgba(8,6,28,0)');g.addColorStop(.5,'rgba(8,6,28,.35)');g.addColorStop(.8,'rgba(8,6,28,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}   // 真ん中（テロップ）は少しだけ濃く
    if(T<MK3+.6){cx.globalAlpha=a1*(1-C((T-MK3)/.6))*(.55+.45*(Math.floor(T*2.5)%2));cx.font='700 15px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#fff';cx.fillText('▶▶ ×2  MAKING',14,12)}   // 倍速の印
    cx.restore();cx.globalAlpha=a1}
+  const jpOn=E.jpP&&E.rs&&E.rs.ph=='jp';if(jpOn)jpFx(E.jpP,E.rs.pt,0);   // 変身の後光：画面全体（走る姿の後ろ）
   {const ga=cx.globalAlpha;cx.globalAlpha=ga*Math.max(0,Math.min(1,(T-4)/1.5));endDrawRun(E,a1);cx.globalAlpha=ga}   // 走る姿はズームアウトのあとに出す
+  if(jpOn)jpFx(E.jpP,E.rs.pt,1);   // 変身のフラッシュとキラキラ：画面全体（走る姿の前）
   // 中央：成績のテロップ（下から上へ流れる）
   cx.save();cx.textAlign='center';cx.textBaseline='top';
   let y=H+10-T*E.v;for(const l of E.L){if(y>-60&&y<H+40){cx.fillStyle=l.c;cx.font=(l.z>=24?'400 ':'700 ')+l.z+'px '+(l.z>=24?'"Dela Gothic One",':'"Zen Kaku Gothic New",')+'sans-serif';cx.fillText(l.t,W/2,y,W*.3)}y+=l.z+l.g}
