@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.68（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.69（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2646,12 +2646,14 @@ function crowdWant(){if(DEMO||REACT||PRAC||!crowdOn()||!BRD)return 0;const M=cro
  if(state=='pre')return .3*M;
  if(state=='race'){if(t<.3)return 0;const L=crowdLead();let f1=null;for(const r of runners)if(r.fin!=null&&!r.dq)f1=f1==null?r.fin:Math.min(f1,r.fin);if(f1!=null&&t-f1>3)return .4*M;return M*(L>=100?1:.5+.25*Math.min(1,L/95))}   // 先頭のゴールから3秒たったら少しずつ静まる
  if(state=='result')return .4*M;
+ if(state=='marks')return PT<2.5?.05*M*(1-PT/2.5):0;   // 静まりきる前の、かすかなざわめき（2.5秒で消える）
  return 0}
 function crowdTick(dt){if(!ac)return;crowdLoad();const b=CRW.b.roar;if(!b)return;
  if(!CRW.src){try{CRW.g=ac.createGain();CRW.g.gain.value=0;CRW.g.connect(ac.destination);const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(CRW.g);s.start();CRW.src=s}catch(e){return}}
  const w=crowdWant(),q=state=='marks'||state=='set'||state=='recall';
  // 上がるのは速め（号砲のあと約1秒で沸く）、On your mark では0.5秒ほどで静まる、それ以外はゆっくり下がる
- const k=w>CRW.lv?(state=='race'?2.2:.8):q?5:.5;CRW.lv+=(w-CRW.lv)*Math.min(1,k*dt);
+ // On your mark：声がかかってから約2秒かけて、ざわめきが波のように引いていく（いきなり無音にしない）
+ const k=w>CRW.lv?(state=='race'?2.2:.8):state=='marks'?1.3:q?2:.5;CRW.lv+=(w-CRW.lv)*Math.min(1,k*dt);
  try{CRW.g.gain.setTargetAtTime(CRW.lv,ac.currentTime,.05)}catch(e){}
  if(state=='race'&&!CRW.big&&w>0&&crowdLead()>=100){CRW.big=true;const c=CRW.b.cheer;if(c){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c;g.gain.value=1.1*crowdM();s.connect(g).connect(ac.destination);s.start()}catch(e){}}}
  if(state!='race'&&state!='result')CRW.big=false}
