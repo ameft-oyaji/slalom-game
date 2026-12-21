@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.66（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.67（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1537,7 +1537,7 @@ function standBack(){const fx=i=>ST_WX-.35-i*ST_D,hy=i=>ST_WH+.35+i*ST_R,SEG=3;
  seg([ST_WX,ST_WH+.05,ST_Z0],[ST_WX,ST_WH+.05,ST_Z1],.05,'#eef0f2');seg([ST_WX-.1,ST_WH+.9,ST_Z0],[ST_WX-.1,ST_WH+.9,ST_Z1],.03,'#c9ccd1')}
 // 五輪の選手紹介：スタートの先のトラックの上に、レーンごとの帯（レーン番号・国旗・名前）と、奥に紫の札（世界ランキング）を描く
 // 紫の光が奥から手前へ走る → 黒い帯が1レーンから順に伸びる → 紫の札が立つ。オンユアマークの終わりに消える
-const OGP={x0:.9,x1:4.1,hd:.5};
+const OGP={x0:.9,x1:5.9,hd:.5};
 function ogSur(r){const n=String(r.me?r.name||PNAME():r.name||'').trim(),w=n.split(/\s+/),up=w.filter(x=>x.length>1&&x==x.toUpperCase()&&/[A-Z]/.test(x));return(up.length?up.join(' '):w[w.length-1]||'').toUpperCase()}
 function ogCC(r){return r.me?PCC():r.cc||(r.e&&r.e.c)||''}
 function groundQuad(img,xa,xb,za,zb,ua,N){const W0=img.width,H0=img.height,y=.004;
