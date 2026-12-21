@@ -192,6 +192,7 @@ html .tc.b4 .tj,html .tc.b4 .tt{right:auto;left:calc(max(8px,env(safe-area-inset
 html .tc.b4 .tj,html .tc.b5 .tj{height:34%}
 html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 34% + 10px)}
 .rxl{display:block;white-space:nowrap;font-size:.8em;letter-spacing:-.03em}
+#lvs button.lk{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
 </style>
 </head>
 <body>
@@ -207,7 +208,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.55（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.56（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -614,7 +615,7 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
 // 日本選手権＝第109回（2025）の要項、世界陸上＝東京2025の要項（40人、予選5組 各組4着＋4、準決勝3組 各組2着＋2）
 const FREE=[null,{n:'日本選手権',R:'RJC',pool:'jc'},{n:'世界選手権',R:'R3W',pool:'world',world:1},{n:'全国インカレ',R:'RIC',pool:'ic'},null,{n:'関西インカレ',R:'RKS',pool:'ksic'},{n:'関東インカレ',R:'RKT',pool:'kanto'}];
 let EV=null;
-function freeRace(){SEAR=false;FLAGS=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={a:'PRACTICE　トレーニング',b:['PRACTICE','トレーニング','TRACK & FIELD'],hud:'トレーニング'};begin('solo');return}
+function freeRace(){if(!lvOpen(lv)){lv=REG_LV();try{menu()}catch(e){}return}SEAR=false;FLAGS=false;if(LV[lv].solo){EV=null;PV=VMAX;BRD={a:'PRACTICE　トレーニング',b:['PRACTICE','トレーニング','TRACK & FIELD'],hud:'トレーニング'};begin('solo');return}
  const F=FREE[lv];EV={F,R:F.R=='RJC'?RJC:F.R=='RIC'?RIC:F.R=='RKS'?RKS:F.R=='RKT'?RKT:F.R=='R3'?R3:R3W,ri:0,field:[{me:1,n:PNAME(),k:PKANJI(),c:PUNIV()||PCC(),T:0},...poolFor({pool:F.pool,y:2026})]};evRound()}
 function evRound(keep){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1;
  if(!(keep&&EV.mine)){const others=shuffle(EV.field.filter(e=>!e.me));EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7)}
@@ -2047,7 +2048,7 @@ function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.r
  let msg='',next=null,mineQ=mine;
  const nm=pick(m.n);
  if(last){mine.sort((a,b)=>a.t-b.t).forEach((x,i)=>x.pl=i+1);const pl=mine.find(x=>x.e.me).pl;
-  SEA.res[m.id]={txt:`決勝 ${pl}位　${t.toFixed(2)}`,place:pl};msg=pl==1?`${nm} 優勝！`:`決勝 ${pl}位`;SEA.mi++;SEA.cur=null}
+  SEA.res[m.id]={txt:`決勝 ${pl}位　${t.toFixed(2)}`,place:pl};msg=pl==1?`${nm} 優勝！`:`決勝 ${pl}位`;{const un=unlAdd(m.id,pl);if(un)msg+=`　🔓 個別大会で「${un}」が選べるようになりました`}SEA.mi++;SEA.cur=null}
  else{const list=mine.slice();
   if(OGH){mine.forEach(x=>x.h=(BRD&&BRD.h)||1);HEATS=heatsRun(c.rest,(BRD&&BRD.h)||1,mine);for(const H of HEATS)if(!H.mine)list.push(...H.res)}   // 五輪・世界選手権の予選：ほかの組も実際に走らせる（あとで全組をリプレイで見せる）
   else c.rest.forEach((e,i)=>list.push({e,t:sample(e.T),h:1+(i>>3)}));
@@ -2425,6 +2426,14 @@ function btnLay(){let b=BLAY0;try{const v=localStorage.getItem(UK('h110-btn'));i
 let RELOADED=false,RACE_T=0;try{const v=Math.max(+sessionStorage.getItem('h110-racing')||0,+localStorage.getItem('h110-racing')||0);if(v&&Date.now()-v<10*60e3){RELOADED=true;RACE_T=v}sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}
 // 地区：選んだ大学が関東の大学なら関東インカレ、それ以外（関西・そのほか・未入力）は関西インカレをメニューに出す
 const UNIV_KT=['早稲田大学','青山学院大学','中央大学','法政大学','順天堂大学','東洋大学','筑波大学','日本大学','日本体育大学','東海大学','国際武道大学','成蹊大学','山梨学院大学'];
+// 個別大会の鍵：最初は地区インカレ（関東か関西）だけ。シーズンモードの決勝で3位以内に入った大会が、個別大会でも選べるようになる
+// 開いた大会は h110-unl に残す（シーズンをやり直しても消えない）。今のシーズンの結果（SEA.res）も見る
+const UNL_OF=[['jc',1,'日本選手権'],['ic',3,'日本インカレ'],['wc',2,'世界陸上']];
+function unlGet(){let a=[];try{a=JSON.parse(localStorage.getItem(UK('h110-unl'))||'[]')}catch(e){}
+ try{const R=(SEA||loadS()||{}).res||{};for(const k in R){const x=R[k];if(x&&x.place&&x.place<=3)for(const[pf,i]of UNL_OF)if(k.startsWith(pf)&&!a.includes(i))a.push(i)}}catch(e){}return a}
+function unlAdd(id,pl){if(!(pl>=1&&pl<=3))return null;const u=UNL_OF.find(([pf])=>id.startsWith(pf));if(!u)return null;let a=[];try{a=JSON.parse(localStorage.getItem(UK('h110-unl'))||'[]')}catch(e){}
+ if(a.includes(u[1]))return null;a.push(u[1]);try{localStorage.setItem(UK('h110-unl'),JSON.stringify(a))}catch(e){}return LV[u[1]].name}
+const lvOpen=i=>!LV[i]||LV[i].solo||i==5||i==6||unlGet().includes(i);
 const isKanto=()=>{const u=(prof().univ||'').replace(/大$/,'大学');return UNIV_KT.includes(u)},REG_LV=()=>isKanto()?6:5,ORD=()=>ORDER.map(i=>i==5?REG_LV():i);
 // ===== トップ画面：シーズンモード・個別大会・オンライン対決・練習モード・設定 =====
 // ===== デモレース：トップ画面・大会や練習を選ぶ画面・設定画面の後ろで、8人が自動で走る =====
@@ -2449,12 +2458,12 @@ function topScr(){REACT=null;state='menu';landApply();demoStart();const tn=docum
   document.getElementById('resumeGo').onclick=()=>{hide('top');if(!resumeRace())goTop()};document.getElementById('resumeNo').onclick=()=>{resumeClear();const b=document.getElementById('resumeBox');if(b)b.remove()}},0);if(RELOADED){RELOADED=false;setTimeout(()=>{const e=document.getElementById('topNote');if(e)e.insertAdjacentHTML('beforeend','<br><span style="color:#ffd24a">さっきのレース中に、ページが読み込み直されました。<br>'+esc(diagText(RACE_T))+'</span>')},0)}
  whoLine();btnLay()}
 function goTop(){state='menu';for(const id of['menu','setp','helpov','res','sea','online'])hide(id);topScr();show('top');try{scrollTo(0,0)}catch(e){}}
-function menu(){REACT=null;landApply();if((lv==5||lv==6)&&lv!=REG_LV())lv=REG_LV();
+function menu(){REACT=null;landApply();if((lv==5||lv==6)&&lv!=REG_LV())lv=REG_LV();if(!lvOpen(lv))lv=REG_LV();
  {const pr=MSUB=='prac';if(pr&&!LV[lv].solo)lv=LV.findIndex(l=>l&&l.solo);else if(!pr&&LV[lv].solo)lv=ORD().find(i=>!LV[i].solo);document.getElementById('mTitle').textContent=pr?'トレーニング':'個別大会'}
 whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
  document.getElementById('lvs').innerHTML=MSUB=='prac'
   ?ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')+'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button>'+`<button class="mx" id="rxTL"><span class="rxl">タイムライン：${RXTL()?'オン':'オフ'}</span><small>リアクションタイムの画面下に、Set〜号砲〜ベストの線を出す</small></button>`
-  :ORD().filter(i=>!LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('');
+  :ORD().filter(i=>!LV[i].solo).map(i=>lvOpen(i)?`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`:`<button class="lk" disabled>🔒 ${LV[i].name}<small>シーズンモードの${UNL_OF.find(u=>u[1]==i)[2]}で3位以内に入ると選べます</small></button>`).join('');
  {const r=document.getElementById('toReact');if(r)r.onclick=()=>{hide('menu');reactStart(null)}}
  {const r=document.getElementById('rxTL');if(r)r.onclick=()=>{try{localStorage.setItem(UK('h110-rxtl'),RXTL()?'0':'1')}catch(e){}menu()}}
  document.getElementById('mBack').onclick=goTop;
