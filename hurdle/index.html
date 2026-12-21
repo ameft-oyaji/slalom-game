@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.62（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.63（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2560,7 +2560,7 @@ function menu(){REACT=null;landApply();if((lv==5||lv==6)&&lv!=REG_LV())lv=REG_LV
  {const pr=MSUB=='prac';if(pr&&!LV[lv].solo)lv=LV.findIndex(l=>l&&l.solo);else if(!pr&&LV[lv].solo)lv=ORD().find(i=>!LV[i].solo);document.getElementById('mTitle').textContent=pr?'トレーニング':'個別大会'}
 whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.toFixed(2):'記録なし'};
  document.getElementById('lvs').innerHTML=MSUB=='prac'
-  ?ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')+'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button>'+`<button class="mx" id="rxTL"><span class="rxl">タイムライン：${RXTL()?'オン':'オフ'}</span><small>リアクションタイムの画面下に、Set〜号砲〜ベストの線を出す</small></button>`
+  ?ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')+'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button>'
   :ORD().filter(i=>!LV[i].solo).map(i=>lvOpen(i)?`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`:`<button class="lk" disabled>🔒 ${LV[i].name}<small>シーズンモードの${UNL_OF.find(u=>u[1]==i)[2]}で3位以内に入ると選べます</small></button>`).join('');
  {const r=document.getElementById('toReact');if(r)r.onclick=()=>{hide('menu');reactStart(null)}}
  {const r=document.getElementById('rxTL');if(r)r.onclick=()=>{try{localStorage.setItem(UK('h110-rxtl'),RXTL()?'0':'1')}catch(e){}menu()}}
@@ -3256,7 +3256,7 @@ function reactResult(){const R=REACT;R.next=0;state='result';if(!R._st){R._st=1;
 // タイムライン（リアクションタイムの練習・ひとり用）：画面下の線の上を、Set の号令から点が左→右へ動く。
 // 号砲・0.100秒（これより前はフライング）・自分のベスト反応の位置に印。点はベストの印を過ぎると消えていく＝ベストの踏み出しの間合いを目で見る
 // 点の速さはいつも同じ（線の端から端＝3.1秒）。号砲の印はいつも同じ位置（右から約16％）で、Set の長さに合わせて点の出発点（Set の印）が左右に変わる
-const RXTL=()=>{try{return localStorage.getItem(UK('h110-rxtl'))==='1'}catch(e){return false}};
+const RXTL=()=>false;   // タイムラインの表示はなくした（ver 21.63）
 function drawRxTL(R){if(R.net||!RXTL()||!(state=='set'||state=='race'||state=='dq'))return;
  const sT=R.sets[R.i],el=state=='set'?sT-timer:state=='race'?sT+t:null,SM=2.6,AF=.5,x0=34,x1=W-34,pps=(x1-x0)/(SM+AF),xg=x0+SM*pps,y=PRAC&&state=='race'?H-138:H-70,X=v=>Math.min(x1,xg+(v-sT)*pps);
  let pb=0;try{pb=+localStorage.getItem(UK('h110-rx-best'))||0}catch(e){}const bR=pb>=.1?pb:.13,gx=X(sT),fx=X(sT+.1),bx=X(sT+bR);
