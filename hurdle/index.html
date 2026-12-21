@@ -128,7 +128,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .thead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}
 .thead img{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 14px #0008;border:2px solid #ffffff33;flex:none}
 .thead h2{font:400 clamp(28px,5vw,40px)/1 "Dela Gothic One",sans-serif!important;margin:0!important;color:#fff;text-align:left}
-.nusr{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;background:#ffffff1a;border:1px solid #ffd24a66;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#fff}.nusr b{color:#ffd24a;font-size:15px;margin:0 2px}.nusr[hidden]{display:none}.non{border-color:#5dff9a77}.non b{color:#7dffb0}.non i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dff88;box-shadow:0 0 6px #3dff88;margin-right:6px;vertical-align:1px;animation:onb 1.6s ease-in-out infinite}@keyframes onb{50%{opacity:.35}}
+.nusr{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;background:#ffffff1a;border:1px solid #ffd24a66;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#fff}.nusr b{color:#ffd24a;font-size:15px;margin:0 2px}.nusr[hidden]{display:none}#nOn{cursor:pointer}#nOn:after{content:"　一覧 ›";color:#c9d4e3;font-size:12px}.oltab{width:100%;border-collapse:collapse;margin:6px 0 10px}.oltab td{padding:7px 6px;border-bottom:1px solid #ffffff22;text-align:left}.oltab td:last-child{text-align:right}.oltab small{color:#b9c3d6}.oltab .me td{color:#ffd24a}#invBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:300;background:#1b1030f4;border:2px solid #ffd24a;border-radius:16px;padding:16px 22px;text-align:center;color:#fff;min-width:260px;box-shadow:0 10px 40px #000a;font:700 16px "Zen Kaku Gothic New",sans-serif}#invBox b{color:#ffd24a;font-size:20px}#invBox .lv{justify-content:center;margin-top:12px}#invBox small{display:block;color:#c9d4e3;margin-top:6px;font-size:12px}.non{border-color:#5dff9a77}.non b{color:#7dffb0}.non i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dff88;box-shadow:0 0 6px #3dff88;margin-right:6px;vertical-align:1px;animation:onb 1.6s ease-in-out infinite}@keyframes onb{50%{opacity:.35}}
 .thead small{display:block;text-align:left;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.25em;color:#ffd24a;margin-top:6px}
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
 /* トップ・選ぶ画面・設定は、後ろのデモレースが見えるように背景を薄く */
@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.51（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.52（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -226,6 +226,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <p style="margin:8px 0 0"><button id="mBack" style="font-size:13px;min-height:34px;padding:2px 14px">‹ トップへ</button></p>
 </div></div>
 <div class="ov" id="online" hidden><div class="card" id="oncard"></div></div>
+<div class="ov" id="onlist" hidden><div class="card" id="onlistc"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
 <div class="ov" id="res" hidden><div class="card bdwrap" id="rescard"></div></div>
 </div>
@@ -2191,11 +2192,70 @@ function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syn
 function nUsrLine(){const el=document.getElementById('nUsr');if(!el)return;let n=0;try{n=+localStorage.getItem('h110-nusers')||0}catch(e){}
  el.hidden=!n;if(n)el.innerHTML='登録選手<b>'+n.toLocaleString()+'</b>人'}
 // いまオンライン中の人数：ゲームを開いている端末が1分ごとにサーバー（同期用GAS.js の a:'on'）へ知らせ、2分半以内に知らせてきた端末の数を返してもらう
-const ONL={n:0,id:(()=>{try{let v=sessionStorage.getItem('h110-onid');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('h110-onid',v)}return v}catch(e){return Math.random().toString(36).slice(2,14)}})(),busy:false};
-function onLine(){const el=document.getElementById('nOn');if(!el)return;el.hidden=!(ONL.n>0);if(ONL.n>0)el.innerHTML='<i></i>オンライン<b>'+ONL.n.toLocaleString()+'</b>人'}
-async function onPing(){if(!SYNC_URL||ONL.busy||document.hidden)return;ONL.busy=true;
- try{const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:ONL.id}),redirect:'follow',credentials:'omit'}),o=JSON.parse(await r.text());if(o&&o.ok&&o.on>0){ONL.n=o.on;onLine()}}catch(e){}finally{ONL.busy=false}}
+function onNewId(){const v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem('h110-onid',v)}catch(e){}return v}
+const ONL={n:0,list:null,id:(()=>{try{const v=sessionStorage.getItem('h110-onid');if(v)return v}catch(e){}return onNewId()})(),busy:false,tm:0};
+function onLine(){const el=document.getElementById('nOn');if(!el)return;el.hidden=!(ONL.n>0);if(ONL.n>0){el.innerHTML='<i></i>オンライン<b>'+ONL.n.toLocaleString()+'</b>人';el.onclick=onListShow}}
+function onBusy(){try{return!!NET||racing()}catch(e){return false}}   // 対戦の部屋にいる・レース中は申し込みを受けない
+function onName(){try{return USER?String(PKANJI()||myName()||'').slice(0,20):''}catch(e){return''}}   // 一覧に出す名前（ログインしていない人は名前なし＝人数だけ）
+async function onPing(){if(!SYNC_URL||ONL.busy||document.hidden)return;ONL.busy=true;if(!INV.peer)invInit();
+ try{const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:ONL.id,n:onName(),b:onBusy()?1:0,p:INV.ok?1:0}),redirect:'follow',credentials:'omit'}),o=JSON.parse(await r.text());
+  if(o&&o.ok&&o.on>0){ONL.n=o.on;ONL.list=Array.isArray(o.list)?o.list:null;onLine();onListDraw()}}catch(e){}finally{ONL.busy=false}}
 setTimeout(onPing,1500);setInterval(onPing,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPing()});
+// ===== オンライン中の人に直接対戦を申し込む =====
+// ログインしている人は、それぞれ PeerJS に「h110u-（この画面の番号）」で待ち受ける。申し込む人は部屋を作り、相手の待ち受けへ部屋の番号を送る。
+// 相手が［受ける］を押すと、その番号でいつもどおり部屋に入る。公開サイト（とこのPCの確かめ用）だけで使える（アーティファクトでは PeerJS が動かない）
+const INV_ON=/github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname),INV={peer:null,ok:0,pend:null,box:null};
+function invInit(){if(!INV_ON||INV.peer||!USER)return;INV.peer=1;
+ loadPeer().then(()=>{const p=new Peer('h110u-'+ONL.id);INV.peer=p;
+  p.on('open',()=>{INV.ok=1;onPing()});
+  p.on('disconnected',()=>{INV.ok=0;setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},3000)});
+  p.on('close',()=>{INV.ok=0;if(INV.peer===p)INV.peer=null});
+  p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(_){}INV.peer=null;INV.ok=0;ONL.id=onNewId();setTimeout(invInit,800)}   // 前に開いていた同じ画面の番号がまだ残っていた
+   else if(e.type=='peer-unavailable'&&INV.pend)invFail('相手につながりませんでした（もう閉じたのかもしれません）')});
+  p.on('connection',c=>{c.on('data',d=>invRecv(c,d));c.on('close',()=>{if(INV.box&&INV.box.c===c)invClose()})})}).catch(()=>{INV.peer=null})}
+// 一覧
+function onListShow(){show('onlist');onListDraw();onPing();clearInterval(ONL.tm);ONL.tm=setInterval(()=>{if(document.getElementById('onlist').hidden){clearInterval(ONL.tm);return}onPing()},10000)}
+function onListDraw(){const el=document.getElementById('onlistc');if(!el||document.getElementById('onlist').hidden)return;
+ const L=(ONL.list||[]).filter(q=>q&&q.n),me=L.find(q=>q.id==ONL.id),ot=L.filter(q=>q.id!=ONL.id),anon=Math.max(0,ONL.n-L.length),can=INV_ON&&INV.ok&&!onBusy()&&!INV.pend;
+ const row=q=>{const ok=can&&q.p&&!q.b;return`<tr><td><b>${esc(q.n)}</b></td><td><small>${q.b?'対戦中・レース中':q.p?'待っています':'申し込みを受けられません'}</small></td><td><button class="go" data-inv="${esc(q.id)}" ${ok?'':'disabled style="opacity:.4"'}>対戦を申し込む</button></td></tr>`};
+ el.innerHTML=`<h2>オンライン中の選手</h2><p style="margin:0 0 4px">いま ${ONL.n}人（ゲームを開いている人）</p>
+ <table class="oltab"><tbody>${me?`<tr class="me"><td><b>${esc(me.n)}</b></td><td><small>あなた</small></td><td></td></tr>`:''}${ot.map(row).join('')||'<tr><td colspan="3"><small>ほかにログインしている人はいません</small></td></tr>'}</tbody></table>
+ ${anon?`<p style="font-size:13px;margin:0 0 6px">ほかに、ログイン前の人が ${anon}人</p>`:''}
+ <p style="font-size:13px;margin:0 0 8px;color:#c9d4e3">${!INV_ON?'このページからは申し込めません。公開サイト（ameft-oyaji.github.io）で遊んでいる人どうしで申し込めます':!USER?'申し込むにはログインしてください':!INV.ok?'申し込みの準備をしています…（少し待ってから開き直してください）':'申し込むと部屋ができ、相手が受けるとそのまま同じ部屋に入ります。一覧は10秒ごとに新しくなります'}</p>
+ <div class="lv"><button id="olBack">閉じる</button></div>`;
+ el.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const q=ot.find(x=>x.id==b.dataset.inv);if(q)invSend(q)});
+ document.getElementById('olBack').onclick=()=>hide('onlist')}
+// 申し込む側：部屋を作る → できたら相手の待ち受けへ番号を送る → 返事を待つ（40秒）
+function invSend(q){if(onBusy()||INV.pend||!INV.ok)return;hide('onlist');hide('top');state='menu';
+ const P={q,t0:Date.now()};INV.pend=P;
+ onlineHTML(`<p><b>${esc(q.n)}</b> さんと対戦する部屋を作っています…</p><p class="pb" id="onMsg"></p><div class="lv"><button id="invX">やめる</button></div>`);
+ document.getElementById('invX').onclick=()=>{invFail(null);netLeave();hide('online');goTop()};
+ netHost(myName());
+ const w=setInterval(()=>{if(INV.pend!==P){clearInterval(w);return}
+  if(NET&&NET.host&&NET.peer&&NET.peer.open&&NET.code){clearInterval(w);invDial(P)}else if(Date.now()-P.t0>20000){clearInterval(w);invFail('部屋を作れませんでした')}},200)}
+function invDial(P){let c;try{c=INV.peer.connect('h110u-'+P.q.id,{reliable:true})}catch(e){invFail('相手につながりませんでした');return}P.c=c;
+ c.on('open',()=>{if(INV.pend!==P)return;try{c.send({t:'inv',k:onName(),name:myName(),code:NET.code})}catch(e){}lobby(P.q.n+'さんに申し込みました。返事を待っています…')});
+ c.on('data',d=>{if(INV.pend!==P)return;
+  if(d.t=='ok'){INV.pend=null;clearTimeout(P.to);lobby(P.q.n+'さんが受けました。部屋に入ってくるのを待っています…')}
+  else if(d.t=='no')invFail(P.q.n+'さんは今回は受けませんでした');
+  else if(d.t=='busy')invFail(P.q.n+'さんはいま対戦中か、ほかの申し込みに答えているところでした')});
+ P.to=setTimeout(()=>{if(INV.pend===P)invFail(P.q.n+'さんから返事がありませんでした')},40000)}
+function invFail(m){const P=INV.pend;INV.pend=null;if(P){clearTimeout(P.to);try{if(P.c){P.c.send({t:'cancel'});setTimeout(()=>{try{P.c.close()}catch(e){}},300)}}catch(e){}}
+ if(m==null)return;if(NET&&NET.host)lobby(m+'。この部屋の番号を伝えて待つこともできます');else showOnline(m)}
+// 申し込まれた側：画面のまん中に［受ける］［断る］。30秒で自動的に断る
+function invRecv(c,d){if(!d)return;
+ if(d.t=='inv'){if(onBusy()||INV.box||INV.pend||!/^\d{4}$/.test(String(d.code||''))){try{c.send({t:'busy'})}catch(e){}return}invAsk(c,d)}
+ else if(d.t=='cancel'&&INV.box&&INV.box.c===c){invClose();toastMsg('申し込みは取り消されました')}}
+function invAsk(c,d){const b=document.createElement('div');b.id='invBox';const nm=String(d.k||d.name||'だれか').slice(0,20);let left=30;
+ b.innerHTML=`<div><b>${esc(nm)}</b> さんから<br>オンライン対戦の申し込みです</div><div class="lv"><button class="go" id="invY">受ける</button><button id="invN">断る</button></div><small id="invT">30秒で自動的に断ります</small>`;
+ cv.parentElement.appendChild(b);INV.box={b,c,tm:setInterval(()=>{left--;const t=document.getElementById('invT');if(t)t.textContent=left+'秒で自動的に断ります';if(left<=0){try{c.send({t:'no'})}catch(e){}invClose()}},1000)};
+ try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}try{snd('gun')}catch(e){}
+ document.getElementById('invN').onclick=e=>{e.stopPropagation();try{c.send({t:'no'})}catch(_){}invClose()};
+ document.getElementById('invY').onclick=e=>{e.stopPropagation();if(onBusy()){try{c.send({t:'busy'})}catch(_){}invClose();return}
+  try{c.send({t:'ok'})}catch(_){}invClose();for(const id of['menu','setp','helpov','res','sea','top','onlist'])try{hide(id)}catch(_){}
+  state='menu';onlineHTML(`<p><b>${esc(nm)}</b> さんの部屋に入っています…</p><p class="pb" id="onMsg"></p>`);netJoin(myName(),String(d.code))}}
+function invClose(){const X=INV.box;INV.box=null;if(!X)return;clearInterval(X.tm);try{X.b.remove()}catch(e){}}
+function toastMsg(m){const b=document.createElement('div');b.id='invBox';b.innerHTML=`<div>${esc(m)}</div>`;cv.parentElement.appendChild(b);setTimeout(()=>{try{b.remove()}catch(e){}},2500)}
 addEventListener('pagehide',()=>{try{if(SYNC_URL&&navigator.sendBeacon)navigator.sendBeacon(SYNC_URL,new Blob([JSON.stringify({a:'on',id:ONL.id,bye:1})],{type:'text/plain;charset=utf-8'}))}catch(e){}});   // 閉じたらすぐ数から外す
 function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(!SYNC_URL){el.textContent='';return}
  const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
