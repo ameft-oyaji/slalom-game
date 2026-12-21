@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.74（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.75（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1234,9 +1234,17 @@ function hkFig(r,calc){const t=r.hkT,E=x=>x<0?0:x>1?1:x*x*(3-2*x),L=(p,q,u)=>Arr
  const K=KN(br),up=Math.sin(Math.PI*E((t-9.6)/.7)),a=K[3].map(q=>q.map(z=>z.slice()));
  a[0]=L(a[0],[[K[1][0]+.12,K[1][1]+.28],[K[1][0]+.18,K[1][1]+.56]],up);
  const w=E((t-10)/.8),F=L([K[0],K[1],K[2],a],M,w);return[F,w>.5?'marks':'stand']}
+// 日高選手の用意（Set）：まず肩を手の上へ前に出し、それから腰を肩よりぐっと高く上げる（脚は足の位置から膝を求める）
+function hkSetF(r,s){const E=x=>x<0?0:x>1?1:x*x*(3-2*x),a=E(s/.45),b=E((s-.25)/.75),
+  hip=[-.56+.01*a+.05*b,.5+.08*a+.33*b],sh=[.02+.06*a-.04*b,.6-.02*b],
+  IK=(F)=>{let dx=F[0]-hip[0],dy=F[1]-hip[1],d=Math.hypot(dx,dy);const k=Math.min(d,.915)/d;dx*=k;dy*=k;d=Math.min(d,.915);const h=Math.sqrt(Math.max(0,.2116-d*d/4));return[[hip[0]+dx/2-dy/d*h,hip[1]+dy/2+dx/d*h],[hip[0]+dx,hip[1]+dy]]},
+  f1=[-.6+.03*s,.07+.01*s],f2=[-.93-.02*s,.1+.04*s];
+ let legs=[IK(f1),IK(f2)],arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]];
+ if(r.rb=='R'){legs=[legs[1],legs[0]];arms=[arms[1],arms[0]]}return[hip,sh,legs,arms]}
 function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
  const calc=pose=>{
+ if(pose=='set'&&r.hk)return hkSetF(r,1);
  if(pose=='set'||pose=='marks'){const lo=pose=='marks';
   // 位置について：後ろ膝を地面につき、腰は肩と同じくらいの高さ／用意：腰を肩より高く上げ、前膝90度・後ろ膝を浮かす
   hip=lo?[-.56,.5]:[-.46,.84];sh=lo?[.02,.6]:[.09,.62];
@@ -1299,13 +1307,14 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
    d=tau0<.35&&r.x<1?.5*(1-tau0/.35):0,sx=p=>typeof p[0]=='number'?[p[0]+d,p[1]]:p.map(sx),
    A=sx(L(calc('marks'),calc('set'),E(r.sp??1))),B=calc('block'),C=calc('run');
   [hip,sh,legs,arms]=L(L(A,B,E(tau0/.15)),C,E((tau0-.17)/.25));pose='block'}
+ else if((pose=='set'||pose=='marks')&&r.sp!=null&&r.hk&&(state=='set'||state=='race'||state=='marks'))[hip,sh,legs,arms]=hkSetF(r,Math.max(0,Math.min(1,r.sp)));
  else if((pose=='set'||pose=='marks')&&r.sp!=null&&(state=='set'||state=='race'||state=='marks')){const s=r.sp,u=s*s*(3-2*s),P=calc('marks'),Q=calc('set'),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q)}
  else if(pose=='kneelcry'){const u=(performance.now()-r.dqW)/1000,w=Math.max(0,Math.min(1,(u-.25)/.85)),e=w*w*(3-2*w),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*e;
   [hip,sh,legs,arms]=L(calc('set'),calc('kneelcry'))}
  else[hip,sh,legs,arms]=calc(pose);
  const air=pose=='air',z0=ZL(r.lane),tau=state=='race'&&r.react!=null?t-r.react:0,X=r.x-(r.off||0)-((pose=='run'||pose=='block')&&tau<.35&&r.x<1?.5*(1-tau/.35):0),
   crouch=pose=='set'||pose=='marks',kd=crouch?(r.sp!=null?Math.max(0,Math.min(1,r.sp)):pose=='set'?1:0):0,   // kd＝用意で頭を下げる度合い（位置について0→用意1）
-  hd=crouch?[sh[0]+.07-.015*kd,sh[1]-.1-.08*kd]:[sh[0]+(sh[0]-hip[0])*.27,sh[1]+(sh[1]-hip[1])*.27+.01];
+  hd=crouch?(r.hk?[sh[0]+.07-.04*kd,sh[1]-.1-.15*kd]:[sh[0]+.07-.015*kd,sh[1]-.1-.08*kd]):[sh[0]+(sh[0]-hip[0])*.27,sh[1]+(sh[1]-hip[1])*.27+.01];
  const J=(p,dz)=>[X+p[0],p[1],z0+dz];
  const ln=(pts,w,col)=>{const q=pts.map(p=>pr(...p));if(q.some(v=>!v))return;cx.strokeStyle=col;cx.lineWidth=w*q[0][2];cx.beginPath();q.forEach((v,i)=>i?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()};
  // 太さが変わる線：点ごとの太さ（m）で、間を台形、点を円でつなぐ（関節がなめらかに）
@@ -1382,7 +1391,7 @@ function pre0(r){r.rp=Math.random()*3;r.rl=2+Math.random()*1.2;r.so=1.7+Math.ran
  const slow=!r.me&&Math.random()<(BRD&&BRD.world?.3:.12);r.slow=slow;
  r.md=slow?rnd(1.2,3):Math.random()*1.1;r.wk=slow?rnd(1.6,2.2):rnd(1.2,1.8);r.mk=slow?rnd(1.4,2.2):rnd(.8,1.3);r.ms=slow?rnd(.8,1.8):rnd(.2,.9);
  r.sd=r.me?0:slow?rnd(.3,.8):rnd(.05,.4);r.su=r.me?SETSP():slow?rnd(.95,1.4):rnd(.45,.95);
- r.hk=!!(r.e&&r.e.n=='Toshihito HIDAKA');if(r.hk){r.slow=false;r.md=rnd(0,.4);r.wk=1.5;r.mk=HK_END-1.5;r.ms=rnd(.3,.7)}   // 日高選手：On your marks から構えるまでの決まったルーティーン（約11秒）
+ r.hk=!!(r.e&&r.e.n=='Toshihito HIDAKA');if(r.hk){r.slow=false;if(!r.me){r.sd=rnd(.1,.25);r.su=rnd(.75,.95)}r.md=rnd(0,.4);r.wk=1.5;r.mk=HK_END-1.5;r.ms=rnd(.3,.7)}   // 日高選手：On your marks から構えるまでの決まったルーティーン（約11秒）
  const all=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}r.rr=[0,...all.slice(0,3)]}
 const shCache={};function shade(c){return shCache[c]||(shCache[c]=c.replace(/\w\w/g,h=>Math.round(parseInt(h,16)*.78).toString(16).padStart(2,'0')))}
 // HS：下から順に同じ幅の横じま、BD：地の色＋胸の下に細いライン
