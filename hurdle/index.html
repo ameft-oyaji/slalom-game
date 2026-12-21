@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.58（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.59（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -681,7 +681,9 @@ function VSEL(){let v='';try{v=localStorage.getItem(UK('h110-voice'))||''}catch(
 function say(w,vol){if(DEMO)return;const vs=VSEL(),sf=vs=='f'?'':'_'+vs;if(playVoice(w=='Set'?'set'+sf:w=='On your mark'?'marks'+sf:'',vol))return;try{const sy=window.speechSynthesis;if(!sy)return;if(sy.speaking||sy.pending)sy.cancel();try{sy.resume()}catch(e){}const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=VSEL()=='f'?.85:.5;u.volume=vol??1;
  if(VOICE===undefined)pickVoice();if(VOICE)u.voice=VOICE;sy.speak(u)}catch(e){}}
 // スタートの間合い（参考：陸上スタート練習用の音声）：On your mark → 約6秒 → Set → 1.6〜2.2秒 → 号砲
-const MARKS_T=6,PRE_T=4.5;let PT=0,lastTap=0;
+const MARKS_T=6,PRE_T=4.5,OG_MT=11;   // OG_MT：五輪のオンユアマーク（高いカメラと選手紹介を見せるので長い）
+const OGM=()=>!DEMO&&!NET&&!REACT&&!RPON&&!!BRD&&/五輪|オリンピック/.test(BRD.a||'');
+let PT=0,lastTap=0;
 // レース中にページが読み込み直されてメニューに戻ったとき、直前のレース（同じ大会・同じラウンド・同じ組の顔ぶれ）に戻れるように覚えておく
 // 端末・ユーザーごと。レースが終わる（結果・失格）と消す。1時間たったものは出さない
 function resumeSave(opp){if(NET||REACT||!USER)return;let o=null;
@@ -874,7 +876,7 @@ function update(dt){
  if(state=='ending'){if(END){endStep(dt);if(END&&END.ds&&END.t>=MK2-.6){state=END.ds;cam=END.dcam;try{for(let i=END.t<MK3?2:1;i--;)update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}}}return}   // ds：後ろのデモレースの状態
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
- if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=MARKS_T;PT=0;say('On your mark')}return}
+ if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';timer=OGM()?OG_MT:MARKS_T;PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:rnd(1.6,2.2);say('Set')}return}
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');if(!REACT||!REACT.net)vib(35);for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
  if(state=='result'){PT+=dt;post(dt);cam+=(me.x-cam)*Math.min(1,4*dt);return}
@@ -1140,8 +1142,10 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);
 const BIGM=()=>!!(BRD&&(BRD.world||/ユニバーシティゲームズ/.test(BRD.a||'')));
 const RAIL_Z=TW+.9,RAIL_AHEAD=2.6;let RAILX=-2,RVX=0,RVZ=0;   // RVX・RVZ：リプレイでのカメラの位置と寄り具合（選手の真横を並走し、少し前を向いた望遠。ゴールに近づくほど寄る）   // カメラは先頭の少し前を走り、うしろの選手たちのほうを向く
 const railView=()=>!!(RP&&!RP.live&&RP.segs[RP.si]&&RP.segs[RP.si].rail);
-function setCam(){const rv=railView(),C=rv?[RVX,1.5,TW+7]:[cam+V.dx,V.h,TW+V.dz],T=rv?[RVX+1.9,.95,ZL(4.5)]:[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
- CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rail:rv,foc:rv?W*(1.25+.45*RVZ):V.foc,cy:rv?.6:V.cy}}
+// 五輪のオンユアマーク：テレビの高いカメラ（スタートの後ろ斜め上）。ogU＝寄っていく度合い 0→1
+const ogView=()=>state=='marks'&&OGM(),ogU=()=>{const u=Math.min(1,Math.max(0,PT/OG_MT));return u*u*(3-2*u)};
+function setCam(){const rv=railView(),og=!rv&&ogView(),ou=og?ogU():0,C=rv?[RVX,1.5,TW+7]:og?[-15+3*ou,14-2*ou,TW+10-1.5*ou]:[cam+V.dx,V.h,TW+V.dz],T=rv?[RVX+1.9,.95,ZL(4.5)]:og?[7+1.5*ou,0,ZL(4.5)]:[cam+V.lx,0,ZL(4.5)],f=nrm([T[0]-C[0],T[1]-C[1],T[2]-C[2]]),r=nrm([-f[2],0,f[0]]);
+ CM={C,f,r,u:[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],rail:rv,foc:rv?W*(1.25+.45*RVZ):og?W*(.95+.15*ou):V.foc,cy:rv?.6:og?.55:V.cy}}
 // カメラのすぐ横や後ろにかかる面・線は、カメラの前の部分だけ切りとって描く（レールカメラの目線のとき）
 function clipNear(pts,closed){const zf=q=>dot([q[0]-CM.C[0],q[1]-CM.C[1],q[2]-CM.C[2]],CM.f),N=1.05,o=[],n=pts.length,m=closed?n:n-1;
  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],za=zf(a),zb=zf(b);if(za>=N)o.push(a);if((za>=N)!=(zb>=N)){const k=(N-za)/(zb-za);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k])}}
@@ -1459,24 +1463,61 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
    g.drawImage(LEDC.pv,0,0);const B=6;for(let b=0;b<h;b+=B){const bh=Math.ceil(B*E);g.drawImage(LEDC.nx,0,b,w,bh,0,b,w,bh)}}}
  const o=LEDC.out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(LEDC.lo,0,0,LEDC.out.width,LEDC.out.height);o.drawImage(LEDC.mask,0,0);return LEDC.out}
 
-// スタートの後ろのスタンド：掲示板の後ろにトラックはなく、段になった観客席が奥へ高くなる。観客は席ごとに決まった色（毎コマ同じ）
-const STX=-6.2,ST_ROWS=18,ST_D=.85,ST_R=.42,ST_Z0=-3.2,ST_Z1=TW+5;
+// スタートの後ろ：掲示板の後ろにトラックはない。オレンジの通路 → 明るい灰色のコンクリートの壁（通気口つき）→ その上から赤い座席が段々に上がる（実際の世界陸上の映像を参考に。空席も多い）
+const STX=-6.2,ST_WX=-8.3,ST_WH=1.7,ST_ROWS=16,ST_D=.85,ST_R=.45,ST_Z0=-3.2,ST_Z1=TW+5;
 const ST_COL=['#e5322b','#ffffff','#2d4fe6','#ffd24a','#1b1b1b','#38a169','#f08a24','#9b59d0','#e85aa8','#6fc3ff'];
-function standBack(){const fx=i=>STX-.4-i*ST_D,hy=i=>.9+i*ST_R,SEG=3;
- // 奥（高い段）から手前へ。段ごとに：前の壁（座席の段差）→ 段の上の面 → 座っている観客
+function standBack(){const fx=i=>ST_WX-.35-i*ST_D,hy=i=>ST_WH+.35+i*ST_R,SEG=3;
+ // 奥（高い段）から手前へ。段ごとに：段差の壁 → 段の上の面 → 座席の背もたれ（赤）と、座っている観客
  for(let i=ST_ROWS-1;i>=0;i--){const x=fx(i),h=hy(i),xb=x-ST_D;
   for(let z=ST_Z0;z<ST_Z1;z+=SEG){const z2=Math.min(ST_Z1,z+SEG);
-   poly([[x,0,z],[x,0,z2],[x,h,z2],[x,h,z]],i?'#8d929c':'#5b6170');
-   poly([[xb,h,z],[xb,h,z2],[x,h,z2],[x,h,z]],i%2?'#33508f':'#2c4682')}
-  for(let k=0,z=ST_Z0+.3;z<ST_Z1-.2;z+=.62,k++){const hh=Math.imul((i*73856093)^(k*19349663),-1640531535)>>>0,hs=hh%100;if(hs<22)continue;const q=pr(x-.42,h,z);if(!q)continue;
-   const sc=q[2];if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const c=ST_COL[(hh>>>8)%ST_COL.length];
-   if(sc<7){cx.fillStyle=c;cx.fillRect(q[0]-.17*sc,q[1]-.5*sc,.34*sc,.5*sc);continue}
-   cx.fillStyle=c;cx.fillRect(q[0]-.19*sc,q[1]-.52*sc,.38*sc,.52*sc);
-   cx.fillStyle=['#f1c8a0','#c68a5e','#8d5a3b'][(hh>>>16)%3];cx.beginPath();cx.arc(q[0],q[1]-.68*sc,.13*sc,0,7);cx.fill()}}
- // いちばん前の手すり
- seg([STX-.4,1.05,ST_Z0],[STX-.4,1.05,ST_Z1],.05,'#d8dce2')}
+   poly([[x,0,z],[x,0,z2],[x,h,z2],[x,h,z]],'#b9bab8');
+   poly([[xb,h,z],[xb,h,z2],[x,h,z2],[x,h,z]],'#a4a5a3')}
+  for(let k=0,z=ST_Z0+.25;z<ST_Z1-.2;z+=.52,k++){const q=pr(x-.5,h,z);if(!q)continue;const sc=q[2];if(q[0]<-30||q[0]>W+30||q[1]<-30||q[1]>H+30)continue;
+   const hh=Math.imul((i*73856093)^(k*19349663),-1640531535)>>>0,hs=hh%100;
+   cx.fillStyle=(hh>>>4)%9?'#c8302c':'#9e2420';cx.fillRect(q[0]-.2*sc,q[1]-.42*sc,.4*sc,.42*sc);   // 座席の背もたれ
+   if(hs>=38)continue;const c=ST_COL[(hh>>>8)%ST_COL.length];   // 観客は4割くらい
+   if(sc<7){cx.fillStyle=c;cx.fillRect(q[0]-.16*sc,q[1]-.55*sc,.32*sc,.45*sc);continue}
+   cx.fillStyle=c;cx.fillRect(q[0]-.19*sc,q[1]-.6*sc,.38*sc,.5*sc);
+   cx.fillStyle=['#f1c8a0','#c68a5e','#8d5a3b'][(hh>>>16)%3];cx.beginPath();cx.arc(q[0],q[1]-.76*sc,.13*sc,0,7);cx.fill()}}
+ // 座席の下のコンクリートの壁と通気口、上の手すり
+ for(let z=ST_Z0;z<ST_Z1;z+=SEG){const z2=Math.min(ST_Z1,z+SEG);poly([[ST_WX,0,z],[ST_WX,0,z2],[ST_WX,ST_WH,z2],[ST_WX,ST_WH,z]],'#d9d9d5')}
+ for(let z=ST_Z0+.6;z<ST_Z1-1.6;z+=3.2){poly([[ST_WX+.01,.55,z],[ST_WX+.01,.55,z+1.7],[ST_WX+.01,1.25,z+1.7],[ST_WX+.01,1.25,z]],'#7f838b');
+  for(let k=1;k<5;k++)seg([ST_WX+.02,.55+k*.14,z+.05],[ST_WX+.02,.55+k*.14,z+1.65],.03,'#5d6068')}
+ seg([ST_WX,ST_WH+.05,ST_Z0],[ST_WX,ST_WH+.05,ST_Z1],.05,'#eef0f2');seg([ST_WX-.1,ST_WH+.9,ST_Z0],[ST_WX-.1,ST_WH+.9,ST_Z1],.03,'#c9ccd1')}
+// 五輪の選手紹介：スタートの先のトラックの上に、レーンごとの帯（レーン番号・国旗・名前）と、奥に紫の札（世界ランキング）を描く
+// 紫の光が奥から手前へ走る → 黒い帯が1レーンから順に伸びる → 紫の札が立つ。オンユアマークの終わりに消える
+const OGP={x0:2.4,x1:8.8,hd:.8};
+function ogSur(r){const n=String(r.me?r.name||PNAME():r.name||'').trim(),w=n.split(/\s+/),up=w.filter(x=>x.length>1&&x==x.toUpperCase()&&/[A-Z]/.test(x));return(up.length?up.join(' '):w[w.length-1]||'').toUpperCase()}
+function ogCC(r){return r.me?PCC():r.cc||(r.e&&r.e.c)||''}
+function groundQuad(img,xa,xb,za,zb,ua,N){const W0=img.width,H0=img.height,y=.004;
+ for(let i=0;i<N;i++){const f0=i/N,f1=(i+1)/N,x0=xa+(xb-xa)*f0,x1=xa+(xb-xa)*f1,u0=(ua+(1-ua)*f0)*W0,u1=(ua+(1-ua)*f1)*W0,
+   a=pr(x0,y,za),b=pr(x1,y,za),c=pr(x0,y,zb),d=pr(x1,y,zb);if(!a||!b||!c||!d)continue;
+  texTri(img,[a,b,c],[[u0,0],[u1,0],[u0,H0]]);texTri(img,[b,d,c],[[u1,0],[u1,H0],[u0,H0]])}}
+function ogLaneTex(r){const cc=ogCC(r),fl=flagImg(cc),nm=ogSur(r);
+ return txtTex('ogl:'+r.lane+':'+nm+':'+cc+':'+(fl?1:0),640,96,(g,w,h)=>{g.fillStyle='#07060c';g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';g.font='400 64px "Dela Gothic One",sans-serif';g.fillText(r.lane,46,h/2+2);
+  if(fl){g.drawImage(fl,96,h/2-22,66,44)}else{g.fillStyle='#ffffff30';g.fillRect(96,h/2-22,66,44);g.fillStyle='#fff';g.font='700 22px sans-serif';g.fillText(cc,129,h/2+1)}
+  g.textAlign='left';g.fillStyle=r.me?'#ffd24a':'#fff';g.font='400 54px "Dela Gothic One",sans-serif';g.fillText(nm,184,h/2+2,w-200)})}
+function ogTabTex(r){const k=r.me?'':r.e&&r.e.rk?String(r.e.rk):'';
+ return txtTex('ogt:'+r.lane+':'+k,120,96,(g,w,h)=>{g.fillStyle='#b48cff';g.fillRect(0,0,w,h);g.fillStyle='#3a1a7a';g.fillRect(0,h-8,w,8);
+  g.fillStyle='#1b1030';g.textAlign='center';g.textBaseline='middle';g.font='400 46px "Dela Gothic One",sans-serif';g.fillText(k||'—',w/2,h/2)})}
+function ogHeadTex(){return txtTex('ogh',420,70,(g,w,h)=>{g.fillStyle='#b48cff';g.fillRect(0,0,w,h);g.fillStyle='#1b1030';g.textAlign='center';g.textBaseline='middle';g.font='400 34px "Dela Gothic One",sans-serif';g.fillText('WORLD RANKING',w/2,h/2+2,w-20)})}
+function ogPanel(){const T=PT,E=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},out=E((OG_MT-T)/.45),{x0,x1,hd}=OGP,L=x1-x0;if(out<=0)return;
+ cx.save();cx.globalAlpha=out;
+ const rs=runners.slice().sort((a,b)=>a.lane-b.lane);
+ for(const r of rs){const i=r.lane-1,zc=ZL(r.lane),za=zc-.47,zb=zc+.47;
+  // 紫の光：奥から手前へ走って、黒い帯に変わる
+  const s=E((T-1-i*.04)/.5),b=E((T-1.5-i*.07)/.45);
+  if(s>0&&b<1){const xa=x1-L*s,a=pr(xa,.004,za),c=pr(x1,.004,za),d=pr(x1,.004,zb),e=pr(xa,.004,zb);
+   if(a&&c&&d&&e){const G=cx.createLinearGradient(a[0],a[1],c[0],c[1]);G.addColorStop(0,'#c59bff00');G.addColorStop(.6,'#b48cffaa');G.addColorStop(1,'#e8d8ffee');
+    cx.globalAlpha=out*(1-b);cx.fillStyle=G;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(c[0],c[1]);cx.lineTo(d[0],d[1]);cx.lineTo(e[0],e[1]);cx.closePath();cx.fill();cx.globalAlpha=out}}
+  if(b>0){const tx=ogLaneTex(r);groundQuad(tx,x1-L*b,x1,za,zb,1-b,8)}
+  // 奥の紫の札（世界ランキング）
+  const h=E((T-2.5-i*.05)/.3);if(h>0){cx.globalAlpha=out*h;groundQuad(ogTabTex(r),x1+.04,x1+.04+hd,za,zb,0,2);cx.globalAlpha=out}}
+ {const h=E((T-2.4)/.4);if(h>0){cx.globalAlpha=out*h;groundQuad(ogHeadTex(),x1-3.2,x1+hd+.04,-1.35,-.2,0,6)}}
+ cx.restore()}
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
- const X0=cam-32,X1=cam+12;
+ const OGV=ogView()&&!CM.rail,X0=OGV?-8:cam-32,X1=OGV?75:cam+12;
  // 背景：スタンドとフェンス
  const far=CM.rail?pr(cam,0,-30):pr(X0,0,-6),topY=far?far[1]:120;
  if(!crowd)mkCrowd();const off=((cam*7)%W+W)%W;cx.drawImage(crowd,-off,topY-230);cx.drawImage(crowd,W-off,topY-230);
@@ -1485,7 +1526,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  // 地面：外周のエプロン、内側の芝、レーン
  poly([[X0,0,-14],[X1,0,-14],[X1,0,-3.4],[X0,0,-3.4]],'#3e7b47');
  poly([[Math.max(X0,STX),0,-.15],[X1,0,-.15],[X1,0,TW],[Math.max(X0,STX),0,TW]],'#c25c4c');
- if(X0<STX)poly([[X0,0,-3.4],[STX,0,-3.4],[STX,0,TW+6],[X0,0,TW+6]],'#9c978c');   // スタートの後ろ：トラックはなく、スタンドの前の通路
+ if(X0<STX)poly([[X0,0,-3.4],[STX,0,-3.4],[STX,0,TW+6],[X0,0,TW+6]],'#d39a5c');   // スタートの後ろ：トラックはなく、スタンドの前の通路
  // 第4コーナー：400mトラックのカーブが、スタートから約25.6m（ゴールの84.39m手前＝直線の入り口）で直線につながる。
  // スタート〜第1ハードル付近では、カーブのレーンの線が内側（芝の側）へ曲がりながら、まっすぐなレーンの線を横切って見える
  let bendL=null;
@@ -1502,9 +1543,10 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
   for(let x=BEND_X-.5;x>a0-.5;x-=1){const u=Math.max(a0,x-.5),v=Math.min(a1,x);if(v>u)seg([u,0,z],[v,0,z],.05,'#f4efe9')}}}
  if(bendL)bendL();
  seg([0,0,0],[0,0,TW],.06,'#fff');
+ if(OGV){poly([[-6,0,TW+.05],[X1,0,TW+.05],[X1,0,TW+2.6],[-6,0,TW+2.6]],'#8d8f95');poly([[-6,0,TW+2.6],[X1,0,TW+2.6],[X1,1.1,TW+2.6],[-6,1.1,TW+2.6]],'#5a2fc9');ogPanel()}   // 五輪の高いカメラ：8レーンの外の通路と紫の壁
  {for(let k=0;k<8;k++)for(let j=0;j<2;j++)poly([[FIN-.05+j*.0,0,k*LANE],[FIN+.05,0,k*LANE],[FIN+.05,0,(k+1)*LANE],[FIN-.05,0,(k+1)*LANE]],'#fff')}
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,0],[m,0,-.4],.06,'#fff');txt(m+'m',m,0,-1,.5,'#ffffffdd')}
- if(X0<STX)standBack();
+ if(X0<STX&&!OGV)standBack();
  // スタート後ろのLEDボード
  // 大型の電光掲示板（ドット表示・広告つき）は世界選手権・五輪（world の大会）だけ。ほかの大会は今までの掲示板
  if(X0<0&&BIGM()){const p=poly([[BBX,-.05,BBZ0-.12],[BBX,-.05,BBZ1+.12],[BBX,BBH+.12,BBZ1+.12],[BBX,BBH+.12,BBZ0-.12]],'#1a1a22');
@@ -1602,7 +1644,7 @@ function hud(){if(state=='menu'||!me||RPON||END)return;cx.textAlign='left';cx.li
  if(DIAG.gap>250||DIAG.err){cx.textAlign='right';cx.font='500 12px sans-serif';cx.fillStyle='#ffd24acc';cx.fillText((DIAG.gap>250?`止まり ${(DIAG.gap/1000).toFixed(1)}秒（${DIAG.where}）`:'')+(DIAG.err?'　エラー：'+DIAG.err:''),W-14,H-14)}
  if(state!='race'&&state!='result')for(const r of runners)if(r.card){const q=pr(-3.51,FLAGS?1.45:1.15,ZL(r.lane));if(q)cardAt(q[0],q[1],.3*q[2],r.card)}   // レーン台の上に審判のカード
  drawReact();drawPrac();
- const msg=state=='marks'?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
+ const msg=state=='marks'&&!(ogView()&&PT>2)?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
  if(state=='recall'&&RC){cx.fillStyle='#0b0a1acc';cx.fillRect(W/2-330,88,660,206);const k=RC.kind,big=k=='warn'?'注意':'フライング',sub=k=='warn'?'Set の前に動いた（イエローカード）　2回目は失格':k=='cpu'?`${RC.who.lane}レーン ${RC.who.e&&RC.who.e.k||RC.who.name} 失格（${'TR16.8'}）`:`失格（${RC.code}）　${RC.msg}`,
    sub2=k=='dq'?'':'もう一度 On your mark から';
   cardAt(W/2,175,46,k=='warn'?'y':'r');cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(big,W/2,140);cx.fillStyle=k=='warn'?'#ffd24a':'#ff8a70';cx.fillText(big,W/2,140);
@@ -2013,7 +2055,7 @@ Takumi SUGAYA|菅谷　拓海|ビッグツリー
 Takumi NISHIO|西尾　拓巳|中津川AC
 Syouhei ONJI|蔭地　正平|KAC
 Yuma SATO|佐藤　優守|S&B SPICE`.split('\n').map(l=>{const[n,k,t]=l.split('|');return[n,[k,t]]}));
-function poolFor(m){const E=a=>({n:a.n,k:KANJI[a.n]||(SHA[a.n]&&SHA[a.n][0]),c:KSN[a.n]?KSN[a.n].u:SHA[a.n]?SHA[a.n][1]:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
+function poolFor(m){const E=a=>({rk:a.rk,n:a.n,k:KANJI[a.n]||(SHA[a.n]&&SHA[a.n][0]),c:KSN[a.n]?KSN[a.n].u:SHA[a.n]?SHA[a.n][1]:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
  switch(m.pool){
   case 'world':{const cnt={JPN:1},o=[];for(const a of RANK){if((cnt[a.c]||0)>=3)continue;cnt[a.c]=(cnt[a.c]||0)+1;o.push(E(a));if(o.length==39)break}return o}
   case 'ggp':return[...shuffle(RANK.filter(a=>a.c!='JPN'&&a.rk<=40)).slice(0,4),...JRANK.slice(0,3)].map(E);
@@ -3381,7 +3423,7 @@ function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
-window.__h={get END(){return END},get BGM10(){return BGM10},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
+window.__h={get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
 }
 </script>
 </body>
