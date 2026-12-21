@@ -128,7 +128,7 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .thead{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 10px}
 .thead img{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 14px #0008;border:2px solid #ffffff33;flex:none}
 .thead h2{font:400 clamp(28px,5vw,40px)/1 "Dela Gothic One",sans-serif!important;margin:0!important;color:#fff;text-align:left}
-.nusr{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;background:#ffffff1a;border:1px solid #ffd24a66;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#fff}.nusr b{color:#ffd24a;font-size:15px;margin:0 2px}
+.nusr{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;background:#ffffff1a;border:1px solid #ffd24a66;font:700 13px "Zen Kaku Gothic New",sans-serif;color:#fff}.nusr b{color:#ffd24a;font-size:15px;margin:0 2px}.nusr[hidden]{display:none}.non{border-color:#5dff9a77}.non b{color:#7dffb0}.non i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dff88;box-shadow:0 0 6px #3dff88;margin-right:6px;vertical-align:1px;animation:onb 1.6s ease-in-out infinite}@keyframes onb{50%{opacity:.35}}
 .thead small{display:block;text-align:left;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.25em;color:#ffd24a;margin-top:6px}
 .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 10px}
 /* トップ・選ぶ画面・設定は、後ろのデモレースが見えるように背景を薄く */
@@ -203,11 +203,11 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="bedbar" hidden><b>ボタンを指で動かす</b><span id="bedSel">動かしたいボタンを押してください</span><span class="bb"><button id="bedS">小さく</button><button id="bedL">大きく</button><button id="bedR">はじめの配置に戻す</button><button id="bedOK" class="go">決定</button></span></div>
 <div class="ov" id="reg"><div class="card" id="regcard"></div></div>
 <div class="ov" id="top" hidden><div class="card menu">
-<div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small><span id="nUsr" class="nusr" hidden></span></div></div>
+<div class="thead"><img src="icon-192.png" alt="" width="72" height="72"><div><h2>110mハードル</h2><small>110m HURDLES</small><span id="nUsr" class="nusr" hidden></span> <span id="nOn" class="nusr non" hidden></span></div></div>
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.50（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.51（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2190,6 +2190,13 @@ function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syn
 // トップ画面の「登録選手 N人」：サーバーが数えた人数（最後に同期したときの数）
 function nUsrLine(){const el=document.getElementById('nUsr');if(!el)return;let n=0;try{n=+localStorage.getItem('h110-nusers')||0}catch(e){}
  el.hidden=!n;if(n)el.innerHTML='登録選手<b>'+n.toLocaleString()+'</b>人'}
+// いまオンライン中の人数：ゲームを開いている端末が1分ごとにサーバー（同期用GAS.js の a:'on'）へ知らせ、2分半以内に知らせてきた端末の数を返してもらう
+const ONL={n:0,id:(()=>{try{let v=sessionStorage.getItem('h110-onid');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);sessionStorage.setItem('h110-onid',v)}return v}catch(e){return Math.random().toString(36).slice(2,14)}})(),busy:false};
+function onLine(){const el=document.getElementById('nOn');if(!el)return;el.hidden=!(ONL.n>0);if(ONL.n>0)el.innerHTML='<i></i>オンライン<b>'+ONL.n.toLocaleString()+'</b>人'}
+async function onPing(){if(!SYNC_URL||ONL.busy||document.hidden)return;ONL.busy=true;
+ try{const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:ONL.id}),redirect:'follow',credentials:'omit'}),o=JSON.parse(await r.text());if(o&&o.ok&&o.on>0){ONL.n=o.on;onLine()}}catch(e){}finally{ONL.busy=false}}
+setTimeout(onPing,1500);setInterval(onPing,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPing()});
+addEventListener('pagehide',()=>{try{if(SYNC_URL&&navigator.sendBeacon)navigator.sendBeacon(SYNC_URL,new Blob([JSON.stringify({a:'on',id:ONL.id,bye:1})],{type:'text/plain;charset=utf-8'}))}catch(e){}});   // 閉じたらすぐ数から外す
 function syncLine(){const el=document.getElementById('syncSt');if(!el)return;if(!SYNC_URL){el.textContent='';return}
  const hm=d=>{const x=new Date(d);return x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')};
  el.textContent=SYNC.busy?'記録の同期中…':SYNC.ok?'記録の同期：済み（'+hm(SYNC.at)+'）':SYNC.ok===false?'記録の同期：できませんでした（'+SYNC.err+'）［ここを押すともう一度］':'';el.style.color=SYNC.ok===false?'#ffb36b':'';
