@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.52（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.53（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2248,12 +2248,16 @@ function invRecv(c,d){if(!d)return;
  else if(d.t=='cancel'&&INV.box&&INV.box.c===c){invClose();toastMsg('申し込みは取り消されました')}}
 function invAsk(c,d){const b=document.createElement('div');b.id='invBox';const nm=String(d.k||d.name||'だれか').slice(0,20);let left=30;
  b.innerHTML=`<div><b>${esc(nm)}</b> さんから<br>オンライン対戦の申し込みです</div><div class="lv"><button class="go" id="invY">受ける</button><button id="invN">断る</button></div><small id="invT">30秒で自動的に断ります</small>`;
- cv.parentElement.appendChild(b);INV.box={b,c,tm:setInterval(()=>{left--;const t=document.getElementById('invT');if(t)t.textContent=left+'秒で自動的に断ります';if(left<=0){try{c.send({t:'no'})}catch(e){}invClose()}},1000)};
- try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){}try{snd('gun')}catch(e){}
+ cv.parentElement.appendChild(b);INV.box={b,c,tm:setInterval(()=>{left--;const t=document.getElementById('invT');if(t)t.textContent=left+'秒で自動的に断ります';if(left>20&&left%4==2)invRing();if(left<=0){try{c.send({t:'no'})}catch(e){}invClose()}},1000)};
+ invRing()
  document.getElementById('invN').onclick=e=>{e.stopPropagation();try{c.send({t:'no'})}catch(_){}invClose()};
  document.getElementById('invY').onclick=e=>{e.stopPropagation();if(onBusy()){try{c.send({t:'busy'})}catch(_){}invClose();return}
   try{c.send({t:'ok'})}catch(_){}invClose();for(const id of['menu','setp','helpov','res','sea','top','onlist'])try{hide(id)}catch(_){}
   state='menu';onlineHTML(`<p><b>${esc(nm)}</b> さんの部屋に入っています…</p><p class="pb" id="onMsg"></p>`);netJoin(myName(),String(d.code))}}
+// 申し込みの着信音：「ピンポーン」を2回。届いたときと、そのあと4秒ごとに2回くり返す（合わせて3回）。スマホは振動も
+function invRing(){try{navigator.vibrate&&navigator.vibrate([150,90,150])}catch(e){}if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.state!='running')ac.resume();const n0=ac.currentTime+.03;
+ [[1046.5,0],[830.6,.24],[1046.5,.62],[830.6,.86]].forEach(([f,t])=>{const n=n0+t;[[1,'sine',.16],[2,'sine',.04],[3,'triangle',.015]].forEach(([h,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f*h;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.008);g.gain.exponentialRampToValueAtTime(.0005,n+(h==1?.9:.4));o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+.95)})})}catch(e){}}
 function invClose(){const X=INV.box;INV.box=null;if(!X)return;clearInterval(X.tm);try{X.b.remove()}catch(e){}}
 function toastMsg(m){const b=document.createElement('div');b.id='invBox';b.innerHTML=`<div>${esc(m)}</div>`;cv.parentElement.appendChild(b);setTimeout(()=>{try{b.remove()}catch(e){}},2500)}
 addEventListener('pagehide',()=>{try{if(SYNC_URL&&navigator.sendBeacon)navigator.sendBeacon(SYNC_URL,new Blob([JSON.stringify({a:'on',id:ONL.id,bye:1})],{type:'text/plain;charset=utf-8'}))}catch(e){}});   // 閉じたらすぐ数から外す
