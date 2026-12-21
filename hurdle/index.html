@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.72（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.73（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1212,6 +1212,28 @@ function mkCrowd(){crowd=document.createElement('canvas');crowd.width=W;crowd.he
  const G=c.createLinearGradient(0,0,0,200);G.addColorStop(0,'#c9d3df55');G.addColorStop(.5,'#c9d3df18');G.addColorStop(1,'#c9d3df00');c.fillStyle=G;c.fillRect(0,0,W,200)}
 
 // ---- 人物（関節を3Dに置いて投影）----
+// 日高 稔仁選手（立命館大）の On your marks から構えるまで（実際の映像から。実際は約25秒を約11秒に縮めた）
+// 歩いてブロックの後ろへ → 2回跳ねる → もも上げ3回 → 前へ出て前屈し両手を地面へ → 足をブロックへ戻して構える → 頭を下げてじっと
+// → 上体を起こしてひざ立ち（手は胸の前）→ 片腕を大きく振り上げ → 前へ倒れて手をつき、位置について
+const HK_END=10.8;
+function hkFig(r,calc){const t=r.hkT,E=x=>x<0?0:x>1?1:x*x*(3-2*x),L=(p,q,u)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i],u)):p+(q-p)*u,
+ sx=(p,d)=>typeof p[0]=='number'?[p[0]+d,p[1]]:p.map(q=>sx(q,d)),M=calc('marks'),
+ BEND=[[-.32,.9],[.16,.57],[[[-.27,.43],[-.3,0]],[[-.34,.43],[-.42,0]]],[[[.13,.25],[-.02,0]],[[.11,.25],[-.05,0]]]],
+ KN=hp=>[[-.5,.5+hp],[-.44,1.1+hp],M[2],[[[-.33,.84+hp],[-.24,.94+hp]],[[-.35,.82+hp],[-.27,.92+hp]]]];
+ if(t<1.5){r.off=r.so+(.9-r.so)*E(t/1.5);return[calc('walk'),'walk']}            // ブロックの後ろまで歩く
+ if(t<4.2){r.off=.9;return[calc('stand'),'stand']}                                  // 跳ねる・もも上げ・静止
+ if(t<4.6){r.off=.9-.6*E((t-4.2)/.4);return[calc('walk'),'walk']}                   // ブロックの前へ出る
+ r.off=0;
+ if(t<5.2)return[L(sx(calc('stand0'),-.3),BEND,E((t-4.6)/.6)),'stand'];              // 前屈して両手を地面へ
+ if(t<6.4)return[L(BEND,M,E((t-5.2)/1.2)),(t-5.2)/1.2>.55?'marks':'stand'];           // 足をブロックへ戻す
+ if(t<8)return[M,'marks'];                                                         // 頭を下げてじっと
+ const br=.008*Math.sin(t*5);
+ if(t<8.6)return[L(M,KN(0),E((t-8)/.6)),(t-8)/.6>.45?'stand':'marks'];               // 上体を起こしてひざ立ち
+ if(t<9.6)return[KN(br),'stand'];
+ // 片腕を大きく振り上げてから、前へ倒れて手をつく
+ const K=KN(br),up=Math.sin(Math.PI*E((t-9.6)/.7)),a=K[3].map(q=>q.map(z=>z.slice()));
+ a[0]=L(a[0],[[K[1][0]+.12,K[1][1]+.28],[K[1][0]+.18,K[1][1]+.56]],up);
+ const w=E((t-10)/.8),F=L([K[0],K[1],K[2],a],M,w);return[F,w>.5?'marks':'stand']}
 function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
  const calc=pose=>{
@@ -1221,7 +1243,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   legs=lo?[[[-.2,.26],[-.6,.07]],[[-.46,.04],[-.93,.1]]]:[[[-.255,.43],[-.57,.08]],[[-.575,.37],[-.95,.11]]];
   arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]]}
  else{let ta,ls,as;
-  if(pose=='stand'||pose=='walk'||pose=='stand0'||pose=='after'){const k=pose=='walk'?-1:pose=='stand'&&state=='pre'&&r.e&&r.e.n=='Shunsuke IZUMIYA'?11:pose=='stand0'?0:pose=='after'?(r.rx?r.rx[Math.floor(r.af/3.2)%r.rx.length]:0):routine(r),T=PT+r.rp,S=Math.sin;hip=[0,.98];ta=.04;ls=[[.04,.04],[-.04,-.04]];as=[[.12,.25],[-.1,0]];if(r.armA){const w=r.armA;as=[[.12+.36*w,.25+2.25*w],[-.1+.42*w,2.3*w]];ta=.04+.05*w}   // armA：エンディングで代表ユニフォームを見るしぐさ
+  if(pose=='stand'||pose=='walk'||pose=='stand0'||pose=='after'){const k=pose=='walk'?-1:pose=='stand'&&state=='marks'&&r.hk?12:pose=='stand'&&state=='pre'&&r.e&&r.e.n=='Shunsuke IZUMIYA'?11:pose=='stand0'?0:pose=='after'?(r.rx?r.rx[Math.floor(r.af/3.2)%r.rx.length]:0):routine(r),T=PT+r.rp,S=Math.sin;hip=[0,.98];ta=.04;ls=[[.04,.04],[-.04,-.04]];as=[[.12,.25],[-.1,0]];if(r.armA){const w=r.armA;as=[[.12+.36*w,.25+2.25*w],[-.1+.42*w,2.3*w]];ta=.04+.05*w}   // armA：エンディングで代表ユニフォームを見るしぐさ
    if(k==-1){const q=T*(r.fin!=null?5:7);ls=[0,1].map(i=>{const a=.38*S(q+i*Math.PI);return[a,a-.35*Math.max(0,Math.cos(q+i*Math.PI-.3))]});as=[0,1].map(i=>{const a=-.3*S(q+i*Math.PI);return[a,a+.35]});hip=[0,.97+.015*Math.abs(Math.cos(q))]}
    else if(k==1){const q=T*9;ls=[0,1].map(i=>{const l=Math.max(0,S(q+i*Math.PI));return[1.1*l,1.1*l-1.9*l]});as=[0,1].map(i=>{const a=-.7*S(q+i*Math.PI);return[a,a+1.4]});hip=[0,.96+.05*Math.abs(S(q))]}
    else if(k==2){const u=(T*1.6)%1,j=S(Math.PI*u),bend=Math.max(0,1-j*3);hip=[0,.9+.45*j+.06*(1-bend)];ls=[[.35*bend,.35*bend-.75*bend],[.3*bend,.3*bend-.7*bend]];as=[[2.7*j-.3*bend,2.7*j-.1],[2.6*j-.3*bend,2.6*j]]}
@@ -1239,6 +1261,11 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
     else if(P<3){const i=P<2.4?0:1,v=S(Math.PI*((P-1.8)%.6)/.6),o=1-i;hip=[0,.98+.04*v];
      ls=[];ls[i]=[1.45*v,1.45*v-1.85*v];ls[o]=[-.05*v,-.05*v];as=[];as[o]=[.85*v+.05,.85*v+.9*v];as[i]=[-.45*v,-.45*v+.3];ta=.05}
     else{const b=E((P-3)/.35)*(1-E((P-4.25)/.25)),w=.04*S(P*6)*b;hip=[-.1*b,.98-.03*b];ta=.1+1.55*b+w;ls=[[.1*b,.08*b],[.06*b,.04*b]];as=[[-.4*b,-.5*b],[-.32*b,-.42*b]]}}
+   // 日高 稔仁選手（ブロックの後ろ）：小さく2回跳ねる → もも上げを右・左・右 → 少し下を見て止まる
+   else if(k==12){const P=r.hkT||0;
+    if(P>=1.5&&P<3){const u=((P-1.5)/.75)%1,j=S(Math.PI*u),c=Math.max(0,1-j*4);hip=[0,.97+.15*j];ls=[[.12*c,-.1*c],[.1*c,-.12*c]];as=[[.05+.3*j,.3+.3*j],[.05+.25*j,.25+.3*j]];ta=.05}
+    else if(P>=3&&P<4.2){const i=Math.floor((P-3)/.4)%2,v=S(Math.PI*((P-3)%.4)/.4),o=1-i;hip=[0,.98+.04*v];ls=[];ls[i]=[1.4*v,1.4*v-1.8*v];ls[o]=[-.05*v,-.05*v];as=[];as[o]=[.8*v+.05,.8*v+.85*v];as[i]=[-.45*v,-.45*v+.3];ta=.05}
+    else{ta=.12;as=[[.06,.12],[-.04,.04]]}}
    else if(k==5){const q=(S(T*1.2)+1)/2;hip=[0,.98-.32*q];ta=.12+.35*q;ls=[[.9*q,.9*q-1*q],[-.5*q,-.5*q-.15*q]];as=[[.4+.5*q,.5+.5*q],[.3+.5*q,.4+.5*q]]}}
   else if(pose=='air'){const K=airK(r.fs??0);hip=[0,.9+r.y*.33];ta=K[0];ls=[[K[1],K[2]],[K[3],K[4]]];as=[[K[5],K[6]],[K[7],K[8]]];abA=K[9]}
   // ブロックを蹴る瞬間：前足（右）は後ろへ伸びきり、後ろ足（左）の膝が前へ。右腕を前へ突き出し、左腕は後ろ上へ振り上げる。胴体は地面と35〜45度
@@ -1261,7 +1288,8 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   legs=ls.map(([a,b],i)=>lim(hip,a,b,i&&pose=='air'?.46*(1-.55*abA):.46,.46));arms=as.map(([a,b])=>lim(sh,a,b,.3,.3))}
  if(r.rb=='R'&&(pose=='set'||pose=='marks'||pose=='block')){legs=[legs[1],legs[0]];arms=[arms[1],arms[0]]}   // 右足が後ろの構え：左右の脚と腕を入れ替える
  return[hip,sh,legs,arms]};
- if(pose=='tomarks'){const P=calc('stand0'),Q=calc('marks'),u=mu*mu*(3-2*mu),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q);pose=u>.55?'marks':'stand'}
+ if(pose=='hk'){const R=hkFig(r,calc);[hip,sh,legs,arms]=R[0];pose=R[1]}
+ else if(pose=='tomarks'){const P=calc('stand0'),Q=calc('marks'),u=mu*mu*(3-2*mu),L=(p,q)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i])):p+(q-p)*u;[hip,sh,legs,arms]=L(P,Q);pose=u>.55?'marks':'stand'}
  else if((pose=='air'||pose=='run')&&r.fs!=null&&(state=='race'||state=='result')){
   const L=(p,q,u)=>Array.isArray(p)?p.map((v,i)=>L(v,q[i],u)):p+(q-p)*u,E=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},
    w=r.fs<=1?E(r.fs/.12):1-E((r.fs-1)/.3);
@@ -1354,6 +1382,7 @@ function pre0(r){r.rp=Math.random()*3;r.rl=2+Math.random()*1.2;r.so=1.7+Math.ran
  const slow=!r.me&&Math.random()<(BRD&&BRD.world?.3:.12);r.slow=slow;
  r.md=slow?rnd(1.2,3):Math.random()*1.1;r.wk=slow?rnd(1.6,2.2):rnd(1.2,1.8);r.mk=slow?rnd(1.4,2.2):rnd(.8,1.3);r.ms=slow?rnd(.8,1.8):rnd(.2,.9);
  r.sd=r.me?0:slow?rnd(.3,.8):rnd(.05,.4);r.su=r.me?SETSP():slow?rnd(.95,1.4):rnd(.45,.95);
+ r.hk=!!(r.e&&r.e.n=='Toshihito HIDAKA');if(r.hk){r.slow=false;r.md=rnd(0,.4);r.wk=1.5;r.mk=HK_END-1.5;r.ms=rnd(.3,.7)}   // 日高選手：On your marks から構えるまでの決まったルーティーン（約11秒）
  const all=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}r.rr=[0,...all.slice(0,3)]}
 const shCache={};function shade(c){return shCache[c]||(shCache[c]=c.replace(/\w\w/g,h=>Math.round(parseInt(h,16)*.78).toString(16).padStart(2,'0')))}
 // HS：下から順に同じ幅の横じま、BD：地の色＋胸の下に細いライン
@@ -1650,7 +1679,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
    else if(nx==null&&!me.dipDone&&FIN-me.x<10)seg([FIN-2.5,0,z0-.6],[FIN-2.5,0,z0+.6],.07,'#ffd24a');cx.setLineDash([])}
   if(r.x>X0&&r.x<X1&&!r.gone){const g=pr(r.x-(r.off||0),0,z0);if(g){cx.fillStyle='#3a141055';cx.beginPath();cx.ellipse(g[0],g[1],(.45-.15*Math.min(1,r.y))*g[2],.17*g[2],-.15,0,7);cx.fill()}
    let mu=0;r.off=0;if(r.rp==null)pre0(r);
-   let pose=NET&&r.dq&&r.dqW!=null?'kneelcry':r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='recall'?(r.x<.3?'stand':'run'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+(r.mk||1)){mu=(e-r.wk)/(r.mk||1);return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
+   let pose=NET&&r.dq&&r.dqW!=null?'kneelcry':r.fin!=null&&!r.dq&&(r.af||0)>.3&&(state=='race'||state=='result')?(r.v>1.3?'run':r.v>.05?'walk':'after'):state=='pre'?(r.off=r.so,'stand'):state=='recall'?(r.x<.3?'stand':'run'):state=='marks'?(()=>{const e=PT-r.md;if(e<0){r.off=r.so;return'stand0'}if(r.hk&&e<HK_END){r.hkT=e;return'hk'}if(e<r.wk){r.off=r.so*(1-e/r.wk);return'walk'}if(e<r.wk+(r.mk||1)){mu=(e-r.wk)/(r.mk||1);return'tomarks'}return'marks'})():r.me&&STARTM=='hold'&&state=='set'&&!HOLD?'marks':(state=='set'||(r.me?r.react==null:t<r.react))?'set':r.st>0?'fall':r.air?'air':'run';fig3(r,pose,mu);
    if(r.me&&!DEMO){const m=pr(r.x-(r.off||0),2.25+r.y*.35,z0);if(m){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]-9,m[1]-13);cx.lineTo(m[0]+9,m[1]-13);cx.fill();cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#1b1030';cx.strokeText(FLAGS?'YOU':'あなた',m[0],m[1]-18);cx.fillText(FLAGS?'YOU':'あなた',m[0],m[1]-18)}}}
   for(const [hx,i] of hs)if(!hb(hx))hurdle3(hx,L,r.knock.has(i))}
  // レールカメラ（世界選手権・五輪だけ）：8レーンの外のレールと、先頭に合わせて走るカメラ
