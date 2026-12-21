@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.54（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.55（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1441,6 +1441,22 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
    g.drawImage(LEDC.pv,0,0);const B=6;for(let b=0;b<h;b+=B){const bh=Math.ceil(B*E);g.drawImage(LEDC.nx,0,b,w,bh,0,b,w,bh)}}}
  const o=LEDC.out.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(LEDC.lo,0,0,LEDC.out.width,LEDC.out.height);o.drawImage(LEDC.mask,0,0);return LEDC.out}
 
+// スタートの後ろのスタンド：掲示板の後ろにトラックはなく、段になった観客席が奥へ高くなる。観客は席ごとに決まった色（毎コマ同じ）
+const STX=-6.2,ST_ROWS=18,ST_D=.85,ST_R=.42,ST_Z0=-3.2,ST_Z1=TW+5;
+const ST_COL=['#e5322b','#ffffff','#2d4fe6','#ffd24a','#1b1b1b','#38a169','#f08a24','#9b59d0','#e85aa8','#6fc3ff'];
+function standBack(){const fx=i=>STX-.4-i*ST_D,hy=i=>.9+i*ST_R,SEG=3;
+ // 奥（高い段）から手前へ。段ごとに：前の壁（座席の段差）→ 段の上の面 → 座っている観客
+ for(let i=ST_ROWS-1;i>=0;i--){const x=fx(i),h=hy(i),xb=x-ST_D;
+  for(let z=ST_Z0;z<ST_Z1;z+=SEG){const z2=Math.min(ST_Z1,z+SEG);
+   poly([[x,0,z],[x,0,z2],[x,h,z2],[x,h,z]],i?'#8d929c':'#5b6170');
+   poly([[xb,h,z],[xb,h,z2],[x,h,z2],[x,h,z]],i%2?'#33508f':'#2c4682')}
+  for(let k=0,z=ST_Z0+.3;z<ST_Z1-.2;z+=.62,k++){const hh=Math.imul((i*73856093)^(k*19349663),-1640531535)>>>0,hs=hh%100;if(hs<22)continue;const q=pr(x-.42,h,z);if(!q)continue;
+   const sc=q[2];if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const c=ST_COL[(hh>>>8)%ST_COL.length];
+   if(sc<7){cx.fillStyle=c;cx.fillRect(q[0]-.17*sc,q[1]-.5*sc,.34*sc,.5*sc);continue}
+   cx.fillStyle=c;cx.fillRect(q[0]-.19*sc,q[1]-.52*sc,.38*sc,.52*sc);
+   cx.fillStyle=['#f1c8a0','#c68a5e','#8d5a3b'][(hh>>>16)%3];cx.beginPath();cx.arc(q[0],q[1]-.68*sc,.13*sc,0,7);cx.fill()}}
+ // いちばん前の手すり
+ seg([STX-.4,1.05,ST_Z0],[STX-.4,1.05,ST_Z1],.05,'#d8dce2')}
 function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0,0,W,H);
  const X0=cam-32,X1=cam+12;
  // 背景：スタンドとフェンス
@@ -1450,7 +1466,8 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  cx.fillStyle='#8e3d36';cx.fillRect(0,topY,W,H-topY);
  // 地面：外周のエプロン、内側の芝、レーン
  poly([[X0,0,-14],[X1,0,-14],[X1,0,-3.4],[X0,0,-3.4]],'#3e7b47');
- poly([[X0,0,-.15],[X1,0,-.15],[X1,0,TW],[X0,0,TW]],'#c25c4c');
+ poly([[Math.max(X0,STX),0,-.15],[X1,0,-.15],[X1,0,TW],[Math.max(X0,STX),0,TW]],'#c25c4c');
+ if(X0<STX)poly([[X0,0,-3.4],[STX,0,-3.4],[STX,0,TW+6],[X0,0,TW+6]],'#9c978c');   // スタートの後ろ：トラックはなく、スタンドの前の通路
  // 第4コーナー：400mトラックのカーブが、スタートから約25.6m（ゴールの84.39m手前＝直線の入り口）で直線につながる。
  // スタート〜第1ハードル付近では、カーブのレーンの線が内側（芝の側）へ曲がりながら、まっすぐなレーンの線を横切って見える
  let bendL=null;
@@ -1462,13 +1479,14 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
    cx.strokeStyle=k?'#f4efe9':'#ffffff';cx.lineWidth=Math.max(1,(k?.05:.09)*q[q.length>>1][2]);cx.beginPath();q.forEach((v,j)=>j?cx.lineTo(v[0],v[1]):cx.moveTo(v[0],v[1]));cx.stroke()}}}
  // まっすぐなレーンの線：カーブのタータンに重なる所（直線の入り口より手前で、カーブのいちばん外の線より内側）は破線。カーブの線がその上に乗る
  cx.lineCap='butt';{const R8=BEND_R0+TW;for(let k=0;k<=8;k++){const z=k*LANE,dr=TW-z,xk=dr>0?BEND_X-Math.sqrt(R8*R8-(R8-dr)*(R8-dr)):BEND_X,a0=Math.max(X0,xk),a1=Math.min(X1,BEND_X);
-  if(a1<=a0){seg([X0,0,z],[X1,0,z],.05,'#f4efe9');continue}
-  if(a0>X0)seg([X0,0,z],[a0,0,z],.05,'#f4efe9');if(a1<X1)seg([a1,0,z],[X1,0,z],.05,'#f4efe9');
+  if(a1<=a0){seg([Math.max(X0,STX),0,z],[X1,0,z],.05,'#f4efe9');continue}
+  if(a0>X0)seg([Math.max(X0,STX),0,z],[a0,0,z],.05,'#f4efe9');if(a1<X1)seg([a1,0,z],[X1,0,z],.05,'#f4efe9');
   for(let x=BEND_X-.5;x>a0-.5;x-=1){const u=Math.max(a0,x-.5),v=Math.min(a1,x);if(v>u)seg([u,0,z],[v,0,z],.05,'#f4efe9')}}}
  if(bendL)bendL();
  seg([0,0,0],[0,0,TW],.06,'#fff');
  {for(let k=0;k<8;k++)for(let j=0;j<2;j++)poly([[FIN-.05+j*.0,0,k*LANE],[FIN+.05,0,k*LANE],[FIN+.05,0,(k+1)*LANE],[FIN-.05,0,(k+1)*LANE]],'#fff')}
  for(let m=10;m<=FIN+20;m+=10){if(m<X0||m>X1)continue;seg([m,0,0],[m,0,-.4],.06,'#fff');txt(m+'m',m,0,-1,.5,'#ffffffdd')}
+ if(X0<STX)standBack();
  // スタート後ろのLEDボード
  // 大型の電光掲示板（ドット表示・広告つき）は世界選手権・五輪（world の大会）だけ。ほかの大会は今までの掲示板
  if(X0<0&&BIGM()){const p=poly([[BBX,-.05,BBZ0-.12],[BBX,-.05,BBZ1+.12],[BBX,BBH+.12,BBZ1+.12],[BBX,BBH+.12,BBZ0-.12]],'#1a1a22');
