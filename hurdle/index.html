@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.59（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.60（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1549,7 +1549,12 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
  if(X0<STX&&!OGV)standBack();
  // スタート後ろのLEDボード
  // 大型の電光掲示板（ドット表示・広告つき）は世界選手権・五輪（world の大会）だけ。ほかの大会は今までの掲示板
- if(X0<0&&BIGM()){const p=poly([[BBX,-.05,BBZ0-.12],[BBX,-.05,BBZ1+.12],[BBX,BBH+.12,BBZ1+.12],[BBX,BBH+.12,BBZ0-.12]],'#1a1a22');
+ // カメラが掲示板より後ろ（五輪の高いカメラ）のときは裏側：黒い背板と、横の補強材・支柱だけ（表の文字は見えない）
+ if(X0<0&&CM.C[0]<(BIGM()?BBX:-5)-.05){const bx=BIGM()?BBX:-5,bh=BIGM()?BBH+.12:1.9,za=BIGM()?BBZ0-.12:-2.5,zb=BIGM()?BBZ1+.12:TW+2.5;
+  poly([[bx,-.05,za],[bx,-.05,zb],[bx,bh,zb],[bx,bh,za]],'#24262d');
+  for(const y of[.3,bh*.5,bh-.15])seg([bx-.04,y,za],[bx-.04,y,zb],.06,'#3b3e47');
+  for(let z=za+.4;z<zb;z+=2.4)seg([bx-.05,0,z],[bx-.05,bh,z],.08,'#3b3e47')}
+ else if(X0<0&&BIGM()){const p=poly([[BBX,-.05,BBZ0-.12],[BBX,-.05,BBZ1+.12],[BBX,BBH+.12,BBZ1+.12],[BBX,BBH+.12,BBZ0-.12]],'#1a1a22');
   if(p){boardDraw(ledTex(),BBX,1);poly([[BBX,BBH,BBZ0],[BBX,BBH,BBZ1],[BBX,BBH+.12,BBZ1],[BBX,BBH+.12,BBZ0]],'#1a1a22')}}
  else if(X0<0){const p=poly([[-5,0,-2.5],[-5,0,TW+2.5],[-5,1.9,TW+2.5],[-5,1.9,-2.5]],'#3a46e0');
   if(p){const tex=boardTex();if(tex)boardDraw(tex,-5);
