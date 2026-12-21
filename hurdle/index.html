@@ -207,7 +207,7 @@ html .tc.b4 .tt,html .tc.b5 .tt{height:22%;bottom:calc(max(10px,env(safe-area-in
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.47（2026-12-20）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.48（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -857,7 +857,7 @@ function update(dt){
  if(DEMO)demoAuto(dt);
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
  if(state=='title'){TITLE.t+=dt;timer-=dt;if(timer<=0)titleEnd();return}
- if(state=='list'){PT+=dt;LT+=dt;timer-=dt;if(timer<=0)toPre();return}
+ if(state=='list'){PT+=dt;LT+=dt;{const A=listSong();if(A&&!A.paused){if(isFinite(A.duration)&&A.duration>0)timer=Math.max(A.duration-A.currentTime,LIST_MIN-LT,0);else if(LT<12)timer=Math.max(timer,LIST_FD+.1)}}timer-=dt;if(timer<=0)toPre();return}   // 五輪・世界選手権：曲が鳴っている間はリストを出しておき、曲の終わりに合わせて消す
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
  if(state=='cer'){if(CER)cerStep(dt);return}
@@ -2414,7 +2414,9 @@ requestAnimationFrame(loop);
 // ===== テレビ中継ふうの演出：スタートリスト・電光掲示板の組・リプレイ =====
 // スタートリスト：レースの前に組の顔ぶれを7秒出す（右上のスキップで飛ばせる）
 // リプレイ：全員ゴールしたあと、スタートとフィニッシュをスローモーションで流す（レース中の動きを毎コマ覚えておき、それを再生）
-const LIST_T=7;
+const LIST_T=7,LIST_FD=1.6,LIST_MIN=3;   // LIST_FD：曲の終わりでリストが消えていく秒数　LIST_MIN：曲が先に終わっていてもリストを出しておく最短の秒数
+// 五輪・世界選手権のスタートリストの曲（BGMが切ってあれば null）
+function listSong(){if(!BGM_ON)return null;const a=BRD&&BRD.a||'';return /五輪|オリンピック/.test(a)?BGM7:/世界選手権|世界陸上/.test(a)?BGM9:null}
 // ===== 世界陸上 北京（シーズン）：予選の前に大会のタイトル画面（マーク＋大会名）。スタートリストの曲と一緒に出し、フェードアウトしてスタートリストへ =====
 const TITLE_T=7.2,TITLE_IN=.7,TITLE_OUT=1.2;let TITLE=null,TIMG=null;
 function titleStart(){if(!TIMG){TIMG=new Image();TIMG.src='wc27_title.png'}TITLE={t:0};state='title';timer=TITLE_T;skipBtn(true)}
@@ -2917,7 +2919,7 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
   // 切りかわりの白いフラッシュ
   if(u<.12){cx.globalAlpha=(1-u/.12)*.55;cx.fillStyle='#fff';cx.fillRect(0,0,W,H)}}
  cx.restore()}
-function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/.4)),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
+function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/(listSong()?LIST_FD:.4))),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
  cx.save();cx.globalAlpha=a;const est=rs.some(r=>listPB(r)[1]);cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10+(est?22:0));
  if(est){cx.fillStyle='#c9d4e3';cx.textAlign='left';cx.textBaseline='middle';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText('＊ はランキングのポイントから見積もった目安（本人の実際の自己ベストではありません）',x0+18,y0+rs.length*rh+12)}
  const g=cx.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fillRect(x0,hy,w,48);
