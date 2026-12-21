@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.67（2026-12-21）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.68（2026-12-21）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -220,7 +220,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
 <div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div><div class="lv"><button class="go" id="helpBack">トップに戻る</button></div></div></div>
-<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnPos">ボタンの位置を指で動かす</button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnSetSp"></button><button id="btnGunV"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
+<div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><button id="btnLay"></button><button id="btnPos">ボタンの位置を指で動かす</button><button id="btnLand"></button><button id="btnStart"></button><button id="btnRB"></button><button id="btnSetSp"></button><button id="btnGunV"></button><button id="btnVib"></button><button id="btnBgm"></button><button id="btnCrowd"></button><button id="btnAlpha"></button></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
 <h2 id="mTitle" style="font-size:24px"></h2>
 <div class="mgrid" id="lvs"></div>
@@ -2633,9 +2633,31 @@ async function crashSend(){if(!SYNC_URL)return;let Q=[];try{Q=JSON.parse(localSt
  const dev={ua:navigator.userAgent.slice(0,200),scr:screen.width+'x'+screen.height+' / '+innerWidth+'x'+innerHeight,dpr:devicePixelRatio,dmem:navigator.deviceMemory||'',pwa};
  try{const r=await syncApi({a:'crash',u:USER||'',L:Q.map(c=>({...c,...dev}))});if(r&&r.ok)localStorage.removeItem('h110-crashq')}catch(e){}}
 setTimeout(crashSend,4000);
+// ---- 観客の歓声 ----
+// スタート前はざわざわ → On your mark の声で静まる（Set の間も静か）→ 号砲のあと沸き起こる → 先頭が残り10m（100m）で大歓声。
+// 決勝がいちばん大きく、準決勝・世界大会・ふつうの予選の順。トレーニング・リアクション練習・デモでは鳴らさない
+const CRW={b:{},ld:0,src:null,g:null,lv:0,big:false};
+function crowdOn(){try{return localStorage.getItem(UK('h110-crowd'))!=='0'}catch(e){return true}}
+function crowdLoad(){if(CRW.ld||!ac)return;CRW.ld=1;for(const k of['roar','cheer'])fetch('crowd_'+k+'.mp4').then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a,b=>{CRW.b[k]=b},()=>{})).catch(()=>{})}
+function crowdM(){const R=(BRD&&BRD.round)||'';return /準決勝/.test(R)?.8:/決勝/.test(R)?1:BRD&&BRD.world?.72:.58}
+function crowdLead(){let m=0;for(const r of runners)if(!r.dq)m=Math.max(m,r.x||0);return m}
+function crowdWant(){if(DEMO||REACT||PRAC||!crowdOn()||!BRD)return 0;const M=crowdM();
+ if(state=='list'||state=='intro'||state=='title')return .22*M;
+ if(state=='pre')return .3*M;
+ if(state=='race'){if(t<.3)return 0;const L=crowdLead();let f1=null;for(const r of runners)if(r.fin!=null&&!r.dq)f1=f1==null?r.fin:Math.min(f1,r.fin);if(f1!=null&&t-f1>3)return .4*M;return M*(L>=100?1:.5+.25*Math.min(1,L/95))}   // 先頭のゴールから3秒たったら少しずつ静まる
+ if(state=='result')return .4*M;
+ return 0}
+function crowdTick(dt){if(!ac)return;crowdLoad();const b=CRW.b.roar;if(!b)return;
+ if(!CRW.src){try{CRW.g=ac.createGain();CRW.g.gain.value=0;CRW.g.connect(ac.destination);const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(CRW.g);s.start();CRW.src=s}catch(e){return}}
+ const w=crowdWant(),q=state=='marks'||state=='set'||state=='recall';
+ // 上がるのは速め（号砲のあと約1秒で沸く）、On your mark では0.5秒ほどで静まる、それ以外はゆっくり下がる
+ const k=w>CRW.lv?(state=='race'?2.2:.8):q?5:.5;CRW.lv+=(w-CRW.lv)*Math.min(1,k*dt);
+ try{CRW.g.gain.setTargetAtTime(CRW.lv,ac.currentTime,.05)}catch(e){}
+ if(state=='race'&&!CRW.big&&w>0&&crowdLead()>=100){CRW.big=true;const c=CRW.b.cheer;if(c){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=c;g.gain.value=1.1*crowdM();s.connect(g).connect(ac.destination);s.start()}catch(e){}}}
+ if(state!='race'&&state!='result')CRW.big=false}
 function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;try{crumbTick(n,gap)}catch(e){}
  if(gap>250&&gap>DIAG.gap&&racing()&&document.visibilityState=='visible')DIAG={...DIAG,gap,where:({pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中'}[state]||state)+(me&&state=='race'?' '+me.x.toFixed(0)+'m':'')};
- try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
+ try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{crowdTick(dt)}catch(e){}try{draw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 
@@ -3479,9 +3501,10 @@ function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const inL0=state=='list'||state=='intro'||state=='title',ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
  if(ogL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&ogL&&!BGM7._done,BGM7._was!==true);BGM7._was=ogL;
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
-function bgmBtn(){const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
+function crowdBtn(){const b=document.getElementById('btnCrowd');if(b){b.textContent='歓声：'+(crowdOn()?'オン':'オフ');b.onclick=()=>{try{localStorage.setItem(UK('h110-crowd'),crowdOn()?'0':'1')}catch(e){}crowdBtn()}}}
+function bgmBtn(){crowdBtn();const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
-window.__h={get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
+window.__h={get CRW(){return CRW},get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
 }
 </script>
 </body>
