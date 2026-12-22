@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.85（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.86（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3232,7 +3232,7 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
   const f=cx.createRadialGradient(0,0,2,0,0,56);f.addColorStop(0,'rgba(220,205,255,.35)');f.addColorStop(1,'rgba(220,205,255,0)');cx.fillStyle=f;cx.beginPath();cx.ellipse(0,0,56,12,0,0,7);cx.fill()}   // 足元の光の輪
  cx.fillStyle='#0006';cx.beginPath();cx.ellipse(0,0,34*(1-lift/120),7*(1-lift/120),0,0,7);cx.fill();
  cx.translate(sh,-lift);cx.lineCap='round';cx.lineJoin='round';
- const bend=pose=='jump'&&lift>4?8:0,dk=shade(sk.length==7?sk:'#c68a5e'),lt='rgba(255,255,255,.22)';
+ const LL=18,bend=pose=='jump'&&lift>4?8:0,dk=shade(sk.length==7?sk:'#c68a5e'),lt='rgba(255,255,255,.22)';
  // 筋肉のある手足：太さが途中でふくらむ（p→q、太さ wa→ふくらみ wm→wb）。光の当たる側に明るい線、反対側に影
  const limb=(p,q,wa,wm,wb,col)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
   cx.fillStyle=col||sk;cx.beginPath();cx.moveTo(p[0]+nx*wa/2,p[1]+ny*wa/2);cx.quadraticCurveTo(m[0]+nx*wm*.62,m[1]+ny*wm*.62,q[0]+nx*wb/2,q[1]+ny*wb/2);
@@ -3241,10 +3241,11 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
   const sd=nx<0?1:-1;cx.strokeStyle=dk;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(p[0]-sd*nx*wa*.38,p[1]-sd*ny*wa*.38);cx.quadraticCurveTo(m[0]-sd*nx*wm*.5,m[1]-sd*ny*wm*.5,q[0]-sd*nx*wb*.38,q[1]-sd*ny*wb*.38);cx.stroke();
   cx.strokeStyle=lt;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(p[0]+sd*nx*wa*.3,p[1]+sd*ny*wa*.3);cx.quadraticCurveTo(m[0]+sd*nx*wm*.42,m[1]+sd*ny*wm*.42,q[0]+sd*nx*wb*.3,q[1]+sd*ny*wb*.3);cx.stroke()};
  // 脚：太もも → ひざ → ふくらはぎ
- for(const s2 of[-1,1]){const hp=[s2*8,-54],kn=[s2*(9+bend),-29+bend*.2],an=[s2*(8+bend),-6+bend*.3];limb(hp,kn,13,15,9);limb(kn,an,9,11.5,5.5);
+ for(const s2 of[-1,1]){const hp=[s2*8,-54-LL],kn=[s2*(9+bend),-31-LL*.48+bend*.2],an=[s2*(8+bend),-6+bend*.3];limb(hp,kn,12.5,14,8.5);limb(kn,an,8.5,11,5);
   cx.strokeStyle=dk;cx.lineWidth=1.2;cx.beginPath();cx.arc(kn[0]-s2*.5,kn[1]+1,2.6,.2*Math.PI,.8*Math.PI);cx.stroke()}   // ひざ
  cx.fillStyle='#f4f6fa';for(const s2 of[-1,1]){cx.beginPath();cx.ellipse(s2*(8+bend),-7+bend*.3,3.4,3.2,0,0,7);cx.fill()}   // 短いソックス
 {const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-5-bend,-5],[-25-bend,0],12,7,Sh);drawShoe(cx,[5+bend,-5],[25+bend,0],12,7,Sh)}
+ cx.translate(0,-LL);   // ここから上半身（脚を長くした分だけ上へ）
  // ショーツ：脇にスリット、裾は少し外へ
  cx.fillStyle=U&&U.sc||'#1b1d2e';cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(15,-67);cx.lineTo(17.5,-46);cx.lineTo(9,-44);cx.lineTo(1,-55);cx.lineTo(-1,-55);cx.lineTo(-9,-44);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();
  if(U&&U.ss){cx.fillStyle=U.ss;cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(-12,-67);cx.lineTo(-14.2,-45.5);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(15,-67);cx.lineTo(12,-67);cx.lineTo(14.2,-45.5);cx.lineTo(17.5,-46);cx.closePath();cx.fill()}
@@ -3280,7 +3281,7 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
    cx.beginPath();cx.ellipse(-1.5,sd*3.6,2.6,1.7,-.5*sd,0,7);cx.fillStyle=sk;cx.fill();cx.stroke();   // にぎった手と親指
    cx.beginPath();for(const k of[-2,0,2]){cx.moveTo(3.2,k);cx.lineTo(4.6,k)}cx.stroke();cx.restore()}}   // 指のすじ   // 腕：力こぶと前腕のふくらみ、手
  ex=pose=='guts'?'max':pose=='cry'?'sad':pose=='frus'?'push':'smile';
- drawFace(cx,0,-124,15,r.face||(r.face=rndFace()),sk,ex);
+ drawFace(cx,0,-122,12.8,r.face||(r.face=rndFace()),sk,ex);   // 頭を少し小さく（8頭身に近く）
  if(pose=='cry'||pose=='frus'){cx.fillStyle=sk;for(const sd of[-1,1]){const[,h]=arm(sd);if(pose=='cry'||sd<0){cx.beginPath();cx.arc(sd*h[0],h[1],5.5,0,7);cx.fill()}}}   // 手（にぎりこぶし）
  if(pose=='guts'){cx.fillStyle=sk;const[,h]=arm(1);cx.beginPath();cx.arc(h[0],h[1],6,0,7);cx.fill()}
  if(pose=='cry'){cx.fillStyle='#7cc8ff';for(const sd of[-1,1])for(let k=0;k<2;k++){const u=((T*1.3+k*.5+(sd>0?.25:0))%1);cx.globalAlpha=1-u;cx.beginPath();cx.ellipse(sd*9,-118+u*26,2.2,3.4,0,0,7);cx.fill()}cx.globalAlpha=1}
