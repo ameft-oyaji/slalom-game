@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.81（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.82（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2997,16 +2997,16 @@ function endAsk(on){let b=document.getElementById('endAsk');
 cv.addEventListener('click',()=>{if(state=='ending'&&END&&END.out==null){const b=document.getElementById('endAsk');if(!b||b.style.display=='none')endAsk(true)}});
 // ===== 陸上選手名言集：エンディングの Thank you のあとに1つ選んで出す（陸上選手名言集.md と同じ中身。足したときはここにも足す）=====
 const MEIGEN=[
- {q:['すべての事は、まず頭の中で起こらなければならない。','イメージ出来ないことは達成できない。'],n:'カール・ルイス',img:'meigen/01.jpg'},
+ {q:['すべての事は、まず頭の中で起こらなければならない。','イメージ出来ないことは達成できない。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）',img:'meigen/01.jpg'},
  {q:['不安とは、君自身が君を試すときの感情だ。','栄光を前に対価を差し出さなきゃならない時','ちっぽけな細胞の寄せ集めの人生なんて、くれてやればいい。'],n:'財津一',s:'『ひゃくえむ。』より'},
- {q:['限界は自分が作るもの。'],n:'室伏広治',img:'meigen/03.jpg'},
- {q:['心配しても何も始まらない。','心配しながらレースに出たら、もう負けている。'],n:'ウサイン・ボルト'},
- {q:['完璧に至る99％の努力。'],n:'カール・ルイス'},
- {q:['ここでへこたれたら自分らしくない。'],n:'田中希実'},
- {q:['走った距離は裏切らない。'],n:'野口みずき'},
- {q:['マラソンは競争ではない。','自分自身との戦いである。'],n:'金栗四三'},
- {q:['プライドを捨てきれない選手は','結局勝てないと僕は思う。'],n:'為末大'},
- {q:['いくら嘆いても失ったものは返ってこない。','ならば前に進もう。'],n:'渋井陽子'}];
+ {q:['限界は自分が作るもの。'],n:'室伏広治',p:'ハンマー投げ。2004年アテネ五輪 金メダル',img:'meigen/03.jpg'},
+ {q:['心配しても何も始まらない。','心配しながらレースに出たら、もう負けている。'],n:'ウサイン・ボルト',p:'ジャマイカ。100m 9秒58・200m 19秒19の世界記録、五輪金メダル8個'},
+ {q:['完璧に至る99％の努力。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）'},
+ {q:['ここでへこたれたら自分らしくない。'],n:'田中希実',p:'中長距離。1500m・5000mの日本記録保持者、東京五輪1500m 8位入賞'},
+ {q:['走った距離は裏切らない。'],n:'野口みずき',p:'マラソン。2004年アテネ五輪 金メダル、2時間19分12秒の日本記録'},
+ {q:['マラソンは競争ではない。','自分自身との戦いである。'],n:'金栗四三',p:'日本人初のオリンピック選手（1912年ストックホルム）。「日本マラソンの父」'},
+ {q:['プライドを捨てきれない選手は','結局勝てないと僕は思う。'],n:'為末大',p:'400mハードル。世界選手権 銅メダル2個、47秒89の日本記録'},
+ {q:['いくら嘆いても失ったものは返ってこない。','ならば前に進もう。'],n:'渋井陽子',p:'マラソン 2時間19分41秒（2004年ベルリン、当時の日本記録）'}];
 const MQ0=9.6,MQ_IN=1.4,MQ_PH=3.2,MQ_OUT=11,MQ_FO=1.6;   // 曲が終わってから9.6秒で名言（Thank you が消えたあと）。3.2秒後に写真と名前、11秒後からフェードアウト
 const MQF='"Shippori Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif';   // 名言は明朝体
 function mqPick(){try{document.fonts.load('700 24px "Shippori Mincho"','名言')}catch(e){}const m=MEIGEN[Math.random()*MEIGEN.length|0];if(m.img&&!m.im){m.im=new Image();m.im.src=m.img}return m}
@@ -3023,7 +3023,8 @@ function drawMeigen(E,T){const m=E.mq;if(!m||E.out==null)return;const t0=T-E.out
  if(ph){const ih=H*.3,iw=ih*m.im.naturalWidth/m.im.naturalHeight,ix=W/2-iw/2,iy=H*.43;
   cx.fillStyle='#fff';cx.fillRect(ix-5,iy-5,iw+10,ih+10);cx.drawImage(m.im,ix,iy,iw,ih);ny=iy+ih+30}
  cx.fillStyle='#ffd24a';cx.font='700 '+Math.round(fz*.95)+'px '+MQF;cx.fillText('― '+m.n,W/2,ny);
- if(m.s){cx.fillStyle='#c6a8ff';cx.font='700 '+Math.round(fz*.62)+'px '+MQF;cx.fillText(m.s,W/2,ny+fz*1.3)}
+ {let yy=ny+fz*1.3;if(m.s){cx.fillStyle='#c6a8ff';cx.font='700 '+Math.round(fz*.62)+'px '+MQF;cx.fillText(m.s,W/2,yy);yy+=fz*.95}
+  if(m.p){cx.fillStyle='#c6a8ff';cx.font='600 '+Math.round(Math.max(12,fz*.58))+'px '+MQF;cx.fillText(m.p,W/2,yy,W*.92)}}   // 人物のひとこと紹介（実績）
  cx.restore()}
 const MUS0=3.4;   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
 // キーボードを打つ音（1文字ごと）。WebAudio で短い雑音をつくる
