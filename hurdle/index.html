@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.87（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.88（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -560,6 +560,18 @@ const SHOE_C=[{n:'ボルト',b:'#e6f03c',a:'#1b1b22',s:'#ffffff'},{n:'ネオン�
 function shoeOf(sd,sc){const d=SHOE_D.some(x=>x[0]==sd)?sd:'plain',m=SHOE_M[d];if(m)return{d,n:'',b:m.gr[m.gr.length-1][1],s:m.sg[0][1],...m};const c=SHOE_C[sc|0]||SHOE_C[0];return{d,...c}}
 function rndShoe(){return shoeOf(SHOE_D[Math.random()*SHOE_D.length|0][0],Math.random()*SHOE_C.length|0)}
 // 画面上の2点（かかとA→つま先T）と太さで靴を描く（ゲーム中と選手情報の見本で共通）
+// 正面から見たスパイク（つま先がこちらを向く）：甲・つま先の丸み・ひも・底のプレートとピン
+function shoeFront(g,x,y,s2,S){const c=S.b||'#f2f2f2',sc=S.s||'#222';g.save();g.translate(x,y);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(s2*.6,1.6,7.6,2.2,0,0,7);g.fill();   // 影
+ g.fillStyle=sc;g.beginPath();g.moveTo(-6.6,-1);g.quadraticCurveTo(-7.4,1.8,0,2);g.quadraticCurveTo(7.4,1.8,6.6,-1);g.closePath();g.fill();   // 底のプレート
+ g.fillStyle='#c9ced8';for(const px of[-4.4,-1.5,1.5,4.4]){g.beginPath();g.moveTo(px-.9,1.6);g.lineTo(px+.9,1.6);g.lineTo(px,3.4);g.closePath();g.fill()}   // ピン
+ const gr=g.createLinearGradient(0,-9,0,0);gr.addColorStop(0,S.a||c);gr.addColorStop(1,c);g.fillStyle=gr;
+ g.beginPath();g.moveTo(-4.2,-8.6);g.quadraticCurveTo(-7.4,-5,-6.9,-1.2);g.quadraticCurveTo(0,1.2,6.9,-1.2);g.quadraticCurveTo(7.4,-5,4.2,-8.6);g.quadraticCurveTo(0,-10,-4.2,-8.6);g.closePath();g.fill();   // 甲とつま先
+ g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=.8;g.stroke();
+ g.strokeStyle=sc;g.lineWidth=1.3;g.beginPath();g.moveTo(-6.3,-3.2);g.quadraticCurveTo(0,-1.2,6.3,-3.2);g.stroke();   // つま先の補強
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.9;for(const ly of[-8,-6.4,-4.8]){g.beginPath();g.moveTo(-2.2,ly);g.lineTo(2.2,ly);g.stroke()}   // ひも
+ g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(-s2*3.4,-5,1.2,2.6,-s2*.3,0,7);g.fill();   // 光
+ g.restore()}
 function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;let nx=-uy,ny=ux;
  if(Math.abs(ny)<.2?nx>0:ny<0){nx=-nx;ny=-ny}   // n＝底の向き（ふつうは画面の下、つま先が下を向くときは後ろ）
  const P=t=>[A[0]+dx*t,A[1]+dy*t],W=t=>wa+(wt-wa)*t,H=wa/2;
@@ -3244,10 +3256,10 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
  for(const s2 of[-1,1]){const hp=[s2*8,-54-LL],kn=[s2*(6.8+bend),-31-LL*.48+bend*.2],an=[s2*(7+bend),-6+bend*.3];limb(hp,kn,12.5,14,8.5);limb(kn,an,8.5,11,5);
   cx.strokeStyle=dk;cx.lineWidth=1.2;cx.beginPath();cx.arc(kn[0]-s2*.5,kn[1]+1,2.6,.2*Math.PI,.8*Math.PI);cx.stroke()}   // ひざ
  cx.fillStyle='#f4f6fa';for(const s2 of[-1,1]){cx.beginPath();cx.ellipse(s2*(7+bend),-7+bend*.3,3.4,3.2,0,0,7);cx.fill()}   // 短いソックス
-{const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-6-bend,-6],[-12-bend,1],11,7,Sh);drawShoe(cx,[6+bend,-6],[12+bend,1],11,7,Sh)}
+{const Sh=r.shoe||(r.shoe=rndShoe());shoeFront(cx,-7-bend,-1,-1,Sh);shoeFront(cx,7+bend,-1,1,Sh)}
  cx.translate(0,-LL);   // ここから上半身（脚を長くした分だけ上へ）
  // ショーツ：脇にスリット、裾は少し外へ
- cx.fillStyle=U&&U.sc||'#1b1d2e';cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(15,-67);cx.lineTo(17.5,-46);cx.lineTo(9,-44);cx.lineTo(1,-55);cx.lineTo(-1,-55);cx.lineTo(-9,-44);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();
+ cx.fillStyle=U&&U.sc||'#1b1d2e';cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(15,-67);cx.lineTo(17.5,-46);cx.lineTo(9.5,-42.5);cx.lineTo(1.4,-49);cx.lineTo(-1.4,-49);cx.lineTo(-9.5,-42.5);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();   /* 股下を浅く：太ももの付け根が見えないように */
  if(U&&U.ss){cx.fillStyle=U.ss;cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(-12,-67);cx.lineTo(-14.2,-45.5);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(15,-67);cx.lineTo(12,-67);cx.lineTo(14.2,-45.5);cx.lineTo(17.5,-46);cx.closePath();cx.fill()}
  cx.fillStyle='#0003';cx.fillRect(-15,-67,30,3);   // ウエストのゴム
  // 首と肩（ランニングシャツから出る肌）：首は太く、僧帽筋で肩へなだらかに
