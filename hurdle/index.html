@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 .wrap{max-width:1100px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(3vw,10px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(3vw,10px,env(safe-area-inset-left,0px))}   /* iPhoneのホーム画面アプリは時計・電池の帯がページに重なるので、その分だけ下げる */
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
 .lead{margin:0 0 14px;color:var(--sub);font-size:15px}
-#rpSkip{position:absolute;z-index:4;top:27%;right:10px;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+#rpSkip{position:absolute;z-index:4;top:2%;right:19%;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d0b1c;box-shadow:0 0 0 6px #1d1840,0 0 0 8px var(--acc),0 18px 40px #0005;margin:8px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0b24e0;color:#fff;padding:14px;overflow:auto;z-index:3}
@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.93（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.94（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -218,7 +218,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
 <div><b>リアクションタイム</b>On your mark → Set → 号砲 を5回くり返し、号砲からタップまでの時間をはかります（どのボタンでも可）。号砲の前や0.100秒未満はフライング。メニューの［リアクションタイム］でひとり練習、オンラインの部屋で［反応対戦］。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
-<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
+<div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ・スタート］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。Set のあとは、構える（押す）まで号砲は鳴りません。構えずにいると、2〜3秒で注意（イエローカード）になることがあります（2回目は失格）。オンライン対戦では号砲を待たないので、押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。</div>
 </div><div class="lv"><button class="go" id="helpBack">トップに戻る</button></div></div></div>
 <div class="ov" id="setp" hidden><div class="card menu"><h2>設定</h2><div class="slist" id="slist"><div class="sgrp"><h3 class="sgh">スタート</h3><button id="btnStart"></button><button id="btnRB"></button><button id="btnSetSp"></button></div><div class="sgrp"><h3 class="sgh">音</h3><button id="btnBgm"></button><button id="btnCrowd"></button><button id="btnGunV"></button></div><div class="sgrp"><h3 class="sgh">スマホの操作と画面</h3><button id="btnLay"></button><button id="btnPos">ボタンの位置を指で動かす</button><button id="btnAlpha"></button><button id="btnLand"></button><button id="btnVib"></button></div></div><div class="lv"><button class="go" id="setBack">トップに戻る</button></div></div></div>
 <div class="ov" id="menu" hidden><div class="card menu">
@@ -703,9 +703,7 @@ function playVoiceWA(k,vol){const b=VBUF[k];if(!ac||!b||b===1)return false;try{c
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,audioOn,{capture:true});
 let SPK=false;function unlockSpeech(){if(SPK)return;try{const sy=window.speechSynthesis;if(!sy)return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';sy.speak(u);SPK=true}catch(e){}}
 for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,unlockSpeech,{capture:true});
-// 号令の声：f＝女性、m＝男性、j＝男性（日本の審判風）
 // スターターは本物の録音だけ（読み上げの機械的な声はやめた：ver 21.72）
-const VOICES=[['r','本物のスターター（録音）']];
 // スターターの声は選べない：On your mark のたびに5人の中からランダム（声のクセで号砲を読まず、号砲そのものに反応する）
 let VCUR='r';function VSEL(){return VCUR}
 function say(w,vol){if(DEMO)return;const vs=VSEL(),sf=vs=='f'?'':'_'+vs;if(playVoice(w=='Set'?'set'+sf:w=='On your mark'?'marks'+sf:'',vol))return;try{const sy=window.speechSynthesis;if(!sy)return;if(sy.speaking||sy.pending)sy.cancel();try{sy.resume()}catch(e){}const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=w=='Set'?.95:.8;u.pitch=/[fh]/.test(VSEL())?.85:.5;u.volume=vol??1;
@@ -1122,7 +1120,6 @@ function recCheck(t,rk,meet,round,date,userOnly,dry){if(t==null||wind>2)return O
 // 新記録の記号（掲示板のタイムの横で赤く点滅）。ユーザー記録は記号に出さない
 const REC_CODE={U20WR:'WU20R',U20NR:'NU20R',HS:'HSR'},recCodes=N=>N.filter(x=>x.k!='USR').map(x=>REC_CODE[x.k]||x.k);
 let RKNOW=null; // いま走っているレースの記録の種類（大会モード・シーズンだけ）
-const recLabel=N=>N.length?N.filter(x=>x.k!='USR').concat(N)[0].k:undefined;
 // 見出し：現実の記録を上回ったら「日本新記録！」など。下の小さい行：この端末のレコードの更新と、ユーザー記録トップ10の順位
 function recLine(N){const R=N.real||[],main=N.filter(x=>x.k!='USR'),hd=R.length?R:main.length?main:N,f=x=>`${REC_NM[x.k]} ${x.old!=null?x.old.toFixed(2)+' → ':''}<b>${x.t.toFixed(2)}</b>`;
  return(hd.length?`<p class="big" style="color:#ffd24a;margin:4px 0">${hd.map(x=>REC_NEW[x.k]).join('・')}！</p>`:'')+(R.length?`<p style="font-size:13px;margin:0 0 4px">${R.map(f).join('　')}</p>`:'')
@@ -1494,7 +1491,7 @@ function hurdle3(x,L,kn){const za=(L-1)*LANE+.1,zb=L*LANE-.1;cx.lineCap='butt';
 // ===== スタート後ろの大会ボード：boards/*.png（make_boards.py で作る、1556×200）を、カメラから見た形にゆがめて貼る =====
 const BKEY={'関西インカレ':'kansai','関東インカレ':'kanto','全国インカレ':'ic','日本インカレ':'nic','日本学生個人選手権':'gk','日本選手権':'jc','織田幹雄記念国際':'oda','セイコーゴールデングランプリ':'ggp',
  'ワールドユニバーシティゲームズ':'uni','世界選手権':'wc','世界陸上 北京':'wcbj','ロサンゼルス五輪':'og','PRACTICE　練習':'practice','PRACTICE　トレーニング':'practice','REACTION　リアクションタイム':'reaction','ONLINE REACTION　反応対戦':'onreact','ONLINE MATCH　オンライン対戦':'online','110m HURDLES　FINAL':'final'};
-const BIMG={},GB=7.38;let BTEX=null,BTK='';
+const BIMG={},GB=7.38;let BTEX=null;
 function imgOf(src){let im=BIMG[src];if(!im){im=BIMG[src]=new Image();im.src=src}return im.complete&&im.naturalWidth?im:null}
 function boardImg(a){const k=BKEY[a];return k?imgOf('boards/'+k+'.png'):null}
 const TEXC={};
@@ -1598,7 +1595,6 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
 
 // スタートの後ろ：掲示板の後ろにトラックはない。オレンジの通路 → 明るい灰色のコンクリートの壁（通気口つき）→ その上から赤い座席が段々に上がる（実際の世界陸上の映像を参考に。空席も多い）
 const STX=-6.2,ST_WX=-8.3,ST_WH=1.7,ST_ROWS=16,ST_D=.85,ST_R=.45,ST_Z0=-3.2,ST_Z1=TW+5;
-const ST_COL=['#e5322b','#ffffff','#2d4fe6','#ffd24a','#1b1b1b','#38a169','#f08a24','#9b59d0','#e85aa8','#6fc3ff'];
 function standBack(){const fx=i=>ST_WX-.35-i*ST_D,hy=i=>ST_WH+.35+i*ST_R,SEG=3;
  // 奥（高い段）から手前へ。段ごとに：段差の壁 → 段の上の面 → 座席の背もたれ（赤）と、座っている観客
  for(let i=ST_ROWS-1;i>=0;i--){const x=fx(i),h=hy(i),xb=x-ST_D;
@@ -2376,7 +2372,7 @@ async function pinHash(u,pin){const d=new TextEncoder().encode('h110:'+u.toLower
 // 同期するもの：選手情報、自己ベスト、シーズンの進み具合、リアクションタイムのベスト、レコード、ユーザー記録トップ10
 // ボタンの並びや濃さ、画面の向きなどの設定は端末ごと（同期しない）
 const SYNC_URL=(()=>{try{return localStorage.getItem('h110-sync-url')}catch(e){}})()||'https://script.google.com/macros/s/AKfycbzgTFWyS2Uf3yKKM2a-ApJWnaZsF-wn5HO5byulY6dXckJLzYiCtx0Kse5cAAivS8wl/exec';   // Apps Script（同期用GAS.js）を「ウェブアプリ」で公開したURL。記録はスプレッドシート「110mハードル 記録同期」に入る（h110-sync-url は確かめ用）
-const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg|stats)$/,SYNC_MIN=/^h110-(best-\d+|rx-best|rx-avg)$/;
+const SYNC_KEYS=/^h110-(best-\d+|season|rx-best|rx-avg|stats)$/;
 let SYNC={busy:false,again:false,ok:null,at:0,last:0,err:''};
 // サーバーとのやりとり。失敗したときは、どこで止まったか（通信／返事の中身）を文字で残す
 async function syncApi(q){let r;const ac=typeof AbortController!='undefined'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),30000);
@@ -2450,11 +2446,10 @@ function invInit(){if(!INV_ON||INV.peer||!USER)return;INV.peer=1;
 // 一覧
 function onListShow(){show('onlist');onListDraw();onPing();clearInterval(ONL.tm);ONL.tm=setInterval(()=>{if(document.getElementById('onlist').hidden){clearInterval(ONL.tm);return}onPing()},10000)}
 function onListDraw(){const el=document.getElementById('onlistc');if(!el||document.getElementById('onlist').hidden)return;
- const L=(ONL.list||[]).filter(q=>q&&q.n),me=L.find(q=>q.id==ONL.id),ot=L.filter(q=>q.id!=ONL.id),anon=Math.max(0,ONL.n-L.length),can=INV_ON&&INV.ok&&!onBusy()&&!INV.pend;
+ const L=(ONL.list||[]).filter(q=>q&&q.n),me=L.find(q=>q.id==ONL.id),ot=L.filter(q=>q.id!=ONL.id),can=INV_ON&&INV.ok&&!onBusy()&&!INV.pend;
  const row=q=>{const ok=can&&q.p&&!q.b;return`<tr><td><b>${esc(q.n)}</b></td><td><small>${q.b?'対戦中・レース中':q.p?'待っています':'申し込みを受けられません'}</small></td><td><button class="go" data-inv="${esc(q.id)}" ${ok?'':'disabled style="opacity:.4"'}>対戦を申し込む</button></td></tr>`};
  el.innerHTML=`<h2>オンライン中の選手</h2><p style="margin:0 0 4px">いま ${ONL.n}人（ログインしている人）</p>
  <table class="oltab"><tbody>${me?`<tr class="me"><td><b>${esc(me.n)}</b></td><td><small>あなた</small></td><td></td></tr>`:''}${ot.map(row).join('')||'<tr><td colspan="3"><small>ほかにログインしている人はいません</small></td></tr>'}</tbody></table>
- ${anon?`<p style="font-size:13px;margin:0 0 6px">ほかに、ログイン前の人が ${anon}人</p>`:''}
  <p style="font-size:13px;margin:0 0 8px;color:#c9d4e3">${!INV_ON?'このページからは申し込めません。公開サイト（ameft-oyaji.github.io）で遊んでいる人どうしで申し込めます':!USER?'申し込むにはログインしてください':!INV.ok?'申し込みの準備をしています…（少し待ってから開き直してください）':'申し込むと部屋ができ、相手が受けるとそのまま同じ部屋に入ります。一覧は10秒ごとに新しくなります'}</p>
  <div class="lv"><button id="olBack">閉じる</button></div>`;
  el.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{const q=ot.find(x=>x.id==b.dataset.inv);if(q)invSend(q)});
@@ -2669,7 +2664,7 @@ whoLine();btnLay();const pbs=i=>{const b=best(i);return b?'自己ベスト '+b.t
   ?ORD().filter(i=>LV[i].solo).map(i=>`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`).join('')+'<button class="mx" id="toReact"><span class="rxl">リアクションタイム</span><small>号砲への反応を練習 ›</small></button>'
   :ORD().filter(i=>!LV[i].solo).map(i=>lvOpen(i)?`<button aria-pressed="${i==lv}" data-i="${i}">${LV[i].name}<small>${pbs(i)}</small></button>`:`<button class="lk" disabled>🔒 ${LV[i].name}<small>シーズンモードの${UNL_OF.find(u=>u[1]==i)[2]}で3位以内に入ると選べます</small></button>`).join('');
  {const r=document.getElementById('toReact');if(r)r.onclick=()=>{hide('menu');reactStart(null)}}
- {const r=document.getElementById('rxTL');if(r)r.onclick=()=>{try{localStorage.setItem(UK('h110-rxtl'),RXTL()?'0':'1')}catch(e){}menu()}}
+ 
  document.getElementById('mBack').onclick=goTop;
  document.getElementById('modeNote').innerHTML=`<b style="color:#fff">${LV[lv].name}</b>　`+(LV[lv].solo?'ひとりで走ってタイムを測ります（ライバルなし）':'本大会と同じ組数・通過条件で戦います');
  const b=best(lv);document.getElementById('pbline').textContent=b?`自己ベスト ${b.toFixed(2)}秒`:'まだ記録がありません';
@@ -2909,7 +2904,9 @@ function drawTitle(){if(!TITLE)return;if(TITLE.og){drawOgTitle();return}const a=
 function listPB(r){if(r.me){const v=SEAR?SEA.pb:Math.min(...[1,2,3,4,5,6].map(best).filter(x=>x>0));return v&&v<99?[v.toFixed(2),0]:['--.--',0]}
  const e=r.e||{};return e.rec?[e.rec.toFixed(2),0]:e.T?[e.T.toFixed(2),1]:['--.--',0]}let LT=0,RPF=null,RP=null,RPON=0;
 const skipEl=document.getElementById('rpSkip');
-function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
+function skipPos(){const c=cv,P=c.parentElement;if(!P)return;skipEl.style.top=(c.offsetTop+c.offsetHeight*.02)+'px';skipEl.style.right=(P.clientWidth-c.offsetLeft-c.offsetWidth+c.offsetWidth*.19)+'px'}   /* ゲーム画面の右上（時計の左どなり）に置く */
+addEventListener('resize',()=>{if(!skipEl.hidden)skipPos()});
+function skipBtn(on){skipEl.hidden=!on;if(on)skipPos();clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
 function skipTV(){if(state=='praise')praiseEnd();else if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
 // ===== 表彰式：大会の決勝で優勝したら、結果画面の前に流す（11秒、スキップ可）=====
@@ -3069,7 +3066,6 @@ function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide(
  endTiming(END,BGM_ON&&END.au.duration>0?END.au.duration:END_FB);
  {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}END.au.loop=false;if(END.au.preload!='auto'){END.au.preload='auto';try{END.au.load()}catch(e){}}FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
 function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}endAsk(false);if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;BGM6.loop=true;skipBtn(false);endBtns(false)}
-function endFin(){endClean();showSeason()}
 function endTop(){endClean();goTop()}
 // 最後のボタン（トップへ戻る）
 function endBtns(on){let b=document.getElementById('endBtns');
@@ -3583,21 +3579,7 @@ function reactResult(){const R=REACT;R.next=0;state='result';if(!R._st){R._st=1;
   <div class="lv"><button class="go" id="toLobby">部屋に戻る</button><button class="totop">トップに戻る</button></div>`;
  show('res');document.getElementById('toLobby').onclick=()=>{REACT=null;hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
 // タイムライン（リアクションタイムの練習・ひとり用）：画面下の線の上を、Set の号令から点が左→右へ動く。
-// 号砲・0.100秒（これより前はフライング）・自分のベスト反応の位置に印。点はベストの印を過ぎると消えていく＝ベストの踏み出しの間合いを目で見る
-// 点の速さはいつも同じ（線の端から端＝3.1秒）。号砲の印はいつも同じ位置（右から約16％）で、Set の長さに合わせて点の出発点（Set の印）が左右に変わる
-const RXTL=()=>false;   // タイムラインの表示はなくした（ver 21.63）
-function drawRxTL(R){if(R.net||!RXTL()||!(state=='set'||state=='race'||state=='dq'))return;
- const sT=R.sets[R.i],el=state=='set'?sT-timer:state=='race'?sT+t:null,SM=2.6,AF=.5,x0=34,x1=W-34,pps=(x1-x0)/(SM+AF),xg=x0+SM*pps,y=PRAC&&state=='race'?H-138:H-70,X=v=>Math.min(x1,xg+(v-sT)*pps);
- let pb=0;try{pb=+localStorage.getItem(UK('h110-rx-best'))||0}catch(e){}const bR=pb>=.1?pb:.13,gx=X(sT),fx=X(sT+.1),bx=X(sT+bR);
- cx.save();cx.textBaseline='alphabetic';cx.fillStyle='#0b0a1aa8';cx.fillRect(x0-24,y-34,x1-x0+48,72);
- cx.strokeStyle='#ffffff66';cx.lineWidth=3;cx.beginPath();cx.moveTo(x0,y);cx.lineTo(x1,y);cx.stroke();
- cx.fillStyle='#ff8a7055';cx.fillRect(gx,y-6,fx-gx,12);          // 号砲〜0.100：ここで出たらフライング
- const tick=(x,c,lb,up,dy,al)=>{cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x,y+9);cx.stroke();cx.fillStyle=c;cx.font='700 12px "Zen Kaku Gothic New",sans-serif';cx.textAlign=al||'center';cx.fillText(lb,x,up?y-14:y+(dy||22))};
- cx.strokeStyle='#ffffff66';cx.lineWidth=3;tick(X(0),'#ffffffaa','Set',1);tick(gx,'#fff','号砲 ',1,0,'right');tick(fx,'#ff8a70','0.100',0);tick(bx,'#7dffb0',' '+(pb>=.1?'ベスト ':'目安 ')+bR.toFixed(3),1,0,'left');
- const v=R.res[R.i];if(v&&v.r!=null&&!v.foul)tick(X(sT+v.r),'#ffd24a','あなた '+v.r.toFixed(3),0,36);
- if(el!=null){const a=el<=sT+bR?1:Math.max(0,1-(el-sT-bR)/.22);if(a>0){const px=X(el);cx.globalAlpha=a;cx.fillStyle='#ffd24a';cx.shadowColor='#ffd24a';cx.shadowBlur=12;cx.beginPath();cx.arc(px,y,8,0,7);cx.fill()}}
- cx.restore()}
-function drawReact(){const R=REACT;if(!R||R.i<0||state=='result')return;drawRxTL(R);
+function drawReact(){const R=REACT;if(!R||R.i<0||state=='result')return;
  cx.textAlign='center';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=5;cx.strokeStyle='#1b1030';
  const top=`${R.net?'反応対戦':'反応の練習'}　${R.i+1} / ${R.n} 本目`;cx.strokeText(top,W/2,40);cx.fillStyle='#fff';cx.fillText(top,W/2,40);
  if(state=='race'&&!R.got){cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.strokeText('号砲が鳴ったら、どのボタンでもすぐタップ！',W/2,64);cx.fillText('号砲が鳴ったら、どのボタンでもすぐタップ！',W/2,64)}
