@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.78（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.79（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2201,7 +2201,7 @@ function meetStart(){const m=MEETS[SEA.mi];SEA.cur={ri:0,field:[{me:1,n:SEA.name
 function roundStart(keep){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m.id.replace(/\d+$/,''))}const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1;
  if(!(keep&&c.mine)){const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7)}saveS();
  const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai'||vk=='regkanto');RKNOW={rk:vk,date:m.y+'年'}}
- SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine);if(m.id=='wc27'&&c.ri==0&&state=='list')titleStart();if(m.id=='og28'&&c.ri==0&&state=='list')titleStart('og')}
+ SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine);if(m.id=='wc27'&&c.ri==0&&state=='list')titleStart();if(m.id=='og28'&&state=='list'&&R.n!='敗者復活')titleStart('og',R.n)}   // 五輪：予選・準決勝・決勝の前にタイトル
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
  for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
  list.filter(x=>!x.q).sort((a,b)=>a.t-b.t).slice(0,R.qx).forEach(x=>{x.q='q';adv.push(x)});return adv}
@@ -2725,7 +2725,7 @@ const LIST_T=7,LIST_FD=1.6,LIST_MIN=3;   // LIST_FD：曲の終わりでリス�
 function listSong(){if(!BGM_ON)return null;const a=BRD&&BRD.a||'';return /五輪|オリンピック/.test(a)?BGM7:/世界選手権|世界陸上/.test(a)?BGM9:null}
 // ===== 世界陸上 北京（シーズン）：予選の前に大会のタイトル画面（マーク＋大会名）。スタートリストの曲と一緒に出し、フェードアウトしてスタートリストへ =====
 const TITLE_T=7.2,TITLE_IN=.7,TITLE_OUT=1.2;let TITLE=null,TIMG=null;
-function titleStart(k){if(k=='og'){ogImgLoad();TITLE={t:0,og:1};state='title';timer=OGT_T;skipBtn(true);return}if(!TIMG){TIMG=new Image();TIMG.src='wc27_title.png'}TITLE={t:0};state='title';timer=TITLE_T;skipBtn(true)}
+function titleStart(k,rn){if(k=='og'){ogImgLoad();TITLE={t:0,og:1,rn:rn||'予選'};state='title';timer=OGT_T;skipBtn(true);return}if(!TIMG){TIMG=new Image();TIMG.src='wc27_title.png'}TITLE={t:0};state='title';timer=TITLE_T;skipBtn(true)}
 // ===== ロサンゼルス五輪（シーズン）：予選の前に、LA2028のマークと曲（West Coast Fanfare、約18秒）で「男子110mハードル」のタイトル =====
 // 曲の山に合わせて動かす：0.2秒 帯が横切る → マークが飛び込む → 1.9秒 光る → 3秒 マークが上へ・文字が1字ずつ → 6.7秒 ハードルが流れる → 11.3秒 予選の表示 → 13〜16.8秒 いちばんの盛り上がり → フェードアウトしてスタートリストへ
 const OGT_T=17.6;let OGIMG=null;
@@ -2784,9 +2784,9 @@ function drawOgTitle(){const T=TITLE.t,C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(
   const eu=EO((T-5)/.7);if(eu>0){cx.globalAlpha=a*eu;cx.textAlign='center';cx.fillStyle='#2a2f4a';cx.font=`700 ${Math.round(fs*.32)}px ${FONT}`;try{cx.letterSpacing=Math.round(fs*.08)+'px'}catch(e){}cx.fillText("MEN'S 110m HURDLES",W/2+(1-eu)*W*.4,y+fs*.66);try{cx.letterSpacing='0px'}catch(e){}}
   // 11.3秒：予選 ROUND 1 と会場
   const ru=BK((T-11.3)/.45);if(T>11.3){const s=1.6-.6*ru;cx.save();cx.globalAlpha=a*C((T-11.3)/.15);cx.translate(W/2,y+fs*1.2);cx.scale(s,s);cx.textAlign='center';
-   const rf=Math.round(fs*.36),rt='予選　ROUND 1';cx.font=`700 ${rf}px ${FONT}`;const rw=cx.measureText(rt).width+rf*1.4;
-   const g=cx.createLinearGradient(-rw/2,0,rw/2,0);g.addColorStop(0,'#ff2d95');g.addColorStop(1,'#2f6bff');cx.fillStyle=g;cx.beginPath();cx.roundRect?cx.roundRect(-rw/2,-rf*1.05,rw,rf*1.5,rf*.75):cx.rect(-rw/2,-rf*1.05,rw,rf*1.5);cx.fill();
-   cx.fillStyle='#fff';cx.fillText(rt,0,0);cx.restore();
+   const fin=TITLE.rn=='決勝',rf=Math.round(fs*.36),rt=fin?'決勝　FINAL':TITLE.rn=='準決勝'?'準決勝　SEMI-FINAL':'予選　ROUND 1';cx.font=`700 ${rf}px ${FONT}`;const rw=cx.measureText(rt).width+rf*1.4;
+   const g=cx.createLinearGradient(-rw/2,0,rw/2,0);if(fin){g.addColorStop(0,'#b8860b');g.addColorStop(.5,'#f5c542');g.addColorStop(1,'#b8860b')}else{g.addColorStop(0,'#ff2d95');g.addColorStop(1,'#2f6bff')}cx.fillStyle=g;cx.beginPath();cx.roundRect?cx.roundRect(-rw/2,-rf*1.05,rw,rf*1.5,rf*.75):cx.rect(-rw/2,-rf*1.05,rw,rf*1.5);cx.fill();
+   cx.fillStyle=fin?'#2a1c00':'#fff';cx.fillText(rt,0,0);cx.restore();
    const vu=E((T-11.9)/.6);if(vu>0){cx.globalAlpha=a*vu;cx.textAlign='center';cx.fillStyle='#2a2f4a';cx.font=`700 ${Math.round(fs*.22)}px ${FONT}`;cx.fillText('ロサンゼルス・メモリアルコロシアム',W/2,y+fs*1.62+(1-vu)*10)}}
   cx.restore()}
  // 13秒〜：紙ふぶき（五輪の5色）
@@ -3623,7 +3623,7 @@ const BGM9=new Audio('worlds_entry.mp4');BGM9.loop=false;BGM9.volume=.45;BGM9.pr
 const BGM11=new Audio('og_fanfare.mp4');BGM11.loop=false;BGM11.volume=.5;BGM11.preload='none';BGM11.setAttribute('playsinline','');BGM11.addEventListener('ended',()=>{BGM11._done=true});
 const BGM10=new Audio('triumph.mp4');BGM10.loop=true;BGM10.volume=.5;BGM10.preload='none';BGM10.setAttribute('playsinline','');
 const recWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(v('setp'))return true;if(!v('res'))return false;const h=document.querySelector('#rescard>h2');return!!(h&&h.textContent=='レコード')};
-function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload='auto';try{BGM10.load()}catch(e){}}bgmPlay(BGM10,w,BGM10._was!==true);BGM10._was=w}if(BGM11.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'&&!(SEA.cur&&SEA.cur.ri)){BGM11.preload='auto';try{BGM11.load()}catch(e){}ogImgLoad()}if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant();if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
+function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload='auto';try{BGM10.load()}catch(e){}}bgmPlay(BGM10,w,BGM10._was!==true);BGM10._was=w}if(BGM11.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM11.preload='auto';try{BGM11.load()}catch(e){}ogImgLoad()}if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant();if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og);if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
  const inL0=state=='list'||state=='intro'||state=='title'&&!ogT,ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
