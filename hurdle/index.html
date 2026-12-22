@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 .wrap{max-width:1100px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(3vw,10px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(3vw,10px,env(safe-area-inset-left,0px))}   /* iPhoneのホーム画面アプリは時計・電池の帯がページに重なるので、その分だけ下げる */
 h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4px}
 .lead{margin:0 0 14px;color:var(--sub);font-size:15px}
+.cpk{margin:6px 0 8px;padding:6px 8px;border-radius:10px;background:#ffffff10;font-size:14px}.cpk select{font-size:15px;padding:4px 6px;margin:4px 2px;max-width:46%}.cpk button,.cpX{font-size:13px;min-height:32px;padding:2px 12px}tr.cpr td{color:#cfe3ff}
 #pzBtn{position:absolute;z-index:4;padding:6px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer;transform:translateX(-50%)}#pzBtn[hidden]{display:none}
 #rpSkip{position:absolute;z-index:4;top:2%;right:19%;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d0b1c;box-shadow:0 0 0 6px #1d1840,0 0 0 8px var(--acc),0 18px 40px #0005;margin:8px}
@@ -223,13 +224,13 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.98（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.99（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
 <div><b>跳ぶ</b><kbd>Space</kbd> か <kbd>↑</kbd>、スマホは［ジャンプ・スタート］。ハードルの約2メートル手前（足元の点線）で踏み切るのが目安です。空中で左右を連打すると少し失速。足元の輪が縮んで閉じた瞬間（着地と同時）に左右を押すと加速します（着地ピタリ！）。</div>
 <div><b>トルソー</b>最後のハードルを越えたら、スマホは［ジャンプ・スタート］の上の［トルソー］、キーボードは <kbd>↓</kbd> か <kbd>S</kbd>（<kbd>↑</kbd> や <kbd>Space</kbd> でも可）。足元の黄色い線で押すと胸が前に出て、記録が縮みます。早すぎるとバランスを崩して失速します。</div>
-<div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。</div>
+<div><b>オンライン対戦モード</b>ひとりが「部屋を作る」と4けたの番号が出ます。ほかの人はその番号で「部屋に入る」。最大8人で同時に走れます（公開版のページで遊んでください）。部屋では「レース」と「反応対戦」を選べます。部屋を作った人は、会場（オンラインスタジアム・世界陸上 北京・ロサンゼルス五輪）を選べます。CPUライバルも加えられます（レジェンド・世界トップ・日本トップ・学生などのカテゴリーから選手を選ぶか、「ランダム」でスタートのたびに選び直し）。ログインしていれば、部屋の画面からオンライン中の人を招待できます。相手ごとの対戦成績は、個人記録とレコードの画面に出ます。</div>
 <div><b>リアクションタイム</b>On your mark → Set → 号砲 を5回くり返し、号砲からタップまでの時間をはかります（どのボタンでも可）。号砲の前や0.100秒未満はフライング。メニューの［リアクションタイム］でひとり練習、オンラインの部屋で［反応対戦］。</div>
 <div><b>シーズンモード（Road to LA）</b>2027年春の学生大会から日本選手権、世界陸上北京、2028年ロサンゼルス五輪までを大学生として戦います。レースをこなすほどスピードが上がり、記録と順位で次の大会の出場資格が決まります。</div>
 <div><b>スタート</b>「On your mark」（声）→ 約6秒後に「Set」（声）→ 号砲と「Go」。はじめの設定は「ジャンプを押して離す」方式：ジャンプ（<kbd>Space</kbd>／スマホは［ジャンプ・スタート］）を押したままにするとクラウチングの構えになり、号砲と同時に離すと飛び出します。号砲の前に離すとフライング。規則どおり、Set のあと号砲の前に動いたり反応が0.100秒未満だと1回で失格（赤黒のカード）。On your mark のあとに動くと注意（イエローカード）でやり直し、2回目は失格。ほかの選手がフライングしたときは、その選手が失格になって On your mark からやり直します。Set のあとは、構える（押す）まで号砲は鳴りません。構えずにいると、2〜3秒で注意（イエローカード）になることがあります（2回目は失格）。オンライン対戦では号砲を待たないので、押し忘れても号砲のあと左右の連打で走り出せます。設定画面の「スタブロ：」で、スターティングブロックで後ろに置く足（左・右）を選べます。号砲のあとの一歩目は後ろの足のボタン（左足が後ろなら［左］）から押すと加速が上がり、逆の足だと出遅れます。設定画面の「スタート：」ボタンで、号砲のあと左右をタップして出る方式に切り替えられます。<kbd>Enter</kbd> で開始・再挑戦。ひとりで走るモード（大会・シーズン・トレーニング・リアクション練習）では、走っている間に上の［一時停止］（<kbd>Esc</kbd>・<kbd>P</kbd> キーでも）で止められます。止めたあとは［レースに戻る］（3・2・1 と数えてから動き出します）か［トップに戻る］を選びます。</div>
@@ -644,6 +645,7 @@ function beep(fr){if(DEMO||!ac)return;const o=ac.createOscillator(),g=ac.createG
 // 学生の大会のライバル（学年のある選手）はひげなし
 function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
   for(const q of opp.net.players){const isMe=q.id==NET.id,lane=q.lane;
+   if(q.cpu){runners.push(netCpuRunner(q));continue}
    const r={lane,me:isMe,net:!isMe,pid:q.id,ps:isMe?stSum():stClean(q.st),e:{n:q.name,c:''},name:q.name,cc:'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
@@ -731,7 +733,7 @@ function marksTime(){for(const r of runners)if(r.rp==null)pre0(r);let m=0;for(co
 function setTime(){let m=0;for(const r of runners)if(!r.dq){const sd=r.me?0:r.sd!=null?r.sd:.2;m=Math.max(m,sd+(r.me?SETSP():r.su||.7))}return Math.max(1.1,m+rnd(...STR.gn))}
 const SETSPS=[['とても速い',.35],['速い',.5],['ふつう',.7],['ゆっくり',.95],['とてもゆっくり',1.2]];
 const SETSP_I=()=>{try{const v=localStorage.getItem(UK('h110-setsp'));return v==null?2:Math.max(0,Math.min(4,+v||0))}catch(e){return 2}},SETSP=()=>SETSPS[SETSP_I()][1];   // OG_MT：五輪のオンユアマーク（高いカメラと選手紹介を見せるので長い）
-const OGM=()=>!DEMO&&!NET&&!REACT&&!RPON&&!!BRD&&/五輪|オリンピック/.test(BRD.a||'');
+const OGM=()=>!DEMO&&(!NET||NET.venue=='og')&&!REACT&&!RPON&&!!BRD&&/五輪|オリンピック/.test(BRD.a||'');
 let PT=0,lastTap=0;
 // レース中にページが読み込み直されてメニューに戻ったとき、直前のレース（同じ大会・同じラウンド・同じ組の顔ぶれ）に戻れるように覚えておく
 // 端末・ユーザーごと。レースが終わる（結果・失格）と消す。1時間たったものは出さない
@@ -931,7 +933,7 @@ function update(dt){
  if(state=='ending'){if(END){endStep(dt);if(END&&END.ds&&END.t>=MK2-.6){state=END.ds;cam=END.dcam;try{for(let i=END.t<MK3?2:1;i--;)update(dt)}catch(e){}finally{if(END){END.ds=state;END.dcam=cam}state='ending'}}}return}   // ds：後ろのデモレースの状態
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
- if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';if(!NET)STR=STARTERS[Math.random()*3|0];timer=NET?MARKS_T:OGM()?Math.max(OG_MT,marksTime()):marksTime();PT=0;say('On your mark')}return}
+ if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';if(!NET)STR=STARTERS[Math.random()*3|0];timer=NET?(OGM()?OG_MT:MARKS_T):OGM()?Math.max(OG_MT,marksTime()):marksTime();PT=0;say('On your mark')}return}
  if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:NET?rnd(1.6,2.2):setTime();SLT={w:0,y:rnd(2,3),c:Math.random()<.5};say('Set')}return}
  if(state=='set'&&lateOK()&&!HOLD){SLT.w+=dt;if(SLT.c&&SLT.w>=SLT.y){lateMe();return}timer=Math.max(timer,rnd(1.1,1.6));return}   // Set で構えないうちは号砲を鳴らさない。2〜3秒（毎回ランダム）たつと、イエローカードのことがある
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');if(!REACT||!REACT.net)vib(35);for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
@@ -1098,7 +1100,7 @@ function showStats(){const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet
  <div><small>平均リアクションタイム</small><b>${f(X.rx,3)}</b><i>${S.rn||0}回</i></div><div><small>勝利数（1着）</small><b>${X.w}</b><i>勝率 ${X.n?Math.round(X.w/X.n*100):0}%</i></div></div>
  <h3 style="margin:12px 0 4px;font-size:15px">戦績：大会ごとの自己ベスト</h3><p style="font-size:12px;margin:0;opacity:.8">RB＝実際の大会記録との差（練習・オンラインは世界記録）、UB＝ほかのユーザーのその大会のベストとの差。＋は遅い（赤）、－は速い（青）</p><table><thead><tr><th>大会</th><th class="n">自己ベスト</th><th class="n">優勝</th><th class="n">差</th></tr></thead><tbody>${mb.length?mb.map(([k,v])=>{const ub=userBest(k);return`<tr><td>${esc(DISP(k))}</td><td class="n">${v.toFixed(2)}</td><td class="n">${(S.mv||{})[k]||0}回</td><td class="n">${dfx('RB',v-realBest(k))} ${dfx('UB',ub==null?null:v-ub)}</td></tr>`}).join(''):'<tr><td colspan="4">まだなし</td></tr>'}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">最近5戦</h3><p>${(S.last||[]).length?(S.last||[]).slice().reverse().map(v=>v.toFixed(2)).join('　'):'まだなし'}</p>
- <div class="lv">${SYNC_URL?'<button id="stAll">全ユーザーの記録 ›</button>':''}<button class="go" id="stBack">メニューへ</button></div>`;
+ ${h2hHTML()}<div class="lv">${SYNC_URL?'<button id="stAll">全ユーザーの記録 ›</button>':''}<button class="go" id="stBack">メニューへ</button></div>`;
  hide('menu');hide('top');show('res');document.getElementById('stBack').onclick=()=>{hide('res');goTop()};{const b=document.getElementById('stAll');if(b)b.onclick=()=>showAll()}}
 // 全ユーザーの記録：サーバーの全員の個人記録から一覧を作る。見出しを押すとその項目で並べかえ（同じ見出しをもう一度押すと逆順）
 let ALLV={k:'pb',d:1,L:null,err:''};
@@ -1152,7 +1154,7 @@ function showRecords(){const row=(nm,code,key,v)=>{const m=null,mine=false,o=REC
  <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10　トレーニング（1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>時期</th></tr></thead><tbody>${tb(uTopP())}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">リアクションタイム ベスト10（試合・オンライン対戦のみ・1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">反応</th><th>選手</th><th>どこで・いつ</th></tr></thead><tbody>${(L=>L.length?L.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${x.r.toFixed(3)}</td><td>${esc(x.who)}</td><td>${esc(x.where)}<br><small>${esc(x.date)}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>')(rxTop())}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など（実際の記録）</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
- <h3 style="margin:12px 0 4px;font-size:15px">大会記録（実際の記録）</h3><table><tbody>${g}</tbody></table><div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
+ <h3 style="margin:12px 0 4px;font-size:15px">大会記録（実際の記録）</h3><table><tbody>${g}</tbody></table>${h2hHTML()}<div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
  hide('menu');hide('top');show('res');document.getElementById('recBack').onclick=()=>{hide('res');goTop()}}
 const bibOf=n=>{let h=7;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%997;return h+2};
 function clockSVG(){const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)*30,mn=d.getMinutes()*6;let tk='';
@@ -3669,7 +3671,7 @@ function netKey(){if(USER)return'u:'+String(USER).toLowerCase();let c='';try{c=l
 function netHost(name){onMsg('部屋を作っています…');const tok=++NETTOK;
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
   let tt='';try{tt=roomName(localStorage.getItem('h110-roomname'))}catch(e){}
-  NET={host:true,code,peer,id:'H',name,title:tt,players:[{id:'H',name,skin:PSKIN(),st:stSum()}],conns:{},n:0,keys:{H:netKey()}};
+  NET={host:true,code,peer,id:'H',name,title:tt,players:[{id:'H',name,skin:PSKIN(),st:stSum()}],conns:{},n:0,keys:{H:netKey()},venue:(()=>{try{return localStorage.getItem('h110-netvenue')||'online'}catch(e){return'online'}})(),cpus:[],cpuCat:'ksic'};
   peer.on('open',()=>lobby());
   peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください'+NETHINT)}});
   peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
@@ -3686,7 +3688,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');const tok=++
 // ホスト側
 function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
 function hostData(c,d){if(!NET)return;
- if(d.t=='hi'){if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
+ if(d.t=='hi'){if(NET.players.length<8&&NET.players.length+NET.cpus.length>=8&&!NET.racing&&!c.pid)NET.cpus.pop();if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
   if(c.pid){c.send({t:'welcome',id:c.pid});sendLobby();return}
   if(!('st' in d)){c.send({t:'full',why:'ゲームの版が古いため入れません。トップの［更新］を押して新しい版にしてから入ってください'});setTimeout(()=>c.close(),300);return}   // 選手紹介のない古い版が入ると、スタートの時間がずれるため            // 同じ接続から2回目の「入ります」
   const key=String(d.key||'');if(key&&key==NET.keys.H){c.send({t:'full',why:'同じ選手が、この部屋を作った人として入っています'});setTimeout(()=>c.close(),300);return}
@@ -3697,12 +3699,12 @@ function hostData(c,d){if(!NET)return;
  if(d.t=='st'&&c.pid){const q=NET.players.find(q=>q.id==c.pid);if(q){q.st=stClean(d.st);if(!NET.racing)sendLobby()}}}
 function hostDrop(c){if(!NET||!c.pid)return;delete NET.conns[c.pid];delete NET.keys[c.pid];NET.players=NET.players.filter(q=>q.id!=c.pid);
  const r=runners.find(r=>r.pid==c.pid);if(r&&r.fin==null)r.dq=true;sendLobby()}
-function sendLobby(){hbcast({t:'lobby',players:NET.players,title:NET.title||''});if(state=='menu'&&!document.getElementById('online').hidden)lobby()}
+function sendLobby(){hbcast({t:'lobby',players:NET.players,title:NET.title||'',venue:NET.venue,cpus:cpuShow()});if(state=='menu'&&!document.getElementById('online').hidden)lobby()}
 // 参加者側
 function guestData(d){if(!NET)return;
  if(d.t=='welcome'){NET.id=d.id;lobby()}
  else if(d.t=='full'){const w=d.why;netLeave();showOnline(w)}
- else if(d.t=='lobby'){NET.players=d.players;NET.title=roomName(d.title);if(state=='menu'||state=='result')lobby(null,true)}
+ else if(d.t=='lobby'){NET.players=d.players;NET.title=roomName(d.title);NET.venue=NETV[d.venue]?d.venue:'online';NET.cpus=Array.isArray(d.cpus)?d.cpus.slice(0,7):[];if(state=='menu'||state=='result')lobby(null,true)}
  else if(d.t=='go')netGo(d)
  else if(d.t=='s')netApply(d)
  else if(d.t=='rx')rxApply(d)}
@@ -3720,31 +3722,82 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  const P=NET.players,host=NET.host;
  onlineHTML(`${lobbyTicker(P)}${host?`<p style="margin:0 0 4px"><label>部屋の名前（大会名）<br><input id="rmIn" maxlength="20" value="${esc(NET.title||'')}" placeholder="例：第1回 ハードル杯" style="font-size:18px;padding:6px 10px;width:13em"></label></p>`:NET.title?`<p class="big" style="font-size:24px;margin:0 0 4px;color:#ffd24a">${esc(NET.title)}</p>`:''}<p>部屋の番号</p><p class="big" style="letter-spacing:.2em">${NET.code}</p>
  <p>${host?'この番号を相手に伝えてください。そろったら「スタート」。':'部屋を作った人がスタートするのを待っています。'}</p>
- <table><tbody>${P.map((q,i)=>`<tr class="${q.id==NET.id?'me':''}"><td>${i+1}</td><td>${esc(q.name)}${q.id=='H'?' <small>（部屋を作った人）</small>':''}</td></tr>`).join('')}</tbody></table>
+ ${venueHTML(host)}
+ <table><tbody>${P.map((q,i)=>`<tr class="${q.id==NET.id?'me':''}"><td>${i+1}</td><td>${esc(q.name)}${q.id=='H'?' <small>（部屋を作った人）</small>':''}</td></tr>`).join('')}${(NET.cpus||[]).map((c,i)=>`<tr class="cpr"><td>${P.length+i+1}</td><td>${esc(c.label||(c.e?cpuNm(c.e):'ランダム'))} <small>CPU（${esc(CPUC_N[c.cat]||'')}）</small>${host?` <button class="cpX" data-i="${i}">外す</button>`:''}</td></tr>`).join('')}</tbody></table>
+ ${host?cpuPickHTML(P.length)+invPickHTML(P):''}
  <p class="pb">${esc(msg||'')}</p>
- <div class="lv">${host?`<button class="go" id="netStart" ${P.length<2?'disabled style="opacity:.5"':''}>レースでスタート</button><button class="go" id="netRx" ${P.length<2?'disabled style="opacity:.5"':''}>反応対戦でスタート</button>`:''}<button id="netExit">部屋を出る</button></div>
- <p style="font-size:13px">反応対戦：On your mark → Set → 号砲を${RX_N}回。号砲からタップまでの平均が短い人の勝ち</p>`);
- if(host){NET.players[0].st=stSum();const ri=document.getElementById('rmIn');if(ri){const up=()=>{const v=roomName(ri.value);if(v===NET.title)return;NET.title=v;try{localStorage.setItem('h110-roomname',v)}catch(e){}hbcast({t:'lobby',players:NET.players,title:v})};ri.oninput=()=>{clearTimeout(ri._t);ri._t=setTimeout(up,400)};ri.onchange=up}
-  const rmT=()=>{if(ri){NET.title=roomName(ri.value);try{localStorage.setItem('h110-roomname',NET.title)}catch(e){}}return NET.title||''};const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length<2)return;NET.players[0].st=stSum();
-  const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]}));
-  const d={t:'go',title:rmT(),players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
+ <div class="lv">${host?`<button class="go" id="netStart" ${P.length+(NET.cpus||[]).length<2?'disabled style="opacity:.5"':''}>レースでスタート</button><button class="go" id="netRx" ${P.length<2?'disabled style="opacity:.5"':''}>反応対戦でスタート</button>`:''}<button id="netExit">部屋を出る</button></div>
+ <p style="font-size:13px">反応対戦：On your mark → Set → 号砲を${RX_N}回。号砲からタップまでの平均が短い人の勝ち（CPUライバルは入りません）</p>`);
+ if(host)lobbyHostUI();
+ if(host){NET.players[0].st=stSum();const ri=document.getElementById('rmIn');if(ri){const up=()=>{const v=roomName(ri.value);if(v===NET.title)return;NET.title=v;try{localStorage.setItem('h110-roomname',v)}catch(e){}hbcast({t:'lobby',players:NET.players,title:v,venue:NET.venue,cpus:cpuShow()})};ri.oninput=()=>{clearTimeout(ri._t);ri._t=setTimeout(up,400)};ri.onchange=up}
+  const rmT=()=>{if(ri){NET.title=roomName(ri.value);try{localStorage.setItem('h110-roomname',NET.title)}catch(e){}}return NET.title||''};const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length+NET.cpus.length<2)return;NET.players[0].st=stSum();
+  const order=shuffle([...NET.players,...cpuResolve()]),pl=order.map((q,i)=>q.cpu?{...q,lane:NET_LANES[i]}:{id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]});
+  const d={t:'go',title:rmT(),venue:NET.venue,players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
   NET.racing=true;hbcast(d);netGo(d)}
   const rb=document.getElementById('netRx');if(rb)rb.onclick=()=>{if(NET.players.length<2)return;
    const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]}));
    const d={t:'go',mode:'react',title:rmT(),players:pl,wind:0,sets:Array.from({length:RX_N},()=>Math.round(rnd(1.2,2.6)*100)/100),race:Date.now()};
    NET.racing=true;hbcast(d);netGo(d)}}
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');goTop()}}
+// ===== オンライン対戦の会場：部屋を作った人が選ぶ（看板・結果の会場名が変わる）=====
+const NETV={online:{n:'オンラインスタジアム',vk:'online'},wc:{n:'世界陸上 北京',vk:'wc'},og:{n:'ロサンゼルス五輪',vk:'og'}};
+function netBrd(v,TT){if(v=='wc'||v=='og'){const nm=NETV[v].n;return{a:nm,a2:'男子110mH　決勝',b:[nm,TT||'オンライン対戦','WORLD CLASS'],world:true,hud:'オンライン対戦　'+nm+(TT?'　'+TT:''),round:'決勝',code:'F'}}
+ return{a:'ONLINE MATCH　オンライン対戦',a2:TT||undefined,b:['ONLINE MATCH',TT||'オンライン対戦','TRACK & FIELD'],hud:TT?'オンライン対戦　'+TT:'オンライン対戦'}}
+function venueHTML(host){const v=NETV[NET.venue]?NET.venue:'online';if(!host)return`<p style="margin:2px 0 6px">会場：<b style="color:#ffd24a">${esc(NETV[v].n)}</b></p>`;
+ return`<p style="margin:2px 0 6px"><label>会場　<select id="vnSel" style="font-size:16px;padding:4px 8px">${Object.entries(NETV).map(([k,o])=>`<option value="${k}" ${k==v?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></p>`}
+// ===== CPUライバル：カテゴリーから選手を選ぶ（「ランダム」はスタートのたびにそのカテゴリーから選び直す）。部屋を作った人の画面で走らせ、動きを全員に送る =====
+// レジェンド選手（自己ベストは本人の記録）：劉翔 12.88（2006年 当時の世界記録・2004年アテネ五輪金）、アリエス・メリット 12.80（2012年 当時の世界記録・ロンドン五輪金）、グラント・ホロウェイ 12.81（世界陸上3連覇・2024年パリ五輪金）
+const LEGEND=[{n:'Xiang LIU',k:'劉翔',c:'CHN',pb:12.88},{n:'Aries MERRITT',k:'アリエス・メリット',c:'USA',pb:12.80},{n:'Grant HOLLOWAY',k:'グラント・ホロウェイ',c:'USA',pb:12.81}].map(e=>({...e,T:+(e.pb+.25).toFixed(2)}));   // 走りの強さは自己ベスト＋0.25秒が目安（実際のタイムは追い風などでそれより速くなる）（毎回世界記録を破らないように）
+const CPUC=[['legend','レジェンド'],['world','世界トップ'],['jp','日本トップ'],['stu','日本の学生'],['ksic','関西学生'],['kanto','関東学生']],CPUC_N=Object.fromEntries(CPUC);
+const cpuPool=k=>{if(k=='legend')return LEGEND.map(e=>({...e}));try{return(poolFor({pool:k,y:2027})||[]).filter(e=>e&&e.n&&e.T)}catch(e){return[]}};
+const cpuNm=e=>e.k||e.n;
+function cpuShow(){return(NET&&NET.cpus||[]).map(c=>({cat:c.cat,label:c.e?cpuNm(c.e):'ランダム'}))}
+function cpuPickHTML(np){const left=8-np-NET.cpus.length,cat=CPUC_N[NET.cpuCat]?NET.cpuCat:'ksic',L=cpuPool(cat);
+ return`<div class="cpk"><b>CPUライバルを加える</b>${left>0?`（あと${left}人）`:'（満員）'}<br>
+ <select id="cpCat">${CPUC.map(([k,n])=>`<option value="${k}" ${k==cat?'selected':''}>${n}</option>`).join('')}</select>
+ <select id="cpWho"><option value="">ランダム</option>${L.map((e,i)=>`<option value="${i}">${esc(cpuNm(e))}（${(+(e.pb||e.T)).toFixed(2)}${e.c?'・'+esc(e.c):''}）</option>`).join('')}</select>
+ <button id="cpAdd" ${left>0?'':'disabled style="opacity:.5"'}>加える</button></div>`}
+// ===== 部屋からオンラインの人を招待（申し込みと同じしくみ。いまの部屋の番号を送る）=====
+function invPickHTML(P){if(!INV_ON)return'';const full=P.length+NET.cpus.length>=8;
+ if(!USER||!INV.ok)return`<div class="cpk"><b>オンラインの人を招待</b><br><small>${!USER?'招待するにはログインしてください':'招待の準備をしています…'}</small></div>`;
+ const inRoom=new Set(P.map(q=>q.name)),L=(ONL.list||[]).filter(q=>q&&q.n&&q.id!=ONL.id&&!inRoom.has(q.n));
+ return`<div class="cpk"><b>オンラインの人を招待</b>${full?'（満員）':''}${INV.pend?`<br><small>${esc(INV.pend.q.n)}さんの返事を待っています…</small>`:''}
+ ${L.length?`<table class="oltab"><tbody>${L.map(q=>`<tr><td><b>${esc(q.n)}</b></td><td><small>${q.b?'対戦中・レース中':q.p?'待っています':'招待を受けられません'}</small></td><td><button class="ivGo" data-iv="${esc(q.id)}" ${q.p&&!q.b&&!full&&!INV.pend?'':'disabled style="opacity:.4"'}>招待する</button></td></tr>`).join('')}</tbody></table>`:'<br><small>いま招待できる人はいません（一覧は10秒ごとに新しくなります）</small>'}</div>`}
+function invInvite(q){if(!NET||!NET.host||INV.pend||!INV.ok||NET.players.length+NET.cpus.length>=8)return;const P={q,t0:Date.now()};INV.pend=P;lobby(q.n+'さんを招待しています…');invDial(P)}
+function lobbyHostUI(){document.querySelectorAll('.ivGo').forEach(b=>b.onclick=()=>{const q=(ONL.list||[]).find(x=>x.id==b.dataset.iv);if(q)invInvite(q)});
+ if(INV_ON&&USER&&!NET.ivTm){NET.ivTm=setInterval(()=>{if(!NET||!NET.host||document.getElementById('online').hidden){if(NET)clearInterval(NET.ivTm),NET.ivTm=0;return}const n0=JSON.stringify(ONL.list||[]);onPing().then(()=>{if(NET&&NET.host&&state=='menu'&&!document.getElementById('online').hidden&&JSON.stringify(ONL.list||[])!=n0&&!document.activeElement.closest('#oncard select,#oncard input'))lobby()})},10000);onPing()}const vs=document.getElementById('vnSel');if(vs)vs.onchange=()=>{NET.venue=NETV[vs.value]?vs.value:'online';try{localStorage.setItem('h110-netvenue',NET.venue)}catch(e){}sendLobby()};
+ const cc=document.getElementById('cpCat');if(cc)cc.onchange=()=>{NET.cpuCat=cc.value;lobby()};
+ const ad=document.getElementById('cpAdd');if(ad)ad.onclick=()=>{if(NET.players.length+NET.cpus.length>=8)return;const cat=document.getElementById('cpCat').value,w=document.getElementById('cpWho').value,L=cpuPool(cat);
+  const e=w===''?null:L[+w];if(e&&NET.cpus.some(c=>c.e&&c.e.n==e.n))return;NET.cpus.push({cat,e:e?{n:e.n,k:e.k||'',c:e.c||'',T:+e.T,pb:e.pb}:null});sendLobby()};
+ document.querySelectorAll('.cpX').forEach(b=>b.onclick=()=>{NET.cpus.splice(+b.dataset.i,1);sendLobby()})}
+// スタート：ランダムの枠をここで決め、走りの力（反応・最高速度など）も部屋を作った人が決めて全員に送る
+function cpuResolve(){const used=new Set(NET.cpus.filter(c=>c.e).map(c=>c.e.n)),out=[];
+ NET.cpus.forEach((c,i)=>{let e=c.e;if(!e){const P=cpuPool(c.cat).filter(x=>!used.has(x.n));const x=P.length?P[Math.random()*P.length|0]:null;e=x?{n:x.n,k:x.k||'',c:x.c||'',T:+x.T,pb:x.pb}:null}if(!e)return;used.add(e.n);
+  const p=cpuFromT(e);out.push({id:'C'+(i+1),cpu:1,cat:c.cat,name:cpuNm(e),e,p:{react:+p.react.toFixed(3),vtop:+p.vtop.toFixed(4),k:+p.k.toFixed(3),hit:p.hit,dip:+rnd(2.1,2.9).toFixed(2)},st:{n:0,pb:e.pb||e.T,k:cpuNm(e),u:e.c||'',cc:''}})});
+ return out}
+function netCpuRunner(q){const host=NET&&NET.host,e=q.e||{n:q.name},p=q.p||{},lane=q.lane,S=typeof STAR!='undefined'&&STAR[e.n];
+ return{lane,me:false,net:!host,cpu:1,pid:q.id,ps:stClean(q.st),e,name:q.name,cc:'',col:COLS[lane-1],skin:S?S.skin:SKIN[lane-1],shoe:rndShoe(),face:S?S.face:rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  knock:new Set(),fin:null,react:host?(p.react||.15):99,vtop:p.vtop||8.2,k:p.k||1.25,hit:p.hit||.08,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-(p.dip||2.5),fo:0,dq:false,ns:null}}
+// ===== オンライン対戦成績：レースごとに、相手（人・CPU）ひとりずつとの勝ち負けを残す（個人記録 h110-stats の on と h2h。同期される）=====
+function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(mi<0)return;S.on=S.on||{n:0,w:0,p3:0};S.h2h=S.h2h||{};
+ S.on.n++;if(!me.dq&&mi==0)S.on.w++;if(!me.dq&&mi<3)S.on.p3++;
+ for(const r of done){if(r===me||r.dq&&me.dq)continue;const win=!me.dq&&(r.dq||done.indexOf(r)>mi),key=(r.cpu?'c:'+(r.e&&r.e.n||r.name):'p:'+r.name).slice(0,40);
+  const o=S.h2h[key]||(S.h2h[key]={n:'',cpu:r.cpu?1:0,w:0,l:0});o.n=String(r.name||'').slice(0,24);if(win)o.w++;else o.l++;o.d=Date.now()}
+ try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
+function h2hHTML(){const S=stGet(),O=S.on,H=Object.values(S.h2h||{}).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.d||0)-(a.d||0));
+ const hd='<h3 style="margin:12px 0 4px;font-size:15px">オンライン対戦成績（相手ごと）</h3>';if(!O||!O.n)return hd+'<p style="font-size:13px">まだありません</p>';
+ return hd+`<p style="font-size:13px;margin:0 0 4px">${O.n}レース　優勝 ${O.w}回　3着以内 ${O.p3}回</p><table><thead><tr><th>相手</th><th class="n">勝ち</th><th class="n">負け</th><th class="n">勝率</th></tr></thead><tbody>${H.map(o=>`<tr><td>${esc(o.n)}${o.cpu?' <small>CPU</small>':''}</td><td class="n">${o.w}</td><td class="n">${o.l}</td><td class="n">${Math.round(o.w/Math.max(1,o.w+o.l)*100)}%</td></tr>`).join('')}</tbody></table>`}
 // レース
 function netGo(d){FLAGS=false;if(CER){anthemStop(CER.ao);CER=null;skipBtn(false)}NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  if(d.mode=='react'){hide('online');hide('res');hide('menu');reactStart(d);return}REACT=null;
- const TT=NET.title;BRD={a:'ONLINE MATCH　オンライン対戦',a2:TT||undefined,b:['ONLINE MATCH',TT||'オンライン対戦','TRACK & FIELD'],hud:TT?'オンライン対戦　'+TT:'オンライン対戦'};
+ const TT=NET.title;NET.venue=NETV[d.venue]?d.venue:'online';BRD=netBrd(NET.venue,TT);if(NET.venue=='og'){try{ogImgLoad()}catch(e){}if(BGM7.preload!='auto'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}}   // 五輪の会場：コース上の選手紹介・スタートリストの曲もシーズンの五輪と同じ
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
  begin({net:d});NET.setT=d.set}
 function netFoul(){if(me.dq)return;me.dq=true;me.dqW=performance.now();me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
 function netSend(force){if(!NET||!me)return;const d={t:'s',id:NET.id,race:NET.race,x:+me.x.toFixed(3),v:+me.v.toFixed(3),y:+me.y.toFixed(3),air:me.air,ph:+me.ph.toFixed(2),st:me.st,
   dipT:me.dipT,react:me.react,fin:me.fin,fo:me.fo,dq:me.dq,k:[...me.knock]};
  if(NET.host)hbcast(d);else if(NET.conn)try{NET.conn.send(d)}catch(e){}}
-function netTick(dt){NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/15;netSend()}}
+function netTick(dt){NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/15;netSend();if(NET.host)for(const r of runners)if(r.cpu&&!r.net)hbcast({t:'s',id:r.pid,race:NET.race,x:+r.x.toFixed(3),v:+r.v.toFixed(3),y:+r.y.toFixed(3),air:r.air,ph:+r.ph.toFixed(2),st:0,dipT:r.dipT,react:r.react,fin:r.fin,fo:r.fo,dq:false,k:[...r.knock]})}}
 function netApply(d){if(!NET||d.race!=NET.race)return;const r=runners.find(r=>r.pid==d.id);if(!r)return;r.ns=d;r.nsAt=performance.now();
  r.y=d.y;r.air=d.air;r.st=d.st;r.dipT=d.dipT;r.react=d.react==null?99:d.react;r.fo=d.fo;if(d.dq&&!r.dq)r.dqW=performance.now();r.dq=d.dq;if(d.fin!=null)r.fin=d.fin;r.knock=new Set(d.k);r.ph=d.ph}
 function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performance.now()-c.nsAt)/1000),tx=d.x+(d.fin==null?d.v*age:0);
@@ -3752,10 +3805,10 @@ function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performa
 // オンライン対戦の終わり：先に結果を相手に送り（netFin）、表彰式のあとで結果画面（netResult）
 function netFin(){if(NET&&NET.host)NET.racing=false;netSend(true);if(NET&&!NET.host&&NET.conn)try{NET.conn.send({t:'st',st:stSum()})}catch(e){}}
 function netResult(){state='result';
- const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;
+ const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;if(NET&&NET.h2hR!==NET.race){NET.h2hR=NET.race;try{h2hAdd(done)}catch(e){}}
  const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
  const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
- document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:VENUE.online,round:'決勝',recs:recsFor('online'),time:me.dq?'DQ':f(t0??99),rows,f})}
+ document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:VENUE[NETV[NET&&NET.venue]?NETV[NET.venue].vk:'online']||VENUE.online,round:'決勝',recs:recsFor('online'),time:me.dq?'DQ':f(t0??99),rows,f})}
  <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
  <div class="lv"><button class="go" id="toLobby">部屋に戻る</button><button class="totop">トップに戻る</button></div>`;
  show('res');document.getElementById('toLobby').onclick=()=>{hide('res');if(NET)lobby();else showOnline('部屋が閉じられました')}}
