@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.91（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.92（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -800,6 +800,11 @@ function release(k){if(DEMO&&!DEMOK)return;if(k!='J'&&k!='JB')return;if(!HOLD)re
  if(NET&&me&&me.dq)return;
  if(state=='set'){if(NET){netFoul();return}falseMe('号砲の前にボタンを離した');return}
  if(state=='race'&&me.fin==null&&me.react==null){me.react=t;if(t<.1){if(NET){netFoul();return}falseMe('反応 '+t.toFixed(3)+'秒（0.100秒未満）');return}rxAdd(t);me.pow=Math.max(me.pow,.17)}}
+// Set のあと構えない（ジャンプを押さない）：審判しだいで 2〜3秒（ランダム）でイエローカード（TR16.5 の「速やかに構えない」）。1回目はやり直し、2回目は失格
+let SLT=null;const lateOK=()=>STARTM=='hold'&&me&&!me.dq&&!NET&&!REACT&&!DEMO&&SLT;
+function lateMe(){try{speechSynthesis.cancel()}catch(e){}me.warn=(me.warn||0)+1;SLT=null;
+ if(me.warn>=2){falseMe('2回目の注意（Set のあと、すぐに構えなかった）','TR16.5');return}
+ me.card='y';RC={kind:'warn',who:me,late:1};state='recall';timer=2.8}
 // 自分の注意（On your mark で動いた）：1回目はイエローカードでやり直し、2回目は失格
 function warnMe(){try{speechSynthesis.cancel()}catch(e){}me.warn=(me.warn||0)+1;
  if(me.warn>=2){falseMe('On your mark のあと、2回目の注意（Set の前に動いた）','TR16.5');return}
@@ -815,7 +820,7 @@ function recallEnd(){const k=RC;RC=null;if(!k)return;
  for(const r of runners){Object.assign(r,{x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,pow:0,last:null,st:0,fs:null,sp:0,sw:0,sd:null,knock:new Set(),fs1:null});rbPh(r);if(r.me)r.react=null;else if(r.rx0!=null)r.react=r.rx0;r.dipQ=false}
  t=0;dust=[];floats=[];HOLD=false;if(RPF)RPF=[];state='pre';timer=3;PT=0}
 function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}resumeClear();state='dq';if(SEAR){seasonFoul(msg,code);return}
- const why=code=='TR16.5'?'On your mark のあとに動くと注意（イエローカード）、同じレースで2回目は失格です。':'Set のあと号砲の前に動いたり、反応が0.100秒より速いとフライング。1回目で失格です。';
+ const why=code=='TR16.5'?'On your mark のあとに動いたり、Set のあとすぐに構えないと注意（イエローカード）、同じレースで2回目は失格です。':'Set のあと号砲の前に動いたり、反応が0.100秒より速いとフライング。1回目で失格です。';
  document.getElementById('rescard').innerHTML=`<h2>失格（${code}）</h2><p class="big" style="color:#ff8a70">${esc(msg)}</p><p>${why}</p><div class="lv"><button class="go" id="again">もう一度</button><button class="totop">トップに戻る</button><button id="back">大会を選ぶ</button></div>`;
  show('res');bindRes()}
 // Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
@@ -915,7 +920,8 @@ function update(dt){
  if(state=='marks'||state=='set'||state=='race'||state=='recall')crouchStep(dt);
  if(state=='recall'){timer-=dt;if(timer<=0)recallEnd();return}
  if(state=='pre'){PT+=dt;timer-=dt;if(timer<=0){state='marks';if(!NET)STR=STARTERS[Math.random()*3|0];timer=NET?MARKS_T:OGM()?Math.max(OG_MT,marksTime()):marksTime();PT=0;say('On your mark')}return}
- if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:NET?rnd(1.6,2.2):setTime();say('Set')}return}
+ if(state=='marks'){PT+=dt;timer-=dt;if(timer<=0){state='set';timer=REACT?REACT.sets[REACT.i]:NET&&NET.setT?NET.setT:NET?rnd(1.6,2.2):setTime();SLT={w:0,y:rnd(2,3),c:Math.random()<.5};say('Set')}return}
+ if(state=='set'&&lateOK()&&!HOLD){SLT.w+=dt;if(SLT.c&&SLT.w>=SLT.y){lateMe();return}timer=Math.max(timer,rnd(1.1,1.6));return}   // Set で構えないうちは号砲を鳴らさない。2〜3秒（毎回ランダム）たつと、イエローカードのことがある
  if(state=='set'){timer-=dt;if(timer<=0){state='race';t=0;snd('gun');if(!REACT||!REACT.net)vib(35);for(const r of runners)if(!r.me&&r.rx0==null)r.rx0=r.react;if(FSC)FSC.react=rnd(.03,.09)}return}
  if(state=='result'){PT+=dt;post(dt);cam+=(me.x-cam)*Math.min(1,4*dt);return}
  if(state!='race')return;t+=dt;PT+=dt;if(FSC&&t>=FSC.react+.15&&FSC.react<.1){cpuFalse();return}if(REACT&&!REACT.got&&t>RX_WIN)reactRec(null,false);const wf=1+wind*.006;
@@ -1774,7 +1780,7 @@ function hud(){if(state=='menu'||!me||RPON||END)return;cx.textAlign='left';cx.li
  if(state!='race'&&state!='result')for(const r of runners)if(r.card){const q=pr(-3.51,FLAGS?1.45:1.15,ZL(r.lane));if(q)cardAt(q[0],q[1],.3*q[2],r.card)}   // レーン台の上に審判のカード
  drawReact();drawPrac();
  const msg=state=='marks'&&!(ogView()&&PT>2)?'On your mark':state=='set'?'Set':state=='race'&&t<.8?'Go':'';
- if(state=='recall'&&RC){cx.fillStyle='#0b0a1acc';cx.fillRect(W/2-330,88,660,206);const k=RC.kind,big=k=='warn'?'注意':'フライング',sub=k=='warn'?'Set の前に動いた（イエローカード）　2回目は失格':k=='cpu'?`${RC.who.lane}レーン ${RC.who.e&&RC.who.e.k||RC.who.name} 失格（${'TR16.8'}）`:`失格（${RC.code}）　${RC.msg}`,
+ if(state=='recall'&&RC){cx.fillStyle='#0b0a1acc';cx.fillRect(W/2-330,88,660,206);const k=RC.kind,big=k=='warn'?'注意':'フライング',sub=k=='warn'?(RC.late?'Set のあと構えなかった（イエローカード）　2回目は失格':'Set の前に動いた（イエローカード）　2回目は失格'):k=='cpu'?`${RC.who.lane}レーン ${RC.who.e&&RC.who.e.k||RC.who.name} 失格（${'TR16.8'}）`:`失格（${RC.code}）　${RC.msg}`,
    sub2=k=='dq'?'':'もう一度 On your mark から';
   cardAt(W/2,175,46,k=='warn'?'y':'r');cx.textAlign='center';cx.font='400 54px "Dela Gothic One",sans-serif';cx.lineWidth=8;cx.strokeStyle='#1b1030';cx.strokeText(big,W/2,140);cx.fillStyle=k=='warn'?'#ffd24a':'#ff8a70';cx.fillText(big,W/2,140);
   cx.font='700 20px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=6;cx.strokeText(sub,W/2,250);cx.fillStyle='#fff';cx.fillText(sub,W/2,250);if(sub2){cx.strokeText(sub2,W/2,278);cx.fillText(sub2,W/2,278)}}
