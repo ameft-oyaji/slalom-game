@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.84（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.85（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -808,7 +808,7 @@ function foul(msg,code){code=code||'TR16.8';try{sessionStorage.removeItem('h110-
  show('res');bindRes()}
 // Q と [ でも走れる（日本語キーボードの [ はキーの位置の名前が BracketRight なので、両方を右にする）
 const KM={ArrowLeft:'L',KeyZ:'L',KeyA:'L',KeyQ:'L',BracketLeft:'R',BracketRight:'R',ArrowRight:'R',KeyX:'R',KeyD:'R',Space:'J',ArrowUp:'J',KeyW:'J',ArrowDown:'T',KeyS:'T'};
-addEventListener('keydown',e=>{if((state=='title'||state=='list'||state=='replay'||state=='cer')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||DEMO||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
+addEventListener('keydown',e=>{if((state=='praise'||state=='title'||state=='list'||state=='replay'||state=='cer')&&(e.code=='Enter'||e.code=='Escape')){e.preventDefault();skipTV();return}if(e.code=='Enter'){if(state=='menu'||DEMO||state=='result'||state=='dq'){const g=document.querySelector('.ov:not([hidden]) .go');if(g&&g.closest('.ov').style.pointerEvents=='none')return;if(g&&document.activeElement.tagName!='INPUT'){e.preventDefault();g.click()}}return}
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k)return;e.preventDefault();if(e.repeat){if(k=='J'&&!HOLD&&holdOK())press(k);return}press(k)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)release(k)});
 // ===== ボタンの位置を指で動かす =====
@@ -894,6 +894,7 @@ function update(dt){
  if(DEMO)demoAuto(dt);
  if(REACT&&REACT.next&&performance.now()>=REACT.next){reactNext();return}
  if(state=='title'){TITLE.t+=dt;timer-=dt;if(timer<=0)titleEnd();return}
+ if(state=='praise'){if(PRAISE){PRAISE.t+=dt;if(PRAISE.t>=PR_T)praiseEnd()}return}
  if(state=='list'){PT+=dt;LT+=dt;{const A=listSong();if(A&&!A.paused){if(isFinite(A.duration)&&A.duration>0)timer=Math.max(A.duration-A.currentTime,LIST_MIN-LT,0);else if(LT<12)timer=Math.max(timer,LIST_FD+.1)}}timer-=dt;if(timer<=0)toPre();return}   // 五輪・世界選手権：曲が鳴っている間はリストを出しておき、曲の終わりに合わせて消す
  if(state=='intro'){PT+=dt;LT+=dt;timer-=dt;const k=LT<INTRO_0?-1:Math.min(runners.length-1,Math.floor((LT-INTRO_0)/INTRO_P));if(k!=INK){INK=k;snd('s');if(k>=0)beep(880)}if(timer<=0)toPre();return}
  if(state=='replay'){if(RP)rpStep(dt);return}
@@ -2310,7 +2311,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   {const sv=document.getElementById('suv'),sr=document.getElementById('sreg'),up=()=>{sr.textContent='地区：'+(regOfU(sv.value)=='kansai'?'関西（関西インカレに出場）':'関東（関東インカレに出場）')};sv.onchange=up;up()}
   document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:1,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
  }else{const done=SEA.mi>=MEETS.length,m=MEETS[SEA.mi];let top='';
-  if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();endStart();return}
+  if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();praiseStart();return}   // シーズンを終えたら、たたえる画面 → エンディング
   if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p>${SEA.endSeen==1?'<p style="font-size:.9em;opacity:.85">エンディングが途中で止まっていました。</p><div class="lv"><button class="go" id="sendr">エンディングをもう一度見る</button></div>':''}</div>`}   // 途中で落ちた（閉じた）ときだけ、エンディングを見直せる
   else{const [ok,why]=elig(m),cur=SEA.cur;
    top=`<div class="next"><small>次の大会</small><b>${esc(pick(m.n))}</b><p>${esc(pick(m.d))}・${esc(pick(m.v))}</p>${why?`<p class="${ok?'ok':'ng'}">${ok?'出場資格あり':'出場資格なし'}：${esc(why)}</p>`:''}
@@ -2810,6 +2811,70 @@ function drawOgTitle(){const T=TITLE.t,C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(
  // 音に合わせた白いフラッシュ
  {const f=.85*hit(.2,9)+.35*hit(1.9,7)+.45*hit(3,9)+.5*hit(11.3,8)+.25*hit(13,5);if(f>.01){cx.globalAlpha=a*Math.min(1,f);cx.fillStyle='#fff';cx.fillRect(-W,-H,W*3,H*3)}}
  cx.restore()}
+// ===== シーズンを終えた自分をたたえる画面（エンディングの前、約11秒）。五輪のタイトルと同じ作り：白〜空色の地、回る光の筋、下の波、LA2028のマーク、1字ずつたたきつける文字 =====
+// 曲は五輪タイトルの West Coast Fanfare（BGM11）。終わるとそのままエンディングへ。スキップボタン・Enter で飛ばせる
+const PR_T=11;let PRAISE=null;
+function praiseStart(){ogImgLoad();if(BGM11.preload!='auto'){BGM11.preload='auto';try{BGM11.load()}catch(e){}}hide('sea');hide('res');hide('menu');hide('top');
+ const R=SEA.res,og=R.og28,pl=og&&og.place,vals=Object.values(R),wins=vals.filter(x=>x&&x.place==1).length,meds=vals.filter(x=>x&&x.place&&x.place<=3).length,ps=endPoses();
+ const jpn=endPart(R.wc27)||endPart(R.og28);
+ PRAISE={t:0,name:(()=>{try{return prof().kanji}catch(e){return''}})()||SEA.name||PNAME()||'YOU',head:ps[2],medal:pl&&pl<=3?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null,pl,pose:ps[0],jpn,
+  stats:[['PERSONAL BEST',SEA.pb&&SEA.pb<99?SEA.pb.toFixed(2):'－'],['優勝',wins+'回'],['表彰台',meds+'回']],r:{skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE()}};
+ state='praise';skipBtn(true)}
+function praiseEnd(){if(state!='praise')return;PRAISE=null;skipBtn(false);endStart()}
+function drawPraise(){const P=PRAISE,T=P.t,C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(x);return x*x*(3-2*x)},EO=x=>{x=C(x);return 1-(1-x)*(1-x)*(1-x)},
+  BK=x=>{x=C(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},
+  hit=(h,k)=>T>h?Math.exp(-(T-h)*k):0,FONT='"Zen Kaku Gothic New",sans-serif',D='"Dela Gothic One","Zen Kaku Gothic New",sans-serif',M=Math.min(W,H*1.6);
+ const a=Math.min(C(T/.3),C((PR_T-T)/.9));cx.save();cx.globalAlpha=a;
+ const sk=7*hit(.4,7)+6*hit(1.9,8)+6*hit(3,8);cx.translate(sk*Math.sin(T*91),sk*Math.cos(T*77));
+ // 地と光の筋
+ let G=cx.createLinearGradient(0,0,0,H);G.addColorStop(0,'#ffffff');G.addColorStop(1,'#eef4ff');cx.fillStyle=G;cx.fillRect(-W,-H,W*3,H*3);
+ {const cxr=W/2,cyr=H*.45,rot=T*.15,R=Math.hypot(W,H);cx.save();cx.globalAlpha=a*.7;
+  for(let i=0;i<20;i++){const a0=rot+i/20*Math.PI*2;cx.fillStyle=i%2?'rgba(255,60,150,.07)':'rgba(255,190,0,.08)';cx.beginPath();cx.moveTo(cxr,cyr);cx.arc(cxr,cyr,R,a0,a0+Math.PI/20);cx.closePath();cx.fill()}cx.restore()}
+ // 下の波
+ const wave=(y0,amp,ph,cols,th)=>{const g=cx.createLinearGradient(0,0,W,0);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));cx.fillStyle=g;cx.beginPath();cx.moveTo(-20,H+20);
+  for(let x=-20;x<=W+20;x+=12)cx.lineTo(x,y0+amp*Math.sin(x/W*Math.PI*1.6+ph));for(let x=W+20;x>=-20;x-=12)cx.lineTo(x,y0+th+amp*Math.sin(x/W*Math.PI*1.6+ph+.4));cx.closePath();cx.fill()};
+ {const up=EO((T-.1)/.8);cx.save();cx.translate(0,(1-up)*H*.3);wave(H*.88,H*.022,T*1.3,['#ffd400','#ff8a00','#ff3d6e'],H*.05);wave(H*.92,H*.026,T*1.1+2,['#ff2d95','#a23be0','#2f6bff','#00b4ff'],H*.2);cx.restore()}
+ // 0.2秒：太い帯が横切る
+ {const u=(T-.15)/.7;if(u>0&&u<1){cx.save();cx.translate(W/2,H/2);cx.rotate(.35);const L=Math.hypot(W,H)*1.4,x=L-EO(u)*L*2;
+   [['#ffd400','#ff3d6e',-H*.3],['#ff2d95','#2f6bff',0],['#a23be0','#00b4ff',H*.3]].forEach(([c1,c2,dy],i)=>{const g=cx.createLinearGradient(x-L/2,0,x+L/2,0);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;cx.fillRect(x-L/2+i*L*.12,dy-H*.12,L,H*.24)});cx.restore()}}
+ // 上：LA2028のマーク（小さめ）
+ if(OGIMG&&OGIMG.c){const c=OGIMG.c,ar=c.width/c.height,h=Math.min(H*.17,W*.24/ar),u=BK((T-.35)/.6);if(T>.35){cx.save();cx.globalAlpha=a*C((T-.35)/.2);cx.translate(W/2,H*.12);cx.scale(u,u);cx.shadowColor='rgba(30,20,80,.15)';cx.shadowBlur=12;cx.shadowOffsetY=4;cx.drawImage(c,-h*ar/2,-h/2,h*ar,h);cx.restore()}}
+ // 両側に自分（左：大学、右：代表に選ばれていれば日本代表）。メダルを取っていれば右の自分の首に
+ {const fu=EO((T-1.2)/.7);if(fu>0){const fs=Math.min(1.5,H/340),UU=UNIF[SEA.u]||uniOf({me:true});cx.save();cx.globalAlpha=a*fu;
+   figEnd(W*.11-(1-fu)*W*.2,H*.93,fs,UU,P.r,P.pose=='jump'?'jump':'wave',T,null);
+   figEnd(W*.89+(1-fu)*W*.2,H*.93,fs,P.jpn?NAT.JPN:UU,P.r,P.pose,T+.37,P.medal);cx.restore()}}
+ const y0=H*.36,fs=Math.round(Math.min(H*.12,W*.075));
+ // CONGRATULATIONS の札
+ {const u=BK((T-.6)/.45);if(T>.6){const rf=Math.round(fs*.3);cx.save();cx.globalAlpha=a*C((T-.6)/.15);cx.translate(W/2,y0-fs*.95);cx.scale(1.5-.5*u,1.5-.5*u);cx.font=`700 ${rf}px ${FONT}`;try{cx.letterSpacing=Math.round(rf*.25)+'px'}catch(e){}
+   const tx='CONGRATULATIONS',rw=cx.measureText(tx).width+rf*1.6,g=cx.createLinearGradient(-rw/2,0,rw/2,0);g.addColorStop(0,'#ff2d95');g.addColorStop(1,'#2f6bff');cx.fillStyle=g;cx.beginPath();cx.roundRect?cx.roundRect(-rw/2,-rf*.95,rw,rf*1.6,rf*.8):cx.rect(-rw/2,-rf*.95,rw,rf*1.6);cx.fill();
+   cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tx,rf*.12,-rf*.12);try{cx.letterSpacing='0px'}catch(e){}cx.restore()}}
+ // 名前を1字ずつたたきつける（＋「選手」）
+ {const txt=P.name;cx.save();let f=fs;cx.font=`400 ${f}px ${D}`;let tw=cx.measureText(txt).width;if(tw>W*.6){f=Math.floor(f*W*.6/tw);cx.font=`400 ${f}px ${D}`;tw=cx.measureText(txt).width}
+  cx.textBaseline='alphabetic';cx.textAlign='left';const ws=[...txt].map(ch=>cx.measureText(ch).width);let x=W/2-tw/2;const y=y0+f*.35;
+  [...txt].forEach((ch,i)=>{const t0=1.5+i*.12,u=(T-t0)/.22;if(u>0){const e=EO(u),s=2.4-1.4*e,ch0=x+ws[i]/2;cx.save();cx.globalAlpha=a*C(u*1.6);cx.translate(ch0,y-f*.35);cx.scale(s,s);cx.translate(-ch0,-(y-f*.35));
+    cx.fillStyle='#ff2d95';cx.fillText(ch,x+f*.05,y+f*.05);cx.fillStyle='#10132a';cx.fillText(ch,x,y);const fl=hit(t0+.2,10);if(fl>.02){cx.globalAlpha=a*fl;cx.fillStyle='#fff';cx.fillText(ch,x,y)}cx.restore()}x+=ws[i]});
+  // 下線
+  const lu=EO((T-1.9-txt.length*.12)/.6);if(lu>0){const g=cx.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);g.addColorStop(0,'#ffd400');g.addColorStop(.35,'#ff2d95');g.addColorStop(.7,'#a23be0');g.addColorStop(1,'#00b4ff');cx.fillStyle=g;cx.globalAlpha=a;cx.fillRect(W/2-tw/2*lu,y+f*.18,tw*lu,Math.max(3,f*.07))}
+  cx.restore()}
+ // 成績のひとこと（メダルなら金銀銅の色の札）
+ {const u=BK((T-3)/.45);if(T>3){const hf=Math.round(fs*.36),y=y0+fs*1.05;cx.save();cx.globalAlpha=a*C((T-3)/.15);cx.translate(W/2,y);cx.scale(1.6-.6*u,1.6-.6*u);cx.font=`700 ${hf}px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';
+   const tw=Math.min(cx.measureText(P.head).width,W*.56),rw=tw+hf*1.6;if(P.medal){const g=cx.createLinearGradient(-rw/2,0,rw/2,0);g.addColorStop(0,shade(P.medal));g.addColorStop(.5,P.medal);g.addColorStop(1,shade(P.medal));cx.fillStyle=g}else cx.fillStyle='#1b2140';
+   cx.beginPath();cx.roundRect?cx.roundRect(-rw/2,-hf*.9,rw,hf*1.8,hf*.9):cx.rect(-rw/2,-hf*.9,rw,hf*1.8);cx.fill();cx.fillStyle=P.medal&&P.pl!=1&&P.pl!=3?'#1b2140':P.medal?'#2a1c00':'#fff';cx.fillText(P.head,0,hf*.05,W*.56);cx.restore()}}
+ // 成績の3枚：自己ベスト・優勝・表彰台（順にぽんと出る）
+ {const cw=Math.min(W*.17,M*.2),chh=cw*.56,gap=cw*.12,y=y0+fs*1.95;P.stats.forEach(([k,v],i)=>{const t0=4+i*.35,u=BK((T-t0)/.4);if(T<=t0)return;const x=W/2+(i-1)*(cw+gap);
+   cx.save();cx.globalAlpha=a*C((T-t0)/.15);cx.translate(x,y+chh/2);cx.scale(u,u);cx.shadowColor='rgba(30,20,80,.18)';cx.shadowBlur=14;cx.shadowOffsetY=5;cx.fillStyle='#fff';cx.beginPath();cx.roundRect?cx.roundRect(-cw/2,-chh/2,cw,chh,chh*.18):cx.rect(-cw/2,-chh/2,cw,chh);cx.fill();cx.shadowColor='transparent';
+   const g=cx.createLinearGradient(-cw/2,0,cw/2,0);g.addColorStop(0,'#ff2d95');g.addColorStop(1,'#2f6bff');cx.fillStyle=g;cx.fillRect(-cw/2,-chh/2,cw,chh*.08);
+   cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#5a5f7a';cx.font=`700 ${Math.round(chh*.17)}px ${FONT}`;cx.fillText(k,0,-chh*.18,cw*.9);
+   cx.fillStyle=i==0?'#ff2d95':'#10132a';cx.font=`400 ${Math.round(chh*.36)}px ${D}`;cx.fillText(v,0,chh*.2,cw*.9);cx.restore()})}
+ // 「SEASON 2027-2028 COMPLETE」
+ {const u=E((T-5.4)/.6);if(u>0){cx.save();cx.globalAlpha=a*u;cx.textAlign='center';cx.fillStyle='#2a2f4a';cx.font=`700 ${Math.round(fs*.2)}px ${FONT}`;try{cx.letterSpacing=Math.round(fs*.06)+'px'}catch(e){}cx.fillText('ROAD TO LA　2027 – 2028 SEASON COMPLETE',W/2,y0+fs*1.95+Math.min(W*.17,M*.2)*.56+fs*.45+(1-u)*10,W*.62);cx.restore()}}
+ // きらきら（0.4秒・1.9秒）と紙ふぶき（五輪の5色、ずっと）
+ for(const[t0,n,cy0]of[[.4,24,H*.12],[3,30,y0+fs*1.05]]){const u=T-t0;if(u>0&&u<1.6){cx.save();for(let i=0;i<n;i++){const an=hs(i+t0)*Math.PI*2,v=M*(.3+.45*hs(i*3+t0)),d=v*(1-Math.exp(-u*2.4)),r=M*.011*(1-u/1.6);
+   cx.globalAlpha=a*(1-u/1.6);cx.fillStyle=['#ffd400','#ff2d95','#2f6bff','#00b4ff','#ff8a00'][i%5];cx.beginPath();cx.arc(W/2+Math.cos(an)*d,cy0+Math.sin(an)*d*.7,Math.max(.5,r),0,7);cx.fill()}cx.restore()}}
+ {const u0=T-.8;if(u0>0){cx.save();const cols=['#0081c8','#fcb131','#000000','#00a651','#ee334e','#ff2d95','#ffd400'];for(let i=0;i<80;i++){const ts=hs(i)*6,u=u0-ts;if(u<=0)continue;
+   const x=W*hs(i+7)+Math.sin(u*2+i)*W*.03,y=-20+u*H*(.2+.16*hs(i+11)),r=u*(3+4*hs(i+5))+i;if(y>H+20)continue;cx.globalAlpha=a*.9;cx.fillStyle=cols[i%cols.length];cx.save();cx.translate(x,y);cx.rotate(r);cx.scale(1,Math.cos(r*1.7));cx.fillRect(-M*.008,-M*.004,M*.016,M*.008);cx.restore()}cx.restore()}}
+ {const f=.8*hit(.15,9)+.35*hit(1.9,7)+.45*hit(3,9);if(f>.01){cx.globalAlpha=a*Math.min(1,f);cx.fillStyle='#fff';cx.fillRect(-W,-H,W*3,H*3)}}
+ cx.restore()}
 function titleEnd(){TITLE=null;state='list';timer=LIST_T;LT=0;skipBtn(true)}
 function drawTitle(){if(!TITLE)return;if(TITLE.og){drawOgTitle();return}const a=Math.max(0,Math.min(1,TITLE.t/TITLE_IN,timer/TITLE_OUT));cx.save();cx.globalAlpha=a;
  cx.fillStyle='#25282c';cx.fillRect(0,0,W,H);
@@ -2826,7 +2891,7 @@ function listPB(r){if(r.me){const v=SEAR?SEA.pb:Math.min(...[1,2,3,4,5,6].map(be
 const skipEl=document.getElementById('rpSkip');
 function skipBtn(on){skipEl.hidden=!on;clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
-function skipTV(){if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
+function skipTV(){if(state=='praise')praiseEnd();else if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
 // ===== 表彰式：大会の決勝で優勝したら、結果画面の前に流す（11秒、スキップ可）=====
 // 3位→2位→1位の順に表彰台へ。メダル → 国旗（国内大会は大学の旗）が上がる → 紙吹雪
 const CER_T=11;let CER=null;
@@ -3324,7 +3389,7 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
   const q=Math.max(0,Math.min(1,(T-E.out-2)/1.6)),qo=1-Math.max(0,Math.min(1,(T-E.out-7.8)/1.4));cx.globalAlpha=q*q*(3-2*q)*qo*qo*(3-2*qo);   // ボタンが出きったら Thank you はフェードアウトcx.textAlign='center';cx.textBaseline='middle';
   pxText('Thank you for playing',W/2,H*.44,Math.max(2,Math.round(Math.min(W,960)/320)),'#fff3a8','#d0306a');cx.globalAlpha=1;drawMeigen(E,T)}   // ドット文字＋ずらした影
  cx.restore()}
-function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
+function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='praise'&&PRAISE){drawPraise();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
  if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
@@ -3690,14 +3755,14 @@ const BGM10=new Audio('triumph.mp4');BGM10.loop=true;BGM10.volume=.5;BGM10.prelo
 const recWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(v('setp'))return true;if(!v('res'))return false;const h=document.querySelector('#rescard>h2');return!!(h&&h.textContent=='レコード')};
 function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload='auto';try{BGM10.load()}catch(e){}}bgmPlay(BGM10,w,BGM10._was!==true);BGM10._was=w}if(BGM11.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM11.preload='auto';try{BGM11.load()}catch(e){}ogImgLoad()}if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant()||BGM_ON&&!document.hidden&&state=='ending'&&!!END&&END.au===BGM6&&END.out==null&&END.t>=MUS0&&!BGM6.ended;if(!ow&&BGM6.preload!='auto'&&SEA&&SEA.res&&SEA.res.og28&&SEA.res.og28.place&&SEA.res.og28.place<=3){BGM6.preload='auto';try{BGM6.load()}catch(e){}}if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
-{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og);if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
+{const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og)||state=='praise';if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
  const inL0=state=='list'||state=='intro'||state=='title'&&!ogT,ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
  if(ogL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&ogL&&!BGM7._done,BGM7._was!==true);BGM7._was=ogL;
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function crowdBtn(){const b=document.getElementById('btnCrowd');if(b){b.textContent='歓声：'+(crowdOn()?'オン':'オフ');b.onclick=()=>{try{localStorage.setItem(UK('h110-crowd'),crowdOn()?'0':'1')}catch(e){}crowdBtn()}}}
 function bgmBtn(){crowdBtn();const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
-window.__h={get CRW(){return CRW},get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM11(){return BGM11},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
+window.__h={get PRAISE(){return PRAISE},get CRW(){return CRW},get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM11(){return BGM11},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
 }
 </script>
 </body>
