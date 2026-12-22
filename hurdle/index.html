@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.92（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.93（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2419,6 +2419,7 @@ function syncSoon(){if(SYNC_URL&&USER&&Date.now()-SYNC.last>20000)setTimeout(syn
 function nUsrLine(){const el=document.getElementById('nUsr');if(!el)return;let n=0;try{n=+localStorage.getItem('h110-nusers')||0}catch(e){}
  el.hidden=!n;if(n)el.innerHTML='登録選手<b>'+n.toLocaleString()+'</b>人'}
 // いまオンライン中の人数：ゲームを開いている端末が1分ごとにサーバー（同期用GAS.js の a:'on'）へ知らせ、2分半以内に知らせてきた端末の数を返してもらう
+// 数えるのはログインしている人だけ（同じ名前は1人）。ログイン前の画面・開きっぱなしの別タブは人数に入れない
 function onNewId(){const v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem('h110-onid',v)}catch(e){}return v}
 const ONL={n:0,list:null,id:(()=>{try{const v=sessionStorage.getItem('h110-onid');if(v)return v}catch(e){}return onNewId()})(),busy:false,tm:0};
 // 同じ人が開き直した・別のタブで開いたときは、前の画面の分がしばらく（2分半）サーバーに残る → 同じ名前は1人にまとめる
@@ -2432,7 +2433,7 @@ function onBusy(){try{return!!NET||racing()}catch(e){return false}}   // 対戦�
 function onName(){try{return USER?String(PKANJI()||myName()||'').slice(0,20):''}catch(e){return''}}   // 一覧に出す名前（ログインしていない人は名前なし＝人数だけ）
 async function onPing(){if(!SYNC_URL||ONL.busy||document.hidden)return;ONL.busy=true;if(!INV.peer)invInit();
  try{const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:ONL.id,n:onName(),b:onBusy()?1:0,p:INV.ok?1:0}),redirect:'follow',credentials:'omit'}),o=JSON.parse(await r.text());
-  if(o&&o.ok&&o.on>0){let L=Array.isArray(o.list)?o.list:null,n=o.on;if(L){const r=onDedup(L);n=Math.max(1,n-(L.length-r.length));L=r}ONL.n=n;ONL.list=L;onLine();onListDraw()}}catch(e){}finally{ONL.busy=false}}
+  if(o&&o.ok&&o.on>0){let L=Array.isArray(o.list)?o.list:null,n=o.on;if(L){L=onDedup(L);n=L.length}ONL.n=n;ONL.list=L;onLine();onListDraw()}}catch(e){}finally{ONL.busy=false}}
 setTimeout(onPing,1500);setInterval(onPing,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPing()});
 // ===== オンライン中の人に直接対戦を申し込む =====
 // ログインしている人は、それぞれ PeerJS に「h110u-（この画面の番号）」で待ち受ける。申し込む人は部屋を作り、相手の待ち受けへ部屋の番号を送る。
@@ -2451,7 +2452,7 @@ function onListShow(){show('onlist');onListDraw();onPing();clearInterval(ONL.tm)
 function onListDraw(){const el=document.getElementById('onlistc');if(!el||document.getElementById('onlist').hidden)return;
  const L=(ONL.list||[]).filter(q=>q&&q.n),me=L.find(q=>q.id==ONL.id),ot=L.filter(q=>q.id!=ONL.id),anon=Math.max(0,ONL.n-L.length),can=INV_ON&&INV.ok&&!onBusy()&&!INV.pend;
  const row=q=>{const ok=can&&q.p&&!q.b;return`<tr><td><b>${esc(q.n)}</b></td><td><small>${q.b?'対戦中・レース中':q.p?'待っています':'申し込みを受けられません'}</small></td><td><button class="go" data-inv="${esc(q.id)}" ${ok?'':'disabled style="opacity:.4"'}>対戦を申し込む</button></td></tr>`};
- el.innerHTML=`<h2>オンライン中の選手</h2><p style="margin:0 0 4px">いま ${ONL.n}人（ゲームを開いている人）</p>
+ el.innerHTML=`<h2>オンライン中の選手</h2><p style="margin:0 0 4px">いま ${ONL.n}人（ログインしている人）</p>
  <table class="oltab"><tbody>${me?`<tr class="me"><td><b>${esc(me.n)}</b></td><td><small>あなた</small></td><td></td></tr>`:''}${ot.map(row).join('')||'<tr><td colspan="3"><small>ほかにログインしている人はいません</small></td></tr>'}</tbody></table>
  ${anon?`<p style="font-size:13px;margin:0 0 6px">ほかに、ログイン前の人が ${anon}人</p>`:''}
  <p style="font-size:13px;margin:0 0 8px;color:#c9d4e3">${!INV_ON?'このページからは申し込めません。公開サイト（ameft-oyaji.github.io）で遊んでいる人どうしで申し込めます':!USER?'申し込むにはログインしてください':!INV.ok?'申し込みの準備をしています…（少し待ってから開き直してください）':'申し込むと部屋ができ、相手が受けるとそのまま同じ部屋に入ります。一覧は10秒ごとに新しくなります'}</p>
