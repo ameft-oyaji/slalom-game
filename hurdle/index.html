@@ -158,6 +158,14 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .tgrid button small{font:500 12px "Zen Kaku Gothic New",sans-serif;color:#c9d4e3}
 .tgrid .tsea{border-color:#ffd24a;background:#ffd24a1a}.tgrid .tsea small{color:#ffd24a}
 .tgrid .tset{grid-column:1/-1;min-height:52px}
+/* トップ画面がおさまらないとき（横向きのスマホなど）：詰めた並び。それでも足りなければ topFit() が全体を縮める */
+#top .card.cmp{width:min(880px,100%)}
+#top .cmp .thead{gap:10px;margin:0 0 6px}#top .cmp .thead img{width:44px;height:44px;border-radius:11px}
+#top .cmp .thead h2{font-size:26px!important}#top .cmp .thead small{display:inline;margin:0 8px 0 0;font-size:11px}#top .cmp .nusr{margin-top:3px;font-size:12px;padding:1px 8px}
+#top .cmp .who{margin:0 0 6px;padding:3px 6px 3px 10px}#top .cmp .who .wb button{min-height:30px;font-size:12px;padding:2px 10px}
+#top .cmp .tgrid{grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 6px}#top .cmp .tgrid button{min-height:54px;padding:5px 4px;gap:2px}
+#top .cmp .tgrid button b{font-size:17px}#top .cmp .tgrid button small{font-size:11px}#top .cmp .tgrid .tset{grid-column:auto;min-height:54px}
+#top .cmp .mfoot{margin:2px 0 0!important}
 .slist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin:4px 0 12px;align-items:start}.sgrp{display:flex;flex-direction:column;gap:6px;min-width:0}.slist button{font-size:14px;min-height:42px;text-align:left;padding:6px 12px;line-height:1.3}.slist .sgh{margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#ffd24a;border-bottom:1px solid #ffffff2e;padding-bottom:3px;text-align:left}@media (max-width:700px){.slist{grid-template-columns:1fr}}@media (max-height:460px){.slist button{min-height:34px;font-size:13px;padding:4px 10px}.slist{gap:6px 10px;margin:2px 0 6px}}
 @media(max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
 .mode{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff25}
@@ -211,7 +219,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.96（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.97（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -292,16 +300,15 @@ function prTorso(o,dipT,early){if(!PRAC)return;let g;if(early)g='早い';else if
  PRAC.to={g,o,none:dipT==null&&!early}}
 function prGrade(d){return d<.06?'完璧':d<.15?'良い':d<.25?'可':'遅い'}
 function drawPrac(){if(!PRAC||!me||(state!='race'&&state!='result'))return;
- // スマホでボタンが下の中央あたりにある並び（左右を片側に寄せる並び以外）では、ボタンと重ならないよう画面の中央上に出す
- const tc=document.querySelector('.tc'),up=tc&&getComputedStyle(tc).display!='none'&&!/b[45]/.test(tc.className);
- const bw=480,bh=78,bx=W/2-bw/2,by=up?10:H-bh-10,N=4;cx.fillStyle='#0b0a1acc';cx.fillRect(bx,by,bw,bh);
+ // 画面の上の中央、［一時停止］ボタンのすぐ下に出す（左上の情報・右上の時計と重ならない幅）
+ const bw=436,bh=78,bx=W/2-bw/2,N=4;let by=Math.round(H*.02+PZH*H/Math.max(1,cv.offsetHeight)+6);if(bx<270||bx+bw>W-140)by=Math.max(by,104);   /* 画面が細いときは、左上の情報・右上の時計より下に */cx.fillStyle='#0b0a1acc';cx.fillRect(bx,by,bw,bh);
  const rt=me.react!=null&&me.react>=.1?me.react:null,
   cols=[['反応タイム',rt==null?null:rt<.12?'完璧':rt<.15?'良い':rt<.18?'可':'遅い',rt==null?'':rt.toFixed(3)+'秒'],
    [PRAC.tk?`踏み切り（${PRAC.tk.i}台目）`:'踏み切り',PRAC.tk&&PRAC.tk.g,PRAC.tk?`ハードルの ${PRAC.tk.d.toFixed(2)}m 手前`:''],
    [PRAC.ld?`着地（${PRAC.ld.i}台目）`:'着地',PRAC.ld&&PRAC.ld.g,PRAC.ld?(PRAC.ld.d==null?'空中で押した':PRAC.ld.d<=0?'着地と同時':`${PRAC.ld.d.toFixed(2)}秒後`):''],
    ['トルソー',PRAC.to&&PRAC.to.g,PRAC.to?(PRAC.to.none?'押していない':`胸の出 ${Math.round(PRAC.to.o/.4*100)}%`):'']];
  cols.forEach(([lb,g,sub],k)=>{const x=bx+bw/N/2+k*bw/N;cx.textAlign='center';
-  cx.fillStyle='#c9d4e3';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText(lb,x,by+20);
+  cx.fillStyle='#c9d4e3';cx.font='700 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(lb,x,by+20);
   cx.font='400 24px "Dela Gothic One",sans-serif';cx.fillStyle=g?PGC[g]:'#ffffff55';cx.fillText(g||'―',x,by+49);
   if(sub){cx.fillStyle='#ffffffcc';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub,x,by+69)}});
  cx.fillStyle='#ffffff22';for(let k=1;k<N;k++)cx.fillRect(bx+k*bw/N,by+12,1,bh-24)}
@@ -2652,6 +2659,12 @@ function demoAuto(dt){if(!me)return;DEMOK=1;try{
   DEMOA+=dt;if(DEMOA>=.067&&!me.air){DEMOA=0;press(me.last=='L'?'R':'L')}
   if(!me.dipDone&&me.dipT==null&&me.x>HURD[9]+1&&FIN-me.x<2.4)press('T')}}finally{DEMOK=0}}
 let MSUB='meet';   // 大会・練習を選ぶ画面の中身：'meet'＝個別大会、'prac'＝練習モード
+// トップ画面をスクロールなしで収める：はみ出すなら詰めた並び（.cmp）、まだ足りなければ zoom で縮める。画面の大きさ・中身が変わったときだけ測り直す
+const TOPF={d:1};
+function topFit(){const o=document.getElementById('top');if(!o||o.hidden||!TOPF.d)return;TOPF.d=0;const c=o.querySelector('.card');if(!c)return;
+ c.style.zoom='';c.classList.remove('cmp');const av=o.clientHeight-28;if(c.offsetHeight<=av)return;
+ c.classList.add('cmp');if(c.offsetHeight>av)c.style.zoom=Math.max(.55,av/c.offsetHeight).toFixed(3)}
+{const o=document.getElementById('top'),d=()=>{TOPF.d=1};try{new MutationObserver(d).observe(o,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true})}catch(e){}addEventListener('resize',d);addEventListener('orientationchange',d)}
 function topScr(){REACT=null;state='menu';landApply();demoStart();const tn=document.getElementById('topNote');if(tn)tn.textContent='';
  setTimeout(()=>{const o=resumeGet(),e=document.getElementById('topNote');if(!o||!e||document.getElementById('resumeBox'))return;
   const nm=o.k=='solo'?'トレーニング':o.brd?(o.brd.a||'')+'　'+(o.brd.round||''):'';
@@ -2746,7 +2759,7 @@ function crowdTick(dt){if(!ac)return;crowdLoad();const sk=CROWD_ST()?'st_roar':'
  if(state!='race'&&state!='result')CRW.big=false}
 function loop(n){const gap=n-last,dt=Math.max(0,Math.min(.05,gap/1000));last=n;try{crumbTick(n,gap)}catch(e){}
  if(gap>250&&gap>DIAG.gap&&racing()&&document.visibilityState=='visible')DIAG={...DIAG,gap,where:({pre:'スタート前',marks:'On your mark',set:'Set',race:'レース中'}[state]||state)+(me&&state=='race'?' '+me.x.toFixed(0)+'m':'')};
- if(!PAUSE){try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{crowdTick(dt)}catch(e){}}try{pzTick();pzCdTick(dt)}catch(e){}try{draw();pzCdDraw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
+ if(!PAUSE){try{update(dt)}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}try{crowdTick(dt)}catch(e){}}try{pzTick();pzCdTick(dt);topFit()}catch(e){}try{draw();pzCdDraw()}catch(e){console.error(e);DIAG.err=String(e&&e.message||e).slice(0,60)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 
@@ -2912,7 +2925,7 @@ addEventListener('resize',()=>{if(!skipEl.hidden)skipPos()});
 function skipBtn(on){skipEl.hidden=!on;if(on)skipPos();clearTimeout(skipEl._t);if(on){skipEl.style.pointerEvents='none';skipEl._t=setTimeout(()=>skipEl.style.pointerEvents='',700)}}
 // ===== 一時停止：ひとりで走るモード（大会・シーズン・トレーニング・リアクション練習）だけ。オンラインでは出さない =====
 // 走っている間は上の中央に［一時停止］。押す（Esc・P キーでも）と止まり、［レースに戻る］か［トップに戻る］を選ぶ
-let PAUSE=null;const pzEl=document.getElementById('pzBtn');
+let PAUSE=null,PZH=36;const pzEl=document.getElementById('pzBtn');
 const pzOK=()=>!PAUSE&&!NET&&!DEMO&&(state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall');
 function pzAud(){const L=[];for(const n of['BGM','BGM2','BGM3','BGM4','BGM5','BGM6','BGM7','BGM8','BGM9','BGM10','BGM11'])try{const a=eval(n);if(a)L.push(a)}catch(e){}try{for(const k in VEL)if(VEL[k]&&VEL[k].pause)L.push(VEL[k])}catch(e){}return L}
 function pzStart(){if(!pzOK())return;PAUSE={au:[]};for(const a of pzAud())if(!a.paused){try{a.pause();PAUSE.au.push(a)}catch(e){}}
@@ -2924,7 +2937,7 @@ function pzCdDraw(){if(!PAUSE||PAUSE.cd==null)return;const n=Math.ceil(PAUSE.cd)
 function pzEnd(quit){const P=PAUSE;PAUSE=null;hide('pzov');try{ac&&ac.resume&&ac.resume()}catch(e){}
  if(quit){try{speechSynthesis.cancel()}catch(e){}HOLD=false;try{sessionStorage.removeItem('h110-racing');localStorage.removeItem('h110-racing')}catch(e){}try{resumeClear()}catch(e){}return}
  try{speechSynthesis.resume()}catch(e){}if(P)for(const a of P.au)try{a.play().catch(()=>{})}catch(e){}}
-function pzTick(){const on=pzOK();if(on){pzEl.style.top=(cv.offsetTop+cv.offsetHeight*.02)+'px';pzEl.style.left=(cv.offsetLeft+cv.offsetWidth/2)+'px'}if(pzEl.hidden==on)pzEl.hidden=!on}
+function pzTick(){const on=pzOK();if(on){pzEl.style.top=(cv.offsetTop+cv.offsetHeight*.02)+'px';pzEl.style.left=(cv.offsetLeft+cv.offsetWidth/2)+'px';if(pzEl.offsetHeight)PZH=pzEl.offsetHeight}if(pzEl.hidden==on)pzEl.hidden=!on}
 pzEl.onclick=e=>{e.stopPropagation();pzStart()};document.getElementById('pzGo').onclick=()=>pzBack();
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
 function skipTV(){if(state=='praise')praiseEnd();else if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
