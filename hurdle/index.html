@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.82（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.83（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3155,15 +3155,42 @@ function jpChime(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.stat
 function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
  let lift=0,sh=0,ex='smile';if(pose=='jump'){const u=(T*1.4)%1;lift=Math.max(0,S(Math.PI*u))*46}if(pose=='cry')sh=S(T*18)*1.2;if(pose=='frus')sh=S(T*25)*1.5;
  cx.save();cx.translate(x,y);cx.scale(sc,sc);
+ {const g=cx.createLinearGradient(0,-260,0,0);g.addColorStop(0,'rgba(190,170,255,0)');g.addColorStop(1,'rgba(200,185,255,.16)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-14,-260);cx.lineTo(14,-260);cx.lineTo(52,0);cx.lineTo(-52,0);cx.closePath();cx.fill();   // 上からのスポットライト
+  const f=cx.createRadialGradient(0,0,2,0,0,56);f.addColorStop(0,'rgba(220,205,255,.35)');f.addColorStop(1,'rgba(220,205,255,0)');cx.fillStyle=f;cx.beginPath();cx.ellipse(0,0,56,12,0,0,7);cx.fill()}   // 足元の光の輪
  cx.fillStyle='#0006';cx.beginPath();cx.ellipse(0,0,34*(1-lift/120),7*(1-lift/120),0,0,7);cx.fill();
- cx.translate(sh,-lift);cx.lineCap='round';
- const bend=pose=='jump'&&lift>4?8:0;cx.strokeStyle=sk;cx.lineWidth=10;
- L(-7,-50,-8-bend,-4+bend*.3);L(7,-50,8+bend,-4+bend*.3);
- {const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-5-bend,-5],[-25-bend,0],12,7,Sh);drawShoe(cx,[5+bend,-5],[25+bend,0],12,7,Sh)}
- cx.fillStyle=U&&U.sc||'#1b1d2e';cx.fillRect(-15,-66,30,20);if(U&&U.ss){cx.fillStyle=U.ss;cx.fillRect(-15,-66,4,20);cx.fillRect(11,-66,4,20)}
- if(U){const g=cx.createLinearGradient(0,-62,0,-104);for(const[o,c]of U.g)g.addColorStop(Math.min(1,o),c);cx.fillStyle=g}else cx.fillStyle='#e5322b';
- cx.fillRect(-15,-104,30,42);if(U){const im=nameTex(U);if(im&&im.width)cx.drawImage(im,-13,-100,26,26*im.height/im.width)}
- if(medal){cx.strokeStyle='#2d4fe6';cx.lineWidth=3;L(-8,-104,0,-80);L(8,-104,0,-80);cx.fillStyle=medal;cx.beginPath();cx.arc(0,-76,7,0,7);cx.fill()}
+ cx.translate(sh,-lift);cx.lineCap='round';cx.lineJoin='round';
+ const bend=pose=='jump'&&lift>4?8:0,dk=shade(sk.length==7?sk:'#c68a5e'),lt='rgba(255,255,255,.22)';
+ // 筋肉のある手足：太さが途中でふくらむ（p→q、太さ wa→ふくらみ wm→wb）。光の当たる側に明るい線、反対側に影
+ const limb=(p,q,wa,wm,wb,col)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  cx.fillStyle=col||sk;cx.beginPath();cx.moveTo(p[0]+nx*wa/2,p[1]+ny*wa/2);cx.quadraticCurveTo(m[0]+nx*wm*.62,m[1]+ny*wm*.62,q[0]+nx*wb/2,q[1]+ny*wb/2);
+  cx.lineTo(q[0]-nx*wb/2,q[1]-ny*wb/2);cx.quadraticCurveTo(m[0]-nx*wm*.62,m[1]-ny*wm*.62,p[0]-nx*wa/2,p[1]-ny*wa/2);cx.closePath();cx.fill();
+  cx.beginPath();cx.arc(p[0],p[1],wa/2,0,7);cx.arc(q[0],q[1],wb/2,0,7);cx.fill();
+  const sd=nx<0?1:-1;cx.strokeStyle=dk;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(p[0]-sd*nx*wa*.38,p[1]-sd*ny*wa*.38);cx.quadraticCurveTo(m[0]-sd*nx*wm*.5,m[1]-sd*ny*wm*.5,q[0]-sd*nx*wb*.38,q[1]-sd*ny*wb*.38);cx.stroke();
+  cx.strokeStyle=lt;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(p[0]+sd*nx*wa*.3,p[1]+sd*ny*wa*.3);cx.quadraticCurveTo(m[0]+sd*nx*wm*.42,m[1]+sd*ny*wm*.42,q[0]+sd*nx*wb*.3,q[1]+sd*ny*wb*.3);cx.stroke()};
+ // 脚：太もも → ひざ → ふくらはぎ
+ for(const s2 of[-1,1]){const hp=[s2*8,-54],kn=[s2*(9+bend),-29+bend*.2],an=[s2*(8+bend),-6+bend*.3];limb(hp,kn,13,15,9);limb(kn,an,9,11.5,5.5);
+  cx.strokeStyle=dk;cx.lineWidth=1.2;cx.beginPath();cx.arc(kn[0]-s2*.5,kn[1]+1,2.6,.2*Math.PI,.8*Math.PI);cx.stroke()}   // ひざ
+ cx.fillStyle='#f4f6fa';for(const s2 of[-1,1]){cx.beginPath();cx.ellipse(s2*(8+bend),-7+bend*.3,3.4,3.2,0,0,7);cx.fill()}   // 短いソックス
+{const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-5-bend,-5],[-25-bend,0],12,7,Sh);drawShoe(cx,[5+bend,-5],[25+bend,0],12,7,Sh)}
+ // ショーツ：脇にスリット、裾は少し外へ
+ cx.fillStyle=U&&U.sc||'#1b1d2e';cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(15,-67);cx.lineTo(17.5,-46);cx.lineTo(9,-44);cx.lineTo(1,-55);cx.lineTo(-1,-55);cx.lineTo(-9,-44);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();
+ if(U&&U.ss){cx.fillStyle=U.ss;cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(-12,-67);cx.lineTo(-14.2,-45.5);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(15,-67);cx.lineTo(12,-67);cx.lineTo(14.2,-45.5);cx.lineTo(17.5,-46);cx.closePath();cx.fill()}
+ cx.fillStyle='#0003';cx.fillRect(-15,-67,30,3);   // ウエストのゴム
+ // 首と肩（ランニングシャツから出る肌）：首は太く、僧帽筋で肩へなだらかに
+ cx.fillStyle=sk;cx.beginPath();cx.moveTo(-6,-114);cx.lineTo(6,-114);cx.quadraticCurveTo(7,-106,18,-103);cx.lineTo(18,-96);cx.lineTo(-18,-96);cx.lineTo(-18,-103);cx.quadraticCurveTo(-7,-106,-6,-114);cx.closePath();cx.fill();
+ cx.fillStyle=dk;cx.beginPath();cx.moveTo(-5.5,-112);cx.lineTo(5.5,-112);cx.lineTo(5,-107);cx.quadraticCurveTo(0,-104,-5,-107);cx.closePath();cx.globalAlpha*=.55;cx.fill();cx.globalAlpha/=.55;   // あごの下の影
+ // ランニングシャツ：肩ひも → 袖ぐりを深く → 胸板 → 腰へしぼる（逆三角形）
+ {const path=()=>{cx.beginPath();cx.moveTo(-11,-105);cx.lineTo(-6,-105);cx.quadraticCurveTo(0,-98,6,-105);cx.lineTo(11,-105);cx.quadraticCurveTo(12,-95,18,-91);cx.quadraticCurveTo(17,-78,15,-64);cx.lineTo(-15,-64);cx.quadraticCurveTo(-17,-78,-18,-91);cx.quadraticCurveTo(-12,-95,-11,-105);cx.closePath()};
+  path();if(U){const g=cx.createLinearGradient(0,-64,0,-105);for(const[o,c]of U.g)g.addColorStop(Math.min(1,o),c);cx.fillStyle=g}else cx.fillStyle='#e5322b';cx.fill();
+  cx.save();path();cx.clip();{const g=cx.createLinearGradient(-18,0,18,0);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.3)');cx.fillStyle=g;cx.fillRect(-20,-110,40,50)}   // 立体感：左から光
+  cx.strokeStyle='#0002';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-9,-90);cx.quadraticCurveTo(0,-86,9,-90);cx.stroke();   // 胸板のふくらみ
+  cx.restore();cx.strokeStyle='#0004';cx.lineWidth=1;path();cx.stroke()}
+ if(U){const im=nameTex(U);if(im&&im.width)cx.drawImage(im,-12,-97,24,24*im.height/im.width)}
+ if(medal){   // メダル：首に掛けたリボン（2色）と、光る円盤
+  cx.lineCap='butt';for(const[x0,c1]of[[-6,'#1d3fae'],[6,'#2d6bff']]){cx.strokeStyle=c1;cx.lineWidth=4;cx.beginPath();cx.moveTo(x0,-108);cx.lineTo(x0*.25,-82);cx.stroke()}cx.lineCap='round';
+  const g=cx.createRadialGradient(-2.5,-79,1,0,-76,9);g.addColorStop(0,'#fffbe6');g.addColorStop(.4,medal);g.addColorStop(1,shade(medal));cx.fillStyle=g;cx.beginPath();cx.arc(0,-76,8.5,0,7);cx.fill();
+  cx.strokeStyle=shade(medal);cx.lineWidth=1.4;cx.stroke();cx.strokeStyle='#fff8';cx.lineWidth=.8;cx.beginPath();cx.arc(0,-76,6,0,7);cx.stroke();
+  const tw=Math.max(0,S(T*2.6));if(tw>.5){const a0=cx.globalAlpha;cx.globalAlpha*=(tw-.5)*2;cx.fillStyle='#fff';cx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,l=k%2?1.4:6;cx.lineTo(3+Math.cos(a)*l,-79+Math.sin(a)*l)}cx.closePath();cx.fill();cx.globalAlpha=a0}}
  // 腕：[ひじ, 手]（右側の形。左は左右反転）
  const arm=sd=>{const w=S(T*9),q=S(T*6);
   switch(pose){case'jump':return[[27,-124],[36,-150]];
@@ -3172,7 +3199,13 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
    case'cry':return[[26,-88],[11,-114]];
    case'frus':return sd>0?[[31,-128],[7,-144]]:[[21,-82],[19,-60]];
    default:return[[20,-80],[22+2*S(T*2),-60]]}};
- cx.strokeStyle=sk;cx.lineWidth=8;for(const sd of[-1,1]){const[e,h]=arm(sd);L(sd*15,-100,sd*e[0],e[1]);L(sd*e[0],e[1],sd*h[0],h[1])}
+ for(const sd of[-1,1]){const[e,h]=arm(sd),so=[sd*16,-100],el=[sd*e[0],e[1]],ha=[sd*h[0],h[1]];cx.fillStyle=sk;cx.beginPath();cx.ellipse(sd*16.5,-100,6.5,5.5,0,0,7);cx.fill();   // 肩（三角筋）
+  limb(so,el,10,12.5,7.5);limb(el,ha,7.5,9.5,5.2);
+  {const an=Math.atan2(ha[1]-el[1],ha[0]-el[0]),wb=[el[0]+(ha[0]-el[0])*.84,el[1]+(ha[1]-el[1])*.84];
+   if(sd>0){cx.strokeStyle=U&&U.ss||'#ffffff';cx.lineWidth=3.2;cx.lineCap='butt';cx.beginPath();cx.moveTo(wb[0]-Math.sin(an)*3,wb[1]+Math.cos(an)*3);cx.lineTo(wb[0]+Math.sin(an)*3,wb[1]-Math.cos(an)*3);cx.stroke();cx.lineCap='round'}   // リストバンド
+   cx.save();cx.translate(ha[0]+Math.cos(an)*2,ha[1]+Math.sin(an)*2);cx.rotate(an);cx.fillStyle=sk;cx.beginPath();cx.ellipse(0,0,5.6,4.4,0,0,7);cx.fill();cx.strokeStyle=dk;cx.lineWidth=.9;cx.stroke();
+   cx.beginPath();cx.ellipse(-1.5,sd*3.6,2.6,1.7,-.5*sd,0,7);cx.fillStyle=sk;cx.fill();cx.stroke();   // にぎった手と親指
+   cx.beginPath();for(const k of[-2,0,2]){cx.moveTo(3.2,k);cx.lineTo(4.6,k)}cx.stroke();cx.restore()}}   // 指のすじ   // 腕：力こぶと前腕のふくらみ、手
  ex=pose=='guts'?'max':pose=='cry'?'sad':pose=='frus'?'push':'smile';
  drawFace(cx,0,-124,15,r.face||(r.face=rndFace()),sk,ex);
  if(pose=='cry'||pose=='frus'){cx.fillStyle=sk;for(const sd of[-1,1]){const[,h]=arm(sd);if(pose=='cry'||sd<0){cx.beginPath();cx.arc(sd*h[0],h[1],5.5,0,7);cx.fill()}}}   // 手（にぎりこぶし）
