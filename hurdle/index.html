@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.88（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.89（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2825,7 +2825,8 @@ function drawOgTitle(){const T=TITLE.t,C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(
  cx.restore()}
 // ===== シーズンを終えた自分をたたえる画面（エンディングの前、約11秒）。五輪のタイトルと同じ作り：白〜空色の地、回る光の筋、下の波、LA2028のマーク、1字ずつたたきつける文字 =====
 // 曲は五輪タイトルの West Coast Fanfare（BGM11）。終わるとそのままエンディングへ。スキップボタン・Enter で飛ばせる
-const PR_T=11;let PRAISE=null;
+const PR_T=13;const PR_FO=2.8;   // 最後の2.8秒でゆっくり暗くなってエンディングへ
+let PRAISE=null;
 function praiseStart(){ogImgLoad();if(BGM11.preload!='auto'){BGM11.preload='auto';try{BGM11.load()}catch(e){}}hide('sea');hide('res');hide('menu');hide('top');
  const R=SEA.res,og=R.og28,pl=og&&og.place,vals=Object.values(R),wins=vals.filter(x=>x&&x.place==1).length,meds=vals.filter(x=>x&&x.place&&x.place<=3).length,ps=endPoses();
  const jpn=endPart(R.wc27)||endPart(R.og28);
@@ -2836,7 +2837,7 @@ function praiseEnd(){if(state!='praise')return;PRAISE=null;skipBtn(false);endSta
 function drawPraise(){const P=PRAISE,T=P.t,C=x=>Math.max(0,Math.min(1,x)),E=x=>{x=C(x);return x*x*(3-2*x)},EO=x=>{x=C(x);return 1-(1-x)*(1-x)*(1-x)},
   BK=x=>{x=C(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},
   hit=(h,k)=>T>h?Math.exp(-(T-h)*k):0,FONT='"Zen Kaku Gothic New",sans-serif',D='"Dela Gothic One","Zen Kaku Gothic New",sans-serif',M=Math.min(W,H*1.6);
- const a=Math.min(C(T/.3),C((PR_T-T)/.9));cx.save();cx.globalAlpha=a;
+ const a=Math.min(C(T/.3),E((PR_T-T)/PR_FO));cx.save();cx.fillStyle='#07061a';cx.fillRect(0,0,W,H);cx.globalAlpha=a;
  const sk=7*hit(.4,7)+6*hit(1.9,8)+6*hit(3,8);cx.translate(sk*Math.sin(T*91),sk*Math.cos(T*77));
  // 地と光の筋
  let G=cx.createLinearGradient(0,0,0,H);G.addColorStop(0,'#ffffff');G.addColorStop(1,'#eef4ff');cx.fillStyle=G;cx.fillRect(-W,-H,W*3,H*3);
@@ -3111,14 +3112,15 @@ function drawMeigen(E,T){const m=E.mq;if(!m||E.out==null)return;const t0=T-E.out
  {let yy=ny+fz*1.3;if(m.s){cx.fillStyle='#c6a8ff';cx.font='700 '+Math.round(fz*.62)+'px '+MQF;cx.fillText(m.s,W/2,yy);yy+=fz*.95}
   if(m.p){cx.fillStyle='#c6a8ff';cx.font='600 '+Math.round(Math.max(12,fz*.58))+'px '+MQF;cx.fillText(m.p,W/2,yy,W*.92)}}   // 人物のひとこと紹介（実績）
  cx.restore()}
-const MUS0=3.4;   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
+const MUS0=3.4;
+const EPRE_T=5.2;   // エンディングの前置き：「このプロンプトからすべては始まった...」（この間は時間を止めておく）   // エンディングの曲は、最初の言葉を打ち終わってから（3.4秒）流す
 // キーボードを打つ音（1文字ごと）。WebAudio で短い雑音をつくる
 function keyClick(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.state!='running')ac.resume();const n=ac.currentTime,len=.035,b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++){const u=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-u,3)}
  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=1800+Math.random()*1600;f.Q.value=1.2;g.gain.value=.35+Math.random()*.15;
  src.connect(f);f.connect(g);g.connect(ac.destination);src.start(n);
  const o=ac.createOscillator(),g2=ac.createGain();o.frequency.value=140+Math.random()*40;g2.gain.setValueAtTime(.12,n);g2.gain.exponentialRampToValueAtTime(.001,n+.04);o.connect(g2);g2.connect(ac.destination);o.start(n);o.stop(n+.05)}catch(e){}}
-function endStep(dt){const E=END;E.t+=dt;
+function endStep(dt){const E=END;if((E.pt||0)<EPRE_T){E.pt=(E.pt||0)+dt;return}E.t+=dt;
  {const L=MK_CHAT[0][0].length,nc=Math.max(0,Math.min(L,Math.floor((E.t-.5)/.09)));if(nc>(E.kc||0)){E.kc=nc;keyClick()}}   // 最初の言葉を1文字打つごとに音
  if(E.t<1.5&&E.song&&E.au.duration>0&&E.dur!==E.au.duration)endTiming(E,E.au.duration);   // 曲の長さが後から分かったら合わせ直す
  if(E.out!=null){endAsk(false);if(SEA&&SEA.endSeen==1){SEA.endSeen=2;try{saveS()}catch(e){}}}   // 最後まで（または［はい］でスキップして）終わったら「見終わった」   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
@@ -3359,7 +3361,18 @@ function mkTest(E,T,a){cx.save();cx.globalAlpha=a*.5;cx.strokeStyle='#39ff8a';cx
  const L=['localhost:47851/_endtest.html','state='+E.ds+'  t='+(t||0).toFixed(2)+'  x='+(ld?ld.x.toFixed(1):'-'),'update(1/60) ×2  draw()','console: 0 errors ✓'];
  cx.font='13px Consolas,Menlo,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='#0009';cx.fillRect(14,36,300,L.length*18+10);cx.fillStyle='#39ff8a';L.forEach((l,i)=>cx.fillText(l,22,41+i*18));
  cx.restore()}
-function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
+// 前置き：暗い画面に「このプロンプトからすべては始まった」がゆっくり浮かび、「...」が1つずつ増えて、消える
+function drawEndPre(E){const t=E.pt||0,C=x=>Math.max(0,Math.min(1,x)),a=C(t/1.4)*C((EPRE_T-t)/1.2);cx.save();
+ {const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07061a');g.addColorStop(1,'#1d1240');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ const fz=Math.round(Math.max(16,Math.min(30,W*.032))),tx='このプロンプトからすべては始まった',nd=Math.min(3,Math.max(0,Math.floor((t-1.6)/.55)+1));
+ cx.font='700 '+fz+'px "Zen Kaku Gothic New",sans-serif';cx.textBaseline='middle';cx.textAlign='left';const tw=cx.measureText(tx+'...').width,x0=W/2-tw/2;
+ cx.globalAlpha=a;cx.fillStyle='#e8e4ff';cx.shadowColor='#8a6cff';cx.shadowBlur=14;cx.fillText(tx+'.'.repeat(nd),x0,H/2+(1-C(t/1.4))*8);cx.restore()}
+// 左下：エンディングの残り時間（小さく）
+function drawEndLeft(E){if(E.out!=null)return;const A=E.au;let r;
+ if(E.song&&A&&A.duration>0&&E.t>=MUS0&&!A.paused)r=A.duration-A.currentTime;else r=(E.dur||0)+MUS0-E.t;r+=Math.max(0,EPRE_T-(E.pt||0));r=Math.max(0,Math.ceil(r));
+ cx.save();cx.globalAlpha=.55;cx.font='600 12px "Zen Kaku Gothic New",sans-serif';cx.textAlign='left';cx.textBaseline='bottom';cx.fillStyle='#d8d4ff';
+ cx.fillText('エンディング 残り '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0'),12,H-10);cx.restore()}
+function drawEnd(){const E=END,T=E.t,tf=E.tc+1;if((E.pt||0)<EPRE_T){drawEndPre(E);drawEndLeft(E);return}cx.save();
  {const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07061a');g.addColorStop(1,'#1d1240');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  const half=W*.5,a1=Math.max(0,Math.min(1,(tf-T)/1.5));   // テロップと走る姿は最後にフェードアウト
  if(a1>0){cx.globalAlpha=a1;
@@ -3401,7 +3414,7 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;cx.save();
  if(E.out!=null){const o=Math.max(0,Math.min(1,(T-E.out)/2.2));cx.globalAlpha=o;cx.fillStyle='#07061a';cx.fillRect(0,0,W,H);
   const q=Math.max(0,Math.min(1,(T-E.out-2)/1.6)),qo=1-Math.max(0,Math.min(1,(T-E.out-7.8)/1.4));cx.globalAlpha=q*q*(3-2*q)*qo*qo*(3-2*qo);   // ボタンが出きったら Thank you はフェードアウトcx.textAlign='center';cx.textBaseline='middle';
   pxText('Thank you for playing',W/2,H*.44,Math.max(2,Math.round(Math.min(W,960)/320)),'#fff3a8','#d0306a');cx.globalAlpha=1;drawMeigen(E,T)}   // ドット文字＋ずらした影
- cx.restore()}
+ cx.restore();drawEndLeft(E)}
 function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='praise'&&PRAISE){drawPraise();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
  if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
