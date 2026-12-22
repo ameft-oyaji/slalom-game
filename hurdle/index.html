@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.83（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.84（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2311,7 +2311,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:1,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
  }else{const done=SEA.mi>=MEETS.length,m=MEETS[SEA.mi];let top='';
   if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();endStart();return}
-  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p></div>`}
+  if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p>${SEA.endSeen==1?'<p style="font-size:.9em;opacity:.85">エンディングが途中で止まっていました。</p><div class="lv"><button class="go" id="sendr">エンディングをもう一度見る</button></div>':''}</div>`}   // 途中で落ちた（閉じた）ときだけ、エンディングを見直せる
   else{const [ok,why]=elig(m),cur=SEA.cur;
    top=`<div class="next"><small>次の大会</small><b>${esc(pick(m.n))}</b><p>${esc(pick(m.d))}・${esc(pick(m.v))}</p>${why?`<p class="${ok?'ok':'ng'}">${ok?'出場資格あり':'出場資格なし'}：${esc(why)}</p>`:''}
    <div class="lv">${cur?`<button class="go" id="sgo">続き：${m.R[cur.ri].n}</button>`:ok?`<button class="go" id="sgo">出場する</button><button id="sskip">欠場する</button>`:`<button class="go" id="swatch">テレビで観戦して次へ</button>`}</div></div>`}
@@ -2323,6 +2323,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   const g=document.getElementById('sgo');if(g)g.onclick=()=>SEA.cur?roundStart():meetStart();
   const sk=document.getElementById('sskip');if(sk)sk.onclick=()=>skipMeet(false);
   const wt=document.getElementById('swatch');if(wt)wt.onclick=()=>skipMeet(true);
+  const er=document.getElementById('sendr');if(er)er.onclick=()=>endStart();
   const rs=document.getElementById('sreset');rs.onclick=()=>{if(rs.dataset.c){SEA=null;try{localStorage.removeItem(UK('h110-season'))}catch(e){}showSeason()}else{rs.dataset.c=1;rs.textContent='記録が消えます。もう一度押すとやり直し'}}}
  document.getElementById('toMenu').onclick=()=>{hide('sea');goTop()};
  show('sea')}
@@ -2401,12 +2402,18 @@ function nUsrLine(){const el=document.getElementById('nUsr');if(!el)return;let n
 // いまオンライン中の人数：ゲームを開いている端末が1分ごとにサーバー（同期用GAS.js の a:'on'）へ知らせ、2分半以内に知らせてきた端末の数を返してもらう
 function onNewId(){const v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem('h110-onid',v)}catch(e){}return v}
 const ONL={n:0,list:null,id:(()=>{try{const v=sessionStorage.getItem('h110-onid');if(v)return v}catch(e){}return onNewId()})(),busy:false,tm:0};
+// 同じ人が開き直した・別のタブで開いたときは、前の画面の分がしばらく（2分半）サーバーに残る → 同じ名前は1人にまとめる
+// 自分と同じ名前は自分の古い画面なので外す。ほかの人は「申し込みを受けられる」画面を残す
+function onDedup(L){const me=L.find(q=>q&&q.id==ONL.id),mn=me&&me.n,by={};
+ for(const q of L){if(!q)continue;if(!q.n){continue}if(q.id!=ONL.id&&mn&&q.n==mn)continue;const k=q.id==ONL.id?'\u0000me':q.n,o=by[k];
+  if(!o||q.id==ONL.id||(q.p&&!q.b)&&!(o.p&&!o.b))by[k]=q}
+ return Object.values(by)}
 function onLine(){const el=document.getElementById('nOn');if(!el)return;el.hidden=!(ONL.n>0);if(ONL.n>0){el.innerHTML='<i></i>オンライン<b>'+ONL.n.toLocaleString()+'</b>人';el.onclick=onListShow}}
 function onBusy(){try{return!!NET||racing()}catch(e){return false}}   // 対戦の部屋にいる・レース中は申し込みを受けない
 function onName(){try{return USER?String(PKANJI()||myName()||'').slice(0,20):''}catch(e){return''}}   // 一覧に出す名前（ログインしていない人は名前なし＝人数だけ）
 async function onPing(){if(!SYNC_URL||ONL.busy||document.hidden)return;ONL.busy=true;if(!INV.peer)invInit();
  try{const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:ONL.id,n:onName(),b:onBusy()?1:0,p:INV.ok?1:0}),redirect:'follow',credentials:'omit'}),o=JSON.parse(await r.text());
-  if(o&&o.ok&&o.on>0){ONL.n=o.on;ONL.list=Array.isArray(o.list)?o.list:null;onLine();onListDraw()}}catch(e){}finally{ONL.busy=false}}
+  if(o&&o.ok&&o.on>0){let L=Array.isArray(o.list)?o.list:null,n=o.on;if(L){const r=onDedup(L);n=Math.max(1,n-(L.length-r.length));L=r}ONL.n=n;ONL.list=L;onLine();onListDraw()}}catch(e){}finally{ONL.busy=false}}
 setTimeout(onPing,1500);setInterval(onPing,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPing()});
 // ===== オンライン中の人に直接対戦を申し込む =====
 // ログインしている人は、それぞれ PeerJS に「h110u-（この画面の番号）」で待ち受ける。申し込む人は部屋を作り、相手の待ち受けへ部屋の番号を送る。
@@ -2417,7 +2424,7 @@ function invInit(){if(!INV_ON||INV.peer||!USER)return;INV.peer=1;
   p.on('open',()=>{INV.ok=1;onPing()});
   p.on('disconnected',()=>{INV.ok=0;setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},3000)});
   p.on('close',()=>{INV.ok=0;if(INV.peer===p)INV.peer=null});
-  p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(_){}INV.peer=null;INV.ok=0;ONL.id=onNewId();setTimeout(invInit,800)}   // 前に開いていた同じ画面の番号がまだ残っていた
+  p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(_){}INV.peer=null;INV.ok=0;const old=ONL.id;ONL.id=onNewId();try{if(SYNC_URL)fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'on',id:old,bye:1}),credentials:'omit'}).catch(()=>{})}catch(_){}setTimeout(invInit,800)}   // 前に開いていた同じ画面の番号がまだ残っていた
    else if(e.type=='peer-unavailable'&&INV.pend)invFail('相手につながりませんでした（もう閉じたのかもしれません）')});
   p.on('connection',c=>{c.on('data',d=>invRecv(c,d));c.on('close',()=>{if(INV.box&&INV.box.c===c)invClose()})})}).catch(()=>{INV.peer=null})}
 // 一覧
@@ -3000,13 +3007,13 @@ const MEIGEN=[
  {q:['すべての事は、まず頭の中で起こらなければならない。','イメージ出来ないことは達成できない。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）',img:'meigen/01.jpg'},
  {q:['不安とは、君自身が君を試すときの感情だ。','栄光を前に対価を差し出さなきゃならない時','ちっぽけな細胞の寄せ集めの人生なんて、くれてやればいい。'],n:'財津一',s:'『ひゃくえむ。』より'},
  {q:['限界は自分が作るもの。'],n:'室伏広治',p:'ハンマー投げ。2004年アテネ五輪 金メダル',img:'meigen/03.jpg'},
- {q:['心配しても何も始まらない。','心配しながらレースに出たら、もう負けている。'],n:'ウサイン・ボルト',p:'ジャマイカ。100m 9秒58・200m 19秒19の世界記録、五輪金メダル8個'},
- {q:['完璧に至る99％の努力。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）'},
- {q:['ここでへこたれたら自分らしくない。'],n:'田中希実',p:'中長距離。1500m・5000mの日本記録保持者、東京五輪1500m 8位入賞'},
+ {q:['心配しても何も始まらない。','心配しながらレースに出たら、もう負けている。'],n:'ウサイン・ボルト',img:'meigen/04.jpg',cr:'写真：Barcex / CC BY-SA 4.0（白黒・切り抜き）',p:'ジャマイカ。100m 9秒58・200m 19秒19の世界記録、五輪金メダル8個'},
+ {q:['完璧に至る99％の努力。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）',img:'meigen/01.jpg'},
+ {q:['ここでへこたれたら自分らしくない。'],n:'田中希実',img:'meigen/06.jpg',cr:'写真：filip bossuyt / CC BY 2.0（白黒・切り抜き）',p:'中長距離。1500m・5000mの日本記録保持者、東京五輪1500m 8位入賞'},
  {q:['走った距離は裏切らない。'],n:'野口みずき',p:'マラソン。2004年アテネ五輪 金メダル、2時間19分12秒の日本記録'},
- {q:['マラソンは競争ではない。','自分自身との戦いである。'],n:'金栗四三',p:'日本人初のオリンピック選手（1912年ストックホルム）。「日本マラソンの父」'},
- {q:['プライドを捨てきれない選手は','結局勝てないと僕は思う。'],n:'為末大',p:'400mハードル。世界選手権 銅メダル2個、47秒89の日本記録'},
- {q:['いくら嘆いても失ったものは返ってこない。','ならば前に進もう。'],n:'渋井陽子',p:'マラソン 2時間19分41秒（2004年ベルリン、当時の日本記録）'}];
+ {q:['マラソンは競争ではない。','自分自身との戦いである。'],n:'金栗四三',img:'meigen/08.jpg',cr:'写真：朝日新聞（1924年）/ パブリックドメイン',p:'日本人初のオリンピック選手（1912年ストックホルム）。「日本マラソンの父」'},
+ {q:['プライドを捨てきれない選手は','結局勝てないと僕は思う。'],n:'為末大',img:'meigen/09.jpg',cr:'写真：Miaow Miaow / パブリックドメイン',p:'400mハードル。世界選手権 銅メダル2個、47秒89の日本記録'},
+ {q:['いくら嘆いても失ったものは返ってこない。','ならば前に進もう。'],n:'渋井陽子',img:'meigen/10.jpg',cr:'写真：Chmee2 / CC BY-SA 3.0（白黒・切り抜き）',p:'マラソン 2時間19分41秒（2004年ベルリン、当時の日本記録）'}];
 const MQ0=9.6,MQ_IN=1.4,MQ_PH=3.2,MQ_OUT=11,MQ_FO=1.6;   // 曲が終わってから9.6秒で名言（Thank you が消えたあと）。3.2秒後に写真と名前、11秒後からフェードアウト
 const MQF='"Shippori Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif';   // 名言は明朝体
 function mqPick(){try{document.fonts.load('700 24px "Shippori Mincho"','名言')}catch(e){}const m=MEIGEN[Math.random()*MEIGEN.length|0];if(m.img&&!m.im){m.im=new Image();m.im.src=m.img}return m}
@@ -3021,7 +3028,8 @@ function drawMeigen(E,T){const m=E.mq;if(!m||E.out==null)return;const t0=T-E.out
  // 写真（あれば）と名前
  cx.globalAlpha=a2;let ny=H*.55;
  if(ph){const ih=H*.3,iw=ih*m.im.naturalWidth/m.im.naturalHeight,ix=W/2-iw/2,iy=H*.43;
-  cx.fillStyle='#fff';cx.fillRect(ix-5,iy-5,iw+10,ih+10);cx.drawImage(m.im,ix,iy,iw,ih);ny=iy+ih+30}
+  cx.fillStyle='#fff';cx.fillRect(ix-5,iy-5,iw+10,ih+10);cx.drawImage(m.im,ix,iy,iw,ih);ny=iy+ih+(m.cr?40:30);
+  if(m.cr){cx.fillStyle='#8f88b8';cx.font='500 '+Math.max(9,Math.round(fz*.38))+'px sans-serif';cx.fillText(m.cr,W/2,iy+ih+12,W*.9)}}   // 写真の出どころ（撮影者・ライセンス）
  cx.fillStyle='#ffd24a';cx.font='700 '+Math.round(fz*.95)+'px '+MQF;cx.fillText('― '+m.n,W/2,ny);
  {let yy=ny+fz*1.3;if(m.s){cx.fillStyle='#c6a8ff';cx.font='700 '+Math.round(fz*.62)+'px '+MQF;cx.fillText(m.s,W/2,yy);yy+=fz*.95}
   if(m.p){cx.fillStyle='#c6a8ff';cx.font='600 '+Math.round(Math.max(12,fz*.58))+'px '+MQF;cx.fillText(m.p,W/2,yy,W*.92)}}   // 人物のひとこと紹介（実績）
@@ -3036,7 +3044,7 @@ function keyClick(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.sta
 function endStep(dt){const E=END;E.t+=dt;
  {const L=MK_CHAT[0][0].length,nc=Math.max(0,Math.min(L,Math.floor((E.t-.5)/.09)));if(nc>(E.kc||0)){E.kc=nc;keyClick()}}   // 最初の言葉を1文字打つごとに音
  if(E.t<1.5&&E.song&&E.au.duration>0&&E.dur!==E.au.duration)endTiming(E,E.au.duration);   // 曲の長さが後から分かったら合わせ直す
- if(E.out!=null)endAsk(false);   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
+ if(E.out!=null){endAsk(false);if(SEA&&SEA.endSeen==1){SEA.endSeen=2;try{saveS()}catch(e){}}}   // 最後まで（または［はい］でスキップして）終わったら「見終わった」   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
  if(E.out==null){const A=E.au,songEnd=E.song?(A.ended||A.duration>0&&A.currentTime>=A.duration-.08)&&E.t>5:false;
   if(songEnd||E.t>=E.dur+MUS0+(E.song?8:0))E.out=E.t}   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
  else if(E.t-E.out>(E.mq?MQ0+MQ_OUT+MQ_FO+.4:6.8)&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // ボタンは名言がフェードアウトしきってから
