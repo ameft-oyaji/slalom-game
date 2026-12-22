@@ -209,7 +209,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.86（2026-12-22）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 21.87（2026-12-22）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3241,10 +3241,10 @@ function figEnd(x,y,sc,U,r,pose,T,medal){const sk=r.skin||'#c68a5e',S=Math.sin,L
   const sd=nx<0?1:-1;cx.strokeStyle=dk;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(p[0]-sd*nx*wa*.38,p[1]-sd*ny*wa*.38);cx.quadraticCurveTo(m[0]-sd*nx*wm*.5,m[1]-sd*ny*wm*.5,q[0]-sd*nx*wb*.38,q[1]-sd*ny*wb*.38);cx.stroke();
   cx.strokeStyle=lt;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(p[0]+sd*nx*wa*.3,p[1]+sd*ny*wa*.3);cx.quadraticCurveTo(m[0]+sd*nx*wm*.42,m[1]+sd*ny*wm*.42,q[0]+sd*nx*wb*.3,q[1]+sd*ny*wb*.3);cx.stroke()};
  // 脚：太もも → ひざ → ふくらはぎ
- for(const s2 of[-1,1]){const hp=[s2*8,-54-LL],kn=[s2*(9+bend),-31-LL*.48+bend*.2],an=[s2*(8+bend),-6+bend*.3];limb(hp,kn,12.5,14,8.5);limb(kn,an,8.5,11,5);
+ for(const s2 of[-1,1]){const hp=[s2*8,-54-LL],kn=[s2*(6.8+bend),-31-LL*.48+bend*.2],an=[s2*(7+bend),-6+bend*.3];limb(hp,kn,12.5,14,8.5);limb(kn,an,8.5,11,5);
   cx.strokeStyle=dk;cx.lineWidth=1.2;cx.beginPath();cx.arc(kn[0]-s2*.5,kn[1]+1,2.6,.2*Math.PI,.8*Math.PI);cx.stroke()}   // ひざ
- cx.fillStyle='#f4f6fa';for(const s2 of[-1,1]){cx.beginPath();cx.ellipse(s2*(8+bend),-7+bend*.3,3.4,3.2,0,0,7);cx.fill()}   // 短いソックス
-{const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-5-bend,-5],[-25-bend,0],12,7,Sh);drawShoe(cx,[5+bend,-5],[25+bend,0],12,7,Sh)}
+ cx.fillStyle='#f4f6fa';for(const s2 of[-1,1]){cx.beginPath();cx.ellipse(s2*(7+bend),-7+bend*.3,3.4,3.2,0,0,7);cx.fill()}   // 短いソックス
+{const Sh=r.shoe||(r.shoe=rndShoe());drawShoe(cx,[-6-bend,-6],[-12-bend,1],11,7,Sh);drawShoe(cx,[6+bend,-6],[12+bend,1],11,7,Sh)}
  cx.translate(0,-LL);   // ここから上半身（脚を長くした分だけ上へ）
  // ショーツ：脇にスリット、裾は少し外へ
  cx.fillStyle=U&&U.sc||'#1b1d2e';cx.beginPath();cx.moveTo(-15,-67);cx.lineTo(15,-67);cx.lineTo(17.5,-46);cx.lineTo(9,-44);cx.lineTo(1,-55);cx.lineTo(-1,-55);cx.lineTo(-9,-44);cx.lineTo(-17.5,-46);cx.closePath();cx.fill();
