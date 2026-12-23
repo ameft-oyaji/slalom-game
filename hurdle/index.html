@@ -34,6 +34,8 @@ h1{font:400 clamp(26px,4vw,38px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 4p
 #rpSkip{position:absolute;z-index:4;top:2%;right:19%;padding:8px 16px;border-radius:999px;background:#0b0a1acc;color:#fff;border:2px solid #ffffff90;font:700 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
 .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d0b1c;box-shadow:0 0 0 6px #1d1840,0 0 0 8px var(--acc),0 18px 40px #0005;margin:8px}
 canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
+.bjsw{display:inline-grid;vertical-align:top}.bjsw>span{grid-area:1/1;white-space:inherit;animation:bjE 10s infinite steps(1,end)}.bjsw>.bjZ{animation-name:bjZ;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:900}
+@keyframes bjE{0%{opacity:1}50%{opacity:0}}@keyframes bjZ{0%{opacity:0}50%{opacity:1}}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e0b24e0;color:#fff;padding:14px;overflow:auto;z-index:3}
 .ov[hidden]{display:none}
 /* 中身が画面より高いとき（スマホ横画面の結果など）は上から並べてスクロールで全部見られるように。低いときは上下のまん中 */
@@ -224,7 +226,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.03（2026-12-23）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.04（2026-12-23）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1173,10 +1175,11 @@ const WORLDK=['wc','og','uni','ggp','oda'];
 // rows: {e:{n,c,me}, t, q, r:{lane}}（着順に並べたもの）
 // 同着（100分の1秒まで同じ）なら、1000分の1秒を添えて順位をはっきりさせる
 const tieK=(v,A)=>v!=null&&v>0&&v<99&&A.some(u=>u!==v&&u!=null&&u>0&&u<99&&u.toFixed(2)==v.toFixed(2));
-function boardHTML(o){const f0=o.f||(v=>v>=99?'DNF':v.toFixed(2)),TA=(o.rows||[]).filter(x=>!(x.r&&x.r.dq)).map(x=>x.t),f=v=>f0(v)+(tieK(v,TA)?`<small class="k3">(${v.toFixed(3)})</small>`:'');
- return`<div class="board"><div class="vn"><b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i></div>
- <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}${o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs.join(' ')}</span>`:''}</div></div><div class="ev">男子\n110mH\n${esc(o.round)}</div>
- <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
+const BJSW=(en,zh)=>`<span class="bjsw"><span class="bjE">${en}</span><span class="bjZ">${zh}</span></span>`;   // 英語と中国語を交互に（CSSのアニメーション）
+function boardHTML(o){const bj=o.venue===VENUE.wc;const f0=o.f||(v=>v>=99?'DNF':v.toFixed(2)),TA=(o.rows||[]).filter(x=>!(x.r&&x.r.dq)).map(x=>x.t),f=v=>f0(v)+(tieK(v,TA)?`<small class="k3">(${v.toFixed(3)})</small>`:'');
+ return`<div class="board${bj?' bj':''}"><div class="vn">${bj?BJSW(`<b>BEIJING</b> <i>NATIONAL STADIUM</i>`,`<b>北京</b> <i>国家体育场</i>`):`<b>${esc(o.venue[0])}</b> <i>${esc(o.venue[1])}</i>`}</div>
+ <div class="mid"><div class="clk">${clockSVG()}<div class="tm">${o.time}${o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs.join(' ')}</span>`:''}</div></div><div class="ev">${bj?BJSW(`MEN'S\n110mH\n${esc(ZHR(o.round,0))}`,`男子\n110米栏\n${esc(ZHR(o.round,1))}`):`男子\n110mH\n${esc(o.round)}`}</div>
+ <div style="display:grid;grid-template-columns:auto auto;gap:14px;align-items:end"><div class="lb">${bj&&!o.label?BJSW('RESULT','成绩'):o.label||'RESULT'}</div><div class="rc">${(o.recs||[]).map(([k,v])=>`${k}${v}`).join('<br>')}</div></div></div>
  <div class="ln"></div>${o.rows&&o.rows.length?`<table><tbody>${o.rows.map((x,i)=>`<tr class="${x.e.me?'me':''}"><td class="no">${i+1}</td><td class="no">${x.r.lane}</td><td class="bib">${x.e.me?meBib():x.e.bib||bibOf(x.e.n)}</td><td>${esc(o.kanji&&x.e.k||x.e.n)}${o.gr?GRS(grOf(x.e)):''}</td><td class="af">${o.flags?(u=>(u?`<img class="fl" src="${u}" alt="" onerror="this.remove()">`:'')+ccOf(x.e))(flagURL(ccOf(x.e))):esc(x.e.c||(x.e.me?'JPN':''))}</td><td class="t">${x.r&&x.r.dq&&!NET?'DQ':f(x.t)}</td><td class="q">${x.r&&x.r.dq&&!NET?'TR16.8':x.q||''}${x.e.me&&o.nrs&&o.nrs.length?`<span class="nrk">${o.nrs[0]}</span>`:''}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
 // ［トップに戻る］：どのモードのレース後でも1回押すだけでトップ（メニュー）へ。オンラインでは部屋を出る。シーズンの進み具合はそのまま残る
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.totop');if(!b)return;if(PAUSE)pzEnd(true);
@@ -1528,12 +1531,16 @@ function boardTex(){const im=BRD.en?null:boardImg(BRD.a);if(!im)return boardTxt(
 function texFree(){for(const k in TEXC){const c=TEXC[k]&&TEXC[k].c;if(c){c.width=0;c.height=0}delete TEXC[k]}}
 function txtTex(key,w,h,fn){const fk=document.fonts&&document.fonts.status=='loaded'?1:0;let e=TEXC['t:'+key];if(e&&e.k==fk)return e.c;
  const c=e&&e.c||document.createElement('canvas');fn(cvPrep(c,w,h),w,h);TEXC['t:'+key]={k:fk,c,tv:e&&e.tv};return c}
-const EB=()=>BRD.en||BRD;
-function boardTxt(){return txtTex('brd:'+EB().a+'|'+(EB().a2||''),1556,200,(g,w,h)=>{const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,FLAGS?'#0b1d57':'#2d4fe6');G.addColorStop(1,FLAGS?'#0d6f86':'#c33ae0');g.fillStyle=G;g.fillRect(0,0,w,h);
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=`400 ${Math.round(h*(EB().a2?.36:.44))}px "Dela Gothic One",sans-serif`;g.fillText(EB().a,w/2,h*(EB().a2?.36:.52),w*.9);
- if(EB().a2){g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.font=`400 ${Math.round(h*.22)}px "Dela Gothic One",sans-serif`;g.fillText(EB().a2,w/2,h*.82,w*.9)}})}
-function adTxt(i){const bg=['#ffffff','#5b46d6',BRD.b[2]=='WORLD CLASS'?'#0b1d57':'#e5322b'][i],fg=[BRD.en?'#0b1d57':'#e5322b','#fff','#fff'][i];
- return txtTex('ad'+i+':'+BRD.b[i],1220,100,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`400 ${Math.round(h*.52)}px "Dela Gothic One",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[i],w/2,h*.54,w*.9)})}
+const BJ=()=>!!BRD&&/北京|世界選手権|世界陸上/.test(BRD.a||''),ZHP=()=>BJ()&&!!BRD.zh&&Math.floor(performance.now()/5000)%2==1;   // 世界選手権は北京：看板は英語⇔中国語
+const ZHR=(rd,zh)=>{const m=String(rd||'').match(/^(予選|準決勝|決勝|敗者復活)\s*(\d+)?/);if(!m)return rd;const h=m[2];return zh?({予選:'预赛',準決勝:'半决赛',決勝:'决赛',敗者復活:'复活赛'}[m[1]]+(h?` 第${h}组`:'')):({予選:'HEAT',準決勝:'SEMI-FINAL',決勝:'FINAL',敗者復活:'REPECHAGE'}[m[1]]+(h?' '+h:''))};
+const ZHN='北京世界田径锦标赛',FZ=(px,w)=>`${w||900} ${px}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif`,FD=px=>ZHP()?FZ(px):`400 ${px}px "Dela Gothic One",sans-serif`;
+const zhOf=rd=>({a:ZHN,a2:'男子110米栏　'+ZHR(rd,1),b:[ZHN,ZHR(rd,1),'世界级']});
+const EB=()=>ZHP()?BRD.zh:(BRD.en||BRD),EBb=()=>ZHP()?BRD.zh.b:BRD.b;
+function boardTxt(){const zh=ZHP();return txtTex('brd:'+EB().a+'|'+(EB().a2||''),1556,200,(g,w,h)=>{const FD=px=>zh?FZ(px):`400 ${px}px "Dela Gothic One",sans-serif`;const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,FLAGS?'#0b1d57':'#2d4fe6');G.addColorStop(1,FLAGS?'#0d6f86':'#c33ae0');g.fillStyle=G;g.fillRect(0,0,w,h);
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=FD(Math.round(h*(EB().a2?.36:.44)));g.fillText(EB().a,w/2,h*(EB().a2?.36:.52),w*.9);
+ if(EB().a2){g.fillStyle=FLAGS?'#ffd24a':'#ffe25a';g.font=FD(Math.round(h*.22));g.fillText(EB().a2,w/2,h*.82,w*.9)}})}
+function adTxt(i){const bg=['#ffffff','#5b46d6',BRD.b[2]=='WORLD CLASS'?'#0b1d57':'#e5322b'][i],fg=[BRD.en?'#0b1d57':'#e5322b','#fff','#fff'][i],T=EBb()[i],f=FD(Math.round(100*.52));
+ return txtTex('ad'+i+':'+T,1220,100,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=f;g.textAlign='center';g.textBaseline='middle';g.fillText(T,w/2,h*.54,w*.9)})}
 function preloadSigns(){const k=BRD&&!BRD.en&&BKEY[BRD.a],need=['boards/tower.png','boards/ads/round.png','boards/ads/'+(BRD&&BRD.b&&BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png'];
  if(k)need.push('boards/'+k+'.png','boards/ads/'+k+'.png');
  for(const src in BIMG)if(!need.includes(src)){const im=BIMG[src];try{im.onload=null;im.src=''}catch(e){}delete BIMG[src]}   // 使わない画像はメモリから外す
@@ -1564,16 +1571,16 @@ function ledScene(g,sc,n){const w=LED_W,h=LED_H;g.save();g.fillStyle='#0b0b16';g
  if(sc=='meet'){const t=boardTex();if(t){const th=w*t.height/t.width;g.drawImage(t,0,(h-th)/2,w,th)}
   g.fillStyle='#ffd24a';g.fillRect(0,0,w,2);g.fillRect(0,h-2,w,2)}
  else if(sc=='ad'){const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'#141a3a');G.addColorStop(1,'#2a1240');g.fillStyle=G;g.fillRect(0,0,w,h);
-  g.fillStyle='#ffe25a';g.font='400 27px "Dela Gothic One",sans-serif';g.fillText(LED_ADS[n%LED_ADS.length],w/2,h*.42,w*.92);
+  g.fillStyle='#ffe25a';g.font=FD(27);g.fillText(BJ()?(ZHP()?'广告招商':'ADVERTISE HERE'):LED_ADS[n%LED_ADS.length],w/2,h*.42,w*.92);
   g.fillStyle='#9fd0ff';g.font='700 10px "Zen Kaku Gothic New",sans-serif';g.fillText('ADVERTISE HERE',w/2,h*.84);
   g.fillStyle='#ffffff';g.fillRect(6,6,4,4);g.fillRect(w-10,h-10,4,4)}
- else{const big=BRD&&(BRD.a2||BRD.hud)||'110m HURDLES',sm=BRD&&BRD.a||'';g.fillStyle='#d0213a';g.fillRect(0,0,w,15);
-  g.fillStyle='#fff';g.font='700 10px "Zen Kaku Gothic New",sans-serif';g.fillText(sm,w/2,8,w*.94);
-  g.fillStyle='#fff';g.font='400 22px "Dela Gothic One",sans-serif';g.fillText(big,w/2,h*.64,w*.94)}
+ else{const L=BRD&&BJ()?EB():BRD,big=BRD&&(L.a2||BRD.hud)||'110m HURDLES',sm=L&&L.a||'';g.fillStyle='#d0213a';g.fillRect(0,0,w,15);
+  g.fillStyle='#fff';g.font=ZHP()?FZ(10,700):'700 10px "Zen Kaku Gothic New",sans-serif';g.fillText(sm,w/2,8,w*.94);
+  g.fillStyle='#fff';g.font=FD(22);g.fillText(big,w/2,h*.64,w*.94)}
  g.restore()}
 // 内側の広告ボードの絵（0＝大会、1＝ラウンド、2＝TRACK & FIELD / WORLD CLASS）
-function adTexOf(i){const k=BKEY[BRD.a],im=i==0?(!BRD.en&&k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
- return !im?adTxt(i):(i==1?texOf('ad1:'+BRD.b[1],im,(g,w,h)=>{g.font=`400 ${Math.round(h*.5)}px "Dela Gothic One",sans-serif`;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(BRD.b[1],w/2,h*.54)}):im)}
+function adTexOf(i){if(ZHP()&&i!=1)return adTxt(i);const k=BKEY[BRD.a],im=i==0?(!BRD.en&&k&&imgOf('boards/ads/'+k+'.png')):i==1?imgOf('boards/ads/round.png'):imgOf('boards/ads/'+(BRD.b[2]=='WORLD CLASS'?'world':'tf')+'.png');
+ const T1=EBb()[1],f1=FD(Math.round((im&&im.naturalHeight||100)*.5));return !im?adTxt(i):(i==1?texOf('ad1:'+T1,im,(g,w,h)=>{g.font=f1;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(T1,w/2,h*.54)}):im)}
 // ===== 直線の内側の広告ボード（世界選手権・五輪）：電光掲示。大会→広告（右から流れる）→ラウンド→WORLD CLASS を、左からのワイプで切りかえる =====
 const SD_W=244,SD_H=20,SD_S=6,SD_SC=[['ad0',4],['ad',6],['ad1',3.5],['ad2',3.5]];
 const SDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
@@ -1581,7 +1588,7 @@ function sdMask(){const c=ledCv(SD_W*SD_S,SD_H*SD_S),g=c.getContext('2d');g.fill
  g.globalCompositeOperation='destination-out';const r=SD_S*.42;for(let y=0;y<SD_H;y++)for(let x=0;x<SD_W;x++){g.beginPath();g.arc(x*SD_S+SD_S/2,y*SD_S+SD_S/2,r,0,7);g.fill()}return c}
 function sdScene(g,sc,n,u){const w=SD_W,h=SD_H;g.save();g.fillStyle='#0b0b16';g.fillRect(0,0,w,h);
  if(sc=='ad'){const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'#141a3a');G.addColorStop(1,'#2a1240');g.fillStyle=G;g.fillRect(0,0,w,h);
-  const msg=LED_ADS[n%LED_ADS.length]+'　★　ADVERTISE HERE　★　';g.font='400 15px "Dela Gothic One",sans-serif';g.textBaseline='middle';g.textAlign='left';
+  const msg=(BJ()?(ZHP()?'广告招商':'ADVERTISE HERE'):LED_ADS[n%LED_ADS.length])+'　★　ADVERTISE HERE　★　';g.font=FD(15);g.textBaseline='middle';g.textAlign='left';
   const tw=g.measureText(msg).width,x0=w-((u*60)%tw);g.fillStyle='#ffe25a';for(let x=x0-tw;x<w;x+=tw)g.fillText(msg,Math.round(x),h/2+1)}
  else{const t=adTexOf(+sc[2]);if(t)g.drawImage(t,0,0,w,h)}
  g.restore()}
@@ -1589,7 +1596,7 @@ function sideTex(){const now=performance.now()/1000,tot=SD_SC.reduce((a,b)=>a+b[
  while(u>=SD_SC[i][1]){u-=SD_SC[i][1];i++}
  const TR=.45,e=Math.min(1,u/TR),pi=(i+SD_SC.length-1)%SD_SC.length,sc=SD_SC[i][0],fk=document.fonts&&document.fonts.status=='loaded'?1:0;
  if(!SDC.lo){SDC.lo=ledCv(SD_W,SD_H);SDC.pv=ledCv(SD_W,SD_H);SDC.nx=ledCv(SD_W,SD_H);SDC.out=ledCv(SD_W*SD_S,SD_H*SD_S);SDC.mask=sdMask()}
- const key=[i,e<1?Math.round(e*8):'s',sc=='ad'?Math.floor(u*12):0,cyc%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.b&&BRD.b.join(),fk].join('|');if(key===SDC.k)return SDC.out;SDC.k=key;
+ const key=[i,e<1?Math.round(e*8):'s',sc=='ad'?Math.floor(u*12):0,cyc%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.b&&BRD.b.join(),ZHP()?1:0,fk].join('|');if(key===SDC.k)return SDC.out;SDC.k=key;
  const g=SDC.lo.getContext('2d');
  if(e>=1)sdScene(g,sc,cyc,u);
  else{sdScene(SDC.pv.getContext('2d'),SD_SC[pi][0],cyc,SD_SC[pi][1]);sdScene(SDC.nx.getContext('2d'),sc,cyc,u);const x=Math.round(SD_W*(1-Math.pow(1-e,3)));
@@ -1599,7 +1606,7 @@ function ledTex(){const now=performance.now()/1000,tot=LED_SC.reduce((a,b)=>a+b[
  while(u>=LED_SC[i][1]){u-=LED_SC[i][1];i++}
  const TR=.55,e=Math.min(1,u/TR),pi=(i+LED_SC.length-1)%LED_SC.length,n=cyc,fk=document.fonts&&document.fonts.status=='loaded'?1:0;
  if(!LEDC.lo){LEDC.lo=ledCv(LED_W,LED_H);LEDC.pv=ledCv(LED_W,LED_H);LEDC.nx=ledCv(LED_W,LED_H);LEDC.out=ledCv(LED_W*LED_S,LED_H*LED_S);LEDC.mask=ledMask()}
- const key=[i,e<1?Math.round(e*8):'s',n%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.a2,BRD&&BRD.hud,FLAGS?1:0,fk].join('|');if(key===LEDC.k)return LEDC.out;LEDC.k=key;
+ const key=[i,e<1?Math.round(e*8):'s',n%LED_ADS.length,BRD&&BRD.a,BRD&&BRD.a2,BRD&&BRD.hud,FLAGS?1:0,ZHP()?1:0,fk].join('|');if(key===LEDC.k)return LEDC.out;LEDC.k=key;
  const g=LEDC.lo.getContext('2d'),sc=LED_SC[i][0];
  if(e>=1)ledScene(g,sc,n);
  else{const P=LEDC.pv.getContext('2d'),N=LEDC.nx.getContext('2d');ledScene(P,LED_SC[pi][0],n);ledScene(N,sc,n);const E=1-Math.pow(1-e,3),w=LED_W,h=LED_H;
@@ -1708,7 +1715,7 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
   poly([[a,0,-2.6],[b,0,-2.6],[b,.95,-2.6],[a,.95,-2.6]],['#ffffff','#5b46d6','#e5322b'][i]);
   if(BIGM()){planeDraw(sideTex(),[a,.95,-2.6],[b,.95,-2.6],.95,6);continue}   // 世界大会・五輪・ユニバーシティゲームズ：電光掲示（全部のボードが同じ映像）
   const tx=adTexOf(i);
-  if(!(tx&&planeDraw(tx,[a,.95,-2.6],[b,.95,-2.6],.95,6)))txt(BRD.b[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
+  if(!(tx&&planeDraw(tx,[a,.95,-2.6],[b,.95,-2.6],.95,6)))txt(EBb()[i],(a+b)/2,.48,-2.6,.5,['#e5322b','#fff','#fff'][i])}
  // ゴール後ろの大会ボード（スタート側と同じ画像）：カメラから見てゴールラインの向こう（内側）に立てる
  if(FIN+GB>X0&&FIN-GB<X1+10){const z=-3.1,tex=boardTex(),p=poly([[FIN-GB,0,z],[FIN+GB,0,z],[FIN+GB,1.9,z],[FIN-GB,1.9,z]],'#3a46e0');
   if(p){if(!(tex&&planeDraw(tex,[FIN-GB,1.9,z],[FIN+GB,1.9,z],1.9,12)))txt(BRD.a,FIN,.95,z,.8,'#fff')}}
@@ -3032,7 +3039,7 @@ const ENM={wc:'WORLD CHAMPIONSHIPS',wcbj:'WORLD CHAMPIONSHIPS BEIJING',og:'LOS A
  ENR={予選:'HEAT',準決勝:'SEMI-FINAL',決勝:'FINAL',敗者復活:'REPECHAGE'};
 function heatBoard(nm,R,last,n,world,gr,hf){const kanji=!FLAGS;const h=hf!=null?hf:last?0:1+Math.floor(Math.random()*Math.max(1,Math.ceil(n/8))),rd=R.n+(h?` ${h}組`:'');
  const enA=FLAGS&&(ENM[BKEY[nm]]||(/[ぁ-んァ-ヶ一-龠]/.test(nm)?'':nm)),enR=(ENR[R.n]||R.n)+(h?' '+h:'');
- BRD={a:nm,a2:`男子110mH　${rd}`,b:enA?[enA,enR,'WORLD CLASS']:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],en:enA?{a:enA,a2:"MEN'S 110M HURDLES  "+enR}:null,world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,gr,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||''),h}}
+ BRD={a:nm,a2:`男子110mH　${rd}`,b:enA?[enA,enR,'WORLD CLASS']:[nm,rd,world?'WORLD CLASS':'TRACK & FIELD'],en:enA?{a:enA,a2:"MEN'S 110M HURDLES  "+enR}:null,zh:enA&&/北京|世界選手権|世界陸上/.test(nm)?zhOf(rd):null,world:!!world,hud:`${nm}　男子110mH　${rd}`,round:rd,kanji,gr,code:({予選:'H',準決勝:'SF',決勝:'F',敗者復活:'R'}[R.n]||'')+(h||''),h}}
 // 右上のタイム表示（テレビ中継ふう）：走っている間は1/10秒（切り捨て）、先頭がゴールしたら先頭のタイムを1/100秒で止め、上に風速を出す
 function tvClock(tt){const done=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<=tt+1e-9),top=done.length?Math.min(...done.map(r=>r.fin)):null,
   s=top!=null?top.toFixed(2):(Math.floor(tt*10+1e-9)/10).toFixed(1),cd=BRD.code??(LV[lv]&&LV[lv].solo?'':'F'),pg=/五輪|オリンピック|世界選手権|世界陸上/.test((BRD.a||'')+(BRD.hud||''))?1:/インカレ/.test((BRD.a||'')+(BRD.hud||''))?2:0,R=W-14-(pg?50:0),CW=112,y=40;
@@ -3752,7 +3759,8 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  document.getElementById('netExit').onclick=()=>{netLeave();hide('online');goTop()}}
 // ===== オンライン対戦の会場：部屋を作った人が選ぶ（看板・結果の会場名が変わる）=====
 const NETV={online:{n:'オンラインスタジアム',vk:'online'},wc:{n:'世界陸上 北京',vk:'wc'},og:{n:'ロサンゼルス五輪',vk:'og'}};
-function netBrd(v,TT){if(v=='wc'||v=='og'){const nm=NETV[v].n;return{a:nm,a2:'男子110mH　決勝',b:[nm,TT||'オンライン対戦','WORLD CLASS'],world:true,hud:'オンライン対戦　'+nm+(TT?'　'+TT:''),round:'決勝',code:'F'}}
+function netBrd(v,TT){if(v=='wc'){const nm=NETV[v].n,E='WORLD CHAMPIONSHIPS BEIJING';return{a:nm,a2:'男子110mH　決勝',b:[E,'FINAL','WORLD CLASS'],en:{a:E,a2:"MEN'S 110M HURDLES  FINAL"},zh:zhOf('決勝'),world:true,hud:'オンライン対戦　'+nm+(TT?'　'+TT:''),round:'決勝',code:'F'}}
+ if(v=='og'){const nm=NETV[v].n;return{a:nm,a2:'男子110mH　決勝',b:[nm,TT||'オンライン対戦','WORLD CLASS'],world:true,hud:'オンライン対戦　'+nm+(TT?'　'+TT:''),round:'決勝',code:'F'}}
  return{a:'ONLINE MATCH　オンライン対戦',a2:TT||undefined,b:['ONLINE MATCH',TT||'オンライン対戦','TRACK & FIELD'],hud:TT?'オンライン対戦　'+TT:'オンライン対戦'}}
 function venueHTML(host){const v=NETV[NET.venue]?NET.venue:'online';if(!host)return`<p style="margin:2px 0 6px">会場：<b style="color:#ffd24a">${esc(NETV[v].n)}</b></p>`;
  return`<p style="margin:2px 0 6px"><label>会場　<select id="vnSel" style="font-size:16px;padding:4px 8px">${Object.entries(NETV).map(([k,o])=>`<option value="${k}" ${k==v?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></p>`}
@@ -3817,7 +3825,7 @@ function netStep(c,dt){const d=c.ns;if(!d)return;const age=Math.min(.3,(performa
 function netFin(){if(NET&&NET.host)NET.racing=false;netSend(true);if(NET&&!NET.host&&NET.conn)try{NET.conn.send({t:'st',st:stSum()})}catch(e){}}
 function netResult(){state='result';
  const done=runners.slice().sort((a,b)=>(a.dq?1:0)-(b.dq?1:0)||(a.fin??99)-(b.fin??99)),t0=me.fin;if(NET&&NET.h2hR!==NET.race){NET.h2hR=NET.race;try{h2hAdd(done)}catch(e){}}
- const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
+ const f=v=>v<0?'—':v>=99?'DNF':v.toFixed(2),rows=done.map(r=>({e:{n:NET&&NET.venue=='wc'&&r.cpu&&r.e&&r.e.n||r.name,c:' ',me:r.me},t:r.dq?-1:(r.fin??99),r:{lane:r.lane},q:r.dq?'DQ':''}));
  const pl=done.indexOf(me)+1,msg=me.dq?'フライングで失格':pl==1?'1着！':`${pl}着`;
  document.getElementById('rescard').innerHTML=`<p style="margin:0 0 6px;font-weight:700;color:#fff">オンライン対戦　部屋 ${NET?NET.code:''}</p>${boardHTML({venue:VENUE[NETV[NET&&NET.venue]?NETV[NET.venue].vk:'online']||VENUE.online,round:'決勝',recs:recsFor('online'),time:me.dq?'DQ':f(t0??99),rows,f})}
  <p class="pb">${esc(msg)}</p><p>反応 ${me.react!=null?me.react.toFixed(3)+'秒':'-'}・ハードル倒し ${me.knock.size}台・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s</p>
