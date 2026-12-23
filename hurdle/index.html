@@ -224,7 +224,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.01（2026-12-23）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.02（2026-12-23）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2948,7 +2948,7 @@ const pfWorld=()=>!!NET||!!(SEAR&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].world)||!!(E
 const pfRanks=()=>runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<99).sort((a,b)=>a.fin-b.fin);
 function pfNeed(){if(DEMO||REACT||!pfWorld())return 0;const A=pfRanks();let n=0;for(let i=0;i<Math.min(3,A.length-1);i++)if(A[i].fin.toFixed(2)==A[i+1].fin.toFixed(2))n=i+2;return n?Math.min(A.length,Math.max(3,n)):0}
 function pfGate(cb){const n=pfNeed();if(!n){cb();return}const A=pfRanks(),sch=[];let t0=2.5;for(let k=0;k<n;k++){const tie=k>0&&A[k].fin.toFixed(2)==A[k-1].fin.toFixed(2),d=tie?2.1:1;sch.push({t0,d,tie,lk:0});t0+=d}
- PF={t:0,cb,A,N:n,sch,te:t0+.6,seed:Math.random()*1e4|0,out:null,snd:0};try{skipBtn(false)}catch(e){}pfWhoosh()}
+ PF={t:0,cb,A,N:n,sch,te:t0+.6,seed:Math.random()*1e4|0,out:null,snd:0,pose:{}};for(const r of runners)PF.pose[r.lane]=pfPose(Math.random);try{skipBtn(false)}catch(e){}pfWhoosh()}
 const pfTE=()=>PF.te;   // カーソルを全部置き終えて「判定確定」まで
 function pfWhoosh(hi){if(!ac||DEMO)return;try{const d=.55,b=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=b;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(hi?900:350,n);f.frequency.exponentialRampToValueAtTime(hi?5200:3200,n+d*.8);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.32,n+d*.35);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(n);s.stop(n+d)}catch(e){}}   // スウィッシュの音
 function pfShutter(){if(!ac||DEMO)return;try{const d=.09,b=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=1800;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}}   // シャッターの音
@@ -2959,22 +2959,56 @@ function pfTick(dt){if(!PF)return;if(PF.out!=null){PF.out+=dt;if(PF.out>=.36){co
  for(const c of PF.sch)if(!c.lk&&T>=c.t0+c.d*(c.tie?.82:.55)){c.lk=1;try{beep(c.tie?1568:1320)}catch(e){}}
  if(T>=pfTE()-.4&&!PF.fin){PF.fin=1;try{beep(1047);setTimeout(()=>beep(1568),120)}catch(e){}}
  if(T>pfTE()+6)pfEnd()}
-function pfFig(x,fy,h,r,a){   // 判定画像の選手：右向き（左向きで描いて左右を反転）、上体を前に投げ出す（x＝トルソー＝胸の前の端）
- const u=h/100,P=(px,py)=>[x+px*u,fy+py*u],sk=r.skin||'#c68a5e',col=r.col||'#e5322b',dk=shade(sk),
-  L=(pts,w,c,o)=>{cx.strokeStyle=c;cx.lineWidth=w*u+(o||0);cx.beginPath();pts.forEach((q,i)=>{const[X,Y]=P(q[0],q[1]);i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke()},
-  F=(pts,c)=>{cx.fillStyle=c;cx.beginPath();pts.forEach((q,i)=>{const[X,Y]=P(q[0],q[1]);i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.closePath();cx.fill()};
+function pfPose(q){   // 選手ごとの姿勢（ゴールの瞬間）：上体の倒し方・脚・腕・頭を少しずつ変える
+ const R=(a,b)=>a+(b-a)*q(),arm=q()<.45?0:q()<.75?1:2;
+ return{lean:R(.62,1.08),neck:R(-.25,.35),lead:R(.35,.85),leadK:R(.05,.75),trail:R(-.95,-.5),trailK:R(.1,.9),near:q()<.5,arm,
+  a1:arm==0?R(1.25,1.9):arm==1?R(-1.2,-.7):R(.9,1.4),e1:arm==0?R(.1,.45):arm==1?R(.8,1.4):R(-.5,.2),
+  a2:arm==0?R(1.1,1.75):arm==1?R(.7,1.25):R(-.6,-.2),e2:arm==0?R(.1,.5):arm==1?R(.1,.6):R(-1.2,-.6),fist:q()<.6}}
+function pfFig(x,fy,h,r,a,ps){   // 判定画像の選手：右向き（左向きで組み立てて左右を反転）。x＝トルソー（胸の前の端）
+ ps=ps||pfPose(Math.random);const u=h/100,sk=r.skin||'#c68a5e',dk=shade(sk),col=r.col||'#e5322b',hc=r.face&&r.face.hc||'#1a1412',sh=r.shoe&&r.shoe.b||'#ff3d6e',so=r.shoe&&r.shoe.s||'#f4f4f4';
+ const V=(ang,len)=>[-Math.sin(ang)*len,Math.cos(ang)*len],ad=(p,v)=>[p[0]+v[0],p[1]+v[1]];   // 角度は下向き0、前（左）が正
+ // 脚から腰の高さを決める
+ const TH=25,SH=25,leg=(a1,k)=>{const kn=V(a1,TH),an=ad(kn,V(a1-k,SH));return[kn,an]},LA=leg(ps.lead,ps.leadK),TA=leg(ps.trail,ps.trailK);
+ const hip=[0,-Math.max(LA[1][1],TA[1][1])-3];
+ const P2=v=>ad(hip,v),lk=P2(LA[0]),la=P2(LA[1]),tk=P2(TA[0]),ta=P2(TA[1]);
+ const sho=ad(hip,V(Math.PI-ps.lean,31)),d=[(sho[0]-hip[0])/31,(sho[1]-hip[1])/31],nf=[d[1],-d[0]],chest=[sho[0]*.82+hip[0]*.18+nf[0]*8.5,sho[1]*.82+hip[1]*.18+nf[1]*8.5];   // 胸の前の端
+ const hd=ad(sho,V(Math.PI-ps.lean-ps.neck,10.5)),ox=-chest[0];
+ const arm=(a1,e1)=>{const el=ad(sho,V(a1,16)),hn=ad(el,V(a1+e1,15));return[el,hn]},A1=arm(-ps.a1,ps.e1),A2=arm(-ps.a2,ps.e2);   // 腕：うしろ（右）が正になるように
+ const P=q=>[x+(q[0]+ox)*u,fy+q[1]*u];
+ const limb=(A,B,r1,r2,c,ol)=>{const a=P(A),b=P(B),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,R1=r1*u,R2=r2*u;
+  cx.fillStyle=c;cx.beginPath();cx.moveTo(a[0]+nx*R1,a[1]+ny*R1);cx.lineTo(b[0]+nx*R2,b[1]+ny*R2);cx.arc(b[0],b[1],R2,Math.atan2(ny,nx),Math.atan2(ny,nx)+Math.PI);cx.lineTo(a[0]-nx*R1,a[1]-ny*R1);cx.arc(a[0],a[1],R1,Math.atan2(-ny,-nx),Math.atan2(-ny,-nx)+Math.PI);cx.closePath();cx.fill();
+  if(ol){cx.strokeStyle=ol;cx.lineWidth=Math.max(.6,.5*u);cx.stroke()}
+  cx.strokeStyle='#ffffff2a';cx.lineWidth=Math.max(.6,R1*.35);cx.beginPath();cx.moveTo(a[0]+nx*R1*.45,a[1]+ny*R1*.45);cx.lineTo(b[0]+nx*R2*.45,b[1]+ny*R2*.45);cx.stroke()};   // 筋肉のつや
+ const shoe=(an,kn,c,sole)=>{const sd=[an[0]-kn[0],an[1]-kn[1]],l=Math.hypot(sd[0],sd[1])||1,dn=[sd[0]/l,sd[1]/l],fw=[dn[1],-dn[0]];const f=fw[0]<0?fw:[-fw[0],-fw[1]];   // つま先は前（左）
+  const heel=ad(an,[-f[0]*2.5+dn[0]*1.5,-f[1]*2.5+dn[1]*1.5]),toe=ad(an,[f[0]*8+dn[0]*3,f[1]*8+dn[1]*3]);limb(heel,toe,2.6,1.9,c,'#0005');
+  const s1=P(ad(heel,[dn[0]*2.3,dn[1]*2.3])),s2=P(ad(toe,[dn[0]*1.7,dn[1]*1.7]));cx.strokeStyle=sole;cx.lineWidth=Math.max(1,1.1*u);cx.beginPath();cx.moveTo(s1[0],s1[1]);cx.lineTo(s2[0],s2[1]);cx.stroke();
+  limb(ad(an,[-dn[0]*3.2,-dn[1]*3.2]),ad(an,[-dn[0]*.6,-dn[1]*.6]),2.7,2.6,'#f4f4f4')};   // ソックス
+ const hand=(el,hn,c)=>{limb(el,hn,2.6,2.1,c);const q=P(hn);cx.fillStyle=c;cx.beginPath();cx.arc(q[0],q[1],(ps.fist?2.7:2.3)*u,0,7);cx.fill()};
+ const farLeg=ps.near?TA:LA,nearLeg=ps.near?LA:TA,farK=ps.near?tk:lk,farA=ps.near?ta:la,nearK=ps.near?lk:tk,nearA=ps.near?la:ta;
  cx.save();cx.translate(x,0);cx.scale(-1,1);cx.translate(-x,0);cx.globalAlpha*=a;cx.lineCap='round';cx.lineJoin='round';
- for(const g of[[7,.16],[3.5,.28],[0,1]]){cx.save();cx.globalAlpha*=g[1];cx.translate(g[0]*u,0);   // うしろにうっすら流れ（スリット画像のにじみ）
-  const fa=[[8,-76],[24,-74],[36,-66]],tl=[[18,-46],[34,-30],[48,-20]],ll=[[18,-46],[4,-28],[2,-5]],na=[[6,-74],[22,-66],[30,-57]];
-  L(fa,6,dk,1.5);L(fa,6,dk);                                   // 奥の腕（うしろへ）
-  L(tl,8.5,'#0006',1.5);L(tl,8.5,dk);L([[48,-20],[55,-23]],5,'#f4f4f4');   // うしろ脚
-  L(ll,9,'#0006',1.5);L(ll,9,sk);L([[2,-5],[-7,-3]],5.5,'#f4f4f4');       // 前脚
-  F([[10,-55],[29,-53],[29,-40],[11,-39]],'#1d2130');           // パンツ
-  F([[-1,-73],[7,-81],[27,-57],[20,-46],[5,-50]],col);         // ランニング（胸を前へ）
-  L([[-1,-73],[7,-81]],1.2,'#fff8');
-  {const[X,Y]=P(-7,-83);cx.fillStyle=sk;cx.beginPath();cx.ellipse(X,Y,7*u,8*u,-.6,0,7);cx.fill();cx.fillStyle='#1a1412';cx.beginPath();cx.ellipse(X+2.5*u,Y-2.5*u,6*u,5.5*u,-.6,0,7);cx.fill()}   // 頭（前にかがむ）
-  L(na,6.5,'#0006',1.5);L(na,6.5,sk);                          // 手前の腕（うしろへ）
-  if(g[1]==1){const[X,Y]=P(23,-46);cx.fillStyle='#fff';cx.fillRect(X-5.5*u,Y-4.5*u,11*u,9*u);cx.fillStyle='#111';cx.font=`800 ${Math.max(8,Math.round(8.5*u))}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.save();cx.translate(X,Y+.5*u);cx.scale(-1,1);cx.fillText(String(r.lane),0,0);cx.restore()}   // 腰のレーン番号（数字は反転しない）
+ for(const g of[[5,.12],[0,1]]){cx.save();cx.globalAlpha*=g[1];cx.translate(g[0]*u,0);const full=g[1]==1;   // うしろにうっすら流れ（スリット画像のにじみ）
+  // 奥の腕・奥の脚（少し暗く）
+  limb(sho,A2[0],3.3,2.7,dk);hand(A2[0],A2[1],dk);
+  limb(hip,farK,5.2,3.6,dk);limb(farK,farA,3.5,2.2,dk);if(full)shoe(farA,farK,shade(sh),so);
+  // 胴：ランニング（脇に白いライン）
+  {const top=ad(sho,[nf[0]*1,nf[1]*1]);limb(hip,top,8,8.8,col,'#0005');if(full){const s1=P(ad(hip,[-nf[0]*6,-nf[1]*6])),s2=P(ad(sho,[-nf[0]*6.5,-nf[1]*6.5]));cx.strokeStyle='#ffffffaa';cx.lineWidth=Math.max(.8,1*u);cx.beginPath();cx.moveTo(s1[0],s1[1]);cx.lineTo(s2[0],s2[1]);cx.stroke()}}
+  // 首
+  limb(sho,ad(sho,V(Math.PI-ps.lean-ps.neck,5)),3,2.8,sk);
+  // パンツ
+  limb(hip,ad(hip,[(nearK[0]-hip[0])*.38,(nearK[1]-hip[1])*.38]),7.2,6,'#1d2130');limb(hip,ad(hip,[(farK[0]-hip[0])*.3,(farK[1]-hip[1])*.3]),6.8,5.6,'#1d2130');
+  // 手前の脚
+  limb(hip,nearK,5.4,3.8,sk);limb(nearK,nearA,3.7,2.3,sk);if(full)shoe(nearA,nearK,sh,so);
+  // 頭：かがんだ横顔（髪・耳・鼻）
+  {const c=P(hd),ang=Math.atan2(hd[1]-sho[1],hd[0]-sho[0]);cx.save();cx.translate(c[0],c[1]);cx.rotate(ang+Math.PI/2);
+   cx.fillStyle=sk;cx.beginPath();cx.ellipse(0,0,6.2*u,7.2*u,0,0,7);cx.fill();cx.strokeStyle='#0004';cx.lineWidth=Math.max(.6,.4*u);cx.stroke();
+   cx.fillStyle=sk;cx.beginPath();cx.moveTo(-5.8*u,-1*u);cx.lineTo(-8*u,1.2*u);cx.lineTo(-5.6*u,2.4*u);cx.closePath();cx.fill();   // 鼻
+   cx.fillStyle=hc;cx.beginPath();cx.ellipse(1.2*u,-2.2*u,6*u,6*u,0,Math.PI*.95,Math.PI*2.15);cx.closePath();cx.fill();   // 髪
+   cx.fillStyle=dk;cx.beginPath();cx.ellipse(1.8*u,.6*u,1.5*u,2*u,0,0,7);cx.fill();   // 耳
+   cx.fillStyle='#1a1412';cx.beginPath();cx.arc(-3.4*u,-.6*u,.75*u,0,7);cx.fill();cx.restore()}   // 目
+  // 胸のゼッケン（腰のレーン番号は手前）
+  if(full){const q=P(ad(hip,[-nf[0]*2+ (nearK[0]-hip[0])*.05,-nf[1]*2+3])),w=10*u,hh=8*u;cx.fillStyle='#fff';cx.fillRect(q[0]-w/2,q[1]-hh/2,w,hh);cx.strokeStyle='#0005';cx.lineWidth=.6;cx.strokeRect(q[0]-w/2,q[1]-hh/2,w,hh);cx.fillStyle='#111';cx.font=`800 ${Math.max(8,Math.round(7.5*u))}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.save();cx.translate(q[0],q[1]+.4*u);cx.scale(-1,1);cx.fillText(String(r.lane),0,0);cx.restore()}   // 腰のレーン番号（数字は反転しない）
+  // 手前の腕（いちばん手前）
+  limb(sho,A1[0],3.4,2.8,sk);hand(A1[0],A1[1],sk);
   cx.restore()}
  cx.restore()}
 function pfDraw(){if(!PF)return;const T=PF.t,C=v=>Math.max(0,Math.min(1,v)),E=v=>{v=C(v);return v*v*(3-2*v)},A=PF.A,N=PF.N,FT='"Zen Kaku Gothic New",sans-serif';
@@ -2999,14 +3033,14 @@ function pfDraw(){if(!PF)return;const T=PF.t,C=v=>Math.max(0,Math.min(1,v)),E=v=
   cx.fillStyle='#f3eee6';cx.fillRect(ix,by[i]+bh[i]-1.5,iw,2)}   // レーンの白線（止まっているものは横線になる）
  // 選手（奥のレーンから）
  const fr=runners.filter(r=>r.fin!=null&&!r.dq&&r.fin<99).sort((a,b)=>a.lane-b.lane);
- for(const r of fr){const i=Math.max(0,Math.min(nl-1,r.lane-1)),fy=by[i]+bh[i]*.86,h=Math.min(ih*.5,bh[i]*2.9),x=X(r.fin);if(x<ix-h)continue;pfFig(x,fy,h,r,1)}
+ for(const r of fr){const i=Math.max(0,Math.min(nl-1,r.lane-1)),fy=by[i]+bh[i]*.86,h=Math.min(ih*.62,bh[i]*3.7),x=X(r.fin);if(x<ix-h)continue;pfFig(x,fy,h,r,1,PF.pose[r.lane])}
  cx.restore();
  cx.strokeStyle='#0008';cx.lineWidth=1;cx.strokeRect(ix+.5,iy+.5,iw-1,sh+ih-1);
  // レーン番号
  cx.textAlign='left';cx.textBaseline='middle';for(let i=0;i<nl;i++){cx.fillStyle='#000a';cx.fillRect(ix+2,by[i]+bh[i]/2-8,16,16);cx.fillStyle='#fff';cx.font=`700 11px ${FT}`;cx.fillText(String(i+1),ix+6,by[i]+bh[i]/2)}
  // カーソル：1着から順に、トルソーにぴたりと合わせる（同タイムの着順は、手前で一度止めて、ためてから合わせる）
  const MC=['#ffd24a','#dfe3ea','#e0a066','#9fd0ff'],cy0=y0,cy1=y0+ih,pos={};
- for(const r of fr){const i=Math.max(0,Math.min(nl-1,r.lane-1)),fy=by[i]+bh[i]*.86,h=Math.min(ih*.5,bh[i]*2.9);pos[r.lane]={x:X(r.fin),y:fy-h*.72,h}}
+ for(const r of fr){const i=Math.max(0,Math.min(nl-1,r.lane-1)),fy=by[i]+bh[i]*.86,h=Math.min(ih*.62,bh[i]*3.7);pos[r.lane]={x:X(r.fin),y:fy-h*.58,h}}
  let zoom=null;
  for(let k=0;k<N;k++){const c=PF.sch[k];if(T<c.t0)break;const r=A[k],xs=k?X(A[k-1].fin):ix+iw*.05,xt=X(r.fin),p=(T-c.t0)/c.d;let x,on=c.lk||p>=(c.tie?.82:.55);
   if(c.tie){const near=xt-Math.max(10,Math.abs(xt-xs)*.35+8);x=p<.4?xs+(near-xs)*E(p/.4):p<.72?near+Math.sin(p*60)*1.2:near+(xt-near)*E((p-.72)/.1);if(on)x=xt;
