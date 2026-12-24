@@ -227,7 +227,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.06（2026-12-23）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.07（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -292,8 +292,8 @@ async function loadTop4(){if(!SYNC_URL||Date.now()-T4T<120000)return;T4T=Date.no
 function top4Of(X){const w=X&&X.who;if(!w)return'';const h=T4_DEF.find(([k])=>T4[k]===w);return h?h[1]:''}
 function aliasOf(X){if(!X)return'';const t4=top4Of(X);const n=X.n||0,pb=X.pb,rx=X.rx,w=X.w||0,wr=n>=10?w/n:0,m=X.mw||{},c=k=>m[k]||0,tot=Object.entries(m).filter(([k])=>k!='on').reduce((a,[,v])=>a+v,0);
  const A=[[c('og')>0,'黄金'],[c('wc')>0,'世界一'],[tot>=10,'十冠'],[c('uni')>0,'学生世界一'],[c('jc')>0,'日本一'],
-  [rx!=null&&rx<=.12,'閃光'],[pb!=null&&pb<=12.9,'音速'],[wr>=.7,'無敵'],[!!X.wd,'世界'],[n>=300,'百戦錬磨'],[c('ggp')+c('oda')>0,'国際派'],[c('ic')+c('gk')>0,'学生王者'],[tot>=3,'三冠'],
-  [rx!=null&&rx<=.14,'号砲'],[pb!=null&&pb<=13.2,'疾風'],[wr>=.5,'常勝'],[(X.ow||0)>=10||c('on')>=10,'電脳'],[c('regkansai')>0,'関西王者'],[c('regkanto')>0,'関東王者'],
+  [rx!=null&&rx<=.12,'閃光'],[pb!=null&&pb<=12.5,'音速'],[wr>=.7,'無敵'],[!!X.wd,'世界'],[n>=300,'百戦錬磨'],[c('ggp')+c('oda')>0,'国際派'],[c('ic')+c('gk')>0,'学生王者'],[tot>=3,'三冠'],
+  [rx!=null&&rx<=.14,'号砲'],[pb!=null&&pb<=12.8,'疾風'],[wr>=.5,'常勝'],[(X.ow||0)>=10||c('on')>=10,'電脳'],[c('regkansai')>0,'関西王者'],[c('regkanto')>0,'関東王者'],
   [X.avg!=null&&X.l5!=null&&(X.ln||0)>=5&&n>=10&&X.avg-X.l5>=.15,'上昇気流'],[n>=20&&(X.ln||0)>=5&&X.avg!=null&&X.l5!=null&&Math.abs(X.avg-X.l5)<=.03,'鉄壁'],[n>=30&&!w,'不屈']];
  const a=(A.find(x=>x[0]&&x[1]!==t4)||[])[1],u=String(X.u||''),h=ALI_U.find(([r])=>r.test(u)),pre=h?h[1]+'が生んだ':'',mid=a?a+'の':h?'':(CCN[X.cc]||CCN.JPN)+'の';
  const i=n<10?0:n<30?1:n<100?2:n<300?3:4,j=pb==null||pb>=14.5?0:pb>=14?1:pb>=13.6?2:pb>=13.3?3:pb>=13?4:5;return(t4?t4+'・':'')+pre+mid+ALI_T[i][j]}
