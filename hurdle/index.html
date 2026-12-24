@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.40（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.41（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -622,7 +622,25 @@ function montTint(sx,sy,jc){const key=sx+','+sy+','+jc;if(MJC[key])return MJC[ke
  const c=document.createElement('canvas');c.width=82;c.height=112;const g=c.getContext('2d');g.fillStyle=jc;g.fillRect(0,0,82,112);g.globalCompositeOperation='multiply';g.drawImage(A,sx,sy,82,112,0,0,82,112);g.globalCompositeOperation='destination-in';g.drawImage(M,sx,sy,82,112,0,0,82,112);
  const o=document.createElement('canvas');o.width=82;o.height=112;const h=o.getContext('2d');h.drawImage(A,sx,sy,82,112,0,0,82,112);h.drawImage(c,0,0);return MJC[key]=o}
 function montCell(g,x,y,R,F,skin,side){const hi=F?MONT_FH[F.h]:null,A=MIMG.ALL;if(hi==null||!A||!A.naturalWidth)return false;
- const k=2.04*R/62,ox=x-41*k,oy=y-1.06*R-16*k,sx=(hi*2+(side?1:0))*82,sy=montBase(skin)*112,T=F.jc&&montTint(sx,sy,F.jc);if(T)g.drawImage(T,0,0,82,112,ox,oy,82*k,112*k);else g.drawImage(A,sx,sy,82,112,ox,oy,82*k,112*k);return true}
+ const k=2.04*R/62,ox=x-41*k,oy=y-1.06*R-16*k,sx=(hi*2+(side?1:0))*82,sy=montBase(skin)*112,T=F.jc&&montTint(sx,sy,F.jc);if(T)g.drawImage(T,0,0,82,112,ox,oy,82*k,112*k);else g.drawImage(A,sx,sy,82,112,ox,oy,82*k,112*k);
+ if(!side&&F.xp&&F.xp.a>0)montExpr(g,ox,oy,k,sx,sy,F.xp.k,Math.min(1,F.xp.a));return true}
+// 正面の絵に表情を描き足す（絵の中の位置：目の高さ50・右目の中心x52、口の中心(41,71)。どの顔もこの位置）
+let MSKD=null;   // 肌の色を拾うための、組み合わせ表の画素
+function montSkinAt(sx,sy){const A=MIMG.ALL;if(!MSKD){const c=document.createElement('canvas');c.width=A.naturalWidth;c.height=A.naturalHeight;const g=c.getContext('2d');g.drawImage(A,0,0);MSKD=g.getImageData(0,0,c.width,c.height)}
+ const px=(x,y)=>{const i=((sy+y)*MSKD.width+sx+x)*4;return[MSKD.data[i],MSKD.data[i+1],MSKD.data[i+2]]},a=px(31,64),b=px(51,64),c=px(41,67);return`rgb(${(a[0]+b[0]+c[0])/3|0},${(a[1]+b[1]+c[1])/3|0},${(a[2]+b[2]+c[2])/3|0})`}
+const XPS=['smile','grin','wink','shy','smirk','smile','grin'];
+function montExpr(g,ox,oy,k,sx,sy,kind,al){const P=(x,y)=>[ox+x*k,oy+y*k],sk=montSkinAt(sx,sy),dk='#4a221c';
+ g.save();g.globalAlpha*=al;g.lineCap='round';g.lineJoin='round';
+ const el=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(...P(x,y),rx*k,ry*k,0,0,7);g.fill()},
+  q=(a,b,c)=>{g.beginPath();g.moveTo(...P(...a));g.quadraticCurveTo(...P(...b),...P(...c))};
+ el(41,71,6,2.4,sk);   // もとの口を肌の色で消す
+ if(kind=='grin'){const M=new Path2D();M.moveTo(...P(35.2,69.4));M.quadraticCurveTo(...P(41,70.8),...P(46.8,69.4));M.quadraticCurveTo(...P(41,78),...P(35.2,69.4));M.closePath();g.fillStyle='#7c2b2b';g.fill(M);
+  g.save();g.clip(M);g.fillStyle='#fff';g.fillRect(...P(34,68),13*k,3.6*k);g.fillStyle='#d9666a';g.beginPath();g.ellipse(...P(41,76.4),3.4*k,1.9*k,0,0,7);g.fill();g.restore();g.strokeStyle=dk;g.lineWidth=.7*k;g.stroke(M)}
+ else if(kind=='smirk'){g.strokeStyle=dk;g.lineWidth=.85*k;q([36.5,71],[42,72.4],[46.8,68.4]);g.stroke()}
+ else{g.strokeStyle=dk;g.lineWidth=.85*k;q([35.8,69.8],[41,74.6],[46.2,69.8]);g.stroke()}
+ if(kind=='wink'){el(52,50,6.6,5.2,sk);g.strokeStyle='#26160f';g.lineWidth=1.2*k;q([46.6,50.6],[52,46.6],[57.4,50.6]);g.stroke()}
+ if(kind=='shy'||kind=='grin'){el(30,61.5,4.2,2,'rgba(240,110,120,.32)');el(52,61.5,4.2,2,'rgba(240,110,120,.32)')}
+ g.restore()}
 // ジャージの色：ユニフォームの色のうち、いちばん広く使われている色（白いユニフォームは白のまま）
 function uniMain(U){if(!U||!U.g)return null;const g=U.g,w={};g.forEach((st,i)=>{const a=i?(st[0]-g[i-1][0])/2:0,b=i<g.length-1?(g[i+1][0]-st[0])/2:0;w[st[1]]=(w[st[1]]||0)+a+b});let best=null,bw=-1;for(const c in w)if(w[c]>bw){bw=w[c];best=c}return best}
 function teamJC(name){return uniMain(UNIF[String(name||'').replace(/大学$/,'大')])}
@@ -3746,7 +3764,8 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
   const fR=50,fx=bx+W*.78-58,fy=by+bh/2+4,fa=eOut((u-.12)/.25);
   if(fa>0){cx.save();cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+W*.78+60,by);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.clip();cx.globalAlpha=fa;
    const gl=cx.createRadialGradient(fx,fy,fR*.4,fx,fy,fR*1.5);gl.addColorStop(0,'#ffffff55');gl.addColorStop(1,'#ffffff00');cx.fillStyle=gl;cx.fillRect(fx-fR*1.6,by,fR*3.2,bh);
-   drawFace(cx,fx,fy+(1-fa)*14,fR,Object.assign({},r.face||(r.face=rndFace()),{jc:uniMain(uniOf(r))}),r.skin||'#e0b08a',r.me?'focus':'calm');cx.restore()}
+   if(r.ixp==null)r.ixp=XPS[Math.random()*XPS.length|0];   // 表情は選手ごとに一度だけ決める
+   drawFace(cx,fx,fy+(1-fa)*14,fR,Object.assign({},r.face||(r.face=rndFace()),{jc:uniMain(uniOf(r)),xp:{k:r.ixp,a:(u-1.5)/.25}}),r.skin||'#e0b08a',r.me?'focus':'calm');cx.restore()}
   cx.fillStyle='#0008';cx.beginPath();cx.moveTo(bx,by+bh-34);cx.lineTo(bx+W*.78+11,by+bh-34);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.fill();
   // 大きなレーン番号
   const dark=r.lane==3||r.lane==5;cx.textAlign='center';cx.fillStyle=dark?'#1b1030':'#fff';cx.font='400 118px "Dela Gothic One",sans-serif';cx.fillText(r.lane,bx+W*.08+40,by+bh/2-6);
