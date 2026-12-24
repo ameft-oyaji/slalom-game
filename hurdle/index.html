@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.11（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.12（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -795,7 +795,7 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
  return false}
 function begin(opp){DEMO=0;audioKick();PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();preloadSigns();
- DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;aliRoll();RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':NET&&!REACT&&opp&&opp.net&&opp.net.players.some(q=>'st' in q)?'intro':'pre';timer=RPF?LIST_T:state=='intro'?introLen(runners.length):PRE_T;LT=0;PT=0;INK=-1;skipBtn(state=='list');try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
+ DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;aliRoll();RPF=!NET&&!REACT&&runners.length>1?[]:null;state=RPF?'list':NET&&!REACT?'intro':'pre';timer=RPF?LIST_T:state=='intro'?introLen(runners.length):PRE_T;LT=0;PT=0;INK=-1;skipBtn(state=='list'||state=='intro'&&!!NET&&NET.host);try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.classList.add('lk');clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
@@ -2996,7 +2996,7 @@ function pzEnd(quit){const P=PAUSE;PAUSE=null;hide('pzov');try{ac&&ac.resume&&ac
 function pzTick(){const on=pzOK();if(on){pzEl.style.top=(cv.offsetTop+cv.offsetHeight*.02)+'px';pzEl.style.left=(cv.offsetLeft+cv.offsetWidth/2)+'px';if(pzEl.offsetHeight)PZH=pzEl.offsetHeight}if(pzEl.hidden==on)pzEl.hidden=!on}
 pzEl.onclick=e=>{e.stopPropagation();pzStart()};document.getElementById('pzGo').onclick=()=>pzBack();
 function toPre(){state='pre';timer=PRE_T;skipBtn(false)}
-function skipTV(){if(state=='praise')praiseEnd();else if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
+function skipTV(){if(state=='intro'){if(NET&&NET.host){try{hbcast({t:'isk'})}catch(e){}toPre()}return}if(state=='praise')praiseEnd();else if(state=='title')titleEnd();else if(state=='list')toPre();else if(state=='replay')rpEnd();else if(state=='cer')cerEnd();else if(state=='ending'&&END&&END.out==null)END.out=END.t}
 // ===== 表彰式：大会の決勝で優勝したら、結果画面の前に流す（11秒、スキップ可）=====
 // 3位→2位→1位の順に表彰台へ。メダル → 国旗（国内大会は大学の旗）が上がる → 紙吹雪
 const CER_T=11;let CER=null;
@@ -3769,6 +3769,7 @@ function guestData(d){if(!NET)return;
  else if(d.t=='full'){const w=d.why;netLeave();showOnline(w)}
  else if(d.t=='lobby'){if(typeof d.as=='number'&&isFinite(d.as))ALI_SEED=d.as;NET.players=d.players;NET.title=roomName(d.title);NET.venue=NETV[d.venue]?d.venue:'online';NET.cpus=Array.isArray(d.cpus)?d.cpus.slice(0,7):[];if(state=='menu'||state=='result')lobby(null,true)}
  else if(d.t=='go')netGo(d)
+ else if(d.t=='isk'){if(state=='intro')toPre()}   // ホストが選手紹介をスキップした
  else if(d.t=='s')netApply(d)
  else if(d.t=='rx')rxApply(d)}
 // 待ち合わせ画面の戦績テロップ：部屋にいる選手の個人記録を、テレビのテロップのように右から左へ流す
@@ -3855,7 +3856,7 @@ function h2hHTML(){const S=stGet(),O=S.on,H=Object.values(S.h2h||{}).filter(o=>o
 // レース
 function netGo(d){FLAGS=false;if(typeof d.as=='number'&&isFinite(d.as))ALI_SEED=d.as;if(CER){anthemStop(CER.ao);CER=null;skipBtn(false)}NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  if(d.mode=='react'){hide('online');hide('res');hide('menu');reactStart(d);return}REACT=null;
- const TT=NET.title;NET.venue=NETV[d.venue]?d.venue:'online';BRD=netBrd(NET.venue,TT);if(NET.venue=='og'){try{ogImgLoad()}catch(e){}if(BGM7.preload!='auto'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}if(BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}}   // 五輪の会場：コース上の選手紹介・スタートリストの曲もシーズンの五輪と同じ
+ const TT=NET.title;NET.venue=NETV[d.venue]?d.venue:'online';BRD=netBrd(NET.venue,TT);if(BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}if(NET.venue=='og'){try{ogImgLoad()}catch(e){}if(BGM7.preload!='auto'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}if(BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}}   // 五輪の会場：コース上の選手紹介・スタートリストの曲もシーズンの五輪と同じ
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
  begin({net:d});NET.setT=d.set}
 function netFoul(){if(me.dq)return;me.dq=true;me.dqW=performance.now();me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
@@ -3929,8 +3930,8 @@ const recWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e
 function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload='auto';try{BGM10.load()}catch(e){}}bgmPlay(BGM10,w,BGM10._was!==true);BGM10._was=w}if(BGM11.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM11.preload='auto';try{BGM11.load()}catch(e){}ogImgLoad()}if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant()||BGM_ON&&!document.hidden&&state=='ending'&&!!END&&END.au===BGM6&&END.out==null&&END.t>=MUS0&&!BGM6.ended;if(!ow&&BGM6.preload!='auto'&&SEA&&SEA.res&&SEA.res.og28&&SEA.res.og28.place&&SEA.res.og28.place<=3){BGM6.preload='auto';try{BGM6.load()}catch(e){}}if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og)||state=='praise';if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
- const inL0=state=='list'||state=='intro'||state=='title'&&!ogT,ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
- {const fL=ogL&&ogFin(),sL=ogL&&!fL;if(sL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&sL&&!BGM7._done,BGM7._was!==true);BGM7._was=sL;
+ const netI=state=='intro'&&!!NET&&!REACT,inL0=!netI&&(state=='list'||state=='intro'||state=='title'&&!ogT),ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
+ {const fL=ogL&&ogFin()||netI,sL=ogL&&!ogFin();BGM12.loop=netI;if(sL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&sL&&!BGM7._done,BGM7._was!==true);BGM7._was=sL;
   if(fL&&BGM12._was!==true)BGM12._done=false;if(fL&&BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}bgmPlay(BGM12,BGM_ON&&!document.hidden&&fL&&!BGM12._done,BGM12._was!==true);BGM12._was=fL}
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function crowdBtn(){const b=document.getElementById('btnCrowd');if(b){b.textContent='歓声：'+(crowdOn()?'オン':'オフ');b.onclick=()=>{try{localStorage.setItem(UK('h110-crowd'),crowdOn()?'0':'1')}catch(e){}crowdBtn()}}}
