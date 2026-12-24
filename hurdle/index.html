@@ -114,6 +114,14 @@ kbd{font:700 13px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .sched td,.sched th{font-size:13px}.sched td:first-child{white-space:nowrap}.sched td{white-space:normal}
 .sched tr.cur td{background:#5b46d666;font-weight:700}
 .wq{font-size:11.5px;font-weight:400;line-height:1.5;margin-top:3px;opacity:.9}.wq .ok{color:#7dffb0;font-weight:700}
+.qdec{position:relative;margin:10px auto 12px;padding:18px 150px 18px 20px;max-width:600px;border-radius:12px;background:linear-gradient(135deg,#1a237e,#0b1d57 60%,#3b0d14);border:2px solid #ffd24a;box-shadow:0 0 24px #ffd24a55;text-align:left;animation:qdIn .5s calc(var(--qd) + .1s) both cubic-bezier(.2,1.4,.4,1),qdShake .35s calc(var(--qd) + .95s) both}
+.qdT{font-family:"Dela Gothic One",sans-serif;font-size:34px;color:#ffd24a;letter-spacing:.06em;text-shadow:0 2px 0 #7a5200,0 0 12px #ffd24a88}.qdS{color:#dfe6ff;font-size:14px;font-weight:700;margin-top:2px}
+.stamp{position:absolute;right:12px;top:50%;width:122px;height:122px;margin-top:-61px;border:6px double #d81f26;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#d81f26;background:radial-gradient(circle,#fffdf4 55%,#f6ecd8);
+ font-family:"Dela Gothic One",sans-serif;font-size:25px;line-height:1.12;text-align:center;transform:rotate(-14deg);opacity:0;box-shadow:0 0 0 3px #fffdf4,0 4px 14px #0008,inset 0 0 8px #d81f2655;animation:stampIn .42s calc(var(--qd) + .75s) both cubic-bezier(.3,1.6,.5,1)}
+.stamp span{display:block;white-space:nowrap;letter-spacing:.02em;filter:drop-shadow(0 0 .6px #d81f26)}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-30deg) scale(3.2)}60%{opacity:1;transform:rotate(-12deg) scale(.88)}100%{opacity:.95;transform:rotate(-14deg) scale(1)}}
+@keyframes qdIn{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
+@keyframes qdShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
 .wqm{margin:6px 0;font-size:18px;font-weight:800;color:#ffd24a;text-shadow:0 0 8px #ffd24a66}
 .src{font-size:13px!important;color:#9aa6b8!important;text-align:left}
 .card.menu{width:min(640px,100%)}
@@ -227,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.09（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.10（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1814,7 +1822,7 @@ function hud(){if(state=='menu'||!me||RPON||END)return;cx.textAlign='left';cx.li
  cx.fillStyle='#c9d4e3';cx.font='500 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`風 ${(wind>=0?'+':'')+wind.toFixed(1)}m/s　${(me.v*3.6).toFixed(1)}km/h`,24,58);
  cx.fillStyle='#ffffff22';cx.fillRect(70,74,184,10);
  cx.fillStyle=me.pow>.85?'#7dffb0':'#ffd24a';cx.fillRect(70,74,184*me.pow,10);cx.fillStyle='#fff';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('ピッチ',24,84);
- tvClock(state=='race'||state=='result'?t:0);faceWipe();
+ tvClock(state=='race'||state=='result'?t:0);// faceWipe()：左上の顔のワイプは出さない（ver 22.10）
  if(!HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)};
  const dipTime=state=='race'&&me.fin==null&&me.x>LAST+1.8&&!me.dipDone;
  // タイミングの表示は選手の頭の上（「あなた」の上）について動く
@@ -2268,9 +2276,12 @@ function wqCell(q){const S=wqSt(q);
   +`<span class="${S.jc?'ok':''}">日本選手権 ${S.jp?S.jp+'位'+(S.jc?' ✓':''):S.jcDone?'×':'これから'}</span>`
   +(S.std&&S.jc?'　<span class="ok">出場決定 ✓</span>':'')+`</div>`}
 // レースの前後で、標準記録突破・出場決定が新しく決まったかを調べて、試合後に出す
-function wqDiff(pre,mi){const out=[];WQ.forEach((q,i)=>{if(MEETS.findIndex(x=>x.id==q.id)<=mi)return;const a=pre[i],b=wqSt(q);
- if(b.std&&b.jc&&!(a.std&&a.jc))out.push(`🎉 世界大会出場決定！（${q.n}）`);else if(b.std&&!a.std)out.push(`世界大会標準記録突破！（${q.n} 参加標準 ${q.std.toFixed(2)}）`)});
- return out.map(t=>`<p class="wqm">${esc(t)}</p>`).join('')}
+function wqDiff(pre,mi){const out=[],dec=[];WQ.forEach((q,i)=>{if(MEETS.findIndex(x=>x.id==q.id)<=mi)return;const a=pre[i],b=wqSt(q);
+ if(b.std&&b.jc&&!(a.std&&a.jc))dec.push(q);else if(b.std&&!a.std)out.push(`世界大会標準記録突破！（${q.n} 参加標準 ${q.std.toFixed(2)}）`)});
+ if(dec.length)setTimeout(()=>{try{jpChime()}catch(e){}},900);   // ハンコが押される瞬間に音
+ return dec.map((q,k)=>`<div class="qdec" style="--qd:${k*1.1}s"><div class="qdT">${q.id=='og28'?'オリンピック出場':'世界選手権出場'}</div><div class="qdS">${esc(q.n)}　日本代表</div><div class="stamp"><span>代表<br>決定！</span></div></div>`).join('')+out.map(t=>`<p class="wqm">${esc(t)}</p>`).join('')}
+// 代表選考会（日本選手権）かどうか：スタートリストに出す
+function selOf(){if(!SEAR||!SEA)return null;const m=MEETS[SEA.mi];if(!m)return null;return WQ.find(q=>q.jc==m.id)||null}
 const grade=y=>SEA.g0+(y-2027);
 const spd=()=>Math.round((SEA.vmax-9)*100);
 // ---- 大会とラウンドの進行 ----
@@ -3570,6 +3581,8 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
 function drawList(){const a=Math.max(0,Math.min(1,LT/.35,timer/(listSong()?LIST_FD:.4))),rs=runners.slice().sort((p,q)=>p.lane-q.lane),x0=170,w=620,hy=58,rh=38,y0=hy+84;
  cx.save();cx.globalAlpha=a;const est=rs.some(r=>listPB(r)[1]);cx.fillStyle='#0b0a1ae6';cx.fillRect(x0,hy,w,84+rs.length*rh+10+(est?22:0));
  if(est){cx.fillStyle='#c9d4e3';cx.textAlign='left';cx.textBaseline='middle';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText('＊ はランキングのポイントから見積もった目安（本人の実際の自己ベストではありません）',x0+18,y0+rs.length*rh+12)}
+ {const q=selOf();if(q){const yb=hy+84+rs.length*rh+10+(est?22:0)+6;cx.fillStyle='#ffd24a';cx.fillRect(x0,yb,w,34);cx.fillStyle='#e5322b';cx.fillRect(x0,yb,8,34);cx.fillStyle='#1b1030';cx.textBaseline='middle';cx.textAlign='left';cx.font='400 19px "Dela Gothic One",sans-serif';cx.fillText((q.id=='og28'?'オリンピック':'世界選手権')+' 代表選考会',x0+20,yb+17);
+   cx.textAlign='right';cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${q.n}の日本代表：3位以内＋参加標準 ${q.std.toFixed(2)}`,x0+w-12,yb+17,w*.5)}}
  const g=cx.createLinearGradient(x0,0,x0+w,0);g.addColorStop(0,'#2d4fe6');g.addColorStop(1,'#c33ae0');cx.fillStyle=g;cx.fillRect(x0,hy,w,48);
  cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.fillText(BRD.a,x0+18,hy+25);
  cx.textAlign='right';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.fillText('START LIST',x0+w-18,hy+25);
