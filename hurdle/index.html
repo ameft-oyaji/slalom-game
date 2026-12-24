@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.19（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.20（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2198,14 +2198,17 @@ const MEETS=[
  {id:'oda27',y:2027,d:'2027年4月29日',n:'織田幹雄記念国際',v:'広島広域公園陸上競技場',pool:'jp',R:R2},
  {id:'ggp27',y:2027,d:'2027年5月16日',n:'セイコーゴールデングランプリ',v:'東京（会場調整中）',pool:'ggp',R:R1,req:{pb:13.7,t:'招待の目安：自己ベスト13.70以内（ゲーム上の想定）'}},
  {id:'reg27',y:2027,d:{kanto:'2027年5月18〜21日',kansai:'2027年5月（予定）'},n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:{kanto:'相模原ギオンスタジアム',kansai:'日程未発表（例年は大阪・長居）'},pool:'reg',get R(){return SEA&&SEA.reg=='kansai'?RKS:R3}},
+ {id:'jtr27',y:2027,d:{kanto:'2027年5月中旬（予定）',kansai:'2027年5月下旬（予定）'},n:{kanto:'東日本実業団選手権',kansai:'関西実業団選手権'},v:{kanto:'日程・会場未発表（2026年は5月15〜17日・山形 NDソフトスタジアム）',kansai:'日程・会場未発表（2026年は5月23〜24日・たけびしスタジアム京都）'},pool:'corp',R:R2,req:{open:1,t:'学生はオープン参加（ゲーム上の想定）'}},
  {id:'jc27',y:2027,d:'2027年6月11〜13日',n:'日本選手権',v:'大阪・ヤンマースタジアム長居（世界陸上の代表選考会）',pool:'jc',R:RJC,req:{pb:13.95,t:'参加標準の目安：13.95（ゲーム上の想定）'}},
  {id:'uni27',y:2027,d:'2027年8月1〜12日',n:'ワールドユニバーシティゲームズ',v:'韓国・忠清地域',pool:'uni',R:R3,req:{k:'uni',t:'学生個人か地区インカレで優勝、または日本選手権8位以内'}},
  {id:'ic27',y:2027,d:'2027年9月上旬（予定）',n:'日本インカレ',v:'日程・会場未発表（2026年は9月5〜7日・横浜）',pool:'ic',R:RIC},
  {id:'wc27',y:2027,d:'2027年9月10〜19日',n:'世界陸上 北京',v:'北京・国家体育場',pool:'world',R:R3W,world:1,req:{k:'wc',t:'日本選手権3位以内＋2027年に13.27以内（標準記録は東京2025と同じと想定）'}},
+ {id:'jtz27',y:2027,d:'2027年9月24〜26日',n:'全日本実業団対抗',v:'京都・たけびしスタジアム京都',pool:'corpz',R:R2,req:{pb:13.8,t:'学生は招待枠（ゲーム上の想定：自己ベスト13.80以内）'}},
  {id:'gk28',y:2028,d:'2028年4月下旬（予定）',n:'日本学生個人選手権',v:'日程・会場未発表',pool:'stu',R:R3},
  {id:'oda28',y:2028,d:'2028年4月29日（予定）',n:'織田幹雄記念国際',v:'広島（予定）',pool:'jp',R:R2},
  {id:'ggp28',y:2028,d:'2028年5月（予定）',n:'セイコーゴールデングランプリ',v:'東京（予定）',pool:'ggp',R:R1,req:{pb:13.7,t:'招待の目安：自己ベスト13.70以内（ゲーム上の想定）'}},
  {id:'reg28',y:2028,d:'2028年5月（予定）',n:{kanto:'関東インカレ',kansai:'関西インカレ'},v:'日程・会場未発表',pool:'reg',get R(){return SEA&&SEA.reg=='kansai'?RKS:R3}},
+ {id:'jtr28',y:2028,d:'2028年5月（予定）',n:{kanto:'東日本実業団選手権',kansai:'関西実業団選手権'},v:'日程・会場未発表',pool:'corp',R:R2,req:{open:1,t:'学生はオープン参加（ゲーム上の想定）'}},
  {id:'jc28',y:2028,d:'2028年6月（予定）',n:'日本選手権',v:'日程・会場未発表（五輪の代表選考会）',pool:'jc',R:RJC,req:{pb:13.95,t:'参加標準の目安：13.95（ゲーム上の想定）'}},
  {id:'og28',y:2028,d:'2028年7月17日 予選／20日 準決勝／21日 決勝',n:'ロサンゼルス五輪',v:'ロサンゼルス・メモリアルコロシアム',pool:'world',R:ROG,world:1,req:{k:'og',t:'日本選手権3位以内＋2027年以降に13.18以内（World Athletics発表の参加標準）'}}];
 let SEA=null,SEAR=false;
@@ -2218,7 +2221,11 @@ const sample=T=>T+gauss()*.08;
 function cpuFromT(e){const react=e.rt?Math.max(.105,e.rt+gauss()*.012):rnd(.12,.17),k=rnd(1.15,1.35),hit=e.T<13.3?.05:e.T<13.8?.08:.12,perf=e.T+gauss()*.07;
  return{react,k,hit,vtop:110/Math.max(9,perf-react-1/k-hit*1.25+CPU_OFF)}}
 let CPU_OFF=.12;
-function loadS(){try{return JSON.parse(localStorage.getItem(UK('h110-season')))}catch(e){return null}}
+function loadS(){try{return seaMig(JSON.parse(localStorage.getItem(UK('h110-season'))))}catch(e){return null}}
+// v1 のシーズン（実業団の大会が入る前）の「いまの大会の番号」を、大会のidで今の並びに直す。もう過ぎた実業団の大会は「－」にする
+const MEETS_V1=['gk27','oda27','ggp27','reg27','jc27','uni27','ic27','wc27','gk28','oda28','ggp28','reg28','jc28','og28'];
+function seaMig(S){if(!S||typeof S!='object'||(S.v||1)>=2)return S;const id=MEETS_V1[S.mi];S.mi=id?MEETS.findIndex(m=>m.id==id):MEETS.length;
+ MEETS.forEach((m,i)=>{if(i<S.mi&&!MEETS_V1.includes(m.id)&&!(S.res||{})[m.id])(S.res=S.res||{})[m.id]={txt:'－（この大会が入る前に通過）'}});S.v=2;return S}
 function saveS(){try{localStorage.setItem(UK('h110-season'),JSON.stringify(SEA))}catch(e){}}
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // 社会人選手の漢字名と所属（登録団体名）：2026年の日本選手権・全日本実業団・木南記念・織田記念などのリザルト（TrackNote掲載）から
@@ -2274,8 +2281,13 @@ function poolFor(m){const E=a=>({rk:a.rk,jp:a.jp,n:a.n,k:KANJI[a.n]||(SHA[a.n]&&
   case 'ic':{const k=kansaiFor(m.y,NIC).map(a=>({...a,bib:NICN[a.n].bib})).slice(0,39);return[...k,...stu.filter(a=>!k.some(x=>x.n==a.n))].slice(0,39)}
   case 'reg':{if(SEA.reg=='kansai'){const k=kansaiFor(m.y).slice(0,23),R=rng(SEA.seed+m.y),o=stu.filter(a=>!k.some(x=>x.n==a.n));for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return[...k,...o].slice(0,23)}
    const k=kansaiFor(m.y,KTIC).slice(0,23),R=rng(SEA.seed+m.y),o=stu.filter(a=>!k.some(x=>x.n==a.n));for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return[...k,...o].slice(0,23)}
+  case 'corp':{const R=rng(SEA.seed+m.y*7),o=corpPool().map(E);for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.slice(0,15)}   // 地域の実業団選手権：実業団の選手から抽選
+  case 'corpz':return corpPool().map(E).slice(0,23);   // 全日本実業団：実業団の選手の上から
   case 'uni':return[...UNI,...stu.slice(0,7)]}}
+// 実業団（会社・クラブ）に所属する選手：大学・陸協・スポーツ協会などの所属は外す
+function corpPool(){return JRANK.filter(a=>SHA[a.n]&&!/大$|陸協|スポ協|競技力/.test(SHA[a.n][1]))}
 function elig(m){const r=m.req;if(!r)return[true,''];const R=SEA.res,y=m.y%100;
+ if(r.open)return[true,r.t];
  if(r.pb)return[(SEA.pb||99)<=r.pb,r.t];
  if(r.k=='uni')return[[`gk${y}`,`reg${y}`].some(id=>R[id]&&R[id].place==1)||((R[`jc${y}`]||{}).place||99)<=8,r.t];
  if(r.k=='wc')return[((R.jc27||{}).place||99)<=3&&(SEA.sb[2027]||99)<=13.27,r.t];
@@ -2408,7 +2420,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   <label>2027年春の学年<select id="sgr"><option value="1">1年</option><option value="2" selected>2年</option><option value="3">3年</option></select></label></div>
   <div class="lv"><button class="go" id="snew">シーズン開始</button><button id="toMenu">メニューへ</button></div>`;
   {const sv=document.getElementById('suv'),sr=document.getElementById('sreg'),up=()=>{sr.textContent='地区：'+(regOfU(sv.value)=='kansai'?'関西（関西インカレに出場）':'関東（関東インカレに出場）')};sv.onchange=up;up()}
-  document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:1,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
+  document.getElementById('snew').onclick=()=>{const u=document.getElementById('suv').value;SEA={v:2,seed:Math.random()*1e9|0,name:document.getElementById('snm').value.trim()||'YOU',u,reg:regOfU(u),g0:+document.getElementById('sgr').value,mi:0,cur:null,res:{},pb:null,sb:{},vmax:9.35};saveS();showSeason()};
  }else{const done=SEA.mi>=MEETS.length,m=MEETS[SEA.mi];let top='';
   if(done&&!SEA.endSeen){SEA.endSeen=1;saveS();if(endPart(SEA.res.og28))praiseStart();else endStart();return}   // シーズンを終えたら、たたえる画面 → エンディング
   if(done){const og=SEA.res.og28;top=`<div class="next"><b>シーズン終了</b><p>${og&&og.place?`ロサンゼルス五輪 決勝${og.place}位！${og.place<=3?'メダル獲得！':''}`:og&&og.txt&&!og.txt.startsWith('出場資格')?`ロサンゼルス五輪 ${esc(og.txt)}`:'ロサンゼルス五輪には届きませんでした。'}</p>${SEA.endSeen==1?'<p style="font-size:.9em;opacity:.85">エンディングが途中で止まっていました。</p><div class="lv"><button class="go" id="sendr">エンディングをもう一度見る</button></div>':''}</div>`}   // 途中で落ちた（閉じた）ときだけ、エンディングを見直せる
@@ -2418,7 +2430,7 @@ function showSeason(){REACT=null;SEAR=false;EV=null;state='menu';BRD=BRD0;hide('
   const yNow=done?2028:m.y;
   el.innerHTML=`<h2>シーズンモード</h2><p>${esc(SEA.name)}（${SEA.u?esc(UFULL(SEA.u))+'・':''}${SEA.reg=='kanto'?'関東':'関西'}・${grade(yNow)}年）　自己ベスト ${SEA.pb?SEA.pb.toFixed(2):'－'}　2027年 ${SEA.sb[2027]?SEA.sb[2027].toFixed(2):'－'}　2028年 ${SEA.sb[2028]?SEA.sb[2028].toFixed(2):'－'}　スピード ${spd()}</p>${top}
   <div class="scroll"><table class="sched"><thead><tr><th>日程</th><th>大会</th><th>結果</th></tr></thead><tbody>${MEETS.map((x,i)=>`<tr class="${i==SEA.mi?'cur':''}"><td>${esc(pick(x.d))}</td><td>${esc(pick(x.n))}${(()=>{const q=WQ.find(q=>q.id==x.id);return q?wqCell(q):''})()}</td><td>${SEA.res[x.id]?esc(SEA.res[x.id].txt):i==SEA.mi?'次の大会':''}</td></tr>`).join('')}</tbody></table></div>
-  <p class="src">日程は2026年12月時点の発表（日本陸連・関東学連・月刊陸上競技・World Athletics・FISU）。「予定」は未発表で前年をもとにした見込みです。世界ランキングと日本人ランキングは2026年12月1日付、実力はランキングスコアからの推定です。地区インカレは所属が分からないため、大学生年代の選手から抽選で出場します。ユニバの海外選手は架空です。</p>
+  <p class="src">日程は2026年12月時点の発表（日本陸連・関東学連・日本実業団陸上競技連合・月刊陸上競技・World Athletics・FISU）。実業団の大会への学生の出場はゲーム上の想定です。「予定」は未発表で前年をもとにした見込みです。世界ランキングと日本人ランキングは2026年12月1日付、実力はランキングスコアからの推定です。地区インカレは所属が分からないため、大学生年代の選手から抽選で出場します。ユニバの海外選手は架空です。</p>
   <div class="lv"><button id="toMenu">メニューへ</button><button id="sreset">最初からやり直す</button></div>`;
   const g=document.getElementById('sgo');if(g)g.onclick=()=>SEA.cur?roundStart():meetStart();
   const sk=document.getElementById('sskip');if(sk)sk.onclick=()=>skipMeet(false);
