@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.34（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.35（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -627,7 +627,7 @@ function drawMont(g,x,y,R,F,skin,ex){const hi=F?MONT_H[F.h]:null;if(hi==null)ret
  g.strokeStyle=brow;g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1,3.2*k);g.beginPath();g.moveTo(X(108),Y(48+dn));g.quadraticCurveTo(X(124),Y(41+d*.3+dn*.3),X(144),Y(45+d));g.stroke();
  g.lineWidth=Math.max(1,2.6*k);g.beginPath();g.moveTo(X(157),Y(45+d));g.quadraticCurveTo(X(166),Y(42),X(175),Y(46+dn));g.stroke();
  if(ex=='smile'||ex=='push'||ex=='max'||ex=='oh'){g.fillStyle=ex=='oh'?'#5a1e1e':'#8e2a2a';g.beginPath();g.ellipse(X(147),Y(98),(ex=='oh'?4:ex=='smile'?8:10)*k,(ex=='oh'?5:ex=='smile'?4:4.5)*k,0,0,7);g.fill();}
- g.drawImage(H,X(0),Y(-50),250*k,167*k);g.restore();return true}
+ g.drawImage(H,X(13.3),Y(-34.6),215*k,143.6*k);g.restore();return true}
 // 正面のモンタージュ：素体（目・まゆ・口は消してある）→上着→表情の線（かけ算で肌になじませる）→白目・ひとみ・歯→髪。枠は150x180、頭のてっぺん26・あご127
 const MONT_EX={smile:0,oh:0,focus:1,push:1,max:1,sad:2,calm:3};
 function drawMontF(g,x,y,R,F,skin,ex){const hi=F?MONT_FH[F.h]:null;if(hi==null)return false;const bi=montBase(skin),e=MONT_EX[ex]??3,ci=Math.max(0,MONT_EY.indexOf(F.ey)),
