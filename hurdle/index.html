@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.55（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.56（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1113,9 +1113,9 @@ const AIRK=[
 // もう片方の腕は上を通らず、下からうしろへ引く（ひじは少し曲げ、手は腰の横〜うしろ）。振り上げ脚はまっすぐ前、つま先は上。抜き脚は膝を横に開いてたたむ
 const AIRK2=[
  [0,  [.55, 1.2,.3,   -.5,-.62,   -.55,.75,  1.15,1.45, 0]],
- [.3, [1.15,1.5,1.42, -.45,-1.3,  -1.35,-.95, 1.35,1.5, .55]],   // アタック：反対の腕を足先へ伸ばし、もう片方の腕を後ろ上へ引く
- [.55,[1.3, 1.52,1.52, 1.25,-1.45, -2.0,-1.6, 1.15,1.25, 1]],  // バーの上：上体を深く、前の腕はすねの方へ、後ろの腕は手が頭の横の高さ
- [.78,[1.0, .55,.38,  1.4,-.45,   -1.6,-1.15,  .7,1.1, .7]],      // 振り下ろし：引いた腕を前へ戻しはじめる
+ [.3, [1.15,1.5,1.42, -.45,-1.3,  -1.5,-.4, 1.35,1.5, .55]],   // アタック：反対の腕を足先へ伸ばし、もう片方の腕を後ろ上へ引く
+ [.55,[1.3, 1.52,1.52, 1.25,-1.45, -2.2,-.85, 1.15,1.25, 1]],  // バーの上：上体を深く、前の腕はすねの方へ、後ろの腕は手が頭の横の高さ
+ [.78,[1.0, .55,.38,  1.4,-.45,   -1.7,-.5,  .7,1.1, .7]],      // 振り下ろし：引いた腕を前へ戻しはじめる
  [1,  [.5,  .08,-.05, 1.2,.2,      .55,1.4,   -.35,.7, .12]]];
 function airK(s,v){const K=v?AIRK2:AIRK;s=Math.max(0,Math.min(1,s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;const[a,P]=K[i],[b,Q]=K[i+1];let u=(s-a)/(b-a);u=u*u*(3-2*u);return P.map((v,j)=>v+(Q[j]-v)*u)}
 // ---- update ----
