@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.53（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.54（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -944,7 +944,7 @@ function resumeRace(){const o=resumeGet();if(!o)return false;
  return false}
 function begin(opp){DEMO=0;audioKick();PRAC=opp=='solo'?{tkA:[],ldA:[],tap:0,seg:[],sp:[]}:null;HOLD=false;for(const r of runners||[]){r.sp=0;r.sw=0;r.sd=null}audioOn();landLock();try{const n=String(Date.now());sessionStorage.setItem('h110-racing',n);localStorage.setItem('h110-racing',n);localStorage.removeItem('h110-diag')}catch(e){}
  if(RESBRD){BRD=RESBRD;RESBRD=null}resumeSave(opp);texFree();preloadSigns();
- DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;aliRoll();RPF=!REACT&&runners.length>1?[]:null;state=NET&&!REACT?'intro':RPF?'list':'pre';timer=state=='list'?LIST_T:state=='intro'?introLen(runners.length):PRE_T;LT=0;PT=0;INK=-1;skipBtn(state=='list'||state=='intro'&&!!NET&&NET.host);try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
+ DIAG={gap:0,where:'',err:''};if(!EV&&!SEAR)RKNOW=null;setup(opp);for(const r of runners){r.rb=r.me?PRB():r.net?'L':Math.random()<.5?'R':'L';r.av=r.me?PAV():Math.random()<.5?1:0;r.fs1=null;rbPh(r)}RC=null;FSC=null;{const cs=runners.filter(r=>!r.me);if(!NET&&!REACT&&cs.length&&Math.random()<.03)FSC=cs[Math.random()*cs.length|0]}RP=null;aliRoll();RPF=!REACT&&runners.length>1?[]:null;state=NET&&!REACT?'intro':RPF?'list':'pre';timer=state=='list'?LIST_T:state=='intro'?introLen(runners.length):PRE_T;LT=0;PT=0;INK=-1;skipBtn(state=='list'||state=='intro'&&!!NET&&NET.host);try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}hide('menu');hide('top');hide('setp');hide('helpov');hide('res')}
 const hide=id=>document.getElementById(id).hidden=true,show=id=>{const el=document.getElementById(id);el.hidden=false;if(id=='res'||id=='menu'||id=='sea'||id=='top')syncSoon();if(!(state=='menu'||DEMO)||!['menu','top','setp','helpov'].includes(id)){el.classList.add('lk');clearTimeout(el._lk);const t0=performance.now();
  // 結果・失格画面：出てから1.8秒、かつ最後に画面を叩いてから1.3秒たつまではボタンが効かない（連打の指で押してしまわないように）
  // ただし3秒たったら必ず効く（ボタンを何度も押していると、そのタップでいつまでも効かないままになっていた）。ほかの画面は0.4秒だけ
@@ -960,6 +960,7 @@ function vib(ms){if(DEMO)return;if(!VIB_ON())return;try{if(navigator.vibrate){na
  if(!VIBL){VIBL=document.createElement('label');VIBL.setAttribute('aria-hidden','true');VIBL.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;VIBL.appendChild(i);document.body.appendChild(VIBL)}
  const n=Array.isArray(ms)?Math.ceil(ms.length/2):1;for(let k=0;k<n;k++)setTimeout(()=>VIBL.click(),k*120)}catch(e){}}
 // スタブロ（スターティングブロック）の足：'L'＝左足が後ろ（右足が前）、'R'＝右足が後ろ（左足が前）。号砲のあとの一歩目は後ろの足から出すと加速が上がる
+const PAV=()=>{try{return prof().av==1?1:0}catch(e){return 0}};   // ハードル越えの腕：0＝両腕を前へ（今までの形）、1＝片腕を下からうしろへ（写真の形）。選手情報で選ぶ
 const PRB=()=>{try{const p=USER?(JSON.parse(localStorage.getItem('h110-users'))||{})[USER]:null;if(p&&(p.rb=='L'||p.rb=='R'))return p.rb;return localStorage.getItem(UK('h110-rb'))=='R'?'R':'L'}catch(e){return'L'}};
 // 走りの脚の周期 ph：4.1 のとき右脚が後ろ・左脚が前（＝左足が後ろの構えから左足で一歩目）。右足が後ろの選手は半周ずらす
 const rbPh=r=>{if(r.rb=='R')r.ph+=Math.PI};
@@ -1092,7 +1093,7 @@ function crouchStep(dt){for(const r of runners){if(state=='race'&&r.react!=null&
  if(w>r.sp){r.sw=(r.sw||0)+dt;if(r.sw<r.sd)continue;r.sp=Math.min(1,r.sp+dt/(r.su||.7))}else{r.sw=0;if(w<r.sp)r.sp=Math.max(0,r.sp-dt/.45)}}}
 // ハードルを越える動き：r.fs は踏み切り0 → 着地1 → 着地後1.3まで（そのあと null）
 function flightStep(r,dt){if(r.st>0){r.fs=null;return}
- if(r.air&&r.fs==null){r.ph=1.15;if(r.av==null)r.av=Math.random()<.5?1:0}   // 空中の形：レースの最初の踏み切りで2通りからえらび、そのレースの最後まで同じ形
+ if(r.air&&r.fs==null){r.ph=1.15;if(r.av==null)r.av=Math.random()<.5?1:0}   // 空中の形：レースの前に決める（自分は選手情報で選んだ形、CPUはランダム）。そのレースの最後まで同じ形
                                              // 踏み切り：振り上げ脚の腿が前に上がる位置から
  if(!r.air&&r.fs!=null&&r.fs<1)r.ph=3.6;                  // 着地：振り上げ脚が接地、抜き脚の膝が前へ
  if(r.air){if(r.me&&r.vy!=null)r.fs=Math.max(0,Math.min(1,(VY0-r.vy)/GR/AIR));
@@ -2814,7 +2815,8 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   <p style="margin:8px 0">スパイク<br><canvas id="rsp" width="160" height="64" style="display:block;width:160px;height:64px;max-width:none;margin:4px auto;background:#ffffff14;border-radius:10px"></canvas>
   <span id="rsd" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center">${SHOE_D.map(([k,n])=>`<button type="button" data-sd="${k}" aria-pressed="${k==shoeOf(P.sd,P.sc).d}" style="font-size:13px;min-height:32px;padding:2px 10px;border:3px solid ${k==shoeOf(P.sd,P.sc).d?'#fff':'transparent'}">${n}</button>`).join('')}</span><br>
   <span id="rsc" style="display:inline-flex;flex-wrap:wrap;gap:6px;max-width:16em;justify-content:center;margin-top:6px">${SHOE_C.map((c,i)=>`<button type="button" data-sc="${i}" aria-pressed="${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)}" title="${c.n}" aria-label="${c.n}" style="width:34px;height:34px;padding:0;border-radius:50%;background:linear-gradient(135deg,${c.b} 55%,${c.a} 55%);border:3px solid ${i==((P.sc|0)<SHOE_C.length?P.sc|0:0)?'#fff':'transparent'}"></button>`).join('')}</span><br><span id="rscn" style="font-size:13px;color:#c9d4e3"></span></p></div>
-  <div class="rsec"><h3>スタート</h3><p style="margin:8px 0">スタブロで後ろに置く足<br><span id="rrb" class="rtg">${[['L','左足が後ろ'],['R','右足が後ろ']].map(([v,t])=>`<button type="button" data-rb="${v}" aria-pressed="${PRB()==v}">${t}</button>`).join('')}</span><br><span style="font-size:13px;color:#c9d4e3">号砲のあとの一歩目を、後ろの足のボタンから出すと加速が上がります</span></p></div>`;
+  <div class="rsec"><h3>スタート</h3><p style="margin:8px 0">スタブロで後ろに置く足<br><span id="rrb" class="rtg">${[['L','左足が後ろ'],['R','右足が後ろ']].map(([v,t])=>`<button type="button" data-rb="${v}" aria-pressed="${PRB()==v}">${t}</button>`).join('')}</span><br><span style="font-size:13px;color:#c9d4e3">号砲のあとの一歩目を、後ろの足のボタンから出すと加速が上がります</span></p>
+  <p style="margin:8px 0">ハードルを越えるときの腕<br><span id="rav" class="rtg">${[[0,'両腕を前へ'],[1,'片腕をうしろへ']].map(([v,t])=>`<button type="button" data-av="${v}" aria-pressed="${(P.av==1?1:0)==v}">${t}</button>`).join('')}</span><br><span style="font-size:13px;color:#c9d4e3">選んだ形で、レースの最初から最後まで跳びます（速さは同じ）</span></p></div>`;
  let h;
  if(mode=='login')h=`<h2>ログイン</h2>${inp('ru','ユーザー名','maxlength="16" autocomplete="username" autocapitalize="off" value="'+esc(localStorage.getItem(CUR_K)||'')+'"')}${pin('rp','PW（数字4けた）')}
   <p class="pb" id="rmsg">${esc(msg||'')}</p><div class="lv"><button class="go" id="rgo">ログイン</button></div>
@@ -2851,13 +2853,13 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),goTop()):showReg('login');
  for(const id of['rv','ra','rt'])if($(id))$(id).onchange=()=>{const o=$(id).value=='__other';$(id+'o').style.display=o?'':'none';if(o)$(id+'x').focus()};
  const tg=(id,f)=>{if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children)x.setAttribute('aria-pressed',x==b);if(f)f(b)}};
- tg('raf',b=>{const c=b.dataset.aff=='corp';$('rU').hidden=c;$('rC').hidden=!c});tg('rrb');
+ tg('raf',b=>{const c=b.dataset.aff=='corp';$('rU').hidden=c;$('rC').hidden=!c});tg('rrb');tg('rav');
  for(const id of['ru','rp','rp2','rk','rn','rvx','rax','rtx'])if($(id))$(id).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('rgo').click()}});
  $('rgo').onclick=async()=>{
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),corp=!!document.querySelector('#raf [data-aff="corp"][aria-pressed="true"]'),sv=id=>($(id).value=='__other'?$(id+'x').value:$(id).value).trim().slice(0,14),univ=corp?sv('rt'):sv('rv'),alma=corp?sv('ra'):'',rbB=document.querySelector('#rrb [aria-pressed="true"]'),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2(corp?'実業団（チーム名）を入れてください':'大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:0,eye:montBase(sb&&okSkin(sb.dataset.skin)||'')==2?2:0,gr:corp?'':$('rgr').value,aff:corp?'corp':'',alma,rb:rbB?rbB.dataset.rb:'L',...shSel()}};
+   if(!univ)return say2(corp?'実業団（チーム名）を入れてください':'大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:0,eye:montBase(sb&&okSkin(sb.dataset.skin)||'')==2?2:0,gr:corp?'':$('rgr').value,aff:corp?'corp':'',alma,rb:rbB?rbB.dataset.rb:'L',av:(document.querySelector('#rav [aria-pressed="true"]')||{dataset:{av:0}}).dataset.av==1?1:0,...shSel()}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);try{localStorage.setItem(UK('h110-rb'),v.rb)}catch(e){}hide('reg');goTop();syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
