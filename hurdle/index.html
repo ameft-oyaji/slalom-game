@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.48（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.49（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1092,7 +1092,8 @@ function crouchStep(dt){for(const r of runners){if(state=='race'&&r.react!=null&
  if(w>r.sp){r.sw=(r.sw||0)+dt;if(r.sw<r.sd)continue;r.sp=Math.min(1,r.sp+dt/(r.su||.7))}else{r.sw=0;if(w<r.sp)r.sp=Math.max(0,r.sp-dt/.45)}}}
 // ハードルを越える動き：r.fs は踏み切り0 → 着地1 → 着地後1.3まで（そのあと null）
 function flightStep(r,dt){if(r.st>0){r.fs=null;return}
- if(r.air&&r.fs==null)r.ph=1.15;                         // 踏み切り：振り上げ脚の腿が前に上がる位置から
+ if(r.air&&r.fs==null){r.ph=1.15;r.av=Math.random()<.5?1:0}   // 踏み切りごとに、空中の形を2通りからえらぶ
+ if(false)r.ph=1.15;                         // 踏み切り：振り上げ脚の腿が前に上がる位置から
  if(!r.air&&r.fs!=null&&r.fs<1)r.ph=3.6;                  // 着地：振り上げ脚が接地、抜き脚の膝が前へ
  if(r.air){if(r.me&&r.vy!=null)r.fs=Math.max(0,Math.min(1,(VY0-r.vy)/GR/AIR));
   else{let f=null;for(const hx of HURD)if(r.x>hx-2.1&&r.x<hx+1.6)f=(r.x-hx+2.1)/3.7;r.fs=f==null?.5:Math.max(0,Math.min(1,f))}}
@@ -1107,7 +1108,15 @@ const AIRK=[
  [.55,[1.1, 1.45,1.38, 1.25,-1.45, -.6,.5,    1.2,1.35, 1]],   // バーの上：振り上げ脚はほぼ水平に前へ、抜き脚は膝を横へ開いて前へ回し、足首を膝の後ろで高くたたむ（どちらの足もバーより上）
  [.78,[.85, .55,.38,  1.4,-.45,    -.25,.9,   .5,1.2, .7]],     // 振り下ろし：振り上げ脚を下へ、抜き脚の膝を胸の前へ引き上げる
  [1,  [.5,  .08,-.05, 1.2,.2,      .55,1.4,   -.35,.7, .12]]];  // 着地：振り上げ脚は体の真下、抜き脚の膝が高く前に（そのまま走りへ）
-function airK(s){s=Math.max(0,Math.min(1,s));let i=0;while(i<AIRK.length-2&&s>AIRK[i+1][0])i++;const[a,P]=AIRK[i],[b,Q]=AIRK[i+1];let u=(s-a)/(b-a);u=u*u*(3-2*u);return P.map((v,j)=>v+(Q[j]-v)*u)}
+// もうひとつの空中の形（ユーザーの写真：リオ五輪の110mH）：上体を深く倒し、振り上げ脚と反対の腕をすねの方へ前下に伸ばし、
+// もう片方の腕はひじを曲げて手を頭の横の高さまで引き上げる。振り上げ脚はまっすぐ前、つま先は上。抜き脚は膝を横に開いてたたむ
+const AIRK2=[
+ [0,  [.55, 1.2,.3,   -.5,-.62,   -.55,.75,  1.15,1.45, 0]],
+ [.3, [1.15,1.5,1.42, -.45,-1.3,  -.8,1.9, 1.45,1.3, .55]],   // アタック：反対の腕を足先へ伸ばし、もう片方の腕を後ろ上へ引く
+ [.55,[1.3, 1.52,1.52, 1.25,-1.45, -.95,2.55, 1.42,1.02, 1]],  // バーの上：上体を深く、前の腕はすねの方へ、後ろの腕は手が頭の横の高さ
+ [.78,[1.0, .55,.38,  1.4,-.45,   -.6,1.8,  .7,1.1, .7]],      // 振り下ろし：引いた腕を前へ戻しはじめる
+ [1,  [.5,  .08,-.05, 1.2,.2,      .55,1.4,   -.35,.7, .12]]];
+function airK(s,v){const K=v?AIRK2:AIRK;s=Math.max(0,Math.min(1,s));let i=0;while(i<K.length-2&&s>K[i+1][0])i++;const[a,P]=K[i],[b,Q]=K[i+1];let u=(s-a)/(b-a);u=u*u*(3-2*u);return P.map((v,j)=>v+(Q[j]-v)*u)}
 // ---- update ----
 function update(dt){
  if(DEMO)demoAuto(dt);
@@ -1540,7 +1549,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
     else if(P>=3&&P<4.2){const i=Math.floor((P-3)/.4)%2,v=S(Math.PI*((P-3)%.4)/.4),o=1-i;hip=[0,.98+.04*v];ls=[];ls[i]=[1.4*v,1.4*v-1.8*v];ls[o]=[-.05*v,-.05*v];as=[];as[o]=[.8*v+.05,.8*v+.85*v];as[i]=[-.45*v,-.45*v+.3];ta=.05}
     else{ta=.12;as=[[.06,.12],[-.04,.04]]}}
    else if(k==5){const q=(S(T*1.2)+1)/2;hip=[0,.98-.32*q];ta=.12+.35*q;ls=[[.9*q,.9*q-1*q],[-.5*q,-.5*q-.15*q]];as=[[.4+.5*q,.5+.5*q],[.3+.5*q,.4+.5*q]]}}
-  else if(pose=='air'){const K=airK(r.fs??0);hip=[0,.9+r.y*.33];ta=K[0];ls=[[K[1],K[2]],[K[3],K[4]]];as=[[K[5],K[6]],[K[7],K[8]]];abA=K[9]}
+  else if(pose=='air'){const K=airK(r.fs??0,r.av);hip=[0,.9+r.y*.33];ta=K[0];ls=[[K[1],K[2]],[K[3],K[4]]];as=[[K[5],K[6]],[K[7],K[8]]];abA=K[9]}
   // ブロックを蹴る瞬間：前足（右）は後ろへ伸びきり、後ろ足（左）の膝が前へ。右腕を前へ突き出し、左腕は後ろ上へ振り上げる。胴体は地面と35〜45度
   else if(pose=='block'){const u=Math.min(1,tau0/.22);hip=[0,.7+.08*u];ta=1.02-.1*u;ls=[[-.72-.1*u,-.8-.1*u],[.7+.45*u,-.35]];as=[[1.2+.4*u,1.55+.3*u],[-1.7-.5*u,-1.9-.5*u]]}
   // フライング失格（オンライン対戦）：両ひざを地面につき、前へうずくまって、左右の拳で交互に地面をたたく。体は泣きじゃくって小さく震える
