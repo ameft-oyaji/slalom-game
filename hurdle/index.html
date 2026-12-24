@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.23（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.24（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3619,17 +3619,22 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
   // レーン色の帯（左から斜めに差し込む）
   const bx=-W+eOut(u/.2)*W+ox,by=118,bh=150;
   cx.fillStyle=col;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+W*.78+60,by);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.fill();
+  // 顔（正面）：帯の右寄り。帯の形で切り抜いて、首は帯の下で切れる。少し遅れてふわっと出る
+  const fR=50,fx=bx+W*.78-58,fy=by+bh/2+4,fa=eOut((u-.12)/.25);
+  if(fa>0){cx.save();cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+W*.78+60,by);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.clip();cx.globalAlpha=fa;
+   const gl=cx.createRadialGradient(fx,fy,fR*.4,fx,fy,fR*1.5);gl.addColorStop(0,'#ffffff55');gl.addColorStop(1,'#ffffff00');cx.fillStyle=gl;cx.fillRect(fx-fR*1.6,by,fR*3.2,bh);
+   drawFace(cx,fx,fy+(1-fa)*14,fR,r.face||(r.face=rndFace()),r.skin||'#e0b08a',r.me?'focus':'calm');cx.restore()}
   cx.fillStyle='#0008';cx.beginPath();cx.moveTo(bx,by+bh-34);cx.lineTo(bx+W*.78+11,by+bh-34);cx.lineTo(bx+W*.78,by+bh);cx.lineTo(bx,by+bh);cx.fill();
   // 大きなレーン番号
   const dark=r.lane==3||r.lane==5;cx.textAlign='center';cx.fillStyle=dark?'#1b1030':'#fff';cx.font='400 118px "Dela Gothic One",sans-serif';cx.fillText(r.lane,bx+W*.08+40,by+bh/2-6);
   cx.font='700 13px "Zen Kaku Gothic New",sans-serif';cx.fillText('LANE',bx+W*.08+40,by+18);
   // 名前（右から飛び込む・残像つき）
-  const nm=(X&&X.k)||r.name,sub=[r.name!=nm?r.name:'',X&&X.u||'',X&&X.cc||''].filter(Boolean).join('　'),ne=eOut((u-.08)/.22),nx=W*.22+(1-ne)*W*.8+ox;
+  const nmax=Math.max(120,W*.56-58-fR*1.3-(r.me?70:10)),nm=(X&&X.k)||r.name,sub=[r.name!=nm?r.name:'',X&&X.u||'',X&&X.cc||''].filter(Boolean).join('　'),ne=eOut((u-.08)/.22),nx=W*.22+(1-ne)*W*.8+ox;
   cx.textAlign='left';cx.font='400 52px "Dela Gothic One",sans-serif';
-  for(let j=3;j>=1;j--){cx.globalAlpha=(1-ne)*.25*j/3;cx.fillStyle='#fff';cx.fillText(nm,nx+j*46*(1-ne),by+bh/2-14)}
-  cx.globalAlpha=1;cx.fillStyle=dark?'#1b1030':'#fff';cx.fillText(nm,nx,by+bh/2-14);
+  for(let j=3;j>=1;j--){cx.globalAlpha=(1-ne)*.25*j/3;cx.fillStyle='#fff';cx.fillText(nm,nx+j*46*(1-ne),by+bh/2-14,nmax)}
+  cx.globalAlpha=1;cx.fillStyle=dark?'#1b1030':'#fff';cx.fillText(nm,nx,by+bh/2-14,nmax);
   {const al=!r.cpu&&(r.me||X)?aliasOf(r.me?stSum():X):'';if(al){cx.fillStyle=dark?'#1b1030':'#ffe25a';cx.font='700 21px "Zen Kaku Gothic New",sans-serif';cx.fillText('「'+al+'」',nx-8,by+22);cx.font='400 52px "Dela Gothic One",sans-serif'}}
-  if(r.me){const wn=cx.measureText(nm).width;cx.fillStyle='#ffd24a';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',nx+wn+14,by+bh/2-10)}
+  if(r.me){const wn=Math.min(nmax,cx.measureText(nm).width);cx.fillStyle='#ffd24a';cx.font='700 16px "Zen Kaku Gothic New",sans-serif';cx.fillText('あなた',nx+wn+14,by+bh/2-10)}
   cx.fillStyle='#fff';cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub||' ',nx,by+bh-17);
   // 個人記録のパネル（順にはじけるように出る・数字はルーレットのように回って止まる）
   const cpb=r.cpu?listPB(r):null,cpv=cpb&&+cpb[0]>0?+cpb[0]:null;   // CPUライバルは自己ベスト（ランキングからの見積もりなら目安と書く）
