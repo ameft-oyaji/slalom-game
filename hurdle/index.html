@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.45（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.46（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -4083,10 +4083,10 @@ function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();LASTR=RP
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート',bk:OGB()&&Math.random()<.5}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
   if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1});}
- if(NET)for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam,net:!!NET,fz:runners.map(r=>r.fin)};floats=[];state='replay';skipBtn(true)}
+ if(NET)for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam,net:!!NET,og:!!NET&&NET.venue=='og',fz:runners.map(r=>r.fin)};floats=[];state='replay';skipBtn(true)}
 function rpStep(dt){const R=RP;if(R.board){R.board.t+=dt;if(R.board.t>=rbLen())rpEnd();return}   // 電光掲示板のあいだ
 if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
- const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){if(R.net){R.board={t:0,fx:runners.map(()=>RB_FX[Math.random()*3|0]),sd:Math.random()*1e4|0};for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}rpApply(RPF[RPF.length-1].t);return}rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
+ const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){if(R.og){R.board={t:0,fx:runners.map(()=>RB_FX[Math.random()*3|0]),sd:Math.random()*1e4|0};for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}rpApply(RPF[RPF.length-1].t);return}rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
 function rpFrame(tt){const F=RPF;let lo=0,hi=F.length-1;if(tt<=F[0].t)return[F[0],F[0],0];if(tt>=F[hi].t)return[F[hi],F[hi],0];
  while(hi-lo>1){const m=(lo+hi)>>1;if(F[m].t<=tt)lo=m;else hi=m}return[F[lo],F[hi],(tt-F[lo].t)/(F[hi].t-F[lo].t||1)]}
 function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
@@ -4158,8 +4158,8 @@ function rpHud(){const R=RP;if(!R)return;if(R.board){drawRBoard(R);return}cx.sav
   cx.fillStyle='#fff';cx.font='400 24px "Dela Gothic One",sans-serif';cx.textAlign='left';cx.fillText('REPLAY',46,44);
   cx.fillStyle='#ffd24a';cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillText(`${s.nm}${s.sp<1?'　スローモーション':''}`,24,66);
   tvClock(Math.max(0,R.rt));
-  if(s.fin&&!R.net){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
-   done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?(FLAGS?'YOU':'あなた'):R.cb?(r.cc?r.cc+' ':'')+String(r.name).split(' ').pop():''}`,20,y+15,150);cx.textAlign='right';cx.fillText(tieK(r.fin,done.map(q=>q.fin))?r.fin.toFixed(3):r.fin.toFixed(2),210,y+15)})}
+  if(s.fin&&!R.og){const done=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);cx.font='700 14px "Zen Kaku Gothic New",sans-serif';
+   done.forEach((r,i)=>{const y=92+i*22;cx.fillStyle=r.me?'#e5322bdd':'#0b0a1acc';cx.fillRect(12,y,206,20);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(`${i+1}　${r.lane}レーン　${r.me?(FLAGS?'YOU':'あなた'):R.cb?(r.cc?r.cc+' ':'')+String(r.name).split(' ').pop():R.net?rpName(r):''}`,20,y+15,150);cx.textAlign='right';cx.fillText(tieK(r.fin,done.map(q=>q.fin))?r.fin.toFixed(3):r.fin.toFixed(2),210,y+15)})}
   if(!HUD_TOP()){cx.font='700 14px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#c6a8ff';cx.fillRect(12,H-36,cx.measureText(BRD.hud).width+16,24);cx.fillStyle='#1b1030';cx.textAlign='left';cx.fillText(BRD.hud,20,H-19)}}
  if(R.net&&!R.live)rpNetCaps(R);
  if(R.wipe>0){const p=1-R.wipe/.7,bx=(-.6+p*2.2)*W,hw=.72*W,sl=220;
