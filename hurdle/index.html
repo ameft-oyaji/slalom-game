@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.18（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.19（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1232,6 +1232,7 @@ function bindRes(){{const bk=document.getElementById('back'),rc=document.getElem
 
 // ---- 中継カメラ（前方・外側レーン寄りの上から見下ろす透視投影）----
 // x：走る方向、y：高さ、z：レーンを横切る向き（1レーン=0側、カメラは8レーンの外側）
+let HLOFF=0;   // スタートリスト・選手紹介の裏で走る画面にはレーンのハイライトを出さない
 const LANE=1.22,TW=8*LANE,ZL=L=>(L-.5)*LANE;const BEND_X=FIN-84.39,BEND_R0=36.5;   // 直線の入り口（スタートから25.61m）と、カーブのいちばん内側の半径
 const V={dx:15,h:8.5,dz:4,lx:2,foc:1300,cy:.64};
 let CM;
@@ -1774,6 +1775,12 @@ function draw0(){setCam();cx.lineCap='butt';cx.fillStyle='#5e5a52';cx.fillRect(0
   else if(p){const w=1.9*p[2],hh=.7*p[2];cx.fillStyle='#0b0a1a';cx.fillRect(p[0]-w/2,p[1]-hh/2,w,hh);cx.fillStyle='#ffd24a';cx.font=`700 ${.5*p[2]}px ui-monospace,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv,p[0],p[1]);cx.textBaseline='alphabetic'}}
  // レーンごと（遠い1レーンから手前の8レーンへ）
  for(let L=1;L<=8;L++){const r=runners.find(q=>q.lane==L)||{x:-99,y:0,knock:new Set(),lane:L},z0=ZL(L);
+  // 試合前：自分のレーンを3回ハイライトする（On your mark の前。黄色い帯がふわっと3回光る）
+  if(r.me&&state=='pre'&&!HLOFF&&!DEMO&&!RPON){const e=PRE_T-timer,q=(e-.3)/.75,k=Math.floor(q);if(k>=0&&k<3){const a=Math.sin((q-k)*Math.PI),h=LANE/2-.04;
+   let xe=45;while(xe>2&&!(pr(xe,0,z0-h)&&pr(xe,0,z0+h)))xe-=1;   // カメラに映る奥までの帯
+   const P=[[-1.6,z0-h],[xe,z0-h],[xe,z0+h],[-1.6,z0+h]].map(([x,z])=>pr(x,0,z));
+   if(P.every(Boolean)){cx.save();cx.globalAlpha=.5*a;cx.fillStyle='#ffd24a';cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();
+    cx.globalAlpha=.9*a;cx.strokeStyle='#fff6c2';cx.lineWidth=3;cx.stroke();cx.restore()}}}
   if(X0<0){// レーン番号の台（台形の柱）：国際大会は黄色、国内は白
    const CC=FLAGS?['#ffd400','#c9a400','#ffe766']:['#f6f6f2','#c3c7cf','#ffffff'],bf=-3.3,bb=-3.72,tf=-3.43,tb=-3.59,bw=.3,tw=.16,hh=.62;
    poly([[bb,0,z0+bw],[bf,0,z0+bw],[tf,hh,z0+tw],[tb,hh,z0+tw]],CC[1]);
@@ -3529,8 +3536,8 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;if((E.pt||0)<EPRE_T){drawEndPre(E
 function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='praise'&&PRAISE){drawPraise();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
  if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
- if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
- if(state=='intro'){state='pre';try{draw0()}finally{state='intro'}drawIntro();return}draw0()}
+ if(state=='list'){state='pre';HLOFF=1;try{draw0()}finally{state='list';HLOFF=0}drawList();return}
+ if(state=='intro'){state='pre';HLOFF=1;try{draw0()}finally{state='intro';HLOFF=0}drawIntro();return}draw0()}
 // ===== オンライン対戦の選手紹介：スタートの前に、レーン順に一人ずつ個人記録をテレビ中継ふうに出す（1人5秒・スキップは部屋を作った人だけ）=====
 const INTRO_0=1.4,INTRO_P=5;let INK=-1;
 const introLen=n=>INTRO_0+n*INTRO_P+.4;
