@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.43（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.44（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -4083,10 +4083,10 @@ function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();LASTR=RP
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート',bk:OGB()&&Math.random()<.5}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
   if(mb-ma>=.6)segs.push({a:ma,b:mb,sp:.3,nm:'中盤'});segs.push({a:Math.max(1.8,fl-1.15),b:Math.min(last,Math.max(fl,Math.min(mf,fl+1.6))+.5),sp:.3,nm:'フィニッシュ',fin:1});}
- RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam,net:!!NET,fz:runners.map(r=>r.fin)};floats=[];state='replay';skipBtn(true)}
+ if(NET)for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}RP={segs,si:0,rt:segs[0].a,wipe:.7,nx:0,live:true,t1:t,c1:cam,net:!!NET,fz:runners.map(r=>r.fin)};floats=[];state='replay';skipBtn(true)}
 function rpStep(dt){const R=RP;if(R.board){R.board.t+=dt;if(R.board.t>=rbLen())rpEnd();return}   // 電光掲示板のあいだ
 if(R.wipe>0){R.wipe-=dt;if(R.wipe<=.35&&R.nx!=null){R.si=R.nx;R.nx=null;R.live=false;R.rt=R.segs[R.si].a}return}
- const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){if(R.net){R.board={t:0};rpApply(RPF[RPF.length-1].t);return}rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
+ const s=R.segs[R.si];R.rt+=dt*s.sp;if(R.rt>=s.b){R.rt=s.b;if(R.si+1>=R.segs.length){if(R.net){R.board={t:0};for(const q of runners)try{flagImg(ccOf({me:q.me,c:q.cc}))}catch(e){}rpApply(RPF[RPF.length-1].t);return}rpEnd();return}R.nx=R.si+1;R.wipe=.7}}
 function rpFrame(tt){const F=RPF;let lo=0,hi=F.length-1;if(tt<=F[0].t)return[F[0],F[0],0];if(tt>=F[hi].t)return[F[hi],F[hi],0];
  while(hi-lo>1){const m=(lo+hi)>>1;if(F[m].t<=tt)lo=m;else hi=m}return[F[lo],F[hi],(tt-F[lo].t)/(F[hi].t-F[lo].t||1)]}
 function rpApply(tt){const[A,B,f]=rpFrame(tt),L=(a,b)=>a+(b-a)*f;let lead=0;
@@ -4112,21 +4112,42 @@ function rpNetCaps(R){const s=R.segs[R.si];if(!s||R.wipe>0)return;const u=(R.rt-
  if(s.nm.endsWith('スタート')){const rs=runners.filter(r=>!r.dq&&r.react!=null&&r.react>0&&r.react<1).sort((a,b)=>a.react-b.react);if(rs.length&&R.rt>.15){const r=rs[0];rpCap((R.rt-.15)/.5,'リアクションタイム　1番',`${r.lane}　${rpName(r)}`,r.react.toFixed(3),'#7dffb0')}}
  else if(s.nm=='中盤'){const rs=runners.filter(r=>!r.dq).sort((a,b)=>b.x-a.x);if(rs.length&&u>.15)rpCap((u-.15)*3,'中盤　トップ',`${rs[0].lane}　${rpName(rs[0])}`,'','#ffd24a')}
  else if(s.fin){const rs=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin);if(rs.length&&R.rt>=rs[0].fin)rpCap((R.rt-rs[0].fin)/.15+.0001,'1着　フィニッシュ',`${rs[0].lane}　${rpName(rs[0])}`,rs[0].fin.toFixed(2),'#ff8a70')}}
-// 電光掲示板：粗い画素で字を書いてから拡大し、すき間を黒くして LED の粒に見せる
-let RBC=null;
+// 電光掲示板（競技場の大型ビジョン風）：紺の画面、白い大きな種目名、水色の「RESULTS」の帯、各行は赤い順位・レーン・国名・国旗・水色の名前の札
+function rbRect(g,x,y,w,h){g.fillRect(x,y,w,h)}
 function drawRBoard(R){const B=R.board,T=B.t,fo=Math.min(1,T/RB_FO);cx.save();cx.fillStyle=`rgba(0,0,0,${fo})`;cx.fillRect(0,0,W,H);if(T<RB_FO){cx.restore();return}
- const u=T-RB_FO,P=3,lw=Math.ceil(W/P),lh=Math.ceil(H/P);if(!RBC){RBC=document.createElement('canvas')}if(RBC.width!=lw||RBC.height!=lh){RBC.width=lw;RBC.height=lh}
- const g=RBC.getContext('2d'),rs=rbRows(),n=rs.length,amb='#ffb21e',grn='#46ff6a',red='#ff4a3a',wht='#fff3d6';g.clearRect(0,0,lw,lh);g.textBaseline='middle';
- const ty=Math.round(lh*.14),fs=Math.max(8,Math.min(14,Math.floor((lh-ty-14)/(n+1.2)*.6))),rh=Math.max(fs+3,Math.min(22,Math.floor((lh-ty-14)/(n+1)))),x0=Math.floor(lw*.07),x1=Math.ceil(lw*.93);
- g.font=`700 ${fs+2}px Consolas,Menlo,monospace`;g.textAlign='left';g.fillStyle=amb;g.fillText('110mH  RESULT',x0,ty);g.textAlign='right';g.fillStyle=red;g.fillText((NET&&NET.title?'':'ONLINE')+' FINAL',x1,ty);
- g.fillStyle=amb;g.fillRect(x0,ty+fs-1,x1-x0,1);
- rs.forEach((r,i)=>{const at=RB_IN+i*RB_ROW;if(u<at)return;const k=u-at,y=ty+fs+6+(i+.5)*rh;if(k<.18&&((k*40)|0)%2)return;   // 出た瞬間にチカチカ
-  g.font=`700 ${fs}px Consolas,Menlo,monospace`;g.textAlign='left';g.fillStyle=i==0?grn:wht;g.fillText(r.dq?'--':String(i+1),x0,y);g.fillStyle=amb;g.fillText(String(r.lane),x0+fs*2.2,y);
-  g.fillStyle=r.me?grn:wht;g.font=`700 ${fs}px "Zen Kaku Gothic New",Consolas,sans-serif`;g.fillText(rpName(r).toUpperCase().slice(0,16),x0+fs*4,y,(x1-x0)-fs*10);
-  g.textAlign='right';g.font=`700 ${fs}px Consolas,Menlo,monospace`;g.fillStyle=r.dq?red:i==0?grn:amb;{const f=rbFin(r);g.fillText(r.dq?'DQ':f==null?'DNF':f.toFixed(2),x1,y)}});
- cx.globalAlpha=Math.min(1,(u)/.35);cx.fillStyle='#050505';cx.fillRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.shadowColor='#ffb21e';cx.shadowBlur=6;cx.drawImage(RBC,0,0,lw*P,lh*P);cx.shadowBlur=0;
- cx.fillStyle='#050505';for(let x=0;x<W;x+=P)cx.fillRect(x+P-1,0,1,H);for(let y=0;y<H;y+=P)cx.fillRect(0,y+P-1,W,1);   // LED の粒のすき間
- cx.globalAlpha=1;cx.strokeStyle='#3a3a40';cx.lineWidth=10;cx.strokeRect(5,5,W-10,H-10);cx.restore()}
+ const u=T-RB_FO,rs=rbRows(),n=rs.length,F='"Arial Narrow","Roboto Condensed",Arial,sans-serif';cx.globalAlpha=Math.min(1,u/.35);
+ // 画面の枠と紺の地
+ const m=Math.round(Math.min(W,H)*.03),bx=m,by=m,bw=W-2*m,bh=H-2*m;cx.fillStyle='#1a1c24';cx.fillRect(0,0,W,H);
+ {const g=cx.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'#1d2a78');g.addColorStop(1,'#141d5c');cx.fillStyle=g;cx.fillRect(bx,by,bw,bh)}
+ cx.strokeStyle='#5d8fd8';cx.lineWidth=3;cx.strokeRect(bx+1.5,by+1.5,bw-3,bh-3);
+ const px=bx+bw*.035,pw=bw*.93,tH=Math.min(bh*.12,64);
+ // 種目名
+ cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle='#fff';cx.font=`700 ${Math.round(tH*.62)}px ${F}`;
+ const ttl=(NET&&NET.title?String(NET.title).toUpperCase()+'　':'')+"MEN'S 110m HURDLES";cx.fillText(ttl,px+tH*.15,by+tH*.75,pw);
+ // RESULTS の帯
+ const sy=by+tH*1.45,sh=Math.max(20,tH*.5);{const g=cx.createLinearGradient(px,0,px+pw,0);g.addColorStop(0,'#5fc6f2');g.addColorStop(1,'#2f8fd6');cx.fillStyle=g;cx.fillRect(px,sy,pw,sh)}
+ cx.fillStyle='#0c1650';cx.font=`700 ${Math.round(sh*.72)}px ${F}`;cx.fillText('RESULTS - '+(BRD&&BRD.round?String(BRD.round).toUpperCase():'FINAL'),px+sh*.3,sy+sh/2+1,pw*.9);
+ // 各行
+ const top=sy+sh+4,avail=by+bh-top-m*.8,rh=Math.min(avail/Math.max(n,5),tH*.95),gap=Math.max(2,rh*.07),fs=Math.round((rh-gap)*.64);
+ rs.forEach((r,i)=>{const at=RB_IN+i*RB_ROW;if(u<at)return;const k=Math.min(1,(u-at)/.3),e=1-Math.pow(1-k,3),y=top+i*rh,h=rh-gap,x=px-(1-e)*pw*.25;
+  cx.save();cx.globalAlpha*=e;
+  // 行の地（紺）と水色の縁
+  cx.fillStyle='#16206a';cx.fillRect(x,y,pw,h);cx.strokeStyle='#3f8fe0';cx.lineWidth=2;cx.strokeRect(x+1,y+1,pw-2,h-2);
+  // 赤い順位の札（右へ溶けるグラデーション）
+  const rw=h*2.1;{const g=cx.createLinearGradient(x,0,x+rw,0);g.addColorStop(0,'#e3261f');g.addColorStop(.45,'#c41d1a');g.addColorStop(1,'#16206a');cx.fillStyle=g;cx.fillRect(x+2,y+2,rw,h-4)}
+  cx.fillStyle='#fff';cx.font=`700 ${fs}px ${F}`;cx.textAlign='center';cx.fillText(r.dq?'-':String(i+1),x+h*.55,y+h/2+1);
+  cx.fillText(String(r.lane),x+h*1.55,y+h/2+1);
+  // 国名と国旗
+  const cc=ccOf({me:r.me,c:r.cc})||'',fi=cc?flagImg(cc):null,cx0=x+h*2.35;cx.textAlign='left';cx.fillText(cc,cx0,y+h/2+1,h*1.7);
+  const fx=cx0+h*1.75,fh=h*.72,fw=fh*1.5;if(fi){cx.drawImage(fi,fx,y+(h-fh)/2,fw,fh)}else{cx.fillStyle='#ffffff22';cx.fillRect(fx,y+(h-fh)/2,fw,fh)}
+  // 水色の名前の札
+  const nx=fx+fw+h*.12,nw=pw-(nx-x)-h*2.6;{const g=cx.createLinearGradient(nx,0,nx+nw,0);g.addColorStop(0,'#3aa0ec');g.addColorStop(.35,'#1c4fb8');g.addColorStop(1,'#16206a');cx.fillStyle=g;cx.fillRect(nx,y+2,nw,h-4)}
+  cx.fillStyle='#fff';cx.font=`700 ${fs}px ${F}`;cx.fillText(rpName(r),nx+h*.18,y+h/2+1,nw-h*.3);
+  // 記録（右端）。1着は緑の札
+  const f=rbFin(r),tx=r.dq?'DQ':f==null?'DNF':f.toFixed(2),tw=h*2.3,tx0=x+pw-tw-4;
+  if(i==0&&!r.dq&&f!=null){const g=cx.createLinearGradient(tx0,0,tx0+tw,0);g.addColorStop(0,'#2fae4a');g.addColorStop(1,'#16206a');cx.fillStyle=g;cx.fillRect(tx0,y+2,tw,h-4)}
+  cx.fillStyle=r.dq?'#ff8a70':'#fff';cx.textAlign='right';cx.fillText(tx,x+pw-h*.3,y+h/2+1);cx.restore()});
+ cx.restore()}
 function rpHud(){const R=RP;if(!R)return;if(R.board){drawRBoard(R);return}cx.save();cx.textBaseline='alphabetic';
  if(!R.live){const s=R.segs[R.si];
   cx.fillStyle='#0b0a1acc';cx.fillRect(12,12,206,64);cx.fillStyle='#e5322b';if((performance.now()/500|0)%2){cx.beginPath();cx.arc(31,35,7,0,7);cx.fill()}
