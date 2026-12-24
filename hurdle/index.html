@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.47（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.48（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1481,15 +1481,29 @@ function drawHand(g,w,e,f,c,dk){let ux=e[0]-w[0],uy=e[1]-w[1],l=Math.hypot(ux,uy
  let vx=-uy,vy=ux;if(vx*(f[0]-w[0])+vy*(f[1]-w[1])<0){vx=-vx;vy=-vy}
  const L=.17*w[2],Wd=.085*w[2],ol=Math.max(.6,L*.05);
  g.save();g.setTransform(g.getTransform().multiply(new DOMMatrix([ux,uy,vx,vy,w[0],w[1]])));g.lineCap='round';g.lineJoin='round';
- const fy=k=>-Wd*.36+k*Wd*.22,fl=k=>L*(.9-.07*Math.abs(k-1.2));
+ const fy=k=>-Wd*.36+k*Wd*.22,fl=k=>L*(.9-.07*Math.abs(k-1.2)),fw=k=>Wd*[.255,.25,.235,.205][k];   // 指の太さ：人差し指〜小指
  for(const pass of [0,1]){const col=pass?c:dk,ex=pass?0:2*ol;g.fillStyle=col;g.strokeStyle=col;
   g.beginPath();g.moveTo(-L*.05,-Wd*.32);g.quadraticCurveTo(L*.3,-Wd*.52,L*.56,-Wd*.47);g.lineTo(L*.56,Wd*.42);g.quadraticCurveTo(L*.3,Wd*.5,-L*.05,Wd*.32);g.closePath();g.fill();if(ex){g.lineWidth=ex;g.stroke()}
-  for(let k=0;k<4;k++){g.lineWidth=Wd*.24+ex;g.beginPath();g.moveTo(L*.5,fy(k));g.quadraticCurveTo(fl(k)+L*.04,fy(k)+Wd*.02,fl(k)-L*.08,fy(k)+Wd*.1);g.stroke()}
-  g.lineWidth=Wd*.27+ex;g.beginPath();g.moveTo(L*.12,Wd*.36);g.quadraticCurveTo(L*.42,Wd*.62,L*.62,Wd*.5);g.stroke()}
+  for(let k=3;k>=0;k--){g.lineWidth=fw(k)+ex;g.beginPath();g.moveTo(L*.5,fy(k));g.lineTo(fl(k)-L*.1,fy(k)+Wd*.01);g.quadraticCurveTo(fl(k)+L*.06,fy(k)+Wd*.03,fl(k)-L*.07,fy(k)+Wd*.13);g.stroke()}   // 指：つけ根からまっすぐ → 第二関節で曲げる
+  g.lineWidth=Wd*.29+ex;g.beginPath();g.moveTo(L*.1,Wd*.34);g.quadraticCurveTo(L*.3,Wd*.6,L*.46,Wd*.58);g.stroke();g.lineWidth=Wd*.25+ex;g.beginPath();g.moveTo(L*.44,Wd*.58);g.quadraticCurveTo(L*.6,Wd*.56,L*.66,Wd*.46);g.stroke()}   // 親指：2つの節
  g.strokeStyle=dk;g.globalAlpha*=.55;g.lineWidth=Math.max(.4,ol*.8);
  for(let k=1;k<4;k++){const y=(fy(k-1)+fy(k))/2;g.beginPath();g.moveTo(L*.6,y);g.lineTo(fl(k)-L*.02,y+Wd*.03);g.stroke()}
  g.beginPath();g.moveTo(L*.55,-Wd*.42);g.quadraticCurveTo(L*.6,0,L*.55,Wd*.3);g.stroke();   // 指のつけ根（こぶし）
+ for(let k=0;k<4;k++){const x=fl(k)-L*.13;g.beginPath();g.moveTo(x,fy(k)-fw(k)*.35);g.lineTo(x+L*.015,fy(k)+fw(k)*.35);g.stroke()}   // 第二関節のしわ
+ g.beginPath();g.moveTo(L*.46,Wd*.48);g.lineTo(L*.47,Wd*.68);g.stroke();   // 親指の関節
+ g.globalAlpha/=.55;g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(L*.63,Wd*.5,L*.035,Wd*.07,.4,0,7);g.fill();   // 親指の爪
+ g.fillStyle='rgba(255,255,255,.08)';for(let k=0;k<4;k++){g.beginPath();g.ellipse(L*.56,fy(k),L*.03,fw(k)*.3,0,0,7);g.fill()}   // こぶしの光（うすく）
  g.restore()}
+// スタート（位置について・用意）の手：指先だけを地面につけ、手首を上げる。親指は内側、4本の指は外側に開き、親指と人差し指でアーチ（ブリッジ）をつくる
+// ax：手の位置（前後）、zc：横の位置、s：左右（外側の向き）。座標は m
+function drawStartHand(J,pr,tp,ax,zc,s,c,dk,thin){const H=(x,y,dz)=>J([ax+x,y],zc+s*dz),w=thin||1;
+ const fin=[[.03,.104],[.01,.112],[-.012,.104],[-.03,.088]],kn=[[.024,.078,.042],[.008,.08,.046],[-.008,.078,.044],[-.022,.074,.038]];   // 人差し指〜小指：先（x,dz）とつけ根（x,y,dz）
+ for(const pass of [0,1]){const col=pass?c:dk,e=pass?0:.012;
+  for(const q of kn)tp([H(0,.12,0),H(q[0],q[1],q[2])],[.07*w+e,.04*w+e],col);   // 手のひら（手首からつけ根へ）
+  tp([H(.01,.112,-.004),H(.032,.066,-.034),H(.034,.004,-.06)],[.038*w+e,.033*w+e,.028*w+e],col)}   // 親指：内側へ下ろして指先を地面に
+ for(let i=3;i>=0;i--){const f=fin[i],q=kn[i],P=[H(q[0],q[1],q[2]),H((q[0]+f[0])/2,.05,(q[2]+f[1])/2+.006),H(f[0],.004,f[1])],ws=i==3?[.026,.024,.021]:[.032,.029,.025];   // 指は1本ずつ縁どり（小指から人差し指へ重ねる）
+  tp(P,ws.map(v=>v*w+.01),dk);tp(P,ws.map(v=>v*w),c)}
+ cx.fillStyle='rgba(255,255,255,.3)';for(const f of fin.concat([[.03,-.062]])){const p=pr(...H(f[0],.008,f[1]));if(p){cx.beginPath();cx.arc(p[0],p[1]-.006*p[2],.006*p[2],0,7);cx.fill()}}}   // 爪の光
 // 頭の大きさ（半径m）と、頭の中心を首からどれだけ上げるか。あごの位置は変えずに頭だけ小さくする
 let HDR=.2,HDO=.06;
 function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
@@ -1587,12 +1601,12 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   let th=0;if(!crouch){const sb=Math.atan2(l[1][0]-l[0][0],l[0][1]-l[1][1]);th=Math.max(-1.45,Math.min(.3,sb));th=Math.max(th,-Math.asin(Math.min(1,Math.max(0,l[1][1]-.005)/.216)))}
   // 靴は見やすいように実際より少し大きめ（足首の4.6cm後ろ〜20cm先、かかとの厚み15.3cm）
   {const c=pose=='kneelcry'?-1:Math.cos(th),sn=pose=='kneelcry'?0:Math.sin(th),qa=pr(...J([l[1][0]-.05*c,l[1][1]-.05*sn],fz)),qt=pr(...J([l[1][0]+.216*c,l[1][1]+.216*sn+.013],fz));if(qa&&qt)drawShoe(cx,qa,qt,.165*qa[2],.102*qt[2],r.shoe||(r.shoe=rndShoe()))}};
- const arm=(a,s)=>{const hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,z0a=s*.19,z1a=s*(.22+.12*abA),z2a=s*(hz+.1*abA),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
+ const arm=(a0,s)=>{const gnd=crouch&&a0[1][1]<=.06,a=gnd?[a0[0],[a0[1][0],.12]]:a0,hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,z0a=s*.19,z1a=s*(.22+.12*abA),z2a=s*(hz+.1*abA),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
   tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064].map(v=>v*(r.thin||1)),c);
   // 手：地面についているとき（手首が地面の近く）だけ、地面に置いた拳。まだ下ろしている途中は手首の先に丸い手（拳だけ先に地面に描かない）
-  const gnd=crouch&&a[1][1]<=.06;if(!gnd){const w=pr(...J(a[1],z2a)),e=pr(...J(hd2,z2a)),f=pr(...J([a[1][0]+.3,a[1][1]],z2a));if(w&&e&&f){if(w[2]*.17<5||r.evoOld)tp([J(hd2,z2a)],[.088],c);else drawHand(cx,w,e,f,c,shade(r.skin))}}
-  else ln([J([a[1][0]-.05,a[1][1]+.01],s*hz),J([a[1][0]+.02,a[1][1]+.01],s*(hz+.02))],.085,c)};
+  if(!gnd){const w=pr(...J(a[1],z2a)),e=pr(...J(hd2,z2a)),f=pr(...J([a[1][0]+.3,a[1][1]],z2a));if(w&&e&&f){if(w[2]*.17<5||r.evoOld)tp([J(hd2,z2a)],[.088],c);else drawHand(cx,w,e,f,c,shade(r.skin))}}
+  else{const p=pr(...J(a[1],z2a));if(!p||p[2]*.1<3||r.evoOld)ln([J([a[1][0]-.05,.01],s*hz),J([a[1][0]+.02,.01],s*(hz+.02))],.085,c);else drawStartHand(J,pr,tp,a[1][0],z2a,s,c,shade(r.skin),r.thin)}};
  arm(arms[1],-1);leg(legs[1],-1,air);
  tp([J(mix(hip,sh,.9),0),J(sh,0),J(mix(sh,hd,.8),0)],[.13,.125,.11],shade(r.skin));   // 首：太く短く、頭の中までつなぐ（頭が浮かないように）
  // ユニフォーム：世界大会は国旗の色、国内の大会は大学のスクールカラー（わからない所属はレーンの色）
