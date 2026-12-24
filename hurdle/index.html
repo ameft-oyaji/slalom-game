@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.38（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.39（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1451,6 +1451,20 @@ function hkSetF(r,s){const E=x=>x<0?0:x>1?1:x*x*(3-2*x),a=E(s/.45),b=E((s-.25)/.
   f1=[-.6+.03*s,.07+.01*s],f2=[-.93-.02*s,.1+.04*s];
  let legs=[IK(f1),IK(f2)],arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]];
  if(r.rb=='R'){legs=[legs[1],legs[0]];arms=[arms[1],arms[0]]}return[hip,sh,legs,arms]}
+// 手：手首から先に、手のひら・4本の指（軽く握る）・親指を描く。親指は体の前側
+function drawHand(g,w,e,f,c,dk){let ux=e[0]-w[0],uy=e[1]-w[1],l=Math.hypot(ux,uy);if(l<.01){ux=0;uy=1;l=1}ux/=l;uy/=l;
+ let vx=-uy,vy=ux;if(vx*(f[0]-w[0])+vy*(f[1]-w[1])<0){vx=-vx;vy=-vy}
+ const L=.17*w[2],Wd=.085*w[2],ol=Math.max(.6,L*.05);
+ g.save();g.setTransform(g.getTransform().multiply(new DOMMatrix([ux,uy,vx,vy,w[0],w[1]])));g.lineCap='round';g.lineJoin='round';
+ const fy=k=>-Wd*.36+k*Wd*.22,fl=k=>L*(.9-.07*Math.abs(k-1.2));
+ for(const pass of [0,1]){const col=pass?c:dk,ex=pass?0:2*ol;g.fillStyle=col;g.strokeStyle=col;
+  g.beginPath();g.moveTo(-L*.05,-Wd*.32);g.quadraticCurveTo(L*.3,-Wd*.52,L*.56,-Wd*.47);g.lineTo(L*.56,Wd*.42);g.quadraticCurveTo(L*.3,Wd*.5,-L*.05,Wd*.32);g.closePath();g.fill();if(ex){g.lineWidth=ex;g.stroke()}
+  for(let k=0;k<4;k++){g.lineWidth=Wd*.24+ex;g.beginPath();g.moveTo(L*.5,fy(k));g.quadraticCurveTo(fl(k)+L*.04,fy(k)+Wd*.02,fl(k)-L*.08,fy(k)+Wd*.1);g.stroke()}
+  g.lineWidth=Wd*.27+ex;g.beginPath();g.moveTo(L*.12,Wd*.36);g.quadraticCurveTo(L*.42,Wd*.62,L*.62,Wd*.5);g.stroke()}
+ g.strokeStyle=dk;g.globalAlpha*=.55;g.lineWidth=Math.max(.4,ol*.8);
+ for(let k=1;k<4;k++){const y=(fy(k-1)+fy(k))/2;g.beginPath();g.moveTo(L*.6,y);g.lineTo(fl(k)-L*.02,y+Wd*.03);g.stroke()}
+ g.beginPath();g.moveTo(L*.55,-Wd*.42);g.quadraticCurveTo(L*.6,0,L*.55,Wd*.3);g.stroke();   // 指のつけ根（こぶし）
+ g.restore()}
 // 頭の大きさ（半径m）と、頭の中心を首からどれだけ上げるか。あごの位置は変えずに頭だけ小さくする
 let HDR=.2,HDO=.06;
 function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
@@ -1552,7 +1566,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
   tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064].map(v=>v*(r.thin||1)),c);
   // 手：地面についているとき（手首が地面の近く）だけ、地面に置いた拳。まだ下ろしている途中は手首の先に丸い手（拳だけ先に地面に描かない）
-  const gnd=crouch&&a[1][1]<=.06;if(!gnd)tp([J(hd2,z2a)],[.088],c);
+  const gnd=crouch&&a[1][1]<=.06;if(!gnd){const w=pr(...J(a[1],z2a)),e=pr(...J(hd2,z2a)),f=pr(...J([a[1][0]+.3,a[1][1]],z2a));if(w&&e&&f){if(w[2]*.17<5)tp([J(hd2,z2a)],[.088],c);else drawHand(cx,w,e,f,c,shade(r.skin))}}
   else ln([J([a[1][0]-.05,a[1][1]+.01],s*hz),J([a[1][0]+.02,a[1][1]+.01],s*(hz+.02))],.085,c)};
  arm(arms[1],-1);leg(legs[1],-1,air);
  tp([J(mix(hip,sh,.9),0),J(sh,0),J(mix(sh,hd,.8),0)],[.13,.125,.11],shade(r.skin));   // 首：太く短く、頭の中までつなぐ（頭が浮かないように）
