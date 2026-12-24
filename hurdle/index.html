@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.14（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.15（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -285,7 +285,7 @@ const okSkin=c=>SKINS.includes(c)?c:null;
 const roomName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
 // オンラインで受け取った個人記録（数字と短い文字だけ通す）
 const stClean=o=>{if(!o||typeof o!='object')return null;const nu=v=>typeof v=='number'&&isFinite(v)?v:null,tx=v=>String(v||'').slice(0,24);
- return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
+ return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),b5:nu(o.b5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
 // 異名「（◇◇が生んだ）〇〇の▽▽」：◇◇は出身大学、〇〇は大会の優勝 → 記録と創設者の言葉からランダム（大学もなければ国）、▽▽は試合数×自己ベスト
 const ALI_U=[[/関西学院/,'空の翼'],[/同志社/,'御所'],[/立命館/,'金閣'],[/京都産業|京産/,'星'],[/龍谷/,'本願寺'],[/京都教育/,'伏見'],[/関西大/,'千里山'],[/大阪公立|大阪市立|大阪府立/,'百舌鳥'],[/大阪体育/,'泉州'],[/桃山学院/,'和泉'],[/大阪教育/,'河内'],[/大阪国際/,'守口'],[/大阪大/,'適塾'],[/近畿大/,'マグロ'],[/摂南/,'淀川'],[/天理/,'まほろば'],[/神戸大/,'六甲'],[/びわ/,'湖国'],[/関西福祉/,'義士'],
  [/早稲田/,'都の西北'],[/慶應|慶応/,'若き血'],[/明治大/,'白雲'],[/中央大/,'草のみどり'],[/東洋大/,'鉄紺'],[/青山学院/,'緑'],[/法政/,'オレンジ'],[/立教/,'赤レンガ'],[/日本体育|日体大/,'エッサッサ'],[/国士舘/,'国士'],[/日本大/,'マンモス'],[/順天堂/,'蘭方'],[/筑波/,'学園都市'],[/東海大/,'湘南'],[/城西/,'武蔵野'],[/駿河台/,'奥武蔵'],[/山梨学院/,'風林火山']];
@@ -1131,7 +1131,7 @@ function dfx(lb,d){if(d==null)return`<span class="df">${lb} —</span>`;const v=
 // 反応の練習・オンライン反応対戦：有効な反応（フライング・反応なしを除く）を平均リアクションタイムに足す
 function stRx(vals){if(DEMO||!vals||!vals.length)return;const S=stGet();for(const v of vals)if(v>=.1&&v<3){S.rn=(S.rn||0)+1;S.rs=+((S.rs||0)+v).toFixed(3)}try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
 function stSum(S){S=S||stGet();const L=S.last||[],mb=Object.entries(S.mb||{}).sort((a,b)=>a[1]-b[1]);if(!S.mv)mvInit(S);const mw={};for(const[k,v]of Object.entries(S.mv||{})){const c=RBK[k]||(/^オンライン/.test(k)?'on':'');if(c&&v>0)mw[c]=(mw[c]||0)+v}
- return{n:S.n||0,avg:S.n?+(S.sum/S.n).toFixed(2):null,l5:L.length?+(L.reduce((p,q)=>p+q,0)/L.length).toFixed(2):null,ln:L.length,
+ return{n:S.n||0,avg:S.n?+(S.sum/S.n).toFixed(2):null,l5:L.length?+(L.reduce((p,q)=>p+q,0)/L.length).toFixed(2):null,b5:L.length?Math.min(...L):null,ln:L.length,
   rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PUNIV()||'',cc:PCC()||'',who:PKANJI()||PNAME()||'',mw,wd:mb.some(([k])=>RBK[k]=='wc'||RBK[k]=='og')?1:0,ow:(S.on&&S.on.w)||0}}
 function showStats(){loadTop4();aliRoll();const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet();if(!S.mv){mvInit(S);try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}const mb=Object.entries(S.mb||{}).sort((a,b)=>meetRank(a[0])-meetRank(b[0])||a[1]-b[1]);   // 大会の格の高い順（同じ格ならタイム順）
  document.getElementById('rescard').innerHTML=`<h2>個人記録</h2><p class="aliB">異名　<b>${esc(aliasOf(X))}</b></p><p style="font-size:13px;margin:0 0 8px">${esc(PKANJI()||PNAME())}　完走したレース（試合・オンライン対戦・トレーニング）を数えています。フライング失格は入りません。平均リアクションタイムには反応の練習・反応対戦も入ります。</p>
@@ -2248,7 +2248,7 @@ Takumi SUGAYA|菅谷　拓海|ビッグツリー
 Takumi NISHIO|西尾　拓巳|中津川AC
 Syouhei ONJI|蔭地　正平|KAC
 Yuma SATO|佐藤　優守|S&B SPICE`.split('\n').map(l=>{const[n,k,t]=l.split('|');return[n,[k,t]]}));
-function poolFor(m){const E=a=>({rk:a.rk,n:a.n,k:KANJI[a.n]||(SHA[a.n]&&SHA[a.n][0]),c:KSN[a.n]?KSN[a.n].u:SHA[a.n]?SHA[a.n][1]:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
+function poolFor(m){const E=a=>({rk:a.rk,jp:a.jp,n:a.n,k:KANJI[a.n]||(SHA[a.n]&&SHA[a.n][0]),c:KSN[a.n]?KSN[a.n].u:SHA[a.n]?SHA[a.n][1]:a.c,T:a.T,bib:KSN[a.n]?KSN[a.n].bib:undefined,rec:KSN[a.n]?KSN[a.n].rec:undefined}),stu=JRANK.filter(a=>stuAge(a,m.y)).map(E);
  switch(m.pool){
   case 'world':{const cnt={JPN:1},o=[];for(const a of RANK){if((cnt[a.c]||0)>=3)continue;cnt[a.c]=(cnt[a.c]||0)+1;o.push(a.c=='JPN'?{...E(a),c:'JPN'}:E(a));if(o.length==39)break}return o}
   case 'ggp':return[...shuffle(RANK.filter(a=>a.c!='JPN'&&a.rk<=40)).slice(0,4),...JRANK.slice(0,3)].map(E);
@@ -3519,8 +3519,8 @@ function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='praise'&&PR
  if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
  if(state=='list'){state='pre';try{draw0()}finally{state='list'}drawList();return}
  if(state=='intro'){state='pre';try{draw0()}finally{state='intro'}drawIntro();return}draw0()}
-// ===== オンライン対戦の選手紹介：スタートの前に、レーン順に一人ずつ個人記録をテレビ中継ふうに出す（全員同じ長さなので、スキップなし）=====
-const INTRO_0=1.4,INTRO_P=2.3;let INK=-1;
+// ===== オンライン対戦の選手紹介：スタートの前に、レーン順に一人ずつ個人記録をテレビ中継ふうに出す（1人5秒・スキップは部屋を作った人だけ）=====
+const INTRO_0=1.4,INTRO_P=5;let INK=-1;
 const introLen=n=>INTRO_0+n*INTRO_P+.4;
 const eOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),eBack=x=>{x=Math.max(0,Math.min(1,x));const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.length,T=LT,cxW=W/2;
@@ -3559,7 +3559,7 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
   cx.fillStyle='#fff';cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub||' ',nx,by+bh-17);
   // 個人記録のパネル（順にはじけるように出る・数字はルーレットのように回って止まる）
   const cpb=r.cpu?listPB(r):null,cpv=cpb&&+cpb[0]>0?+cpb[0]:null;   // CPUライバルは自己ベスト（ランキングからの見積もりなら目安と書く）
-  const items=r.cpu?(cpv?[['自己ベスト',cpv,2,cpb[1]?'ランキングからの目安':'']]:[]):X?[['生涯平均',X.avg,2,X.n+'レース'],['最近5戦',X.l5,2,X.ln+'レース'],['平均反応',X.rx,3,'秒'],['勝利数',X.w,0,X.n?'勝率'+Math.round(X.w/X.n*100)+'%':''],['自己ベスト',X.pb,2,'全レース']]:[];
+  const items=r.cpu?(cpv?[['自己ベスト',cpv,2,cpb[1]?'ランキングからの目安':'']]:[]):X?[['自己ベスト',X.pb,2,X.n+'レース'],['最近5試合ベスト',X.b5!=null?X.b5:null,2,X.ln?'最近'+X.ln+'レース':''],['平均リアクション',X.rx,3,'秒']]:[];
   const m=Math.max(1,items.length),gap=12,bw=Math.min(168,(W-60-gap*(m-1))/m),x0=cxW-(m*bw+(m-1)*gap)/2+ox,y0=by+bh+26,bh2=96;
   if(r.cpu?!cpv:!X||!X.n){const a=eOut((u-.35)/.2);cx.globalAlpha=a;cx.textAlign='center';cx.fillStyle='#c9d4e3';cx.font='700 22px "Zen Kaku Gothic New",sans-serif';cx.fillText(X&&!r.cpu?'これがデビュー戦！':'個人記録なし',cxW+ox,y0+40);cx.globalAlpha=1}
   else items.forEach(([lb,v,d,note],j)=>{const st=.32+j*.09,p=(u-st)/.3;if(p<=0)return;const z=eBack(p),cxb=x0+j*(bw+gap)+bw/2,cyb=y0+bh2/2;
@@ -3569,8 +3569,12 @@ function drawIntro(){const rs=runners.slice().sort((a,b)=>a.lane-b.lane),n=rs.le
    const q=Math.max(0,Math.min(1,(u-st-.05)/.45)),sv=v==null?null:d?v+(1-q)*(1-q)*(d==3?.4:4)*((j*7%3)+1)/2:Math.round(v*q);
    cx.fillStyle=q>=1?'#ffd24a':'#fff';cx.font=`400 ${bw<130?24:30}px "Dela Gothic One",sans-serif`;cx.fillText(sv==null?'—':d?sv.toFixed(d):String(sv),0,4);
    cx.fillStyle='#c9d4e3';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(note,0,bh2/2-14);cx.restore()});
+  // CPUライバル：主なタイトル（下に1行ずつ）
+  if(r.cpu){const T=r.ttl||[];T.forEach((t,j)=>{const a=eOut((u-.75-j*.18)/.25);if(a<=0)return;const ty=y0+bh2+26+j*36,tx=(1-a)*W*.5+ox;cx.globalAlpha=a;
+   cx.fillStyle='#ffffffe6';cx.fillRect(tx+W*.2,ty-16,W*.6,32);cx.fillStyle='#ffd24a';cx.fillRect(tx+W*.2,ty-16,8,32);
+   cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#1b1030';cx.font='700 17px "Zen Kaku Gothic New",sans-serif';cx.fillText((/メダル|連覇/.test(t)?'🏅 ':'')+t,tx+W*.5+4,ty,W*.56);cx.globalAlpha=1})}
   // 大会ごとの自己ベスト（下のテロップ）
-  if(X&&X.mb&&X.mb.length){const a=eOut((u-.85)/.25);if(a>0){const ty=y0+bh2+22,tx=(1-a)*W*.5+ox;cx.globalAlpha=a;
+  if(!r.cpu&&X&&X.mb&&X.mb.length){const a=eOut((u-.85)/.25);if(a>0){const ty=y0+bh2+22,tx=(1-a)*W*.5+ox;cx.globalAlpha=a;
    cx.fillStyle='#ffffffe6';cx.fillRect(tx,ty-15,W,30);cx.fillStyle=col;cx.fillRect(tx,ty-15,8,30);
    cx.textAlign='left';cx.fillStyle='#1b1030';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';
    cx.fillText('戦績　'+X.mb.map(([a,b])=>DISP(a)+' '+b.toFixed(2)).join('　／　'),tx+20,ty+1,W-40);cx.globalAlpha=1}}
@@ -3813,6 +3817,10 @@ function venueHTML(host){const v=NETV[NET.venue]?NET.venue:'online';if(!host)ret
  return`<p style="margin:2px 0 6px"><label>会場　<select id="vnSel" style="font-size:16px;padding:4px 8px">${Object.entries(NETV).map(([k,o])=>`<option value="${k}" ${k==v?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label></p>`}
 // ===== CPUライバル：カテゴリーから選手を選ぶ（「ランダム」はスタートのたびにそのカテゴリーから選び直す）。部屋を作った人の画面で走らせ、動きを全員に送る =====
 // レジェンド選手（自己ベストは本人の記録）：劉翔 12.88（2006年 当時の世界記録・2004年アテネ五輪金）、アリエス・メリット 12.80（2012年 当時の世界記録・ロンドン五輪金）、グラント・ホロウェイ 12.81（世界陸上3連覇・2024年パリ五輪金）
+// CPUライバルの主なタイトル（選手紹介に出す）。レジェンドは実際の主な成績、ほかはランキング（World Athletics 2026年12月1日付）
+const LEG_TTL={'Xiang LIU':['アテネ五輪 金メダル（2004）','世界陸上 大阪 金メダル（2007）','元世界記録 12.88（2006）'],'Aries MERRITT':['ロンドン五輪 金メダル（2012）','元世界記録 12.80（2012）'],'Grant HOLLOWAY':['パリ五輪 金メダル（2024）','世界陸上 3連覇（2019・2022・2023）']};
+const CAT_NM={stu:'日本の学生',ksic:'関西学生',kanto:'関東学生'};
+function cpuTitles(e,cat){e=e||{};if(LEG_TTL[e.n])return LEG_TTL[e.n];const o=[];if(e.rk)o.push(`世界ランキング ${e.rk}位`);if(e.jp)o.push(`日本ランキング ${e.jp}位`);if(!o.length&&CAT_NM[cat]&&e.cr>0)o.push(`${CAT_NM[cat]} ランキング ${e.cr}位`);return o}
 const LEGEND=[{n:'Xiang LIU',k:'劉翔',c:'CHN',pb:12.88},{n:'Aries MERRITT',k:'アリエス・メリット',c:'USA',pb:12.80},{n:'Grant HOLLOWAY',k:'グラント・ホロウェイ',c:'USA',pb:12.81}].map(e=>({...e,T:+(e.pb+.25).toFixed(2)}));   // 走りの強さは自己ベスト＋0.25秒が目安（実際のタイムは追い風などでそれより速くなる）（毎回世界記録を破らないように）
 const CPUC=[['legend','レジェンド'],['world','世界トップ'],['jp','日本トップ'],['stu','日本の学生'],['ksic','関西学生'],['kanto','関東学生']],CPUC_N=Object.fromEntries(CPUC);
 const cpuPool=k=>{if(k=='legend')return LEGEND.map(e=>({...e}));try{return(poolFor({pool:k,y:2027})||[]).filter(e=>e&&e.n&&e.T)}catch(e){return[]}};
@@ -3834,15 +3842,15 @@ function lobbyHostUI(){document.querySelectorAll('.ivGo').forEach(b=>b.onclick=(
  if(INV_ON&&USER&&!NET.ivTm){NET.ivTm=setInterval(()=>{if(!NET||!NET.host||document.getElementById('online').hidden){if(NET)clearInterval(NET.ivTm),NET.ivTm=0;return}const n0=JSON.stringify(ONL.list||[]);onPing().then(()=>{if(NET&&NET.host&&state=='menu'&&!document.getElementById('online').hidden&&JSON.stringify(ONL.list||[])!=n0&&!document.activeElement.closest('#oncard select,#oncard input'))lobby()})},10000);onPing()}const vs=document.getElementById('vnSel');if(vs)vs.onchange=()=>{NET.venue=NETV[vs.value]?vs.value:'online';try{localStorage.setItem('h110-netvenue',NET.venue)}catch(e){}sendLobby()};
  const cc=document.getElementById('cpCat');if(cc)cc.onchange=()=>{NET.cpuCat=cc.value;lobby()};
  const ad=document.getElementById('cpAdd');if(ad)ad.onclick=()=>{if(NET.players.length+NET.cpus.length>=8)return;const cat=document.getElementById('cpCat').value,w=document.getElementById('cpWho').value,L=cpuPool(cat);
-  const e=w===''?null:L[+w];if(e&&NET.cpus.some(c=>c.e&&c.e.n==e.n))return;NET.cpus.push({cat,e:e?{n:e.n,k:e.k||'',c:e.c||'',T:+e.T,pb:e.pb}:null});sendLobby()};
+  const e=w===''?null:L[+w];if(e&&NET.cpus.some(c=>c.e&&c.e.n==e.n))return;NET.cpus.push({cat,e:e?{n:e.n,k:e.k||'',c:e.c||'',T:+e.T,pb:e.pb,rec:e.rec,rk:e.rk,jp:e.jp,cr:L.indexOf(e)+1}:null});sendLobby()};
  document.querySelectorAll('.cpX').forEach(b=>b.onclick=()=>{NET.cpus.splice(+b.dataset.i,1);sendLobby()})}
 // スタート：ランダムの枠をここで決め、走りの力（反応・最高速度など）も部屋を作った人が決めて全員に送る
 function cpuResolve(){const used=new Set(NET.cpus.filter(c=>c.e).map(c=>c.e.n)),out=[];
- NET.cpus.forEach((c,i)=>{let e=c.e;if(!e){const P=cpuPool(c.cat).filter(x=>!used.has(x.n));const x=P.length?P[Math.random()*P.length|0]:null;e=x?{n:x.n,k:x.k||'',c:x.c||'',T:+x.T,pb:x.pb}:null}if(!e)return;used.add(e.n);
-  const p=cpuFromT(e);out.push({id:'C'+(i+1),cpu:1,cat:c.cat,name:cpuNm(e),e,p:{react:+p.react.toFixed(3),vtop:+p.vtop.toFixed(4),k:+p.k.toFixed(3),hit:p.hit,dip:+rnd(2.1,2.9).toFixed(2)},st:{n:0,pb:e.pb||e.T,k:cpuNm(e),u:e.c||'',cc:''}})});
+ NET.cpus.forEach((c,i)=>{let e=c.e;if(!e){const P=cpuPool(c.cat).filter(x=>!used.has(x.n));const x=P.length?P[Math.random()*P.length|0]:null;e=x?{n:x.n,k:x.k||'',c:x.c||'',T:+x.T,pb:x.pb,rec:x.rec,rk:x.rk,jp:x.jp,cr:cpuPool(c.cat).findIndex(y=>y.n==x.n)+1}:null}if(!e)return;used.add(e.n);
+  const p=cpuFromT(e);out.push({id:'C'+(i+1),cpu:1,cat:c.cat,name:cpuNm(e),e,p:{react:+p.react.toFixed(3),vtop:+p.vtop.toFixed(4),k:+p.k.toFixed(3),hit:p.hit,dip:+rnd(2.1,2.9).toFixed(2)},st:{n:0,pb:e.pb||e.T,k:cpuNm(e),u:e.c||'',cc:''},ttl:cpuTitles(e,c.cat)})});
  return out}
 function netCpuRunner(q){const host=NET&&NET.host,e=q.e||{n:q.name},p=q.p||{},lane=q.lane,S=typeof STAR!='undefined'&&STAR[e.n];
- return{lane,me:false,net:!host,cpu:1,pid:q.id,ps:stClean(q.st),e,name:q.name,cc:'',col:COLS[lane-1],skin:S?S.skin:SKIN[lane-1],shoe:rndShoe(),face:S?S.face:rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+ return{lane,me:false,net:!host,cpu:1,rxp:p.react>0?+p.react:null,ttl:Array.isArray(q.ttl)?q.ttl.slice(0,3).map(String):cpuTitles(e,q.cat),pid:q.id,ps:stClean(q.st),e,name:q.name,cc:'',col:COLS[lane-1],skin:S?S.skin:SKIN[lane-1],shoe:rndShoe(),face:S?S.face:rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
   knock:new Set(),fin:null,react:host?(p.react||.15):99,vtop:p.vtop||8.2,k:p.k||1.25,hit:p.hit||.08,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-(p.dip||2.5),fo:0,dq:false,ns:null}}
 // ===== オンライン対戦成績：レースごとに、相手（人）ひとりずつとの勝ち負けを残す（個人記録 h110-stats の on と h2h。同期される）。CPUライバルとの成績は残さない・出さない =====
 function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(mi<0)return;S.h2h=S.h2h||{};for(const k in S.h2h)if(k.slice(0,2)=='c:'||S.h2h[k]&&S.h2h[k].cpu)delete S.h2h[k];
