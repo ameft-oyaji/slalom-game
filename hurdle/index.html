@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.25（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.26（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -409,7 +409,7 @@ function headPath3(g,x,y,R){const X=u=>x+u*R,Y=v=>y+v*R;g.beginPath();g.moveTo(X
  g.bezierCurveTo(X(-.94),Y(-.86),X(-.42),Y(-1.13),X(.06),Y(-1.12));                  // てっぺん
  g.bezierCurveTo(X(.48),Y(-1.11),X(.76),Y(-.88),X(.78),Y(-.56));                     // おでこ
  g.quadraticCurveTo(X(.84),Y(-.36),X(.83),Y(-.2));g.quadraticCurveTo(X(.8),Y(-.1),X(.82),Y(-.04));   // まゆの出っぱり→目のくぼみ
- g.quadraticCurveTo(X(.9),Y(.08),X(.97),Y(.22));g.quadraticCurveTo(X(.98),Y(.3),X(.86),Y(.31));       // 鼻すじ→鼻先→鼻の下
+ g.quadraticCurveTo(X(.86),Y(.1),X(.88),Y(.24));g.quadraticCurveTo(X(.89),Y(.3),X(.88),Y(.31));       // ほお骨（鼻は輪郭から出さず、顔の中心線に描く）
  g.quadraticCurveTo(X(.9),Y(.38),X(.87),Y(.44));g.quadraticCurveTo(X(.84),Y(.5),X(.86),Y(.55));       // 上くちびる→下くちびる
  g.quadraticCurveTo(X(.87),Y(.68),X(.8),Y(.78));g.quadraticCurveTo(X(.74),Y(.9),X(.54),Y(.9));      // あご先
  g.quadraticCurveTo(X(.12),Y(.86),X(-.2),Y(.6));g.quadraticCurveTo(X(-.34),Y(.64),X(-.52),Y(.76));g.closePath()}   // あごの線は耳の下のえらへ   // あごの線→えら→首
@@ -512,9 +512,10 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  else if(ex=='sad')BR([[-.06,-.18],[.3,-.3]],[[.5,-.3],[.78,-.18]]);
  else if(ex=='oh')BR([[-.06,-.3],[.12,-.4],[.3,-.33]],[[.5,-.33],[.64,-.4],[.78,-.3]]);
  else BR([[-.06,-.24],[.12,-.29],[.3,-.25]],[[.5,-.25],[.64,-.29],[.78,-.24]]);
- // 鼻（両目のあいだ、少し右へ）
- g.save();g.globalAlpha=.6;g.fillStyle=sk2;g.beginPath();g.moveTo(x+.7*R,y+.06*R);g.quadraticCurveTo(x+.84*R,y+.12*R,x+.95*R,y+.23*R);g.quadraticCurveTo(x+.9*R,y+.31*R,x+.78*R,y+.3*R);g.quadraticCurveTo(x+.66*R,y+.31*R,x+.62*R,y+.25*R);g.quadraticCurveTo(x+.64*R,y+.14*R,x+.7*R,y+.06*R);g.fill();g.restore();
- ln([[.8,.09],[.93,.2]],'rgba(255,244,230,.5)',.035);ELL(g,x+.74*R,y+.27*R,.045*R,.026*R,'#2a1008',.5);   // 鼻すじのつやと小鼻の影   // 鼻すじのつやと小鼻の影
+ // 鼻：顔の中心線（両目のあいだ、口の真上）。鼻すじは目の高さから始まり、奥（右）へ少し出て、鼻の下は目と口のまんなか
+ g.save();g.globalAlpha=.7;g.fillStyle=sk2;g.beginPath();g.moveTo(x+.4*R,y-.04*R);g.quadraticCurveTo(x+.48*R,y+.14*R,x+.66*R,y+.26*R);g.quadraticCurveTo(x+.62*R,y+.34*R,x+.5*R,y+.33*R);g.quadraticCurveTo(x+.38*R,y+.34*R,x+.32*R,y+.28*R);g.quadraticCurveTo(x+.38*R,y+.14*R,x+.4*R,y-.04*R);g.fill();g.restore();   // 鼻の手前の面（かげ）
+ ln([[.43,0],[.52,.15],[.66,.26],[.6,.33],[.5,.33]],'rgba(60,24,12,.55)',.045);   // 鼻の奥側の線：鼻すじ→鼻先→小鼻
+ ln([[.46,.05],[.6,.22]],'rgba(255,244,230,.5)',.035);ELL(g,x+.47*R,y+.31*R,.05*R,.026*R,'#2a1008',.5);ELL(g,x+.48*R,y+.37*R,.14*R,.03*R,'#3a1a10',.18);   // 鼻すじのつや・小鼻・鼻の下の面
  // 口（顔の中心線＝x+.4R あたり）
  if(ex=='max'){g.fillStyle='#c0392b';g.fillRect(x+.14*R,y+.34*R,.54*R,.28*R);g.fillStyle='#fff';g.fillRect(x+.16*R,y+.38*R,.5*R,.2*R);ln([[.16,.48],[.66,.48]],'#9a9a9a',.035);ln([[.28,.38],[.28,.58]],'#bdbdbd',.03);ln([[.41,.38],[.41,.58]],'#bdbdbd',.03);ln([[.54,.38],[.54,.58]],'#bdbdbd',.03);
   g.save();g.globalAlpha=.35;g.fillStyle='#e0403a';g.beginPath();g.ellipse(x-.12*R,y+.22*R,.16*R,.1*R,0,0,7);g.fill();g.restore()}
