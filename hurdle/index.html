@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.16（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.17（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -689,8 +689,8 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}
- if(Array.isArray(opp)&&opp.length<8){if(!opp.pl)opp.pl=1+(Math.random()*8|0);PL=opp.pl}else PL=4;   // CPUと走るレースは自分のレーンもランダム（やり直しても同じレーン）。トレーニングとデモは4レーン
- const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=shuffle([1,2,3,4,5,6,7,8].filter(l=>l!=PL));runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
+ if(Array.isArray(opp)&&opp.length<8){if(!opp.pl)opp.pl=1+(Math.random()*8|0);PL=opp.pl}else PL=4;   // 大会では seedOpp が記録順にレーンを決めておく   // CPUと走るレースは自分のレーンもランダム（やり直しても同じレーン）。トレーニングとデモは4レーン
+ const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=Array.isArray(opp)&&Array.isArray(opp.ln)&&opp.ln.length==opp.length?opp.ln:shuffle([1,2,3,4,5,6,7,8].filter(l=>l!=PL));runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  const W8=Array.isArray(opp)&&opp.length==8;   // W8：8人ぜんぶCPU（ほかの組のレース）
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL&&!W8,nm=pool[lane],e=opp&&!isMe?(W8?opp[lane-1]:opp[ln.indexOf(lane)]):null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
   const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||(e&&STAR[e.n]?STAR[e.n].skin:SKIN[lane-1]),shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():e&&STAR[e.n]?STAR[e.n].face:e&&(e.g||BRD&&BRD.kanji)?mkFace(Math.random()*FACES.length|0,0):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
@@ -706,7 +706,7 @@ function freeRace(){if(!lvOpen(lv)){lv=REG_LV();try{menu()}catch(e){}return}SEAR
 function evRound(keep){FLAGS=EV.F.pool=='world';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1;
  if(!(keep&&EV.mine)){const others=shuffle(EV.field.filter(e=>!e.me));EV.mine=others.slice(0,7);EV.rest=last?[]:others.slice(7)}
  heatBoard(EV.F.n,R,last,EV.field.length,EV.F.world,EV.F.pool=='ic'||EV.F.pool=='ksic'||EV.F.pool=='kanto');RKNOW={rk:EV.F.pool=='ic'?'ic':EV.F.pool=='ksic'?'regkansai':EV.F.pool=='kanto'?'regkanto':EV.F.pool=='jc'?'jcf':'wc',date:today()};
- SEAR=false;PV=VMAX;begin(EV.mine)}
+ SEAR=false;seedOpp(EV.field.find(e=>e.me),EV.mine);PV=VMAX;begin(EV.mine)}
 function evResult(){state='result';const R=EV.R[EV.ri],last=EV.ri==EV.R.length-1,meE=EV.field.find(e=>e.me),t=me.fin,legal=wind<=2;
  const pb=best(lv),isPB=t!=null&&legal&&(!pb||t<pb);if(isPB)try{localStorage.setItem(UK('h110-best-'+lv),t.toFixed(2))}catch(e){}
  const mine=runners.map(r=>({e:r.me?meE:r.e,t:r.fin??99,h:0,r}));let msg='',next=null;
@@ -2292,9 +2292,15 @@ function roundStart(keep){EV=null;{const m=MEETS[SEA.mi];FLAGS=WORLDK.includes(m
  {const sn=new Set();c.field=c.field.filter(e=>e.me||!sn.has(e.n)&&sn.add(e.n))}   // 同じ選手が2人にならないように
  if(!(keep&&c.mine)){const others=shuffle(c.field.filter(e=>!e.me));c.mine=others.slice(0,7);c.rest=last?[]:others.slice(7)}saveS();
  const nm=pick(m.n);{let vk=m.id.replace(/\d+$/,'');if(vk=='reg')vk+=SEA.reg;heatBoard(nm,R,last,c.field.length,m.world,vk=='ic'||vk=='regkansai'||vk=='regkanto');RKNOW={rk:vk,date:m.y+'年'}}
- SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine);if(m.id=='wc27'&&c.ri==0&&state=='list')titleStart();if(m.id=='og28'&&state=='list'&&R.n!='敗者復活')titleStart('og',R.n)}   // 五輪：予選・準決勝・決勝の前にタイトル
+ seedOpp(c.field.find(e=>e.me),c.mine);SEAR=true;PV=SEA.vmax;hide('sea');begin(c.mine);if(m.id=='wc27'&&c.ri==0&&state=='list')titleStart();if(m.id=='og28'&&state=='list'&&R.n!='敗者復活')titleStart('og',R.n)}   // 五輪：予選・準決勝・決勝の前にタイトル
+// ---- レーンの決め方（世界陸連・日本陸連の規則にならう）----
+// 並べ方：前のラウンドがあれば「着順 → タイム」、最初のラウンドはそれまでの記録（自己ベスト）の順
+// レーン：1〜4番目は3〜6レーン、5・6番目は7・8レーン、7・8番目は1・2レーン（それぞれの中は抽選）
+function seedKey(e){if(e&&e._pl)return e._pl*1000+(e._t||99);const v=+((e&&e.me?listPB({me:1}):listPB({e}))[0]);return 1e6+(v>0&&v<99?v:99)}
+function laneSeed(es){const ix=es.map((e,i)=>i).sort((a,b)=>seedKey(es[a])-seedKey(es[b])),L=[...shuffle([3,4,5,6]),...shuffle([7,8]),...shuffle([1,2])],o=[];ix.forEach((i,r)=>o[i]=L[r]);return o}
+function seedOpp(meE,opp){const sd=laneSeed([meE,...opp]);opp.pl=sd[0];opp.ln=sd.slice(1);return opp}
 function qualify(list,R){const hs={};for(const x of list)(hs[x.h]=hs[x.h]||[]).push(x);const adv=[];
- for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(i<R.qn){x.q='Q';adv.push(x)}})}
+ for(const h in hs){hs[h].sort((a,b)=>a.t-b.t).forEach((x,i)=>{x.pl=i+1;if(x.e){x.e._pl=i+1;x.e._t=x.t}if(i<R.qn){x.q='Q';adv.push(x)}})}
  list.filter(x=>!x.q).sort((a,b)=>a.t-b.t).slice(0,R.qx).forEach(x=>{x.q='q';adv.push(x)});return adv}
 function simRound(field,R){const sh=shuffle(field),list=sh.map((e,i)=>({e,t:sample(e.T),h:i>>3}));return qualify(list,R).map(x=>x.e)}
 function seasonResult(){state='result';const m=MEETS[SEA.mi],c=SEA.cur,R=m.R[c.ri],last=c.ri==m.R.length-1,meE=c.field.find(e=>e.me),wqPre=WQ.map(wqSt),miNow=SEA.mi,OGH=m.pool=='world'&&R.n=='予選'&&!last;HEATS=null;
@@ -2345,7 +2351,7 @@ function heatSim(es,h){const S={runners,t,cam,dust,floats,wind,endT,RAILX};SIMQ=
 function heatsRun(rest,myH,mine){const n=Math.ceil(rest.length/8)+1,hs=[];let k=0;
  for(let h=1;h<=n;h++){if(h==myH){const ok=LASTR&&LASTR.rs.includes(me);hs.push({h,mine:1,res:mine,rs:ok?LASTR.rs:null,F:ok?LASTR.F:null,wind,brd:BRD});continue}
   const g=shuffle(rest.slice(k*8,k*8+8));k++;if(!g.length)continue;
-  const H=g.length==8?heatSim(g,h):null;hs.push(H||{h,res:g.map(e=>({e,t:sample(e.T),h}))})}
+  const H=g.length==8?(()=>{const sd=laneSeed(g),G=[];g.forEach((e,i)=>G[sd[i]-1]=e);return heatSim(G,h)})():null;hs.push(H||{h,res:g.map(e=>({e,t:sample(e.T),h}))})}
  return hs}
 function heatsWatch(o){if(!HEATS)return;const L=HEATS.filter(H=>!H.mine&&H.F&&H.rs);HSEQ={...o,i:0,L,sv:{runners,wind,BRD,t,cam}};if(!L.length){heatsSum();return}heatPlay()}   // L：見せる組（自分の組は見たばかりなので外す）
 function heatPlay(){const S=HSEQ,H=S.L[S.i];if(!H.F||!H.rs){heatRes();return}hide('res');texFree();
