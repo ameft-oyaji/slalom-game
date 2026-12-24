@@ -227,7 +227,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.08（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.09（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -288,7 +288,7 @@ const ALI_F={'空の翼':['ランバス','原田の森','メソジスト'],'御�
  '都の西北':['大隈重信','小野梓','東京専門学校'],'若き血':['福沢諭吉','学問のすゝめ','独立自尊','鉄砲洲'],'白雲':['岸本辰雄','宮城浩蔵','矢代操'],'草のみどり':['増島六一郎','英吉利法律学校'],'鉄紺':['井上円了','哲学館','妖怪博士'],
  '緑':['スクーンメーカー','メソジスト'],'オレンジ':['ボアソナード','薩埵正邦','東京法学社'],'赤レンガ':['ウィリアムズ主教','築地居留地','聖公会'],'エッサッサ':['日高藤吉郎','体育会'],'国士':['柴田徳次郎','松陰'],'マンモス':['山田顕義','松下村塾','日本法律学校'],
  '蘭方':['佐藤泰然','佐倉','薬研堀'],'学園都市':['嘉納治五郎','高等師範'],'湘南':['松前重義','無装荷ケーブル','望星'],'武蔵野':['水田三喜男','大蔵大臣'],'奥武蔵':['山崎春之'],'風林火山':['昭和二十一年','戦後']};
-let ALI_SEED=Math.random();const aliRoll=()=>{ALI_SEED=Math.random()};   // 部屋に入る・レースを始める・個人記録を開くたびに選び直す
+let ALI_SEED=Math.random();const aliRoll=()=>{if(!NET)ALI_SEED=Math.random()};   // 部屋に入る・レースを始める・個人記録を開くたびに選び直す。オンラインでは部屋を作った人がスタートのたびに選び、全員に配る（全員の画面でそろう）
 const aliRnd=(k,n)=>{let h=2166136261;const t=k+'|'+ALI_SEED;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%10007)/10007*n|0};
 const ALI_T=[['ひよっこ','新人','新星','大器','怪物ルーキー','神童'],['見習い','挑戦者','俊英','切り札','エース','天才'],['走り屋','職人','刺客','ハードラー','大黒柱','怪物'],['古豪','鉄人','仕事人','名手','覇者','皇帝'],['生き字引','語り部','達人','巨匠','王者','伝説']];
 const T4_DEF=[['pb','天下無双',1,0],['w','百戦百勝',-1,0],['avg','不撓不屈',1,5],['l5','旭日昇天',1,5],['rx','電光石火',1,10],['n','百戦錬磨',-1,0]];   // [部門, 四字熟語, 1＝小さいほど上, 最低試合数]
@@ -2813,7 +2813,7 @@ requestAnimationFrame(loop);
 // リプレイ：全員ゴールしたあと、スタートとフィニッシュをスローモーションで流す（レース中の動きを毎コマ覚えておき、それを再生）
 const LIST_T=7,LIST_FD=1.6,LIST_MIN=3;   // LIST_FD：曲の終わりでリストが消えていく秒数　LIST_MIN：曲が先に終わっていてもリストを出しておく最短の秒数
 // 五輪・世界選手権のスタートリストの曲（BGMが切ってあれば null）
-function listSong(){if(!BGM_ON)return null;const a=BRD&&BRD.a||'';return /五輪|オリンピック/.test(a)?BGM7:/世界選手権|世界陸上/.test(a)?BGM9:null}
+function listSong(){if(!BGM_ON)return null;const a=BRD&&BRD.a||'';return /五輪|オリンピック/.test(a)?(ogFin()?BGM12:BGM7):/世界選手権|世界陸上/.test(a)?BGM9:null}
 // ===== 世界陸上 北京（シーズン）：予選の前に大会のタイトル画面（マーク＋大会名）。スタートリストの曲と一緒に出し、フェードアウトしてスタートリストへ =====
 const TITLE_T=7.2,TITLE_IN=.7,TITLE_OUT=1.2;let TITLE=null,TIMG=null;
 function titleStart(k,rn){if(k=='og'){ogImgLoad();TITLE={t:0,og:1,rn:rn||'予選'};state='title';timer=OGT_T;skipBtn(true);return}if(!TIMG){TIMG=new Image();TIMG.src='wc27_title.png'}TITLE={t:0};state='title';timer=TITLE_T;skipBtn(true)}
@@ -2972,7 +2972,7 @@ function skipBtn(on){skipEl.hidden=!on;if(on)skipPos();clearTimeout(skipEl._t);i
 // 走っている間は上の中央に［一時停止］。押す（Esc・P キーでも）と止まり、［レースに戻る］か［トップに戻る］を選ぶ
 let PAUSE=null,PZH=36;const pzEl=document.getElementById('pzBtn');
 const pzOK=()=>!PAUSE&&!NET&&!DEMO&&(state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall');
-function pzAud(){const L=[];for(const n of['BGM','BGM2','BGM3','BGM4','BGM5','BGM6','BGM7','BGM8','BGM9','BGM10','BGM11'])try{const a=eval(n);if(a)L.push(a)}catch(e){}try{for(const k in VEL)if(VEL[k]&&VEL[k].pause)L.push(VEL[k])}catch(e){}return L}
+function pzAud(){const L=[];for(const n of['BGM','BGM2','BGM3','BGM4','BGM5','BGM6','BGM7','BGM8','BGM9','BGM10','BGM11','BGM12'])try{const a=eval(n);if(a)L.push(a)}catch(e){}try{for(const k in VEL)if(VEL[k]&&VEL[k].pause)L.push(VEL[k])}catch(e){}return L}
 function pzStart(){if(!pzOK())return;PAUSE={au:[]};for(const a of pzAud())if(!a.paused){try{a.pause();PAUSE.au.push(a)}catch(e){}}
  try{ac&&ac.suspend&&ac.suspend()}catch(e){}try{speechSynthesis.pause()}catch(e){}pzEl.hidden=true;show('pzov')}
 // ［レースに戻る］：3・2・1 と数えてから動き出す（数えている間も止まったまま。Esc・P でまた止める）
@@ -3736,7 +3736,7 @@ function netJoin(name,code){onMsg('部屋に入っています…');const tok=++
   peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）'+NETHINT)})})
  .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'+NETHINT))}
 // ホスト側
-function hbcast(d,except){for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
+function hbcast(d,except){if(d&&(d.t=='lobby'||d.t=='go'))d.as=ALI_SEED;for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
 function hostData(c,d){if(!NET)return;
  if(d.t=='hi'){if(NET.players.length<8&&NET.players.length+NET.cpus.length>=8&&!NET.racing&&!c.pid)NET.cpus.pop();if(NET.players.length>=8||NET.racing){c.send({t:'full',why:NET.racing?'レース中です。終わってから入ってください':'満員です（8人まで）'});setTimeout(()=>c.close(),300);return}
   if(c.pid){c.send({t:'welcome',id:c.pid});sendLobby();return}
@@ -3754,7 +3754,7 @@ function sendLobby(){hbcast({t:'lobby',players:NET.players,title:NET.title||'',v
 function guestData(d){if(!NET)return;
  if(d.t=='welcome'){NET.id=d.id;lobby()}
  else if(d.t=='full'){const w=d.why;netLeave();showOnline(w)}
- else if(d.t=='lobby'){NET.players=d.players;NET.title=roomName(d.title);NET.venue=NETV[d.venue]?d.venue:'online';NET.cpus=Array.isArray(d.cpus)?d.cpus.slice(0,7):[];if(state=='menu'||state=='result')lobby(null,true)}
+ else if(d.t=='lobby'){if(typeof d.as=='number'&&isFinite(d.as))ALI_SEED=d.as;NET.players=d.players;NET.title=roomName(d.title);NET.venue=NETV[d.venue]?d.venue:'online';NET.cpus=Array.isArray(d.cpus)?d.cpus.slice(0,7):[];if(state=='menu'||state=='result')lobby(null,true)}
  else if(d.t=='go')netGo(d)
  else if(d.t=='s')netApply(d)
  else if(d.t=='rx')rxApply(d)}
@@ -3782,7 +3782,7 @@ function lobby(msg,soft){if(!NET)return;if(soft&&!document.getElementById('res')
  if(host){NET.players[0].st=stSum();const ri=document.getElementById('rmIn');if(ri){const up=()=>{const v=roomName(ri.value);if(v===NET.title)return;NET.title=v;try{localStorage.setItem('h110-roomname',v)}catch(e){}hbcast({t:'lobby',players:NET.players,title:v,venue:NET.venue,cpus:cpuShow()})};ri.oninput=()=>{clearTimeout(ri._t);ri._t=setTimeout(up,400)};ri.onchange=up}
   const rmT=()=>{if(ri){NET.title=roomName(ri.value);try{localStorage.setItem('h110-roomname',NET.title)}catch(e){}}return NET.title||''};const b=document.getElementById('netStart');if(b)b.onclick=()=>{if(NET.players.length+NET.cpus.length<2)return;NET.players[0].st=stSum();
   const order=shuffle([...NET.players,...cpuResolve()]),pl=order.map((q,i)=>q.cpu?{...q,lane:NET_LANES[i]}:{id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]});
-  const d={t:'go',title:rmT(),venue:NET.venue,players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
+  const d={t:'go',title:(ALI_SEED=Math.random(),rmT()),venue:NET.venue,players:pl,wind:Math.round(rnd(-1.2,2.4)*10)/10,set:Math.round(rnd(1.6,2.2)*100)/100,race:Date.now()};
   NET.racing=true;hbcast(d);netGo(d)}
   const rb=document.getElementById('netRx');if(rb)rb.onclick=()=>{if(NET.players.length<2)return;
    const order=shuffle(NET.players),pl=order.map((q,i)=>({id:q.id,name:q.name,skin:q.skin,st:q.st||null,lane:NET_LANES[i]}));
@@ -3829,19 +3829,20 @@ function cpuResolve(){const used=new Set(NET.cpus.filter(c=>c.e).map(c=>c.e.n)),
 function netCpuRunner(q){const host=NET&&NET.host,e=q.e||{n:q.name},p=q.p||{},lane=q.lane,S=typeof STAR!='undefined'&&STAR[e.n];
  return{lane,me:false,net:!host,cpu:1,pid:q.id,ps:stClean(q.st),e,name:q.name,cc:'',col:COLS[lane-1],skin:S?S.skin:SKIN[lane-1],shoe:rndShoe(),face:S?S.face:rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
   knock:new Set(),fin:null,react:host?(p.react||.15):99,vtop:p.vtop||8.2,k:p.k||1.25,hit:p.hit||.08,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-(p.dip||2.5),fo:0,dq:false,ns:null}}
-// ===== オンライン対戦成績：レースごとに、相手（人・CPU）ひとりずつとの勝ち負けを残す（個人記録 h110-stats の on と h2h。同期される）=====
-function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(mi<0)return;S.on=S.on||{n:0,w:0,p3:0};S.h2h=S.h2h||{};
+// ===== オンライン対戦成績：レースごとに、相手（人）ひとりずつとの勝ち負けを残す（個人記録 h110-stats の on と h2h。同期される）。CPUライバルとの成績は残さない・出さない =====
+function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(mi<0)return;S.h2h=S.h2h||{};for(const k in S.h2h)if(k.slice(0,2)=='c:'||S.h2h[k]&&S.h2h[k].cpu)delete S.h2h[k];
+ if(!done.some(r=>r!==me&&!r.cpu)){try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}return}S.on=S.on||{n:0,w:0,p3:0};
  S.on.n++;if(!me.dq&&mi==0)S.on.w++;if(!me.dq&&mi<3)S.on.p3++;
- for(const r of done){if(r===me||r.dq&&me.dq)continue;const win=!me.dq&&(r.dq||done.indexOf(r)>mi),key=(r.cpu?'c:'+(r.e&&r.e.n||r.name):'p:'+r.name).slice(0,40);
+ for(const r of done){if(r===me||r.cpu||r.dq&&me.dq)continue;const win=!me.dq&&(r.dq||done.indexOf(r)>mi),key=(r.cpu?'c:'+(r.e&&r.e.n||r.name):'p:'+r.name).slice(0,40);
   const o=S.h2h[key]||(S.h2h[key]={n:'',cpu:r.cpu?1:0,w:0,l:0});o.n=String(r.name||'').slice(0,24);if(win)o.w++;else o.l++;o.d=Date.now()}
  try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
-function h2hHTML(){const S=stGet(),O=S.on,H=Object.values(S.h2h||{}).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.d||0)-(a.d||0));
+function h2hHTML(){const S=stGet(),O=S.on,H=Object.values(S.h2h||{}).filter(o=>o&&!o.cpu).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.d||0)-(a.d||0));
  const hd='<h3 style="margin:12px 0 4px;font-size:15px">オンライン対戦成績（相手ごと）</h3>';if(!O||!O.n)return hd+'<p style="font-size:13px">まだありません</p>';
- return hd+`<p style="font-size:13px;margin:0 0 4px">${O.n}レース　優勝 ${O.w}回　3着以内 ${O.p3}回</p><table><thead><tr><th>相手</th><th class="n">勝ち</th><th class="n">負け</th><th class="n">勝率</th></tr></thead><tbody>${H.map(o=>`<tr><td>${esc(o.n)}${o.cpu?' <small>CPU</small>':''}</td><td class="n">${o.w}</td><td class="n">${o.l}</td><td class="n">${Math.round(o.w/Math.max(1,o.w+o.l)*100)}%</td></tr>`).join('')}</tbody></table>`}
+ return hd+`<p style="font-size:13px;margin:0 0 4px">${O.n}レース　優勝 ${O.w}回　3着以内 ${O.p3}回</p><table><thead><tr><th>相手</th><th class="n">勝ち</th><th class="n">負け</th><th class="n">勝率</th></tr></thead><tbody>${H.map(o=>`<tr><td>${esc(o.n)}</td><td class="n">${o.w}</td><td class="n">${o.l}</td><td class="n">${Math.round(o.w/Math.max(1,o.w+o.l)*100)}%</td></tr>`).join('')}</tbody></table>`}
 // レース
-function netGo(d){FLAGS=false;if(CER){anthemStop(CER.ao);CER=null;skipBtn(false)}NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
+function netGo(d){FLAGS=false;if(typeof d.as=='number'&&isFinite(d.as))ALI_SEED=d.as;if(CER){anthemStop(CER.ao);CER=null;skipBtn(false)}NET.title=roomName(d.title);NET.race=d.race;NET.last={};const mine=d.players.find(q=>q.id==NET.id);if(!mine)return;PL=mine.lane;
  if(d.mode=='react'){hide('online');hide('res');hide('menu');reactStart(d);return}REACT=null;
- const TT=NET.title;NET.venue=NETV[d.venue]?d.venue:'online';BRD=netBrd(NET.venue,TT);if(NET.venue=='og'){try{ogImgLoad()}catch(e){}if(BGM7.preload!='auto'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}}   // 五輪の会場：コース上の選手紹介・スタートリストの曲もシーズンの五輪と同じ
+ const TT=NET.title;NET.venue=NETV[d.venue]?d.venue:'online';BRD=netBrd(NET.venue,TT);if(NET.venue=='og'){try{ogImgLoad()}catch(e){}if(BGM7.preload!='auto'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}if(BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}}   // 五輪の会場：コース上の選手紹介・スタートリストの曲もシーズンの五輪と同じ
  SEAR=false;EV=null;PV=VMAX;hide('online');hide('res');hide('menu');NET.sendT=0;
  begin({net:d});NET.setT=d.set}
 function netFoul(){if(me.dq)return;me.dq=true;me.dqW=performance.now();me.fin=null;endT=t;snd('gun');setTimeout(()=>snd('gun'),220);flt('フライング失格',me.x+3,'#ff8a70');netSend(true)}
@@ -3901,6 +3902,9 @@ const seaNext=id=>{if(!BGM_ON||document.hidden)return false;const e=document.get
 const BGM8=new Audio('worlds.mp4');BGM8.loop=true;BGM8.volume=.5;BGM8.preload='none';BGM8.setAttribute('playsinline','');
 // 五輪のスタートリスト紹介のBGM（Triumph in Motion）：入場曲の代わりに、スタートリストが出たら頭から1回だけ
 const BGM7=new Audio('olympic_entry.mp4');BGM7.loop=false;BGM7.volume=.45;BGM7.preload='none';BGM7.setAttribute('playsinline','');BGM7.addEventListener('ended',()=>{BGM7._done=true});
+// 五輪の決勝のスタートリスト紹介のBGM（Triumph of the Champion）：決勝だけはこの曲（予選・準決勝は BGM7）
+const BGM12=new Audio('olympic_final.mp4');BGM12.loop=false;BGM12.volume=.45;BGM12.preload='none';BGM12.setAttribute('playsinline','');BGM12.addEventListener('ended',()=>{BGM12._done=true});
+const ogFin=()=>/五輪|オリンピック/.test(BRD&&BRD.a||'')&&BRD.round=='決勝';
 // 世界選手権のスタートリスト紹介のBGM（Triumph of Excellence）：入場曲の代わりに、スタートリストが出たら頭から1回だけ（シーズンの世界陸上 北京・個別大会の世界選手権）
 const BGM9=new Audio('worlds_entry.mp4');BGM9.loop=false;BGM9.volume=.45;BGM9.preload='none';BGM9.setAttribute('playsinline','');BGM9.addEventListener('ended',()=>{BGM9._done=true});
 // レコード・設定の画面の曲（Triumph in Motion 2）：画面を開くたびに頭から、フェードインで。くり返し流す
@@ -3913,12 +3917,13 @@ function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og)||state=='praise';if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
  const inL0=state=='list'||state=='intro'||state=='title'&&!ogT,ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
- if(ogL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&ogL&&!BGM7._done,BGM7._was!==true);BGM7._was=ogL;
+ {const fL=ogL&&ogFin(),sL=ogL&&!fL;if(sL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&sL&&!BGM7._done,BGM7._was!==true);BGM7._was=sL;
+  if(fL&&BGM12._was!==true)BGM12._done=false;if(fL&&BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}bgmPlay(BGM12,BGM_ON&&!document.hidden&&fL&&!BGM12._done,BGM12._was!==true);BGM12._was=fL}
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function crowdBtn(){const b=document.getElementById('btnCrowd');if(b){b.textContent='歓声：'+(crowdOn()?'オン':'オフ');b.onclick=()=>{try{localStorage.setItem(UK('h110-crowd'),crowdOn()?'0':'1')}catch(e){}crowdBtn()}}}
 function bgmBtn(){crowdBtn();const b=document.getElementById('btnBgm');if(b){b.textContent='BGM：'+(BGM_ON?'オン':'オフ');b.onclick=()=>{BGM_ON=!BGM_ON;try{localStorage.setItem('h110-bgm',BGM_ON?'1':'0')}catch(e){}bgmBtn();bgmTick()}}}
 bgmBtn();setInterval(bgmTick,300);for(const ev of['pointerdown','keydown','touchend'])document.addEventListener(ev,()=>setTimeout(bgmTick,0),true);document.addEventListener('visibilitychange',bgmTick);
-window.__h={get PRAISE(){return PRAISE},get CRW(){return CRW},get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM11(){return BGM11},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
+window.__h={get PRAISE(){return PRAISE},get CRW(){return CRW},get RP(){return RP},get BRD(){return BRD},get PT(){return PT},get END(){return END},get BGM10(){return BGM10},get BGM11(){return BGM11},get BGM(){return BGM},get BGM6(){return BGM6},get BGM7(){return BGM7},get BGM12(){return BGM12},get BGM8(){return BGM8},get BGM9(){return BGM9},get BGM2(){return BGM2},get BGM3(){return BGM3},get BGM4(){return BGM4},get REACT(){return REACT},reactStart,rxApply,kansaiFor,poolFor,setSEA:v=>SEA=v,get NET(){return NET},netApply,get me(){return me},press,update,get runners(){return runners},begin,get state(){return state},V,draw,get SEA(){return SEA},showSeason,setOff:v=>CPU_OFF=v,cpuFromT,pr:(...a)=>pr(...a),ZL:l=>ZL(l),get t(){return t},syncNow,get SYNC(){return SYNC},get TEXC(){return TEXC},get RPF(){return RPF}};
 }
 </script>
 </body>
