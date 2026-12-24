@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.28（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.29（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -408,11 +408,10 @@ function headPath3(g,x,y,R){const X=u=>x+u*R,Y=v=>y+v*R;g.beginPath();g.moveTo(X
  g.bezierCurveTo(X(-.82),Y(.5),X(-.9),Y(.3),X(-.88),Y(-.06));   // 首すじ→後頭部（耳のすぐ後ろでいちばん張り、そのまま首へ下りる）
  g.bezierCurveTo(X(-.86),Y(-.74),X(-.42),Y(-1.13),X(.06),Y(-1.12));                  // てっぺん
  g.bezierCurveTo(X(.48),Y(-1.11),X(.76),Y(-.88),X(.78),Y(-.56));                     // おでこ
- g.quadraticCurveTo(X(.84),Y(-.36),X(.83),Y(-.2));g.quadraticCurveTo(X(.8),Y(-.1),X(.82),Y(-.04));   // まゆの出っぱり→目のくぼみ
- g.quadraticCurveTo(X(.86),Y(.1),X(.88),Y(.24));g.quadraticCurveTo(X(.89),Y(.3),X(.88),Y(.31));       // ほお骨（鼻は輪郭から出さず、顔の中心線に描く）
- g.quadraticCurveTo(X(.9),Y(.38),X(.87),Y(.44));g.quadraticCurveTo(X(.84),Y(.5),X(.86),Y(.55));       // 上くちびる→下くちびる
- g.quadraticCurveTo(X(.87),Y(.68),X(.8),Y(.78));g.quadraticCurveTo(X(.74),Y(.9),X(.54),Y(.9));      // あご先
- g.quadraticCurveTo(X(.1),Y(.86),X(-.36),Y(.62));g.quadraticCurveTo(X(-.52),Y(.74),X(-.72),Y(.7));g.closePath()}   // あごの線は耳の下のえらへ   // あごの線→えら→首
+ g.quadraticCurveTo(X(.82),Y(-.36),X(.8),Y(-.2));g.quadraticCurveTo(X(.77),Y(-.1),X(.78),Y(-.02));   // まゆの出っぱり→目のくぼみ
+ g.quadraticCurveTo(X(.8),Y(.2),X(.77),Y(.4));                                                         // ほお（奥側はほっそり）
+ g.quadraticCurveTo(X(.72),Y(.64),X(.52),Y(.84));g.quadraticCurveTo(X(.44),Y(.92),X(.34),Y(.92));      // あごの線→細いあご先
+ g.quadraticCurveTo(X(.06),Y(.86),X(-.36),Y(.62));g.quadraticCurveTo(X(-.52),Y(.74),X(-.72),Y(.7));g.closePath()}   // あごの線は耳の下のえらへ   // あごの線→えら→首
 // 髪の外側：頭の丸み（後頭部・てっぺん・おでこの上）に沿って少し外側。最後はおでこの上（生えぎわの始まり）で止める
 function hairCap(g,x,y,R){const X=u=>x+u*R,Y=v=>y+v*R;g.moveTo(X(-.74),Y(.62));
  g.bezierCurveTo(X(-.84),Y(.38),X(-.96),Y(.2),X(-.94),Y(-.08));g.bezierCurveTo(X(-.92),Y(-.78),X(-.43),Y(-1.19),X(.06),Y(-1.18));
@@ -434,9 +433,9 @@ function shade3(g,x,y,R,lx,ly,sx){const X=u=>x+u*R,Y=v=>y+v*R;
 const ELL=(g,x,y,rx,ry,col,a)=>{g.save();g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,7);g.fill();g.restore()};
 function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()};
  g.fillStyle=skin;if(R<4)C(x,y,R);else{headPath3(g,x,y,R);g.fill();g.save();headPath3(g,x,y,R);g.clip();shade3(g,x,y,R,.42,-.5,-1);
-  if(R>=8){ELL(g,x+.38*R,y-.08*R,.44*R,.15*R,'#3a1a10',.12);ELL(g,x+.74*R,y+.16*R,.14*R,.1*R,'#fff4e6',.2);ELL(g,x+.64*R,y+.8*R,.13*R,.05*R,'#fff4e6',.14);
+  if(R>=8){ELL(g,x+.38*R,y-.08*R,.44*R,.15*R,'#3a1a10',.12);ELL(g,x+.4*R,y+.82*R,.12*R,.05*R,'#fff4e6',.14);
    // 顔の側面（ほお骨の外側〜えら）とこめかみは、光の当たらない平らな面：まゆの外側→ほお骨の下→あご先のわきの線より後ろを少し暗く
-   g.fillStyle='rgba(50,20,10,.13)';g.beginPath();g.moveTo(x-.06*R,y-.42*R);g.quadraticCurveTo(x+.02*R,y-.18*R,x+.12*R,y+.18*R);g.quadraticCurveTo(x+.3*R,y+.56*R,x+.56*R,y+.9*R);g.lineTo(x-.3*R,y+.9*R);g.lineTo(x-.3*R,y-.42*R);g.closePath();g.fill();
+   g.fillStyle='rgba(50,20,10,.06)';g.beginPath();g.moveTo(x-.06*R,y-.42*R);g.quadraticCurveTo(x+.02*R,y-.18*R,x+.12*R,y+.18*R);g.quadraticCurveTo(x+.3*R,y+.56*R,x+.56*R,y+.9*R);g.lineTo(x-.3*R,y+.9*R);g.lineTo(x-.3*R,y-.42*R);g.closePath();g.fill();
    // 頭の側面の平らな面（耳のまわり）：まるい面に少し明るさ
    ELL(g,x-.36*R,y-.06*R,.4*R,.46*R,'#fff4e6',.06)}g.restore()}
  const X=u=>x+u*R,Y=v=>y+v*R;
@@ -451,14 +450,25 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
    else{g.globalAlpha=.95;g.fill();g.restore();g.save();g.fillStyle=F.hc;g.globalAlpha=.95;g.beginPath();g.ellipse(X(.5),Y(.86),.32*R,.13*R,-.15,0,7);g.fill();   // あごの下のふくらみ
     if(R>=8){g.strokeStyle='#0000002e';g.lineWidth=Math.max(.7,.04*R);g.lineCap='round';for(const[u,v]of[[-.1,.5],[.1,.6],[.3,.72],[.5,.7],[.0,.75],[.22,.9]]){g.beginPath();g.moveTo(X(u),Y(v));g.lineTo(X(u+.03),Y(v+.15));g.stroke()}}}}
   g.restore()}
+ if(R>=8&&F.h!='izu'){g.save();g.strokeStyle='rgba(58,30,18,.85)';g.lineWidth=Math.max(1,.03*R);g.lineJoin='round';headPath3(g,x,y,R);g.stroke();g.restore()}   // 輪郭線
  // 髪（斜め向き）：後ろ・上をおおい、前の生えぎわは おでこの弧→こめかみのくぼみ→耳の前のもみあげ。耳の後ろは えり足まで
  {const low=F.h=='mash',hi=SHORTSIDE(F.h)||F.h=='shaved'||F.h=='mura'?.05:0;g.save();g.fillStyle=F.hc;if(SHORTSIDE(F.h)||F.h=='mura')g.globalAlpha=.8;if(F.h=='shaved'){g.globalAlpha=.22;headPath3(g,x,y,R);g.clip()}
   const fr=()=>{if(low){g.lineTo(X(.86),Y(-.22));for(const[u,v]of[[.7,-.26],[.58,-.2],[.46,-.27],[.34,-.21],[.22,-.28],[.12,-.22]])g.lineTo(X(u),Y(v))}
     else{g.quadraticCurveTo(X(.72),Y(-.6-hi),X(.42),Y(-.58-hi));g.quadraticCurveTo(X(.2),Y(-.56-hi),X(.13),Y(-.42-hi))}
-    g.quadraticCurveTo(X(.02),Y(-.3),X(-.12),Y(-.2));g.lineTo(X(-.14),Y(.08));g.lineTo(X(-.2),Y(.1));g.quadraticCurveTo(X(-.28),Y(-.34),X(-.52),Y(-.34));g.quadraticCurveTo(X(-.74),Y(-.3),X(-.72),Y(.12));g.quadraticCurveTo(X(-.7),Y(.4),X(-.74),Y(.62))};
+    g.quadraticCurveTo(X(.02),Y(-.3),X(-.12),Y(-.2));g.lineTo(X(-.14),Y(.08));g.lineTo(X(-.2),Y(.1));g.quadraticCurveTo(X(-.3),Y(-.16),X(-.46),Y(-.16));g.quadraticCurveTo(X(-.68),Y(-.16),X(-.72),Y(.12));g.quadraticCurveTo(X(-.7),Y(.4),X(-.74),Y(.62))};
   g.beginPath();hairCap(g,x,y,R);fr();g.closePath();g.fill();
   if(R>=8&&!SHORTSIDE(F.h)&&F.h!='shaved'&&F.h!='mura'){g.strokeStyle=F.hc;g.globalAlpha=.3;g.lineWidth=Math.max(1,.07*R);g.lineJoin='round';g.beginPath();g.moveTo(X(.81),Y(-.56));fr();g.stroke()}
   g.restore();g.fillStyle=F.hc}
+ if(F.h=='crop'&&R>=3){const T=(pts)=>{g.beginPath();pts.forEach(([u,v],i)=>i?g.lineTo(X(u),Y(v)):g.moveTo(X(u),Y(v)));g.closePath();g.fill()};g.fillStyle=F.hc;
+  // 上と前：てっぺんから前へかぶさり、毛束の先がおでこ・奥のこめかみ・外へはねる
+  g.beginPath();g.moveTo(X(-.5),Y(-.9));g.bezierCurveTo(X(-.2),Y(-1.22),X(.5),Y(-1.24),X(.82),Y(-.86));
+  for(const[u,v]of[[.98,-.24],[.84,-.5],[.82,.2],[.72,-.3],[.6,-.62],[.5,-.4],[.42,-.66],[.18,-.18],[.22,-.56],[.02,-.62],[-.04,-.3],[-.14,-.6]])g.lineTo(X(u),Y(v));g.closePath();g.fill();
+  // 後ろ：毛先がはねる
+  T([[-.5,-.9],[-.94,-.48],[-1.06,-.14],[-.92,-.1],[-.98,.12],[-.84,.12],[-.82,.38],[-.72,.3],[-.66,.62],[-.6,.2],[-.6,-.4]]);
+  if(R>=8){g.save();g.strokeStyle='rgba(40,20,12,.8)';g.lineWidth=Math.max(1,.025*R);g.lineJoin='round';g.beginPath();g.moveTo(X(.98),Y(-.24));g.lineTo(X(.84),Y(-.5));g.lineTo(X(.82),Y(.2));g.lineTo(X(.72),Y(-.3));g.lineTo(X(.6),Y(-.62));g.lineTo(X(.5),Y(-.4));g.lineTo(X(.42),Y(-.66));g.lineTo(X(.18),Y(-.18));g.lineTo(X(.22),Y(-.56));g.lineTo(X(.02),Y(-.62));g.lineTo(X(-.04),Y(-.3));g.stroke();
+   g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=Math.max(1,.05*R);g.lineCap='round';   // 髪のつや：毛の流れにそった明るい筋
+   for(const[a,b,c,d]of[[-.42,-.86,-.24,-.66],[-.02,-1.0,.16,-.78],[.4,-.98,.58,-.8]]){g.beginPath();g.moveTo(X(a),Y(b));g.quadraticCurveTo(X((a+c)/2+.04),Y((b+d)/2-.03),X(c),Y(d));g.stroke()}
+   g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=Math.max(1,.02*R);for(const[a,b,c,d]of[[.3,-1.0,.5,-.5],[-.2,-1.0,.1,-.4],[-.6,-.7,-.8,-.1]]){g.beginPath();g.moveTo(X(a),Y(b));g.quadraticCurveTo(X((a+c)/2+.06),Y((b+d)/2),X(c),Y(d));g.stroke()}g.restore()}}
  // 村竹：サイドは短く、てっぺんにボリュームのある巻き毛。走ると少し弾む
  if(F.h=='mura'&&R>=3){const b=.05*HAIRW*Math.sin(HAIRT*16);g.fillStyle=F.hc;
   for(let i=0;i<11;i++){const a=(1.08+i*.075)*P;C(x-.05*R+Math.cos(a)*.9*R,y-.05*R+Math.sin(a)*(.9+b)*R,.21*R)}
@@ -500,22 +510,27 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  if(R<6){if(R>=3){g.fillStyle='#1a1410';C(x+.14*R,y-.04*R,Math.max(1,.08*R));C(x+.62*R,y-.04*R,Math.max(1,.07*R))}return}
  const sk2=shade(skin),lw=w=>Math.max(1,w*R),ln=(pts,col,w)=>{g.strokeStyle=col;g.lineWidth=lw(w);g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,k)=>k?g.lineTo(x+p[0]*R,y+p[1]*R):g.moveTo(x+p[0]*R,y+p[1]*R));g.stroke()};
  // 耳（後ろ寄り）と、あごの影
- if(F.h!='izu'){g.fillStyle=sk2;g.beginPath();g.ellipse(x-.56*R,y+.02*R,.09*R,.18*R,-.15,0,7);g.fill();if(R>=8){g.strokeStyle='rgba(60,24,12,.35)';g.lineWidth=lw(.03);g.beginPath();g.ellipse(x-.555*R,y,.05*R,.1*R,-.15,-1.9,1.6);g.stroke()}}if(F.h=='mura'){g.strokeStyle='#d9dde2';g.lineWidth=lw(.04);g.beginPath();g.arc(x-.57*R,y+.22*R,.05*R,0,7);g.stroke()}g.fillStyle=sk2;
+ if(F.h!='izu'){g.fillStyle=sk2;g.beginPath();g.ellipse(x-.56*R,y+.08*R,.11*R,.2*R,-.2,0,7);g.fill();if(R>=8){g.strokeStyle='rgba(60,24,12,.5)';g.lineWidth=lw(.025);g.beginPath();g.ellipse(x-.56*R,y+.08*R,.11*R,.2*R,-.2,0,7);g.stroke();g.strokeStyle='rgba(60,24,12,.35)';g.lineWidth=lw(.03);g.beginPath();g.ellipse(x-.55*R,y+.06*R,.05*R,.11*R,-.15,-1.9,1.6);g.stroke()}}if(F.h=='mura'){g.strokeStyle='#d9dde2';g.lineWidth=lw(.04);g.beginPath();g.arc(x-.57*R,y+.22*R,.05*R,0,7);g.stroke()}g.fillStyle=sk2;
  g.save();headPath3(g,x,y,R);g.clip();g.globalAlpha=.3;g.beginPath();g.moveTo(x+.88*R,y+.56*R);g.quadraticCurveTo(x+.8*R,y+.86*R,x+.5*R,y+.88*R);g.quadraticCurveTo(x+.1*R,y+.84*R,x-.2*R,y+.6*R);g.lineTo(x-.3*R,y+1.1*R);g.lineTo(x+1*R,y+1.1*R);g.closePath();g.fill();g.restore();
  // 目：手前（左）は大きめ、奥（右）は細め。黒目は少し右（前）を見る
  const narrow=ex=='push'||ex=='focus'||ex=='max',eh=(ex=='max'?.035:ex=='smile'?.075:narrow?.08:ex=='oh'?.16:.12)*R*Math.max(.08,BLINK);
- for(const[ex0,rx,k]of[[.12,.18,1],[.64,.12,.85]]){g.fillStyle='#fff';g.beginPath();g.ellipse(x+ex0*R,y-.02*R,rx*R,eh*k,0,0,7);g.fill();
-  g.fillStyle='#1a1410';g.beginPath();g.arc(x+(ex0+rx*.35)*R,y-.02*R,Math.min(eh*k,.085*R),0,7);g.fill()}
+ for(const[ex0,rx,k]of[[.1,.17,1],[.64,.1,.9]]){const ey=y+.02*R,h=eh*k;g.save();g.fillStyle='#fff';g.beginPath();g.ellipse(x+ex0*R,ey,rx*R,h,0,0,7);g.fill();
+  if(R>=8){g.clip();const ir=Math.min(.1,rx*.62)*R,ix=x+(ex0+rx*.22)*R;g.fillStyle=F.ey||'#5a3a28';g.beginPath();g.arc(ix,ey,ir,0,7);g.fill();   // 瞳
+   g.fillStyle='rgba(20,10,6,.85)';g.beginPath();g.arc(ix,ey+ir*.08,ir*.5,0,7);g.fill();g.fillStyle='rgba(0,0,0,.18)';g.fillRect(ix-ir,ey-h,ir*2,h*.45);   // ひとみ・上まぶたの影
+   g.fillStyle='#fff';g.beginPath();g.arc(ix-ir*.35,ey-ir*.35,ir*.3,0,7);g.fill();g.restore();
+   g.strokeStyle='#2a1810';g.lineCap='round';g.lineWidth=lw(.05);g.beginPath();g.ellipse(x+ex0*R,ey,rx*R,h,0,P*1.02,P*1.98);g.stroke();   // 上まぶた
+   g.lineWidth=lw(.018);g.globalAlpha=.5;g.beginPath();g.ellipse(x+ex0*R,ey,rx*R*.9,h,0,P*.15,P*.85);g.stroke();g.globalAlpha=1}   // 下まぶた
+  else{g.fillStyle='#1a1410';g.beginPath();g.arc(x+(ex0+rx*.3)*R,ey,Math.min(h,.085*R),0,7);g.fill();g.restore()}}
  // まゆ（両方）
  const bw=Math.max(.1,F.bw*1.2),BR=(n,f)=>{ln(n,F.hc,bw);ln(f,F.hc,bw*.85)};
  if(ex=='max')BR([[-.08,-.34],[.3,-.12]],[[.5,-.12],[.8,-.34]]);else if(narrow)BR([[-.06,-.3],[.3,-.18]],[[.5,-.18],[.78,-.3]]);
  else if(ex=='sad')BR([[-.06,-.18],[.3,-.3]],[[.5,-.3],[.78,-.18]]);
  else if(ex=='oh')BR([[-.06,-.3],[.12,-.4],[.3,-.33]],[[.5,-.33],[.64,-.4],[.78,-.3]]);
- else BR([[-.06,-.24],[.12,-.29],[.3,-.25]],[[.5,-.25],[.64,-.29],[.78,-.24]]);
- // 鼻：顔の中心線（両目のあいだ、口の真上）。鼻すじは目の高さから始まり、奥（右）へ少し出て、鼻の下は目と口のまんなか
- g.save();g.globalAlpha=.7;g.fillStyle=sk2;g.beginPath();g.moveTo(x+.4*R,y-.04*R);g.quadraticCurveTo(x+.48*R,y+.14*R,x+.66*R,y+.26*R);g.quadraticCurveTo(x+.62*R,y+.34*R,x+.5*R,y+.33*R);g.quadraticCurveTo(x+.38*R,y+.34*R,x+.32*R,y+.28*R);g.quadraticCurveTo(x+.38*R,y+.14*R,x+.4*R,y-.04*R);g.fill();g.restore();   // 鼻の手前の面（かげ）
- ln([[.43,0],[.52,.15],[.66,.26],[.6,.33],[.5,.33]],'rgba(60,24,12,.55)',.045);   // 鼻の奥側の線：鼻すじ→鼻先→小鼻
- ln([[.46,.05],[.6,.22]],'rgba(255,244,230,.5)',.035);ELL(g,x+.47*R,y+.31*R,.05*R,.026*R,'#2a1008',.5);ELL(g,x+.48*R,y+.37*R,.14*R,.03*R,'#3a1a10',.18);   // 鼻すじのつや・小鼻・鼻の下の面
+ else BR([[-.1,-.18],[.1,-.24],[.32,-.22]],[[.54,-.22],[.66,-.25],[.76,-.2]]);
+ // 鼻：奥の目の内がわの下に、細い線（鼻すじのかげ→鼻先→小鼻）。手前に薄いかげ。ほおに赤み
+ g.save();g.globalAlpha=.35;g.fillStyle=sk2;g.beginPath();g.moveTo(x+.5*R,y+.1*R);g.quadraticCurveTo(x+.52*R,y+.24*R,x+.56*R,y+.31*R);g.quadraticCurveTo(x+.5*R,y+.36*R,x+.42*R,y+.33*R);g.quadraticCurveTo(x+.46*R,y+.22*R,x+.5*R,y+.1*R);g.fill();g.restore();
+ ln([[.5,.1],[.54,.22],[.6,.3],[.55,.35],[.47,.34]],'rgba(70,30,15,.75)',.028);
+ ELL(g,x+.04*R,y+.27*R,.16*R,.07*R,'#ff8a80',.2);ELL(g,x+.7*R,y+.27*R,.06*R,.05*R,'#ff8a80',.14);
  // 口（顔の中心線＝x+.4R あたり）
  if(ex=='max'){g.fillStyle='#c0392b';g.fillRect(x+.14*R,y+.34*R,.54*R,.28*R);g.fillStyle='#fff';g.fillRect(x+.16*R,y+.38*R,.5*R,.2*R);ln([[.16,.48],[.66,.48]],'#9a9a9a',.035);ln([[.28,.38],[.28,.58]],'#bdbdbd',.03);ln([[.41,.38],[.41,.58]],'#bdbdbd',.03);ln([[.54,.38],[.54,.58]],'#bdbdbd',.03);
   g.save();g.globalAlpha=.35;g.fillStyle='#e0403a';g.beginPath();g.ellipse(x-.12*R,y+.22*R,.16*R,.1*R,0,0,7);g.fill();g.restore()}
@@ -523,7 +538,7 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  else if(ex=='smile'){g.fillStyle='#7a2a2a';g.beginPath();g.moveTo(x+.16*R,y+.36*R);g.quadraticCurveTo(x+.42*R,y+.76*R,x+.66*R,y+.34*R);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(x+.24*R,y+.36*R,.36*R,.08*R)}
  else if(ex=='oh'){g.fillStyle='#5a1e1e';g.beginPath();g.ellipse(x+.42*R,y+.5*R,.11*R,.16*R,0,0,7);g.fill()}
  else if(ex=='sad')ln([[.22,.56],[.42,.44],[.62,.54]],'#8a3a34',.08);
- else ln([[.24,.47],[.6,.45]],'#8a3a34',.08)}
+ else{ln([[.2,.53],[.36,.54],[.5,.52]],'#7a3a30',.035);ELL(g,x+.36*R,y+.62*R,.08*R,.022*R,'#a0503c',.3)}}
 // 汗：頭の中心から外へ飛び、重力で落ちながら消える。T＝ミリ秒、sd＝選手ごとのずらし
 function sweat(g,x,y,R,T,sd){g.save();for(let i=0;i<7;i++){const ph=((T/520)+i/7+sd*.13)%1,a=-Math.PI*(.15+.7*((i*.37+sd*.21)%1)),d=R*(.85+ph*1.5),
   px=x+Math.cos(a)*d,py=y+Math.sin(a)*d+ph*ph*R*1.1,r=Math.max(1.2,R*.13*(1-ph*.4));
