@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.37（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.38（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1452,7 +1452,7 @@ function hkSetF(r,s){const E=x=>x<0?0:x>1?1:x*x*(3-2*x),a=E(s/.45),b=E((s-.25)/.
  let legs=[IK(f1),IK(f2)],arms=[[[(sh[0]-.03)/2,.31],[-.03,0]],[[(sh[0]-.03)/2,.31],[-.03,0]]];
  if(r.rb=='R'){legs=[legs[1],legs[0]];arms=[arms[1],arms[0]]}return[hip,sh,legs,arms]}
 // 頭の大きさ（半径m）と、頭の中心を首からどれだけ上げるか。あごの位置は変えずに頭だけ小さくする
-let HDR=.15,HDO=.01;
+let HDR=.2,HDO=.06;
 function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;const tau0=state=='race'&&r.react!=null?t-r.react:9;if(pose=='run'&&tau0<.22&&r.x<1.5)pose='block';
  const A=(o,a,l)=>[o[0]+Math.sin(a)*l,o[1]-Math.cos(a)*l],lim=(o,a1,a2,l1,l2)=>{const m=A(o,a1,l1);return[m,A(m,a2,l2)]};
  const calc=pose=>{
