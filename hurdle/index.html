@@ -235,7 +235,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・スタブロ・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.10（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.11（2026-12-24）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1106,7 +1106,7 @@ const uTopM=()=>uTop().filter(x=>!isPr(x)),uTopP=()=>uTop().filter(isPr);
 // ===== 個人記録：完走したレース（試合・オンライン対戦・練習モード）を数える。フライング失格は入れない。反応の練習・反応対戦の反応は平均リアクションタイムに入れる =====
 // h110-stats@ユーザー = {n:レース数, sum:合計タイム, last:[最近5戦], rn:反応の回数, rs:反応の合計, w:勝利数（1着）, mb:{大会名:その大会の自己ベスト}}
 function stGet(){try{return JSON.parse(localStorage.getItem(UK('h110-stats')))||{}}catch(e){return{}}}
-function stAdd(){if(DEMO||REACT||!me||me._st||me.dq||me.fin==null)return;me._st=1;
+function stAdd(){if(DEMO||REACT||!me||me._st||me.dq||me.fin==null)return;me._st=1;if(NET&&runners.some(r=>r.cpu))return;   // オンラインでCPUライバルが入ったレースは個人記録に数えない
  const S=stGet(),t=+me.fin.toFixed(2),fin=runners.filter(r=>!r.dq&&r.fin!=null).sort((a,b)=>a.fin-b.fin);
  S.n=(S.n||0)+1;S.sum=+((S.sum||0)+t).toFixed(2);S.last=(S.last||[]).concat(t).slice(-5);
  if(me.react!=null&&me.react>=.1&&me.react<3){S.rn=(S.rn||0)+1;S.rs=+((S.rs||0)+me.react).toFixed(3)}
