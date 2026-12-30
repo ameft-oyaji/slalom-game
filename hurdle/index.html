@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.86（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.87（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1875,9 +1875,11 @@ function obcFx(r,z0){const P=r.obP;if(P==null)return;const fl=Math.max(0,1-Math.
 let RPV_GET=null;
 function regPvTick(){const rg=document.getElementById('reg'),on=!!(rg&&rg.offsetParent!==null&&document.getElementById('rf')&&RPV_GET);let el=document.getElementById('regpv');
  if(!on){if(el)el.style.display='none';return}
- if(!el){el=document.createElement('div');el.id='regpv';el.style.cssText='position:fixed;right:10px;bottom:10px;width:132px;z-index:60;border-radius:12px;background:#5b6573;box-shadow:0 4px 14px #0009;pointer-events:none;padding:4px 0 2px;text-align:center;font:700 11px "Zen Kaku Gothic New",sans-serif;color:#fff';
+ if(!el){el=document.createElement('div');el.id='regpv';el.style.cssText='position:fixed;top:50%;transform:translateY(-50%);width:132px;z-index:60;border-radius:12px;background:#5b6573;box-shadow:0 4px 14px #0009;pointer-events:none;padding:4px 0 2px;text-align:center;font:700 11px "Zen Kaku Gothic New",sans-serif;color:#fff';
   el.innerHTML='<canvas width="260" height="440" style="display:block;width:130px;height:220px;margin:0 auto"></canvas><div>全身プレビュー</div>';document.body.appendChild(el)}
  el.style.display='block';const L=RPV_GET(),pv=el.firstChild,g=pv.getContext('2d');
+ {const b=document.querySelector('#regcard .rsec')||document.getElementById('regcard'),rc=b&&b.getBoundingClientRect(),x=rc?rc.right+10:innerWidth;   // 上下はまん中、左右は項目の枠のすぐ右（場所が足りないときは画面の右はし）
+  el.style.left=Math.min(x,innerWidth-142)+'px';el.style.right='auto'}
  const r={lane:1,me:false,e:null,name:'',cc:L.team,col:'#e5322b',skin:L.sk,shoe:L.shoe,face:L.F,x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,st:0,dq:false,nobib:1,rp:0,rl:3};
  const z0=ZL(1),a=.75+.4*Math.sin(performance.now()/1700),Cp=[3.9*Math.sin(a),1.3,z0+3.9*Math.cos(a)],T=[0,.95,z0],f=nrm([T[0]-Cp[0],T[1]-Cp[1],T[2]-Cp[2]]),rr=nrm([-f[2],0,f[0]]);
  const cm0=CM,st0=state,x0=W/2-130,y0=H/2-235;
