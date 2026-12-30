@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.89（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.90（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -467,6 +467,21 @@ function blinkK(r,T,rp){const sd=(r.lane||1)*78.233+(r.name?r.name.length*3.1:0)
  const n=Math.floor(T/.9),f=T-n*.9;if(h(n)>(rp?.6:.3))return 1;/* リプレイ（スロー）は瞬きを多めにして、ゆっくり閉じて開くのが見えるように */const o=h(n+.37)*.7,d=f-o;if(d<0||d>.16)return 1;return d<.06?1-d/.06:d<.09?0:(d-.09)/.07}
 // ===== 立体的な頭の形と陰影 =====
 // 斜め（4分の3）向きの頭：後頭部の丸み→おでこ→まゆの出っぱり→ほお骨→あご先→あごの下→首すじ。顔は右（進む向き）
+// 首のつなぎ：耳の下の首すじ（後ろ）と、あごの下ののど（前）から、首の付け根まで、なめらかな面で結ぶ。あごの下は影で暗く、首すじは少し明るい
+let NKC=0;function neckJoin(g,x,y,R,sp,h,a,skin){let bx=sp[0],by=sp[1];if(a){const c=Math.cos(-a),s=Math.sin(-a),dx=bx-h[0],dy=by-h[1];bx=h[0]+dx*c-dy*s;by=h[1]+dx*s+dy*c}   // 頭を傾けているときは、その傾きに合わせた座標に直す
+ if(by<y+1.0*R||Math.abs(bx-x)>1.2*R)return;   // 首の付け根が頭のすぐ下にないとき（かがんだ姿勢など）は描かない（ふつうの首だけ）
+ const X=u=>x+u*R,Y=v=>y+v*R,w=.34*R,dk=shade(skin);
+ const Bb=[bx-w*.95,by+.05*R],Bf=[bx+w*.75,by+.05*R];
+ g.save();g.beginPath();g.moveTo(X(-.8),Y(.36));                                   // 首すじ（耳の下、後頭部のすそ）
+ g.quadraticCurveTo(X(-.74),(Y(.36)+Bb[1])/2+.1*R,Bb[0],Bb[1]);                         // 首の後ろ→付け根
+ g.lineTo(Bf[0],Bf[1]);                                                                 // 付け根（えりの中）
+ g.quadraticCurveTo(Bf[0]+.04*R,(Bf[1]+Y(.86))/2,X(.2),Y(.86));                         // のど→あごの下
+ g.lineTo(X(-.36),Y(.6));g.closePath();
+ const G=g.createLinearGradient(0,Y(.62),0,by);G.addColorStop(0,dk);G.addColorStop(.35,skin);G.addColorStop(1,dk);g.fillStyle=G;g.fill();
+ if(R>=8){g.clip();const H=g.createLinearGradient(X(-.8),0,X(.3),0);H.addColorStop(0,'rgba(255,245,230,0)');H.addColorStop(.3,'rgba(255,245,230,.16)');H.addColorStop(.7,'rgba(40,16,8,.05)');H.addColorStop(1,'rgba(40,16,8,.22)');g.fillStyle=H;g.fillRect(X(-1.2),Y(.2),2.2*R,by-Y(.2)+R);
+  const J=g.createLinearGradient(0,Y(.7),0,Y(1.15));J.addColorStop(0,'rgba(40,16,8,.3)');J.addColorStop(1,'rgba(40,16,8,0)');g.fillStyle=J;g.beginPath();g.moveTo(X(-.4),Y(.6));g.quadraticCurveTo(X(0),Y(.95),X(.3),Y(.86));g.lineTo(X(.3),Y(1.2));g.lineTo(X(-.5),Y(1.2));g.closePath();g.fill()}   // あごの下に落ちる影
+ g.restore();
+ if(R>=8){g.save();g.strokeStyle='rgba(58,30,18,.4)';g.lineWidth=Math.max(1,.025*R);g.lineCap='round';g.beginPath();g.moveTo(X(-.8),Y(.36));g.quadraticCurveTo(X(-.74),(Y(.36)+Bb[1])/2+.1*R,Bb[0],Bb[1]);g.stroke();g.restore()}}   // 首の後ろの線（うすく）
 function headPath3(g,x,y,R){const X=u=>x+u*R,Y=v=>y+v*R;g.beginPath();g.moveTo(X(-.72),Y(.7));
  g.bezierCurveTo(X(-.82),Y(.5),X(-.9),Y(.3),X(-.88),Y(-.06));   // 首すじ→後頭部（耳のすぐ後ろでいちばん張り、そのまま首へ下りる）
  g.bezierCurveTo(X(-.86),Y(-.74),X(-.42),Y(-1.13),X(.06),Y(-1.12));                  // てっぺん
@@ -528,7 +543,8 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
    else{g.globalAlpha=.95;g.fill();g.restore();g.save();g.fillStyle=F.hc;g.globalAlpha=.95;g.beginPath();g.ellipse(X(.5),Y(.86),.32*R,.13*R,-.15,0,7);g.fill();   // あごの下のふくらみ
     if(R>=8){g.strokeStyle='#0000002e';g.lineWidth=Math.max(.7,.04*R);g.lineCap='round';for(const[u,v]of[[-.1,.5],[.1,.6],[.3,.72],[.5,.7],[.0,.75],[.22,.9]]){g.beginPath();g.moveTo(X(u),Y(v));g.lineTo(X(u+.03),Y(v+.15));g.stroke()}}}}
   g.restore()}
- if(R>=8&&F.h!='izu'){g.save();g.strokeStyle='rgba(58,30,18,.85)';g.lineWidth=Math.max(1,.03*R);g.lineJoin='round';headPath3(g,x,y,R);g.stroke();g.restore()}   // 輪郭線
+ if(R>=8&&F.h!='izu'){g.save();if(NKC){g.beginPath();g.rect(x-2*R,y-2*R,4*R,4*R);g.moveTo(x-.36*R,y+.6*R);g.lineTo(x-.62*R,y+.36*R);g.lineTo(x-1.1*R,y+.3*R);g.lineTo(x-1.1*R,y+1.3*R);g.lineTo(x-.3*R,y+1.3*R);g.closePath();g.clip('evenodd')}   // 首とつながる所（えら→首すじ）は輪郭線を消す
+  g.strokeStyle='rgba(58,30,18,.85)';g.lineWidth=Math.max(1,.03*R);g.lineJoin='round';headPath3(g,x,y,R);g.stroke();g.restore()}   // 輪郭線
  // 髪（斜め向き）：後ろ・上をおおい、前の生えぎわは おでこの弧→こめかみのくぼみ→耳の前のもみあげ。耳の後ろは えり足まで
  {const low=F.h=='mash',hi=SHORTSIDE(F.h)||F.h=='shaved'||F.h=='mura'?.05:0;g.save();g.fillStyle=F.hc;if(SHORTSIDE(F.h)||F.h=='mura')g.globalAlpha=.8;if(F.h=='shaved'){g.globalAlpha=.22;headPath3(g,x,y,R);g.clip()}
   const fr=()=>{if(low){g.lineTo(X(.86),Y(-.22));for(const[u,v]of[[.7,-.26],[.58,-.2],[.46,-.27],[.34,-.21],[.22,-.28],[.12,-.22]])g.lineTo(X(u),Y(v))}
@@ -594,6 +610,17 @@ function drawHead(g,x,y,R,F,skin,ex){const P=Math.PI,C=(a,b,r)=>{g.beginPath();g
  // 耳（後ろ寄り）と、あごの影
  if(F.h!='izu'){g.fillStyle=sk2;g.beginPath();g.ellipse(x-.56*R,y+.08*R,.11*R,.2*R,-.2,0,7);g.fill();if(R>=8){g.strokeStyle='rgba(60,24,12,.5)';g.lineWidth=lw(.025);g.beginPath();g.ellipse(x-.56*R,y+.08*R,.11*R,.2*R,-.2,0,7);g.stroke();g.strokeStyle='rgba(60,24,12,.35)';g.lineWidth=lw(.03);g.beginPath();g.ellipse(x-.55*R,y+.06*R,.05*R,.11*R,-.15,-1.9,1.6);g.stroke()}}if(F.h=='mura'){g.strokeStyle='#d9dde2';g.lineWidth=lw(.04);g.beginPath();g.arc(x-.57*R,y+.22*R,.05*R,0,7);g.stroke()}g.fillStyle=sk2;
  g.save();headPath3(g,x,y,R);g.clip();g.globalAlpha=.3;g.beginPath();g.moveTo(x+.88*R,y+.56*R);g.quadraticCurveTo(x+.8*R,y+.86*R,x+.5*R,y+.88*R);g.quadraticCurveTo(x+.1*R,y+.84*R,x-.2*R,y+.6*R);g.lineTo(x-.3*R,y+1.1*R);g.lineTo(x+1*R,y+1.1*R);g.closePath();g.fill();g.restore();
+ // 顔の立体感（大きく描くときだけ）：おでこ・ほお骨・鼻すじに光、目のくぼみ・鼻の下・下くちびるの下・あごの裏に影。どれもふんわり重ねる
+ if(R>=10&&F.h!='izu'){g.save();headPath3(g,x,y,R);g.clip();const RG=(u,v,r,c0,ry)=>{const cxp=x+u*R,cyp=y+v*R;g.save();g.translate(cxp,cyp);g.scale(1,ry||1);const G=g.createRadialGradient(0,0,0,0,0,r*R);G.addColorStop(0,c0);G.addColorStop(1,c0.replace(/[\d.]+\)$/,'0)'));g.fillStyle=G;g.beginPath();g.arc(0,0,r*R,0,7);g.fill();g.restore()};
+  RG(.32,-.62,.36,'rgba(255,248,236,.16)',.7);                // おでこの光
+  RG(.38,-.05,.42,'rgba(60,24,12,.10)',.36);                  // 目のくぼみ（まゆの下）
+  RG(.08,.2,.24,'rgba(255,246,234,.17)',.8);RG(.72,.16,.12,'rgba(255,246,234,.1)',.9);   // ほお骨（手前・奥）
+  RG(.47,.1,.11,'rgba(255,250,240,.22)',1.9);                 // 鼻すじ
+  RG(.5,.39,.1,'rgba(60,24,12,.14)',.45);                     // 鼻の下
+  RG(.42,.64,.13,'rgba(60,24,12,.13)',.4);                    // 下くちびるの下
+  RG(.2,.84,.42,'rgba(40,16,8,.14)',.35);                     // あごの裏
+  RG(-.1,.45,.3,'rgba(60,24,12,.08)',.8);                     // えらの内側
+  g.restore()}
  // 目：手前（左）は大きめ、奥（右）は細め。黒目は少し右（前）を見る
  const narrow=ex=='push'||ex=='focus'||ex=='max',eh=(ex=='max'?.035:ex=='smile'?.075:narrow?.08:ex=='oh'?.16:.12)*R*Math.max(.08,BLINK);
  for(const[ex0,rx,k]of[[.1,.17,1],[.64,.1,.9]]){const ey=y+.02*R,h=eh*k;g.save();g.fillStyle='#fff';g.beginPath();g.ellipse(x+ex0*R,ey,rx*R,h,0,0,7);g.fill();
@@ -1764,7 +1791,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;if(pose!='kab')r.kab=false;c
   const tl=r.tilt||0,ck=r.clk;   // tl：首をかしげる角度、ck：この選手だけの時計（エンディングのスロー再生用）
  if(h){if(kd>0||tl){cx.save();cx.translate(h[0],h[1]);cx.rotate((bkView()&&!CM.rail?0:.6*kd)+tl);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=ck!=null?ck*1000:performance.now(),mx=ex=='max',hr=(r.evoOld?.185:HDR)*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(bkView()&&!CM.rail&&kd<=.55)drawBackHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin);else if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);if(r.eyeC!=null)BLINK=Math.min(BLINK,1-r.eyeC);/* eyeC：目をゆっくり閉じる（エンディングの最後） */HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;if(r.flat==1){cx.fillStyle=r.skin;cx.beginPath();cx.arc(hx,hy,hr,0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(hx-.08*hr,hy-.2*hr,hr*.96,Math.PI*.9,Math.PI*2.05);cx.fill()}else if(r.flat==2)drawFace(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);else if(r.kab)kabHead(cx,hx,hy,hr);else if(r.evoHead)r.evoHead(cx,hx,hy,hr,r.evoF,r.skin,ex);else drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
+  if(bkView()&&!CM.rail&&kd<=.55)drawBackHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin);else if(kd>.55)drawCrown(cx,h[0],h[1],hr,r.face||(r.face=rndFace()),r.skin);else {BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);if(r.eyeC!=null)BLINK=Math.min(BLINK,1-r.eyeC);/* eyeC：目をゆっくり閉じる（エンディングの最後） */HAIRW=Math.min(1,Math.max(0,((r.v||0)-1)/8.5));HAIRT=(RPON?t:ck!=null?ck:performance.now()/1000)+r.lane*.37;if(r.flat==1){cx.fillStyle=r.skin;cx.beginPath();cx.arc(hx,hy,hr,0,7);cx.fill();cx.fillStyle='#1a1410';cx.beginPath();cx.arc(hx-.08*hr,hy-.2*hr,hr*.96,Math.PI*.9,Math.PI*2.05);cx.fill()}else if(r.flat==2)drawFace(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);else if(r.kab)kabHead(cx,hx,hy,hr);else if(r.evoHead)r.evoHead(cx,hx,hy,hr,r.evoF,r.skin,ex);else{if(hr>=5){const sp=pr(...J(sh,0)),a=(kd>0||tl)?(bkView()&&!CM.rail?0:.6*kd)+tl:0;if(sp)neckJoin(cx,hx,hy,hr,sp,h,a,r.skin)}NKC=hr>=5;drawHead(cx,hx,hy,hr,r.face||(r.face=rndFace()),r.skin,ex);NKC=0}BLINK=1;HAIRW=0};if(kd>0||tl)cx.restore();
   if(mx&&hr>=4)sweat(cx,hx,hy,hr,T,r.lane);if(pose=='kneelcry'&&hr>=2.5){const g=pr(...J([hd[0]+.04,0],0));tears(cx,hx,hy,hr,performance.now(),g?g[1]:hy+hr*4,1)}}
  leg(legs[0],1);
  if(r.kab){const H=pr(...J([hip[0],hip[1]+.14],0)),Fl=pr(...J([hip[0]+.04,.06],0));if(H&&Fl){const k2=H[2],dx=Fl[0]-H[0],dy=Fl[1]-H[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w0=.2*k2,w1=.4*k2;   // 歌舞伎の姿：裾広がりの袴
