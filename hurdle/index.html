@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.74（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.75（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -444,12 +444,12 @@ function showPCrit(){const c=(g,t)=>`<b style="color:${PGC[g]||'#fff'}">${t||g}<
  ${sec('着地','着地してから最初の一歩まで。足元の輪が閉じた瞬間に押す',G([['完璧','着地の0.06秒前〜着地から0.06秒未満'],['良い','着地から0.06〜0.149秒'],['可','着地から0.15〜0.249秒'],['遅い','着地から0.25秒以上'],['早い','着地の0.2秒前より前の空中で押した']]))}
  ${sec('トルソー','フィニッシュの瞬間の胸の出（最大0.4m）',G([['完璧','胸の出 85%以上'],['良い','胸の出 63%以上'],['可','胸の出 30%以上'],['早い','押すのが早すぎて胸が戻りかけた'],['遅い','押すのが遅くて出きっていない／押していない']]))}
  ${sec('タイム','12.40秒以下で20点、14.40秒で0点（0.1秒で1点）',tb(['タイム','点数'],[['12.40秒','20点'],['12.70秒','17点'],['13.00秒','14点'],['13.50秒','9点'],['14.00秒','4点'],['14.40秒〜','0点']]))}
- ${sec('総合点とレベル','5項目の合計',tb(['総合点','レベル'],[['90点以上','★5 世界レベル'],['75点以上','★4 日本代表レベル'],['60点以上','★3 全国大会レベル'],['40点以上','★2 地区大会レベル'],['40点未満','★1 はじめの一歩']]))}
+ ${sec('総合点とレベル','5項目の合計',tb(['総合点','レベル'],[['90点以上','★5 世界レベル'],['75点以上','★4 日本代表レベル'],['60点以上','★3 全国大会レベル'],['40点以上','★2 地区大会レベル'],['40点未満','★1 ハードル初心者']]))}
  <p style="font-size:12px;margin:10px 0 0;color:#c9d4e3">トレーニングの回数・最近5回の総合点・踏み切りと着地の正確さは、異名にも入ります（技巧派・完全無欠・精密機械など。練習ばかりだと汚名も）。</p>
  <div class="lv"><button class="go" id="pcritBack">${document.getElementById('res').hidden?'戻る':'結果に戻る'}</button></div>`;
  show('pcrit');try{document.getElementById('pcrit').scrollTop=0}catch(e){}document.getElementById('pcritBack').onclick=()=>hide('pcrit')}
 // 総合点を5段階のレベルに：90点以上＝5、75点以上＝4、60点以上＝3、40点以上＝2、それ未満＝1
-function pracLv(t){return t>=90?[5,'世界レベル','あとはタイムを削るだけ！']:t>=75?[4,'日本代表レベル','苦手な項目を1つ直せば世界レベル']:t>=60?[3,'全国大会レベル','レーダーのへこんだ項目を重点的に']:t>=40?[2,'地区大会レベル','反応と踏み切りのタイミングから整えよう']:[1,'はじめの一歩','まずは左右交互の連打とハードル手前のジャンプから']}
+function pracLv(t){return t>=90?[5,'世界レベル','あとはタイムを削るだけ！']:t>=75?[4,'日本代表レベル','苦手な項目を1つ直せば世界レベル']:t>=60?[3,'全国大会レベル','レーダーのへこんだ項目を重点的に']:t>=40?[2,'地区大会レベル','反応と踏み切りのタイミングから整えよう']:[1,'ハードル初心者','まずは左右交互の連打とハードル手前のジャンプから']}
 function radarSVG(S){const n=S.ax.length,cxp=150,cyp=128,R=88,pt=(k,r)=>{const a=-Math.PI/2+k*2*Math.PI/n;return[cxp+r*Math.cos(a),cyp+r*Math.sin(a)]},P=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
  let g='';for(const f of[.25,.5,.75,1])g+=`<polygon points="${P(S.ax.map((_,k)=>pt(k,R*f)))}" fill="none" stroke="#ffffff${f==1?'55':'22'}"/>`;
  S.ax.forEach((_,k)=>{const[x,y]=pt(k,R);g+=`<line x1="${cxp}" y1="${cyp}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ffffff22"/>`});
