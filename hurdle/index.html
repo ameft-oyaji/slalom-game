@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.72（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.73（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1853,15 +1853,16 @@ const LED_W=276,LED_H=48,LED_S=6,BBX=-5,BBH=2.6,BBZ0=-2.6,BBZ1=TW+2.6;   // 幅�
 const LED_ADS=['広告募集中'];   // 画像が読めないときの広告（文字だけ）
 // 広告の画像（NOEVIR eternel）：電光掲示板と直線の広告ボードに出す。横4：縦1、背景のミント色で左右を埋める
 const AD_BG='#8ab798';
-// 電光掲示板の粒は粗いので、画像は使わずに太めの線で描く：ミント色の地に白い「eternel」、右上に NOEVIR、左右につるの葉
+// 電光掲示板の粒は粗いので、画像は使わずに太めの線で描く：ミント色の地に白い「eternel」、右上に NOEVIR、下に BEAUTY SALON、左右につるの葉。世界選手権（北京）は中国語（诺薇雅・美容沙龙）、五輪などは英語
 function adEternel(g,w,h,x0){const s=h/48;g.save();g.translate(x0||0,0);g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=Math.max(1,1.6*s);g.lineCap='round';
  const vine=(sx,dir)=>{g.beginPath();g.moveTo(sx,h*.92);g.bezierCurveTo(sx+dir*6*s,h*.45,sx+dir*20*s,h*.15,sx+dir*42*s,h*.12);g.stroke();
   const B=(a,b,c,d,t)=>(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d;
   for(const[t,up]of[[.18,1],[.34,-1],[.5,1],[.66,-1],[.82,1]]){const x=B(sx,sx+dir*6*s,sx+dir*20*s,sx+dir*42*s,t),y=B(h*.92,h*.45,h*.15,h*.12,t);g.beginPath();g.ellipse(x+up*4*s,y-up*2*s,5*s,2.2*s,up>0?-.5*dir:.5*dir,0,7);g.fill()}
   g.beginPath();g.arc(sx+dir*45*s,h*.12,3*s,0,7);g.fill()};
  vine(w*.5-118*s,1);vine(w*.5+118*s,-1);
- g.textAlign='center';g.textBaseline='alphabetic';g.font=`400 ${Math.round(31*s)}px "Century Gothic","Avenir","Futura","Zen Kaku Gothic New",sans-serif`;g.fillText('eternel',w/2,h*.86);
- const tw=g.measureText('eternel').width;g.textAlign='right';g.font=`700 ${Math.round(12*s)}px "Century Gothic","Avenir","Futura",sans-serif`;try{g.letterSpacing=Math.round(1*s)+'px'}catch(e){}g.fillText('NOEVIR',w/2+tw/2,h*.32);g.restore()}
+ const zh=BJ();g.textAlign='center';g.textBaseline='alphabetic';g.font=`400 ${Math.round(27*s)}px "Century Gothic","Avenir","Futura","Zen Kaku Gothic New",sans-serif`;g.fillText('eternel',w/2,h*.74);
+ const tw=g.measureText('eternel').width;g.textAlign='right';g.font=zh?FZ(Math.round(11*s),700):`700 ${Math.round(11*s)}px "Century Gothic","Avenir","Futura",sans-serif`;try{g.letterSpacing=Math.round(1*s)+'px'}catch(e){}g.fillText(zh?'诺薇雅':'NOEVIR',w/2+tw/2+4*s,h*.26);
+ g.textAlign='center';g.font=zh?FZ(Math.round(9*s),700):`700 ${Math.round(8*s)}px "Century Gothic","Avenir","Futura",sans-serif`;try{g.letterSpacing=Math.round((zh?3:2)*s)+'px'}catch(e){}g.fillText(zh?'美容沙龙':'BEAUTY SALON',w/2,h*.95);g.restore()}
 const LED_SC=[['meet',6],['ad',4.5],['round',3.5]];
 const LEDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
 function ledCv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -1888,7 +1889,7 @@ const SDC={lo:null,pv:null,nx:null,out:null,mask:null,k:''};
 function sdMask(){const c=ledCv(SD_W*SD_S,SD_H*SD_S),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
  g.globalCompositeOperation='destination-out';const r=SD_S*.42;for(let y=0;y<SD_H;y++)for(let x=0;x<SD_W;x++){g.beginPath();g.arc(x*SD_S+SD_S/2,y*SD_S+SD_S/2,r,0,7);g.fill()}return c}
 function sdScene(g,sc,n,u){const w=SD_W,h=SD_H;g.save();g.fillStyle='#0b0b16';g.fillRect(0,0,w,h);
- if(sc=='ad'){g.fillStyle=AD_BG;g.fillRect(0,0,w,h);const msg='NOEVIR　eternel　❀　';g.font='700 13px "Century Gothic","Avenir","Zen Kaku Gothic New",sans-serif';g.textBaseline='middle';g.textAlign='left';const tw=g.measureText(msg).width,x0=w-((u*40)%tw);g.fillStyle='#fff';for(let x=x0-tw;x<w;x+=tw)g.fillText(msg,Math.round(x),h/2+1)}   // 広告は右から流す
+ if(sc=='ad'){g.fillStyle=AD_BG;g.fillRect(0,0,w,h);const msg=BJ()?'诺薇雅　eternel　美容沙龙　❀　':'NOEVIR　eternel　BEAUTY SALON　❀　';g.font=BJ()?FZ(13,700):'700 13px "Century Gothic","Avenir","Zen Kaku Gothic New",sans-serif';g.textBaseline='middle';g.textAlign='left';const tw=g.measureText(msg).width,x0=w-((u*40)%tw);g.fillStyle='#fff';for(let x=x0-tw;x<w;x+=tw)g.fillText(msg,Math.round(x),h/2+1)}   // 広告は右から流す
  else if(sc=='ad'){const G=g.createLinearGradient(0,0,w,0);G.addColorStop(0,'#141a3a');G.addColorStop(1,'#2a1240');g.fillStyle=G;g.fillRect(0,0,w,h);
   const msg=(BJ()?(ZHP()?'广告招商':'ADVERTISE HERE'):LED_ADS[n%LED_ADS.length])+'　★　ADVERTISE HERE　★　';g.font=FD(15);g.textBaseline='middle';g.textAlign='left';
   const tw=g.measureText(msg).width,x0=w-((u*60)%tw);g.fillStyle='#ffe25a';for(let x=x0-tw;x<w;x+=tw)g.fillText(msg,Math.round(x),h/2+1)}
