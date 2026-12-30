@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.66（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.67（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -402,10 +402,10 @@ function drawPrac(){if(!PRAC||!me||(state!='race'&&state!='result'))return;
   if(sub){cx.fillStyle='#ffffffcc';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub,x,by+69)}});
  cx.fillStyle='#ffffff22';for(let k=1;k<N;k++)cx.fillRect(bx+k*bw/N,by+12,1,bh-24)}
 // ===== 練習モードの総合評価：5項目×20点＝100点満点。結果画面にレーダーチャートで =====
-// 反応：0.110秒以下で20点、0.300秒で0点。踏み切り・着地：10台の平均（完璧20・良い16・可11・早い/遅い4・なし0）。トルソー：同じ点の付け方。タイム：13.00秒以下で20点、17.00秒で0点
+// 反応：0.110秒以下で20点、0.300秒で0点。踏み切り・着地：10台の平均（完璧20・良い16・可11・早い/遅い4・なし0）。トルソー：同じ点の付け方。タイム：12.40秒以下で20点、14.40秒で0点（ユーザーの記録が12秒台になったので ver 22.67 で引き上げ。もとは13.00〜17.00秒）
 const PPT={'完璧':20,'良い':16,'可':11,'早い':4,'遅い':4};
 function pracScore(){const P=PRAC||{tkA:[],ldA:[]},cl=v=>Math.max(0,Math.min(20,v)),avg=A=>{let s=0;for(let i=0;i<10;i++)s+=PPT[A[i]]||0;return s/10};
- const rt=me.react!=null?me.react:.3,ax=[['反応',cl((.3-rt)/(.3-.11)*20)],['踏み切り',avg(P.tkA)],['着地',avg(P.ldA)],['トルソー',P.to?PPT[P.to.g]||0:0],['タイム',me.fin!=null?cl((17-me.fin)/4*20):0]];
+ const rt=me.react!=null?me.react:.3,ax=[['反応',cl((.3-rt)/(.3-.11)*20)],['踏み切り',avg(P.tkA)],['着地',avg(P.ldA)],['トルソー',P.to?PPT[P.to.g]||0:0],['タイム',me.fin!=null?cl((14.4-me.fin)/2*20):0]];
  return{ax:ax.map(([n,v])=>[n,Math.round(v*10)/10]),total:Math.round(ax.reduce((a,b)=>a+b[1],0))}}
 // 練習の集計：スタートの精度・左右ボタンの回数（合計と区間ごと）・スピードの変化のグラフ
 function pracStats(){const P=PRAC;if(!P)return'';const rt=me.react,rb=me.rb||'L',f1=me.fs1;
