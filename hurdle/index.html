@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.57（2026-12-24）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.58（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -4267,7 +4267,14 @@ function drawReact(){const R=REACT;if(!R||R.i<0||state=='result')return;
 const NET_LANES=[4,5,3,6,2,7,1,8];
 let peerLib=null;
 function loadPeer(){if(window.Peer)return Promise.resolve();if(peerLib)return peerLib;
- peerLib=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>{peerLib=null;ng(new Error('load'))};document.head.appendChild(sc)});return peerLib}
+ peerLib=new Promise((ok,ng)=>{const U=['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];   // 1か所が読めなくても、もう1か所から
+  const tryN=i=>{if(i>=U.length){peerLib=null;ng(new Error('load'));return}const sc=document.createElement('script');sc.src=U[i];let done=0;
+   const tm=setTimeout(()=>{if(!done){done=1;sc.remove();tryN(i+1)}},8000);sc.onload=()=>{if(done)return;done=1;clearTimeout(tm);window.Peer?ok():tryN(i+1)};sc.onerror=()=>{if(done)return;done=1;clearTimeout(tm);sc.remove();tryN(i+1)};document.head.appendChild(sc)};tryN(0)});return peerLib}
+// つなぎ役のサーバーとの接続が切れても、端末どうしの接続は生きていることが多い。部屋は閉じずに、つなぎ役にだけ入り直す
+const NET_SOFT=['network','socket-error','socket-closed','server-error','disconnected','webrtc'];
+function netKeep(peer){peer.on('disconnected',()=>{setTimeout(()=>{try{if(NET&&NET.peer===peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)})}
+// 画面を開き直したとき（スマホをスリープから戻したとき）も、つなぎ役に入り直す。部屋を作った人がつなぎ役から外れていると、あとから入る人が「部屋が見つからない」になる
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&NET&&NET.peer&&!NET.peer.destroyed&&NET.peer.disconnected)try{NET.peer.reconnect()}catch(e){}});
 const myName=()=>{try{return localStorage.getItem(UK('h110-name'))||PNAME()}catch(e){return PNAME()}};
 function onlineHTML(inner){document.getElementById('oncard').innerHTML=`<h2>オンライン対戦</h2>${inner}`;show('online')}
 function showOnline(msg){state='menu';REACT=null;BRD=BRD0;loadTop4();aliRoll();
@@ -4306,18 +4313,26 @@ function netHost(name){onMsg('部屋を作っています…');const tok=++NETTO
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const code=String(1000+Math.floor(Math.random()*9000)),peer=new Peer('h110room-'+code);
   let tt='';try{tt=roomName(localStorage.getItem('h110-roomname'))}catch(e){}
   NET={host:true,code,peer,id:'H',name,title:tt,players:[{id:'H',name,skin:PSKIN(),st:stSum()}],conns:{},n:0,keys:{H:netKey()},venue:(()=>{try{return localStorage.getItem('h110-netvenue')||'online'}catch(e){return'online'}})(),cpus:[],cpuCat:'ksic'};
-  peer.on('open',()=>lobby());
-  peer.on('error',e=>{if(e.type=='unavailable-id'){netLeave();netHost(name)}else{netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください'+NETHINT)}});
-  peer.on('connection',c=>{c.on('open',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
+  const oto=setTimeout(()=>{if(NET&&NET.peer===peer&&!NET.opened){netLeave();showOnline('つなぎ役のサーバーにつながりませんでした。もう一度お試しください'+NETHINT)}},15000);
+  peer.on('open',()=>{clearTimeout(oto);if(NET&&NET.peer===peer){NET.opened=1;lobby()}});netKeep(peer);
+  peer.on('error',e=>{if(!NET||NET.peer!==peer)return;if(e.type=='unavailable-id'&&!NET.opened){clearTimeout(oto);netLeave();netHost(name);return}
+   if(NET.opened&&NET_SOFT.includes(e.type))return;   // 部屋ができたあとの一時的な切れは、部屋を閉じない（netKeep が入り直す）
+   if(NET.opened&&e.type=='unavailable-id')return;
+   clearTimeout(oto);netLeave();showOnline('つながりませんでした（'+e.type+'）。もう一度お試しください'+NETHINT)});
+  peer.on('connection',c=>{c.on('open',()=>{});c.on('error',()=>{});c.on('data',d=>hostData(c,d));c.on('close',()=>hostDrop(c))})})
  .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'+NETHINT))}
 function netJoin(name,code){onMsg('部屋に入っています…');const tok=++NETTOK;
  loadPeer().then(()=>{if(tok!==NETTOK)return;if(NET)netLeave();const peer=new Peer();NET={host:false,code,peer,id:null,name,players:[]};
-  peer.on('open',()=>{const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
-   const to=setTimeout(()=>{if(NET&&!NET.id){netLeave();showOnline('部屋が見つかりませんでした。番号を確かめてください')}},9000);
+  const oto=setTimeout(()=>{if(NET&&NET.peer===peer&&!NET.conn){netLeave();showOnline('つなぎ役のサーバーにつながりませんでした。もう一度お試しください'+NETHINT)}},15000);netKeep(peer);
+  peer.on('open',()=>{clearTimeout(oto);if(!NET||NET.peer!==peer||NET.conn)return;onMsg('部屋の人とつないでいます…');const c=peer.connect('h110room-'+code,{reliable:true});NET.conn=c;
+   const to=setTimeout(()=>{if(NET&&NET.peer===peer&&!NET.id){const op=c.open;netLeave();showOnline(op?'部屋の人から返事がありません。部屋を作った人の画面が開いているか確かめてください':'部屋の人とつながりませんでした。番号を確かめるか、部屋を作った人の画面が開いているか確かめてください。同じWi-Fiどうし・テザリングだとつながりやすくなります')}},20000);
+   c.on('error',()=>{});
    c.on('open',()=>c.send({t:'hi',name,skin:PSKIN(),key:netKey(),st:stSum()}));
    c.on('data',d=>{if(d.t=='welcome')clearTimeout(to);guestData(d)});
    c.on('close',()=>{if(NET){netLeave();if(state=='race'||state=='pre'||state=='marks'||state=='set'){state='menu'}hide('res');showOnline('部屋が閉じられました')}})});
-  peer.on('error',e=>{netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください':'つながりませんでした（'+e.type+'）'+NETHINT)})})
+  peer.on('error',e=>{if(!NET||NET.peer!==peer)return;if(NET.id&&(NET_SOFT.includes(e.type)||e.type=='peer-unavailable'))return;   // 入ったあとの一時的な切れでは抜けない
+   if(!NET.id&&e.type=='network'&&NET.conn)return;   // つないでいる最中のつなぎ役の切れは、20秒の待ちにまかせる
+   clearTimeout(oto);netLeave();showOnline(e.type=='peer-unavailable'?'部屋が見つかりませんでした。番号を確かめてください（部屋を作った人の画面が閉じていると見つかりません）':'つながりませんでした（'+e.type+'）'+NETHINT)})})
  .catch(()=>onMsg('通信の部品を読み込めませんでした。電波のよい所でもう一度お試しください'+NETHINT))}
 // ホスト側
 function hbcast(d,except){if(d&&(d.t=='lobby'||d.t=='go'))d.as=ALI_SEED;for(const id in NET.conns)if(id!=except){try{NET.conns[id].send(d)}catch(e){}}}
