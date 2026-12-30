@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.78（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.79（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -349,8 +349,8 @@ function aliasInfo(X){if(!X)return{s:'',t:0};const t4=top4Of(X);const n=X.n||0,p
   [n>=30&&!onn,'井の中の蛙'],[n>=20&&!mn,'箱入り'],[n>=30&&!pn&&pm==null,'ぶっつけ本番'],[pn>=10&&pa!=null&&pa<.3,'ハードル恐怖症'],
   [rx!=null&&rx>=.25&&n>=10,'寝坊助'],[n>=20&&X.avg!=null&&pb!=null&&X.avg-pb>=1,'一発屋'],[n>=20&&(X.ln||0)>=5&&X.l5!=null&&X.avg!=null&&X.l5-X.avg>=.3,'下り坂'],[n>=30&&pb!=null&&pb>=14,'鈍足']];
  const ha=A.find(x=>x[0]&&x[1]!==t4),sh=!t4&&(!ha||ha[2]<=3)?SH.find(x=>x[0]):null,a=sh?sh[1]:ha&&ha[1],u=String(X.u||''),h=ALI_U.find(([r])=>r.test(u)),pre=h?h[1]+'が生んだ':'',F=!sh&&h&&ALI_F[h[1]]||[],key=String(X.who||X.k||'')+'|'+u,fw=F.length&&(!a||aliRnd(key+'#',2))?F[aliRnd(key,F.length)]:'',mid=fw?fw+'の':a?a+'の':h?'':(CCN[X.cc]||CCN.JPN)+'の';
- const i=n<10?0:n<30?1:n<100?2:n<300?3:4,j=pb==null||pb>=13.5?0:pb>=13.1?1:pb>=12.85?2:pb>=12.7?3:pb>=12.55?4:5;
- let t=t4?5:sh?0:ha?ha[2]:1;if(t>0&&t<3&&i>=3&&j>=4)t=3;   // 試合数と自己ベストがいちばん上の段（皇帝・伝説など）なら少なくとも金
+ const i=n<10?0:n<30?1:n<100?2:n<300?3:4,l5=X.l5,j=l5==null||l5>=13.7?0:l5>=13.3?1:l5>=13.05?2:l5>=12.9?3:l5>=12.75?4:5;   // 呼び名の横は最近5戦の平均（ver 22.79 から。自己ベストより0.2秒ゆるい区切り）
+ let t=t4?5:sh?0:ha?ha[2]:1;if(t>0&&t<3&&i>=3&&j>=4)t=3;   // 試合数と最近5戦の平均がいちばん上の段（皇帝・伝説など）なら少なくとも金
  // 光らせるのは当てはまる言葉だけ：四字熟語（5）、成績の言葉・汚名（そのティア）、いちばん上の段の呼び名（3）。大学・創設者・国の言葉はふつう
  const P=[];if(t4)P.push([t4,5],['・',1]);if(pre)P.push([pre,1]);if(fw||!a)P.push([mid,1]);else P.push([a,sh?0:ha[2]],['の',1]);P.push([ALI_T[i][j],i>=3&&j>=4?3:1]);
  return{s:(t4?t4+'・':'')+pre+mid+ALI_T[i][j],t,P}}
