@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.67（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.68（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -275,6 +275,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div class="ov" id="onlist" hidden><div class="card" id="onlistc"></div></div>
 <div class="ov" id="sea" hidden><div class="card wide" id="seacard"></div></div>
 <div class="ov" id="res" hidden><div class="card bdwrap" id="rescard"></div></div>
+<div class="ov" id="pcrit" hidden style="z-index:6;background:#0e0b24"><div class="card wide" id="pcritc"></div></div>
 </div>
 <p class="rot">スマホは横向きにすると全画面で遊べます（設定画面の「画面の向き」で横に固定できます）。</p>
 </div>
@@ -431,6 +432,22 @@ function speedSVG(sp){if(!sp||sp.length<2)return'<p>―</p>';const X0=44,X1=508,
  const pts=sp.map(([,x,v])=>gx(x).toFixed(1)+','+gy(v).toFixed(1)).join(' '),mx=sp.reduce((a,b)=>b[2]>a[2]?b:a);
  g+=`<polyline points="${pts}" fill="none" stroke="#7dffb0" stroke-width="2" stroke-linejoin="round"/><circle cx="${gx(mx[1]).toFixed(1)}" cy="${gy(mx[2]).toFixed(1)}" r="3.5" fill="#fff"/><text x="${Math.min(X1-4,gx(mx[1])+6).toFixed(1)}" y="${(gy(mx[2])-6).toFixed(1)}" text-anchor="${gx(mx[1])>X1-90?'end':'start'}" fill="#fff" font-size="11">最高 ${(mx[2]*3.6).toFixed(1)}km/h（${mx[1].toFixed(0)}m）</text>`;
  return`<svg viewBox="0 0 520 210" width="520" style="max-width:100%;display:block;margin:0 auto">${g}</svg>`}
+// トレーニングの評価基準（結果画面の［評価基準］から開く）。数字は rxG・prCross・prGrade・prTorso・pracScore・pracLv と同じ
+function showPCrit(){const c=(g,t)=>`<b style="color:${PGC[g]||'#fff'}">${t||g}</b>`,TH='style="text-align:left;padding:4px 8px;color:#c9d4e3;font-size:12px;white-space:nowrap"',TD='style="text-align:left;padding:4px 8px;vertical-align:top"',NW='style="text-align:left;padding:4px 8px;vertical-align:top;white-space:nowrap"';
+ const tb=(h,R)=>`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:13px"><tr>${h.map(x=>`<th ${TH}>${x}</th>`).join('')}</tr>${R.map(r=>`<tr style="border-top:1px solid #ffffff18">${r.map((x,k)=>`<td ${k?TD:NW}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ const sec=(t,sub,body)=>`<h3 style="margin:14px 0 2px;font-size:16px">${t}<small style="font-weight:400;color:#c9d4e3;font-size:12px;margin-left:8px">${sub}</small></h3>${body}`;
+ const G=(a)=>tb(['判定','基準'],a.map(([g,t])=>[c(g),t]));
+ document.getElementById('pcritc').innerHTML=`<h2>トレーニングの評価基準</h2>
+ <p style="font-size:13px;margin:0 0 6px">5つの項目を20点ずつ、100点満点で採点します。判定の点数は ${c('完璧')} 20点・${c('良い')} 16点・${c('可')} 11点・${c('早い')}／${c('遅い')} 4点・判定なし 0点。踏み切りと着地は10台の平均です。</p>
+ ${sec('反応','号砲から動くまで。点数は秒数で決まる：0.120秒以下で20点、0.360秒で0点（0.012秒で1点）',G([['完璧','0.140秒未満'],['良い','0.140〜0.179秒'],['可','0.180〜0.239秒'],['遅い','0.240秒以上（0.100秒未満はフライング失格）']]))}
+ ${sec('踏み切り','ハードルの真上で、ジャンプのいちばん高いところになっているか。目安は約2m手前',G([['完璧','頂点とのずれ 0.025秒未満'],['良い','頂点とのずれ 0.050秒未満'],['可','それより大きくずれたが、ハードルより上を越えた'],['遅い','まだ上がっている途中で、ハードルより低い'],['早い','もう下がっていて低い／ハードルの手前で着地']]))}
+ ${sec('着地','着地してから最初の一歩まで。足元の輪が閉じた瞬間に押す',G([['完璧','着地の0.06秒前〜着地から0.06秒未満'],['良い','着地から0.06〜0.149秒'],['可','着地から0.15〜0.249秒'],['遅い','着地から0.25秒以上'],['早い','着地の0.2秒前より前の空中で押した']]))}
+ ${sec('トルソー','フィニッシュの瞬間の胸の出（最大0.4m）',G([['完璧','胸の出 85%以上'],['良い','胸の出 63%以上'],['可','胸の出 30%以上'],['早い','押すのが早すぎて胸が戻りかけた'],['遅い','押すのが遅くて出きっていない／押していない']]))}
+ ${sec('タイム','12.40秒以下で20点、14.40秒で0点（0.1秒で1点）',tb(['タイム','点数'],[['12.40秒','20点'],['12.70秒','17点'],['13.00秒','14点'],['13.50秒','9点'],['14.00秒','4点'],['14.40秒〜','0点']]))}
+ ${sec('総合点とレベル','5項目の合計',tb(['総合点','レベル'],[['90点以上','★5 世界レベル'],['75点以上','★4 日本代表レベル'],['60点以上','★3 全国大会レベル'],['40点以上','★2 地区大会レベル'],['40点未満','★1 はじめの一歩']]))}
+ <p style="font-size:12px;margin:10px 0 0;color:#c9d4e3">トレーニングの回数・最近5回の総合点・踏み切りと着地の正確さは、異名にも入ります（技巧派・完全無欠・精密機械など。練習ばかりだと汚名も）。</p>
+ <div class="lv"><button class="go" id="pcritBack">結果に戻る</button></div>`;
+ show('pcrit');try{document.getElementById('pcrit').scrollTop=0}catch(e){}document.getElementById('pcritBack').onclick=()=>hide('pcrit')}
 // 総合点を5段階のレベルに：90点以上＝5、75点以上＝4、60点以上＝3、40点以上＝2、それ未満＝1
 function pracLv(t){return t>=90?[5,'世界レベル','あとはタイムを削るだけ！']:t>=75?[4,'日本代表レベル','苦手な項目を1つ直せば世界レベル']:t>=60?[3,'全国大会レベル','レーダーのへこんだ項目を重点的に']:t>=40?[2,'地区大会レベル','反応と踏み切りのタイミングから整えよう']:[1,'はじめの一歩','まずは左右交互の連打とハードル手前のジャンプから']}
 function radarSVG(S){const n=S.ax.length,cxp=150,cyp=128,R=88,pt=(k,r)=>{const a=-Math.PI/2+k*2*Math.PI/n;return[cxp+r*Math.cos(a),cyp+r*Math.sin(a)]},P=a=>a.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
@@ -1231,8 +1248,8 @@ function practiceResult(){state='result';const t=me.fin,legal=wind<=2,pb=best(lv
  <p>反応 ${me.react.toFixed(3)}秒・ハードル倒し ${k}台${k?'（'+[...me.knock].sort((a,b)=>a-b).map(i=>i+1).join('・')+'台目）':''}・トルソー ${me.fo>.3?'◎':me.fo>.1?'○':'×'}・風 ${w}m/s${legal?'':'（追い風参考）'}</p>
  ${(S=>`<div style="margin:10px 0 4px;padding:10px 0 4px;border-top:1px solid #ffffff22"><p style="margin:0;color:#fff;font-weight:700">総合評価　<span style="font:400 34px 'Dela Gothic One',sans-serif;color:#7dffb0">${S.total}</span> 点／100点</p>${(L=>`<p style="margin:2px 0 0;font-size:16px;color:#fff"><span style="color:#ffd24a;letter-spacing:2px">${'★'.repeat(L[0])}<span style="color:#ffffff33">${'★'.repeat(5-L[0])}</span></span>　<b>レベル${L[0]}</b>（${L[1]}）</p><p style="margin:0;font-size:12px">${L[2]}</p>`)(pracLv(S.total))}${radarSVG(S)}</div>`)(pracScore())}
  ${pracStats()}
- <div class="lv"><button class="go" id="again">もう一度</button><button class="totop">トップに戻る</button><button id="back">モードを選ぶ</button></div>`;
- show('res');bindRes()}
+ <div class="lv"><button class="go" id="again">もう一度</button><button id="pCrit">評価基準</button><button class="totop">トップに戻る</button><button id="back">モードを選ぶ</button></div>`;
+ show('res');bindRes();document.getElementById('pCrit').onclick=showPCrit}
 // 会場名（大型ビジョンの上の文字）と記録（UR=学生記録、GR=大会記録、NR=日本記録、WR=世界記録、CR=大会記録）
 // 大会ごとの会場（電光掲示板の英語表記）と記録（2026年12月時点の実際の値）
 // WR 12.75 Ja'Kobe THARP 2026／AR 12.88 LIU Xiang 2006／NR 12.92 村竹ラシッド 2025／UR 13.04 村竹ラシッド 2023（日本学生記録）
@@ -2919,12 +2936,12 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   if(first)try{for(const k of Object.keys(localStorage))if(/^h110-(best-\d+|season|lv|name)$/.test(k))localStorage.setItem(k+'@'+u,localStorage.getItem(k))}catch(e){}
   loginDone(u)}}
 function whoLine(){syncLine();nUsrLine();const el=document.getElementById('who');if(!el)return;const P=prof();if(USER)loadTop4().then(()=>{const a=document.getElementById('wAli');if(a)try{a.innerHTML=aliHTML(stSum())}catch(e){}}).catch(()=>{});   // 異名の頭の四字熟語は全ユーザーの記録から
- el.innerHTML=`<span class="wn"><small class="wl">登録選手名</small><b>${esc(PKANJI())}</b>${esc(PNAME())}<span class="wu">${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span>${USER?`<span class="wa">異名　<b id="wAli">${(()=>{try{return aliHTML(stSum())}catch(e){return''}})()}</b></span>`:''}</span><span class="wb"><button id="wSync">更新</button><button id="wRec">レコード</button><button id="wStat">個人記録</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
+ el.innerHTML=`<span class="wn"><small class="wl">登録選手名</small><b>${esc(PKANJI())}</b>${esc(PNAME())}<span class="wu">${esc(P.univ||'')}${P.univ?'・':''}${esc(CCN[PCC()]||'')}</span>${USER?`<span class="wa">異名　<b id="wAli">${(()=>{try{return aliHTML(stSum())}catch(e){return''}})()}</b></span>`:''}</span><span class="wb"><button id="wSync">更新</button>${endSnapGet()?'<button id="wEnd">エンディング</button>':''}<button id="wRec">レコード</button><button id="wStat">個人記録</button><button id="wEdit">選手情報</button><button id="wOut">ログアウト</button></span>`;
  // 更新：記録を同期してから、ページを読み込み直す（最新の版にする）。スマホのアプリ表示には再読み込みのボタンがないため
  document.getElementById('wSync').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='同期中…';
   try{if(SYNC_URL&&USER){if(SYNC.busy)await new Promise(r=>{const w=()=>SYNC.busy?setTimeout(w,200):r();w()});else await Promise.race([syncNow(),new Promise(r=>setTimeout(r,8000))])}}catch(_){}
   b.textContent='読み込み中…';location.replace(location.pathname+'?r='+Date.now()+location.hash)};
- document.getElementById('wRec').onclick=showRecords;document.getElementById('wStat').onclick=showStats;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
+ document.getElementById('wRec').onclick=showRecords;{const b=document.getElementById('wEnd');if(b)b.onclick=endReplay}document.getElementById('wStat').onclick=showStats;document.getElementById('wEdit').onclick=()=>showReg('edit');document.getElementById('wOut').onclick=()=>{netLeave();USER=null;try{localStorage.removeItem(CUR_K)}catch(e){}showReg('login')}}
 // 画面の向き：スマホは「横に固定」が既定。Android は全画面にして向きを横に固定、iPhone は縦のときゲームを回して表示
 function landOn(){try{return localStorage.getItem('h110-land')!=='0'}catch(e){return true}}
 function landLock(){if(!landOn()||!matchMedia('(pointer:coarse)').matches)return;try{const so=screen.orientation,de=document.documentElement;if(!so||!so.lock)return;
@@ -3002,7 +3019,7 @@ function topFit(){const o=document.getElementById('top');if(!o||o.hidden||!TOPF.
  c.style.zoom='';c.classList.remove('cmp');const av=o.clientHeight-28;if(c.offsetHeight<=av)return;
  c.classList.add('cmp');if(c.offsetHeight>av)c.style.zoom=Math.max(.55,av/c.offsetHeight).toFixed(3)}
 {const o=document.getElementById('top'),d=()=>{TOPF.d=1};try{new MutationObserver(d).observe(o,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true})}catch(e){}addEventListener('resize',d);addEventListener('orientationchange',d)}
-function topScr(){REACT=null;state='menu';landApply();demoStart();const tn=document.getElementById('topNote');if(tn)tn.textContent='';
+function topScr(){REACT=null;state='menu';try{if(SEA&&SEA.res&&SEA.res.og28&&SEA.res.og28.place==1&&SEA.endSeen)endSnap()}catch(e){}landApply();demoStart();const tn=document.getElementById('topNote');if(tn)tn.textContent='';
  setTimeout(()=>{const o=resumeGet(),e=document.getElementById('topNote');if(!o||!e||document.getElementById('resumeBox'))return;
   const nm=o.k=='solo'?'トレーニング':o.brd?(o.brd.a||'')+'　'+(o.brd.round||''):'';
   e.insertAdjacentHTML('beforeend',`<span id="resumeBox" style="display:block;margin-top:8px;color:#ffd24a">さっきのレースが途中で止まっています（${esc(nm)}）<br><button id="resumeGo" style="margin-top:6px;background:#ffd24a;color:#1b1030;font-weight:700">直前のレースに戻る</button> <button id="resumeNo" style="margin-top:6px">戻らない</button></span>`);
@@ -3434,13 +3451,18 @@ function endLines(){const L=[],A=(t,z,c,g)=>L.push({t,z,c:c||'#fff',g:g==null?10
 // 曲（メインテーマ）は1回だけ。テロップは曲の長さに合わせて流し、曲が終わったら全体をフェードアウト →「Thank you for playing」→ ボタン
 const END_FB=150;   // 曲の長さが分からない・BGMがオフのときの長さ（秒）
 function endTiming(E,dur){E.dur=dur;dur+=MUS0;E.v=Math.max(E.medal?6:16,Math.min(40,(H+E.tot)/Math.max(30,dur-24)));E.tc=(H+E.tot)/E.v}
-function endStart(){if(END)endClean();hide('sea');hide('res');hide('menu');hide('top');let ds=null,dc=0;try{demoStart();if(DEMO){ds=state;dc=cam}}catch(e){}
+function endStart(){if(END)endClean();endSnap();hide('sea');hide('res');hide('menu');hide('top');let ds=null,dc=0;try{demoStart();if(DEMO){ds=state;dc=cam}}catch(e){}
  const r={lane:4,me:false,e:null,name:SEA.name,cc:PUNIV()||SEA.u||'',col:'#e5322b',skin:PSKIN()||SKIN[0],shoe:PSHOE(),face:PFACE(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,knock:new Set(),fin:null,react:null,vtop:9.7,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,rb:'L',fs:null,sp:0,pow:1,rp:0};
  const L=endLines(),tot=L.reduce((a,x)=>a+x.z+x.g,0);
  END={t:0,r,rs:{ph:'marks',pt:0,run:1},ds,dcam:dc,jpn:endPart(SEA.res.wc27)||endPart(SEA.res.og28),L,tot,ps:endPoses(),cam0:cam,fl0:FLAGS,out:null,song:BGM_ON,mq:mqPick()};{const og=SEA.res.og28,pl=og&&og.place;END.medal=pl&&pl<=3?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null;END.medals=medalsOf();END.au=END.medal?BGM6:BGM}   // 五輪でメダル：曲は Run Toward the Morning
  endTiming(END,BGM_ON&&END.au.duration>0?END.au.duration:END_FB);
  {const st=document.querySelector('.stage');if(st)st.classList.add('endg')}END.au.loop=false;if(END.au.preload!='auto'){END.au.preload='auto';try{END.au.load()}catch(e){}}FLAGS=false;state='ending';skipBtn(false);endBtns(false)}   // エンディングではスキップボタンを出さない
-function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}endAsk(false);if(!END)return;DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;BGM6.loop=true;skipBtn(false);endBtns(false)}
+// 五輪で優勝したシーズンは、エンディングを見るためにシーズンをまるごと残しておく（新しいシーズンを始めても、トップの［エンディング］からいつでも見られる）
+const ENDK=()=>UK('h110-endsnap');
+function endSnap(){try{if(SEA&&SEA.res&&SEA.res.og28&&SEA.res.og28.place==1&&!localStorage.getItem(ENDK()))localStorage.setItem(ENDK(),JSON.stringify(SEA))}catch(e){}}
+function endSnapGet(){try{return JSON.parse(localStorage.getItem(ENDK()))}catch(e){return null}}
+function endReplay(){const Z=endSnapGet();if(!Z||!Z.res)return;const keep=SEA;SEA=Z;try{endStart()}catch(e){SEA=keep;throw e}if(END){END.keep=keep;END.rep=1}}
+function endClean(){{const st=document.querySelector('.stage');if(st)st.classList.remove('endg')}endAsk(false);if(!END)return;if(END.rep){SEA=END.keep}DEMO=0;cam=END.cam0;FLAGS=END.fl0;END=null;BGM.loop=true;BGM6.loop=true;skipBtn(false);endBtns(false)}
 function endTop(){endClean();goTop()}
 // 最後のボタン（トップへ戻る）
 function endBtns(on){let b=document.getElementById('endBtns');
@@ -3457,7 +3479,12 @@ function endAsk(on){let b=document.getElementById('endAsk');
   document.getElementById('endAskY').onclick=e=>{e.stopPropagation();endAsk(false);if(state=='ending'&&END&&END.out==null)END.out=END.t};
   document.getElementById('endAskN').onclick=e=>{e.stopPropagation();endAsk(false)}}
  if(on){b.style.left=cv.offsetLeft+'px';b.style.top=cv.offsetTop+'px';b.style.width=cv.offsetWidth+'px';b.style.height=cv.offsetHeight+'px'}b.style.display=on?'flex':'none'}
-cv.addEventListener('click',()=>{if(state=='ending'&&END&&END.out==null){const b=document.getElementById('endAsk');if(!b||b.style.display=='none')endAsk(true)}});
+// 画面を押し続けると早送り（0.3秒押したままで4倍速。曲も4倍で進める）。離したあとの click ではスキップの確認を出さない
+{const up=()=>{if(END){if(END.ff)END.noAsk=1;END.hd=null;END.ff=0}};
+ cv.addEventListener('pointerdown',()=>{if(state=='ending'&&END&&END.out==null)END.hd=performance.now()});
+ for(const ev of['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,up);
+ cv.addEventListener('contextmenu',e=>{if(state=='ending')e.preventDefault()})}
+cv.addEventListener('click',()=>{if(END&&END.noAsk){END.noAsk=0;return}if(state=='ending'&&END&&END.out==null){const b=document.getElementById('endAsk');if(!b||b.style.display=='none')endAsk(true)}});
 // ===== 陸上選手名言集：エンディングの Thank you のあとに1つ選んで出す（陸上選手名言集.md と同じ中身。足したときはここにも足す）=====
 const MEIGEN=[
  {q:['すべての事は、まず頭の中で起こらなければならない。','イメージ出来ないことは達成できない。'],n:'カール・ルイス',p:'アメリカ。五輪で金メダル9個（100m・200m・走幅跳・リレー）',img:'meigen/01.jpg'},
@@ -3498,15 +3525,16 @@ function keyClick(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.sta
  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=1800+Math.random()*1600;f.Q.value=1.2;g.gain.value=.35+Math.random()*.15;
  src.connect(f);f.connect(g);g.connect(ac.destination);src.start(n);
  const o=ac.createOscillator(),g2=ac.createGain();o.frequency.value=140+Math.random()*40;g2.gain.setValueAtTime(.12,n);g2.gain.exponentialRampToValueAtTime(.001,n+.04);o.connect(g2);g2.connect(ac.destination);o.start(n);o.stop(n+.05)}catch(e){}}
-function endStep(dt){const E=END;{const now=performance.now(),w=E.wall?(now-E.wall)/1000:dt;E.wall=now;if(w>dt&&w<1)dt=w}   // 重くてコマが落ちても、実際の時間で進める（1コマ0.05秒までにしていると、携帯では曲より遅れて途中で切れていた）
+function endStep(dt){const E=END;{const now=performance.now(),w=E.wall?(now-E.wall)/1000:dt;E.wall=now;if(w>dt&&w<1)dt=w}
+ {const ff=E.hd!=null&&E.out==null&&performance.now()-E.hd>300;E.ff=ff?1:0;if(ff)dt*=4;const A=E.au,pr=ff?4:1;if(A&&A.playbackRate!=pr)try{A.playbackRate=pr}catch(e){}}   // 押し続けて早送り   // 重くてコマが落ちても、実際の時間で進める（1コマ0.05秒までにしていると、携帯では曲より遅れて途中で切れていた）
  if((E.pt||0)<EPRE_T){E.pt=(E.pt||0)+dt;return}
- {const A=E.au;if(E.song&&E.t>=MUS0+.5&&E.out==null&&A&&!A.paused&&!A.ended&&A.currentTime>0){const tg=MUS0+A.currentTime;if(tg>E.t+dt)dt=Math.min(.5,tg-E.t)}}   // 曲が鳴っているあいだは、曲の位置に追いつく
+ {const A=E.au;if(E.song&&E.t>=MUS0+.5&&E.out==null&&A&&!A.paused&&!A.ended&&A.currentTime>0){const tg=MUS0+A.currentTime;if(tg>E.t+dt)dt=Math.min(.5,tg-E.t);else if(E.t-tg>3){try{A.currentTime=Math.max(0,E.t-MUS0)}catch(e){}}else if(E.t-tg>.25)dt*=.3}}   // 曲が鳴っているあいだは、曲の位置に合わせる（曲が遅れたら画面もゆっくり、曲が頭に戻ったら曲を画面の位置へ）
  E.t+=dt;
  {const L=MK_CHAT[0][0].length,nc=Math.max(0,Math.min(L,Math.floor((E.t-.5)/.09)));if(nc>(E.kc||0)){E.kc=nc;keyClick()}}   // 最初の言葉を1文字打つごとに音
  if(E.t<1.5&&E.song&&E.au.duration>0&&E.dur!==E.au.duration)endTiming(E,E.au.duration);   // 曲の長さが後から分かったら合わせ直す
- if(E.out!=null){endAsk(false);if(SEA&&SEA.endSeen==1){SEA.endSeen=2;try{saveS()}catch(e){}}}   // 最後まで（または［はい］でスキップして）終わったら「見終わった」   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
+ if(E.out!=null){endAsk(false);if(SEA&&SEA.endSeen==1&&!E.rep){SEA.endSeen=2;try{saveS()}catch(e){}}}   // 最後まで（または［はい］でスキップして）終わったら「見終わった」   // 曲が終わって最後の画面に入ったら、スキップの確認は閉じる
  if(E.out==null){const A=E.au,songEnd=E.song?(A.ended||A.duration>0&&A.currentTime>=A.duration-.08)&&E.t>5:false;
-  if(songEnd||E.t>=E.dur+MUS0+(E.song?8:0))E.out=E.t}   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
+  const play=E.song&&A&&!A.paused&&!A.ended;if(songEnd&&E.t>=E.tc+1||!play&&E.t>=Math.max(E.dur+MUS0+(E.song?8:0),E.tc+3)||E.t>=E.dur+MUS0+90)E.out=E.t}   // 曲が鳴っているあいだと、テロップが流れきるまでは終わらない（携帯で曲の読み込みが遅れると、曲の途中やテロップの途中で切れていた）   // 曲が終わった（念のため長さを過ぎたら）→ 終わりへ
  else if(E.t-E.out>(E.mq?MQ0+MQ_OUT+MQ_FO+.4:6.8)&&!E.bt){E.bt=1;skipBtn(false);endBtns(true)}   // ボタンは名言がフェードアウトしきってから
  // テロップが終わる少し前からスロー再生（走り・瞬き・髪・震えもいっしょにゆっくり）
  const sl=E.t<E.tc-4.5?1:Math.max(.25,1-(E.t-(E.tc-4.5))/1.3*.75);E.r.clk=(E.r.clk||0)+dt*sl;
@@ -4057,7 +4085,7 @@ function drawEnd(){const E=END,T=E.t,tf=E.tc+1;if((E.pt||0)<EPRE_T){drawEndPre(E
   const q=Math.max(0,Math.min(1,(T-E.out-2)/1.6)),qo=1-Math.max(0,Math.min(1,(T-E.out-7.8)/1.4));cx.globalAlpha=q*q*(3-2*q)*qo*qo*(3-2*qo);   // ボタンが出きったら Thank you はフェードアウトcx.textAlign='center';cx.textBaseline='middle';
   pxText('Thank you for playing',W/2,H*.44,Math.max(2,Math.round(Math.min(W,960)/320)),'#fff3a8','#d0306a');cx.globalAlpha=1;drawMeigen(E,T)}   // ドット文字＋ずらした影
  cx.restore();drawEndLeft(E)}
-function draw(){if(state=='ending'&&END){drawEnd();return}if(state=='praise'&&PRAISE){drawPraise();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
+function draw(){if(state=='ending'&&END){drawEnd();if(END.ff){cx.save();cx.globalAlpha=.85;cx.fillStyle='#000a';cx.fillRect(W-150,14,136,34);cx.fillStyle='#fff';cx.font='700 18px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.fillText('▶▶ 早送り×4',W-82,38);cx.restore()}return}if(state=='praise'&&PRAISE){drawPraise();return}if(state=='replay'&&RP){const s=state;RPON=1;if(!RP.live)rpApply(RP.rt);state='race';try{draw0()}finally{state=s;RPON=0}rpHud();return}
  if(state=='cer'&&CER){drawCer();return}
  if(state=='title'){state='pre';try{draw0()}finally{state='title'}drawTitle();return}
  if(state=='list'){state='pre';HLOFF=1;try{draw0()}finally{state='list';HLOFF=0}drawList();return}
