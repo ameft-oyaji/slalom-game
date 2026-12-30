@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.76（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.77（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1351,13 +1351,21 @@ function stSum(S){S=S||stGet();const L=S.last||[],mb=Object.entries(S.mb||{}).so
 function prSum(S){const P=S&&S.pr;if(!P||!P.n)return{pn:0};const L=P.sc||[];return{pn:P.n,ps:L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null,pa:P.tot?+(P.ok/P.tot).toFixed(3):null,pp:P.tot?+(P.pf/P.tot).toFixed(3):null}}
 function showStats(){loadTop4();aliRoll();const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet();if(!S.mv){mvInit(S);try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}const mb=Object.entries(S.mb||{}).sort((a,b)=>meetRank(a[0])-meetRank(b[0])||a[1]-b[1]);   // 大会の格の高い順（同じ格ならタイム順）
  document.getElementById('rescard').innerHTML=`<h2>個人記録</h2><p class="aliB">異名　<b>${aliHTML(X)}</b></p><p style="font-size:13px;margin:0 0 8px">${esc(PKANJI()||PNAME())}　完走したレース（試合・オンライン対戦・トレーニング）を数えています。フライング失格は入りません。平均リアクションタイムには反応の練習・反応対戦も入ります。</p>
- <div class="stg"><div><small>生涯平均タイム</small><b>${f(X.avg,2)}</b><i>${X.n}レース</i></div><div><small>最近5戦の平均</small><b>${f(X.l5,2)}</b><i>${X.ln}レース</i></div>
- <div><small>平均リアクションタイム</small><b>${f(X.rx,3)}</b><i>${S.rn||0}回</i></div><div><small>勝利数（1着）</small><b>${X.w}</b><i>勝率 ${X.n?Math.round(X.w/X.n*100):0}%</i></div></div>
- ${X.pn?`<div class="stg"><div><small>トレーニング</small><b>${X.pn}</b><i>回</i></div><div><small>最近5回の総合点</small><b>${X.ps??'—'}</b><i>点（最高 ${(S.pr&&S.pr.bs)||0}点）</i></div><div><small>踏み切り・着地の正確さ</small><b>${X.pa==null?'—':Math.round(X.pa*100)+'%'}</b><i>良い以上（完璧 ${X.pp==null?'—':Math.round(X.pp*100)+'%'}）</i></div></div><p style="font-size:12px;margin:2px 0 8px;color:#c9d4e3">トレーニングの回数・総合点・踏み切りと着地の正確さも異名に入ります。練習ばかりで大会やオンライン対戦に出ないと「練習の蟲」「自己満足」などの汚名がつきます</p>`:''}
+ <div class="stg"><div><small>生涯平均タイム</small><b>${f(X.avg,2)}</b><i>${X.n}レース<span class="hen" data-k="avg"></span></i></div><div><small>最近5戦の平均</small><b>${f(X.l5,2)}</b><i>${X.ln}レース<span class="hen" data-k="l5"></span></i></div>
+ <div><small>平均リアクションタイム</small><b>${f(X.rx,3)}</b><i>${S.rn||0}回<span class="hen" data-k="rx"></span></i></div><div><small>勝利数（1着）</small><b>${X.w}</b><i>勝率 ${X.n?Math.round(X.w/X.n*100):0}%<span class="hen" data-k="w"></span></i></div></div>
+ ${X.pn?`<div class="stg"><div><small>トレーニング</small><b>${X.pn}</b><i>回<span class="hen" data-k="pn"></span></i></div><div><small>最近5回の総合点</small><b>${X.ps??'—'}</b><i>点（最高 ${(S.pr&&S.pr.bs)||0}点）<span class="hen" data-k="ps"></span></i></div><div><small>踏み切り・着地の正確さ</small><b>${X.pa==null?'—':Math.round(X.pa*100)+'%'}</b><i>良い以上（完璧 ${X.pp==null?'—':Math.round(X.pp*100)+'%'}）<span class="hen" data-k="pa"></span></i></div></div><p style="font-size:12px;margin:2px 0 8px;color:#c9d4e3">トレーニングの回数・総合点・踏み切りと着地の正確さも異名に入ります。練習ばかりで大会やオンライン対戦に出ないと「練習の蟲」「自己満足」などの汚名がつきます</p>`:''}
  <h3 style="margin:12px 0 4px;font-size:15px">戦績：大会ごとの自己ベスト</h3><p style="font-size:12px;margin:0;opacity:.8">RB＝実際の大会記録との差（練習・オンラインは世界記録）、UB＝ほかのユーザーのその大会のベストとの差。＋は遅い（赤）、－は速い（青）</p><table><thead><tr><th>大会</th><th class="n">自己ベスト</th><th class="n">優勝</th><th class="n">差</th></tr></thead><tbody>${mb.length?mb.map(([k,v])=>{const ub=userBest(k);return`<tr><td>${esc(DISP(k))}</td><td class="n">${v.toFixed(2)}</td><td class="n">${(S.mv||{})[k]||0}回</td><td class="n">${dfx('RB',v-realBest(k))} ${dfx('UB',ub==null?null:v-ub)}</td></tr>`}).join(''):'<tr><td colspan="4">まだなし</td></tr>'}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">最近5戦</h3><p>${(S.last||[]).length?(S.last||[]).slice().reverse().map(v=>v.toFixed(2)).join('　'):'まだなし'}</p>
  ${h2hHTML()}<div class="lv">${SYNC_URL?'<button id="stAll">全ユーザーの記録 ›</button>':''}<button class="go" id="stBack">メニューへ</button></div>`;
- hide('menu');hide('top');show('res');document.getElementById('stBack').onclick=()=>{hide('res');goTop()};{const b=document.getElementById('stAll');if(b)b.onclick=()=>showAll()}}
+ hide('menu');hide('top');show('res');henFill(X);document.getElementById('stBack').onclick=()=>{hide('res');goTop()};{const b=document.getElementById('stAll');if(b)b.onclick=()=>showAll()}}
+// 個人記録の偏差値：サーバーの全ユーザーの記録（全ユーザーの記録と同じもの）と比べる。50＋10×（自分－平均）÷標準偏差。タイムは速いほど高い。3人以上そろわない項目は出さない
+const HEN={L:null,t:0},HEN_LOW={avg:1,l5:1,rx:1};
+async function henLoad(){if(!SYNC_URL)return null;if(HEN.L&&Date.now()-HEN.t<120000)return HEN.L;const o=await syncApi({a:'all'});if(!o||!o.ok||!Array.isArray(o.list))return null;
+ HEN.L=o.list.map(x=>{let q={};try{if(x.st&&typeof x.st=='object')q=stSum(JSON.parse(JSON.stringify(x.st)))}catch(e){}return{avg:x.avg,l5:x.l5,rx:x.rx,w:x.w,pn:q.pn||null,ps:q.ps??null,pa:q.pa??null}});HEN.t=Date.now();return HEN.L}
+function henOf(k,v){const L=HEN.L;if(!L||v==null||!isFinite(v))return null;const a=L.map(x=>x[k]).filter(x=>x!=null&&isFinite(x));if(a.length<3)return null;
+ const m=a.reduce((p,q)=>p+q,0)/a.length,sd=Math.sqrt(a.reduce((p,q)=>p+(q-m)**2,0)/a.length);if(!sd)return 50;const z=(v-m)/sd*(HEN_LOW[k]?-1:1);return Math.round(50+10*z)}
+async function henFill(X){try{await henLoad()}catch(e){return}const V={avg:X.avg,l5:X.l5,rx:X.rx,w:X.w,pn:X.pn||null,ps:X.ps??null,pa:X.pa??null};
+ for(const el of document.querySelectorAll('#rescard .hen')){const h=henOf(el.dataset.k,V[el.dataset.k]);el.textContent=h==null?'':'　偏差値 '+h;el.style.color=h==null?'':h>=60?'#ffd24a':h>=50?'#7dffb0':'#c9d4e3'}}
 // 全ユーザーの記録：サーバーの全員の個人記録から一覧を作る。見出しを押すとその項目で並べかえ（同じ見出しをもう一度押すと逆順）
 let ALLV={k:'pb',d:1,L:null,err:''};
 const ALL_COL=[['pb','自己ベスト',2,1],['avg','生涯平均',2,1],['l5','最近5戦の平均',2,1],['rx','平均リアクション',3,1],['w','勝利数',0,-1],['n','試合数',0,-1]];
