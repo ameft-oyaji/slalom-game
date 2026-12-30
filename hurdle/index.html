@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.61（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.62（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1264,8 +1264,10 @@ function top3(L,key,n){const seen=new Set(),cnt={},out=[];for(const x of L.slice
 const UDEL=new Set(['nippon|12.44|2026/12/9']),udOK=x=>!!x&&!UDEL.has(String(x.user||'').toLowerCase()+'|'+x.t+'|'+x.date);
 function uTop(){try{return(JSON.parse(localStorage.getItem('h110-utop'))||[]).filter(udOK)}catch(e){return[]}}
 // ユーザー記録は「大会」（大会モード・シーズン・オンライン対戦）と「練習」（練習モード）を別々にトップ10（どちらも1人3つまで）
-const isPr=x=>!!x&&x.meet=='練習モード',utop10=L=>top3(L.filter(x=>x&&!isPr(x)),'t').concat(top3(L.filter(isPr),'t'));
-const uTopM=()=>uTop().filter(x=>!isPr(x)),uTopP=()=>uTop().filter(isPr);
+const isPr=x=>!!x&&x.meet=='練習モード',utop10=L=>top3(L.filter(x=>x&&!isPr(x)),'t',30).concat(top3(L.filter(isPr),'t',30));   // 裏では1人3つ・30個まで残す
+// 表示は1人1つ（その人のいちばん速い記録）で10人まで
+const u1=L=>{const s=new Set();return L.slice().sort((a,b)=>a.t-b.t).filter(x=>{const u=String(x.user||x.who||'').toLowerCase();if(s.has(u))return false;s.add(u);return true}).slice(0,10)};
+const uTopM=()=>uTop().filter(x=>!isPr(x)),uTopP=()=>uTop().filter(isPr),uShowM=()=>u1(uTopM()),uShowP=()=>u1(uTopP());
 // ===== 個人記録：完走したレース（試合・オンライン対戦・練習モード）を数える。フライング失格は入れない。反応の練習・反応対戦の反応は平均リアクションタイムに入れる =====
 // h110-stats@ユーザー = {n:レース数, sum:合計タイム, last:[最近5戦], rn:反応の回数, rs:反応の合計, w:勝利数（1着）, mb:{大会名:その大会の自己ベスト}}
 function stGet(){try{return JSON.parse(localStorage.getItem(UK('h110-stats')))||{}}catch(e){return{}}}
@@ -1336,7 +1338,7 @@ function recCheck(t,rk,meet,round,date,userOnly,dry){if(t==null||wind>2)return O
  out.real=real;
  if(!dry){const w=(wind>=0?'+':'')+wind.toFixed(1),me1={user:USER||'',who:PKANJI()||PNAME(),t:tt,meet,round,date,wind:w,rx:me&&me.react!=null?+me.react.toFixed(3):null};let L=utop10(uTop().concat([me1]));
   try{localStorage.setItem('h110-utop',JSON.stringify(L))}catch(e){}
-  const r=L.filter(x=>isPr(x)==isPr(me1)).findIndex(x=>x.user==me1.user&&x.t==tt);out.urank=r>=0?r+1:0;out.upr=isPr(me1)}
+  const r=u1(L.filter(x=>isPr(x)==isPr(me1))).findIndex(x=>x.user==me1.user&&x.t==tt);out.urank=r>=0?r+1:0;out.upr=isPr(me1)}
  for(const[k,v]of[['USR','']]){if(!recElig(k,Y)||meet=='練習モード')continue;const key=recKey(k,rk),cur=Math.min(v===''?99:+v,A[key]?A[key].t:99);
   if(tt<cur){out.push({k,old:cur<99?cur:null,t:tt});A[key]={t:tt,who:PKANJI()||PNAME(),meet,round,date,wind:(wind>=0?'+':'')+wind.toFixed(1)}}}
  if(out.length&&!dry)try{localStorage.setItem('h110-recs',JSON.stringify(A))}catch(e){}return out}
@@ -1356,9 +1358,9 @@ function showRecords(){const row=(nm,code,key,v)=>{const m=null,mine=false,o=REC
  let h='';
  for(const[k,v]of[WR,AR,NR,UR,...REC_YOUTH])h+=row(REC_NM[k],k,k,v);
  let g='';for(const[rk,nm]of MEET_RK){const e=(RECS[rk]||[]).find(([k])=>isMeetRec(k));if(e)g+=row(nm,e[0],recKey(e[0],rk),e[1])}
- document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">ユーザー記録・リアクションタイムは、このゲームで遊んだ人の記録です（どちらも1人3つまで。110mHは追い風2.0m以下）。世界記録・大会記録などは実際の記録をそのまま載せています（ゲームで上回っても書きかわりません）。</p>
- <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10　大会（大会・シーズン・オンライン対戦／1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${tb(uTopM())}</tbody></table>
- <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10　トレーニング（1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>時期</th></tr></thead><tbody>${tb(uTopP())}</tbody></table>
+ document.getElementById('rescard').innerHTML=`<h2>レコード</h2><p style="font-size:13px;margin:0 0 6px">ユーザー記録・リアクションタイムは、このゲームで遊んだ人の記録です（ユーザー記録は1人1つ＝その人のいちばん速い記録、リアクションタイムは1人3つまで。110mHは追い風2.0m以下）。世界記録・大会記録などは実際の記録をそのまま載せています（ゲームで上回っても書きかわりません）。</p>
+ <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10　大会（大会・シーズン・オンライン対戦／1人1つ）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>大会・時期</th></tr></thead><tbody>${tb(uShowM())}</tbody></table>
+ <h3 style="margin:12px 0 4px;font-size:15px">ユーザー記録 トップ10　トレーニング（1人1つ）</h3><table><thead><tr><th>順位</th><th class="n">記録</th><th>選手</th><th>時期</th></tr></thead><tbody>${tb(uShowP())}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">リアクションタイム ベスト10（試合・オンライン対戦のみ・1人3つまで）</h3><table><thead><tr><th>順位</th><th class="n">反応</th><th>選手</th><th>どこで・いつ</th></tr></thead><tbody>${(L=>L.length?L.map((x,i)=>`<tr><td>${i+1}</td><td class="n">${x.r.toFixed(3)}</td><td>${esc(x.who)}</td><td>${esc(x.where)}<br><small>${esc(x.date)}</small></td></tr>`).join(''):'<tr><td colspan="4">まだなし</td></tr>')(rxTop())}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">世界記録・日本記録など（実際の記録）</h3><table><thead><tr><th>種類</th><th class="n">記録</th><th>記録を持つ人</th><th>大会・時期</th></tr></thead><tbody>${h}</tbody></table>
  <h3 style="margin:12px 0 4px;font-size:15px">大会記録（実際の記録）</h3><table><tbody>${g}</tbody></table>${h2hHTML()}<div class="lv"><button class="go" id="recBack">メニューへ</button></div>`;
