@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.79（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.80（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -311,10 +311,12 @@ const okSkin=c=>SKINS.includes(c)||MONT_SK.includes(c)?c:null;
 const roomName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
 // オンラインで受け取った個人記録（数字と短い文字だけ通す）
 const stClean=o=>{if(!o||typeof o!='object')return null;const nu=v=>typeof v=='number'&&isFinite(v)?v:null,tx=v=>String(v||'').slice(0,24);
- return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),b5:nu(o.b5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,pn:nu(o.pn)||0,mn:nu(o.mn)||0,mm:nu(o.mm),pm:nu(o.pm),onn:nu(o.onn)||0,fs:nu(o.fs)||0,ps:nu(o.ps),pa:nu(o.pa),pp:nu(o.pp),mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
+ return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),b5:nu(o.b5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),tm:tx(o.tm),cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,pn:nu(o.pn)||0,mn:nu(o.mn)||0,mm:nu(o.mm),pm:nu(o.pm),onn:nu(o.onn)||0,fs:nu(o.fs)||0,ps:nu(o.ps),pa:nu(o.pa),pp:nu(o.pp),mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
 // 異名「（◇◇が生んだ）〇〇の▽▽」：◇◇は出身大学、〇〇は大会の優勝 → 記録と創設者の言葉からランダム（大学もなければ国）、▽▽は試合数×自己ベスト
 const ALI_U=[[/関西学院/,'空の翼'],[/同志社/,'御所'],[/立命館/,'金閣'],[/京都産業|京産/,'星'],[/龍谷/,'本願寺'],[/京都教育/,'伏見'],[/関西大/,'千里山'],[/大阪公立|大阪市立|大阪府立/,'百舌鳥'],[/大阪体育/,'泉州'],[/桃山学院/,'和泉'],[/大阪教育/,'河内'],[/大阪国際/,'守口'],[/大阪大/,'適塾'],[/近畿大/,'マグロ'],[/摂南/,'淀川'],[/天理/,'まほろば'],[/神戸大/,'六甲'],[/びわ/,'湖国'],[/関西福祉/,'義士'],
  [/早稲田/,'都の西北'],[/慶應|慶応/,'若き血'],[/明治大/,'白雲'],[/中央大/,'草のみどり'],[/東洋大/,'鉄紺'],[/青山学院/,'緑'],[/法政/,'オレンジ'],[/立教/,'赤レンガ'],[/日本体育|日体大/,'エッサッサ'],[/国士舘/,'国士'],[/日本大/,'マンモス'],[/順天堂/,'蘭方'],[/筑波/,'学園都市'],[/東海大/,'湘南'],[/城西/,'武蔵野'],[/駿河台/,'奥武蔵'],[/山梨学院/,'風林火山']];
+// 社会人（実業団）の選手：頭は「（チーム名）が誇る」、〇〇には創設者の言葉のかわりに社会人らしい言葉（選手ごとに決まる）。会社のロゴや由来は使わない
+const CORP_W=['二刀流','企業戦士','叩き上げ','現場主義','即戦力','定時ダッシュ','二足のわらじ','仕事帰り'];
 // 創設者・創立にまつわる言葉（〇〇にランダムで入る）。キーは ALI_U の語
 const ALI_F={'空の翼':['ランバス','原田の森','メソジスト'],'御所':['新島襄','函館脱国','八重','良心'],'金閣':['西園寺公望','中川小十郎','孟子'],'星':['荒木俊馬','天文学者'],'本願寺':['良如','学寮','寛永'],'伏見':['師範学校','伝習所'],
  '千里山':['児島惟謙','大津事件','関西法律学校'],'百舌鳥':['五代友厚','商業講習所'],'泉州':['浪商','大正十年'],'和泉':['ワレン','川口居留地','聖公会'],'河内':['天王寺師範','師範学校'],'守口':['全人教育','昭和四年'],'適塾':['緒方洪庵','除痘館','蘭学'],
@@ -343,12 +345,13 @@ function aliasInfo(X){if(!X)return{s:'',t:0};const t4=top4Of(X);const n=X.n||0,p
   [rx!=null&&rx<=.14,'号砲',3],[pb!=null&&pb<=12.65,'疾風',3],[wr>=.5,'常勝',2],[ow>=10||c('on')>=10,'電脳',2],[c('regkansai')>0,'関西王者',2],[c('regkanto')>0,'関東王者',2],
   [pn>=10&&(X.pa||0)>=.7,'正確無比',2],[pn>=5&&ps>=75,'技巧派',2],[pn>=30,'努力家',1],
   [X.avg!=null&&X.l5!=null&&(X.ln||0)>=5&&n>=10&&X.avg-X.l5>=.15,'上昇気流',1],[n>=20&&(X.ln||0)>=5&&X.avg!=null&&X.l5!=null&&Math.abs(X.avg-X.l5)<=.03,'鉄壁',1],[n>=30&&!w,'不屈',1]];
- const SH=[[n>=10&&!mn&&!onn&&pn>=50,'練習の蟲'],[n>=10&&!mn&&!onn,'引きこもり'],[pn>=30&&pn>=n*.8&&mn<3,'自己満足'],[pn>=100&&onn<5,'道場の主'],
+ const cp=!!X.tm,SH=[[cp&&n>=30&&X.l5!=null&&X.l5>=13.7,'窓際族'],[cp&&pn>=100&&!tot&&!ow,'休日返上'],[cp&&pn>=20&&pn>=n*.6,'有給消化中'],   // 社会人だけの汚名
+  [n>=10&&!mn&&!onn&&pn>=50,'練習の蟲'],[n>=10&&!mn&&!onn,'引きこもり'],[pn>=30&&pn>=n*.8&&mn<3,'自己満足'],[pn>=100&&onn<5,'道場の主'],
   [pm!=null&&mm!=null&&mm-pm>=.3,'本番に弱い'],[pn>=5&&ps>=75&&pb!=null&&pb>=13.1,'机上の空論'],[fs>=5&&onn>0&&fs/onn>=.2,'フライング常習犯'],[fs>=3,'お騒がせ屋'],
   [onn>=10&&!ow,'負け犬'],[onn>=20&&ow/onn<.05,'万年補欠'],[n>=100&&!tot&&!ow,'夢見る素人'],[!!X.wd&&!c('og')&&!c('wc')&&n>=50,'五輪の観光客'],
   [n>=30&&!onn,'井の中の蛙'],[n>=20&&!mn,'箱入り'],[n>=30&&!pn&&pm==null,'ぶっつけ本番'],[pn>=10&&pa!=null&&pa<.3,'ハードル恐怖症'],
   [rx!=null&&rx>=.25&&n>=10,'寝坊助'],[n>=20&&X.avg!=null&&pb!=null&&X.avg-pb>=1,'一発屋'],[n>=20&&(X.ln||0)>=5&&X.l5!=null&&X.avg!=null&&X.l5-X.avg>=.3,'下り坂'],[n>=30&&pb!=null&&pb>=14,'鈍足']];
- const ha=A.find(x=>x[0]&&x[1]!==t4),sh=!t4&&(!ha||ha[2]<=3)?SH.find(x=>x[0]):null,a=sh?sh[1]:ha&&ha[1],u=String(X.u||''),h=ALI_U.find(([r])=>r.test(u)),pre=h?h[1]+'が生んだ':'',F=!sh&&h&&ALI_F[h[1]]||[],key=String(X.who||X.k||'')+'|'+u,fw=F.length&&(!a||aliRnd(key+'#',2))?F[aliRnd(key,F.length)]:'',mid=fw?fw+'の':a?a+'の':h?'':(CCN[X.cc]||CCN.JPN)+'の';
+ const ha=A.find(x=>x[0]&&x[1]!==t4),sh=!t4&&(!ha||ha[2]<=3)?SH.find(x=>x[0]):null,a=sh?sh[1]:ha&&ha[1],u=String(X.u||''),tm=String(X.tm||''),h=tm?null:ALI_U.find(([r])=>r.test(u)),pre=tm?tm+'が誇る':h?h[1]+'が生んだ':'',F=!sh&&(tm?CORP_W:h&&ALI_F[h[1]])||[],key=String(X.who||X.k||'')+'|'+u,fw=F.length&&(!a||aliRnd(key+'#',2))?F[aliRnd(key,F.length)]:'',mid=fw?fw+'の':a?a+'の':h||tm?'':(CCN[X.cc]||CCN.JPN)+'の';
  const i=n<10?0:n<30?1:n<100?2:n<300?3:4,l5=X.l5,j=l5==null||l5>=13.7?0:l5>=13.3?1:l5>=13.05?2:l5>=12.9?3:l5>=12.75?4:5;   // 呼び名の横は最近5戦の平均（ver 22.79 から。自己ベストより0.2秒ゆるい区切り）
  let t=t4?5:sh?0:ha?ha[2]:1;if(t>0&&t<3&&i>=3&&j>=4)t=3;   // 試合数と最近5戦の平均がいちばん上の段（皇帝・伝説など）なら少なくとも金
  // 光らせるのは当てはまる言葉だけ：四字熟語（5）、成績の言葉・汚名（そのティア）、いちばん上の段の呼び名（3）。大学・創設者・国の言葉はふつう
@@ -1346,7 +1349,7 @@ function dfx(lb,d){if(d==null)return`<span class="df">${lb} —</span>`;const v=
 function stRx(vals){if(DEMO||!vals||!vals.length)return;const S=stGet();for(const v of vals)if(v>=.1&&v<3){S.rn=(S.rn||0)+1;S.rs=+((S.rs||0)+v).toFixed(3)}try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
 function stSum(S){S=S||stGet();const L=S.last||[],mb=Object.entries(S.mb||{}).sort((a,b)=>a[1]-b[1]);if(!S.mv)mvInit(S);const mw={};for(const[k,v]of Object.entries(S.mv||{})){const c=RBK[k]||(/^オンライン/.test(k)?'on':'');if(c&&v>0)mw[c]=(mw[c]||0)+v}
  return{n:S.n||0,avg:S.n?+(S.sum/S.n).toFixed(2):null,l5:L.length?+(L.reduce((p,q)=>p+q,0)/L.length).toFixed(2):null,b5:L.length?Math.min(...L):null,ln:L.length,
-  rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PALMA()||'',cc:PCC()||'',who:PKANJI()||PNAME()||'',mw,wd:mb.some(([k])=>RBK[k]=='wc'||RBK[k]=='og')?1:0,ow:(S.on&&S.on.w)||0,...prSum(S),...(()=>{const E=Object.entries(S.mb||{}).filter(([k])=>k!='練習モード'&&!/^オンライン/.test(k));return{mn:E.length,mm:E.length?Math.min(...E.map(x=>+x[1])):null,pm:S.mb&&S.mb['練習モード']!=null?+S.mb['練習モード']:null,onn:(S.on&&S.on.n)||0,fs:(S.on&&S.on.fs)||0}})()}}
+  rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PALMA()||'',tm:prof().aff=='corp'?String(prof().univ||'').slice(0,24):'',cc:PCC()||'',who:PKANJI()||PNAME()||'',mw,wd:mb.some(([k])=>RBK[k]=='wc'||RBK[k]=='og')?1:0,ow:(S.on&&S.on.w)||0,...prSum(S),...(()=>{const E=Object.entries(S.mb||{}).filter(([k])=>k!='練習モード'&&!/^オンライン/.test(k));return{mn:E.length,mm:E.length?Math.min(...E.map(x=>+x[1])):null,pm:S.mb&&S.mb['練習モード']!=null?+S.mb['練習モード']:null,onn:(S.on&&S.on.n)||0,fs:(S.on&&S.on.fs)||0}})()}}
 // トレーニングのまとめ：pn＝回数、ps＝最近5回の総合点の平均、pa＝踏み切り・着地が「良い」以上の割合、pp＝「完璧」の割合
 function prSum(S){const P=S&&S.pr;if(!P||!P.n)return{pn:0};const L=P.sc||[];return{pn:P.n,ps:L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null,pa:P.tot?+(P.ok/P.tot).toFixed(3):null,pp:P.tot?+(P.pf/P.tot).toFixed(3):null}}
 function showStats(){loadTop4();aliRoll();const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet();if(!S.mv){mvInit(S);try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}const mb=Object.entries(S.mb||{}).sort((a,b)=>meetRank(a[0])-meetRank(b[0])||a[1]-b[1]);   // 大会の格の高い順（同じ格ならタイム順）
@@ -1372,7 +1375,7 @@ const ALL_COL=[['pb','自己ベスト',2,1],['avg','生涯平均',2,1],['l5','�
 async function showAll(){ALLV.L=null;ALLV.err='';allDraw();hide('menu');hide('top');show('res');
  try{const o=await syncApi({a:'all'});if(!o||!o.ok||!Array.isArray(o.list))throw new Error(o&&o.err||'返事の中身がちがいます');ALLV.L=o.list}catch(e){ALLV.err=String(e&&e.message||e)}allDraw();try{await loadTop4();allDraw()}catch(e){}}
 // 全ユーザーの記録の異名：サーバーが送ってくる戦績（st）から、その人の異名を計算する（st が来ない古いサーバーなら出さない）
-function allAli(x){if(!x||!x.st||typeof x.st!='object')return'';try{const X={...stSum(JSON.parse(JSON.stringify(x.st))),k:x.who||'',who:x.who||'',u:'',cc:x.cc||''};return aliHTML(X)}catch(e){return''}}
+function allAli(x){if(!x||!x.st||typeof x.st!='object')return'';try{const un=String(x.univ||''),corp=!!un&&(corpTeams().includes(un)||!/大(学)?$/.test(un)),X={...stSum(JSON.parse(JSON.stringify(x.st))),k:x.who||'',who:x.who||'',u:corp?'':un.replace(/大学$/,'大'),tm:corp?un.slice(0,24):'',cc:x.cc||''};return aliHTML(X)}catch(e){return''}}
 function allDraw(){const c=document.getElementById('rescard');if(!c)return;const f=(v,d)=>v==null?'—':d?(+v).toFixed(d):String(v),me=PKANJI()||PNAME();
  let body;
  if(ALLV.err)body=`<p>読み込めませんでした（${esc(ALLV.err)}）</p>`;
@@ -2554,7 +2557,9 @@ function poolFor(m){const E=a=>({rk:a.rk,jp:a.jp,n:a.n,k:KANJI[a.n]||(SHA[a.n]&&
   case 'corpz':return corpPool().map(E).slice(0,23);   // 全日本実業団：実業団の選手の上から
   case 'uni':return[...UNI,...stu.slice(0,7)]}}
 // 実業団（会社・クラブ）に所属する選手：大学・陸協・スポーツ協会などの所属は外す
-function corpTeams(){return[...new Set(Object.values(SHA).map(x=>x[1]).filter(t=>!/大$|陸協|スポ協|競技力/.test(t)))]}
+// 選べる実業団：実在の選手の所属から集めたもの＋ユーザーが頼んで足したチーム（色やロゴは使わない）
+const CORP_ADD=['オリエンタルランド','オービックビジネスコンサルタント','積水ハウス'];
+function corpTeams(){return[...new Set([...Object.values(SHA).map(x=>x[1]).filter(t=>!/大$|陸協|スポ協|競技力/.test(t)),...CORP_ADD])]}
 function corpPool(){return JRANK.filter(a=>SHA[a.n]&&!/大$|陸協|スポ協|競技力/.test(SHA[a.n][1]))}
 function elig(m){const r=m.req;if(!r)return[true,''];const R=SEA.res,y=m.y%100;
  if(r.open)return[true,r.t];
