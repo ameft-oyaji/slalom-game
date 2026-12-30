@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.75（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.76（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1362,7 +1362,9 @@ function showStats(){loadTop4();aliRoll();const X=stSum(),f=(v,d)=>v==null?'—'
 let ALLV={k:'pb',d:1,L:null,err:''};
 const ALL_COL=[['pb','自己ベスト',2,1],['avg','生涯平均',2,1],['l5','最近5戦の平均',2,1],['rx','平均リアクション',3,1],['w','勝利数',0,-1],['n','試合数',0,-1]];
 async function showAll(){ALLV.L=null;ALLV.err='';allDraw();hide('menu');hide('top');show('res');
- try{const o=await syncApi({a:'all'});if(!o||!o.ok||!Array.isArray(o.list))throw new Error(o&&o.err||'返事の中身がちがいます');ALLV.L=o.list}catch(e){ALLV.err=String(e&&e.message||e)}allDraw()}
+ try{const o=await syncApi({a:'all'});if(!o||!o.ok||!Array.isArray(o.list))throw new Error(o&&o.err||'返事の中身がちがいます');ALLV.L=o.list}catch(e){ALLV.err=String(e&&e.message||e)}allDraw();try{await loadTop4();allDraw()}catch(e){}}
+// 全ユーザーの記録の異名：サーバーが送ってくる戦績（st）から、その人の異名を計算する（st が来ない古いサーバーなら出さない）
+function allAli(x){if(!x||!x.st||typeof x.st!='object')return'';try{const X={...stSum(JSON.parse(JSON.stringify(x.st))),k:x.who||'',who:x.who||'',u:'',cc:x.cc||''};return aliHTML(X)}catch(e){return''}}
 function allDraw(){const c=document.getElementById('rescard');if(!c)return;const f=(v,d)=>v==null?'—':d?(+v).toFixed(d):String(v),me=PKANJI()||PNAME();
  let body;
  if(ALLV.err)body=`<p>読み込めませんでした（${esc(ALLV.err)}）</p>`;
@@ -1370,7 +1372,7 @@ function allDraw(){const c=document.getElementById('rescard');if(!c)return;const
  else{const C=ALL_COL.find(x=>x[0]==ALLV.k),dir=ALLV.d*C[3],L=ALLV.L.slice().sort((a,b)=>{const x=a[ALLV.k],y=b[ALLV.k];if(x==null&&y==null)return(a.pb??99)-(b.pb??99);if(x==null)return 1;if(y==null)return-1;return(x-y)*dir||(a.pb??99)-(b.pb??99)});
   body=`<p style="font-size:12px;margin:0 0 6px;opacity:.85">${L.length}人。見出しを押すと並べかえます（もう一度押すと逆順）。完走したレース（試合・オンライン対戦・トレーニング）で数えています。勝利数は2人以上で走って1着の数です。</p>
   <div style="overflow-x:auto"><table class="allt"><thead><tr><th>#</th><th>選手</th>${ALL_COL.map(([k,nm])=>`<th class="n" data-k="${k}" style="cursor:pointer;white-space:nowrap">${nm}${k==ALLV.k?(ALLV.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
-  <tbody>${L.map((x,i)=>`<tr class="${x.who&&x.who==me?'me':''}"><td>${i+1}</td><td style="white-space:nowrap">${esc(x.who||'（名前なし）')}<br><small>${esc(x.univ?UFULL(x.univ):'')}</small></td>${ALL_COL.map(([k,,d])=>`<td class="n">${f(x[k],d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+  <tbody>${L.map((x,i)=>`<tr class="${x.who&&x.who==me?'me':''}"><td>${i+1}</td><td style="white-space:nowrap">${esc(x.who||'（名前なし）')}<br><small>${esc(x.univ?UFULL(x.univ):'')}</small>${(a=>a?`<br><small style="white-space:nowrap">${a}</small>`:'')(allAli(x))}</td>${ALL_COL.map(([k,,d])=>`<td class="n">${f(x[k],d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
  c.innerHTML=`<h2>全ユーザーの記録</h2>${body}<div class="lv"><button id="alBack">個人記録へ</button><button class="go" id="alTop">メニューへ</button></div>`;
  for(const th of c.querySelectorAll('th[data-k]'))th.onclick=()=>{const k=th.dataset.k;if(ALLV.k==k)ALLV.d=-ALLV.d;else{ALLV.k=k;ALLV.d=1}allDraw()};
  document.getElementById('alBack').onclick=()=>showStats();document.getElementById('alTop').onclick=()=>{hide('res');goTop()}}
