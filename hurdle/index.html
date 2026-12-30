@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.68（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.69（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3281,7 +3281,7 @@ function skipBtn(on){skipEl.hidden=!on;if(on)skipPos();clearTimeout(skipEl._t);i
 // 走っている間は上の中央に［一時停止］。押す（Esc・P キーでも）と止まり、［レースに戻る］か［トップに戻る］を選ぶ
 let PAUSE=null,PZH=36;const pzEl=document.getElementById('pzBtn');
 const pzOK=()=>!PAUSE&&!NET&&!DEMO&&(state=='pre'||state=='marks'||state=='set'||state=='race'||state=='recall');
-function pzAud(){const L=[];for(const n of['BGM','BGM2','BGM3','BGM4','BGM5','BGM6','BGM7','BGM8','BGM9','BGM10','BGM11','BGM12'])try{const a=eval(n);if(a)L.push(a)}catch(e){}try{for(const k in VEL)if(VEL[k]&&VEL[k].pause)L.push(VEL[k])}catch(e){}return L}
+function pzAud(){const L=[];for(const n of['BGM','BGM2','BGM3','BGM4','BGM5','BGM6','BGM7','BGM8','BGM9','BGM10','BGM11','BGM12','BGM13'])try{const a=eval(n);if(a)L.push(a)}catch(e){}try{for(const k in VEL)if(VEL[k]&&VEL[k].pause)L.push(VEL[k])}catch(e){}return L}
 function pzStart(){if(!pzOK())return;PAUSE={au:[]};for(const a of pzAud())if(!a.paused){try{a.pause();PAUSE.au.push(a)}catch(e){}}
  try{ac&&ac.suspend&&ac.suspend()}catch(e){}try{speechSynthesis.pause()}catch(e){}pzEl.hidden=true;show('pzov')}
 // ［レースに戻る］：3・2・1 と数えてから動き出す（数えている間も止まったまま。Esc・P でまた止める）
@@ -4591,6 +4591,8 @@ const BGM8=new Audio('worlds.mp4');BGM8.loop=true;BGM8.volume=.5;BGM8.preload='n
 const BGM7=new Audio('olympic_entry.mp4');BGM7.loop=false;BGM7.volume=.45;BGM7.preload='none';BGM7.setAttribute('playsinline','');BGM7.addEventListener('ended',()=>{BGM7._done=true});
 // 五輪の決勝のスタートリスト紹介のBGM（Triumph of the Champion、約111秒）：決勝だけはこの曲（予選・準決勝は BGM7）。リストの長さはいつもどおりで、閉じたらフェードアウト。オンラインの選手紹介もこの曲
 const BGM12=new Audio('olympic_final.mp3');BGM12.loop=false;BGM12.volume=.45;BGM12.preload='none';BGM12.setAttribute('playsinline','');BGM12.addEventListener('ended',()=>{BGM12._done=true});
+// オンライン対決の選手紹介のBGM（Stately Fanfare）：選手紹介のあいだくり返す
+const BGM13=new Audio('online_intro.m4a');BGM13.loop=true;BGM13.volume=.45;BGM13.preload='none';BGM13.setAttribute('playsinline','');
 const ogFin=()=>/五輪|オリンピック/.test(BRD&&BRD.a||'')&&BRD.round=='決勝';
 // 世界選手権のスタートリスト紹介のBGM（Triumph of Excellence）：入場曲の代わりに、スタートリストが出たら頭から1回だけ（シーズンの世界陸上 北京・個別大会の世界選手権）
 const BGM9=new Audio('worlds_entry.mp4');BGM9.loop=false;BGM9.volume=.45;BGM9.preload='none';BGM9.setAttribute('playsinline','');BGM9.addEventListener('ended',()=>{BGM9._done=true});
@@ -4604,7 +4606,8 @@ function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og)||state=='praise';if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
  const netI=state=='intro'&&!!NET&&!REACT,inL0=!netI&&(state=='list'||state=='intro'||state=='title'&&!ogT),ogL=inL0&&/五輪|オリンピック/.test(BRD&&BRD.a||''),wcL=inL0&&!ogL&&/世界選手権|世界陸上/.test(BRD&&BRD.a||''),inL=inL0&&!ogL&&!wcL;if(inL&&BGM2._was!==true)BGM2._done=false;bgmPlay(BGM2,BGM_ON&&!document.hidden&&inL&&!BGM2._done,BGM2._was!==true);BGM2._was=inL;
- {const fL=ogL&&ogFin()||netI,sL=ogL&&!ogFin();BGM12.loop=netI;if(sL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&sL&&!BGM7._done,BGM7._was!==true);BGM7._was=sL;
+ {if(netI&&BGM13.preload!='auto'){BGM13.preload='auto';try{BGM13.load()}catch(e){}}bgmPlay(BGM13,BGM_ON&&!document.hidden&&netI,BGM13._was!==true);BGM13._was=netI}
+ {const fL=ogL&&ogFin(),sL=ogL&&!ogFin();if(sL&&BGM7._was!==true)BGM7._done=false;bgmPlay(BGM7,BGM_ON&&!document.hidden&&sL&&!BGM7._done,BGM7._was!==true);BGM7._was=sL;
   if(fL&&BGM12._was!==true)BGM12._done=false;if(fL&&BGM12.preload!='auto'){BGM12.preload='auto';try{BGM12.load()}catch(e){}}bgmPlay(BGM12,BGM_ON&&!document.hidden&&fL&&!BGM12._done,BGM12._was!==true);BGM12._was=fL}
  if(wcL&&BGM9._was!==true)BGM9._done=false;if(wcL&&BGM9.preload!='auto'){BGM9.preload='auto';try{BGM9.load()}catch(e){}}bgmPlay(BGM9,BGM_ON&&!document.hidden&&wcL&&!BGM9._done,BGM9._was!==true);BGM9._was=wcL}   // 世界選手権のスタートリストは BGM9   // 五輪のスタートリストは BGM7
 function crowdBtn(){const b=document.getElementById('btnCrowd');if(b){b.textContent='歓声：'+(crowdOn()?'オン':'オフ');b.onclick=()=>{try{localStorage.setItem(UK('h110-crowd'),crowdOn()?'0':'1')}catch(e){}crowdBtn()}}}
