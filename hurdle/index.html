@@ -241,7 +241,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.62（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.63（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -4353,7 +4353,7 @@ function hostData(c,d){if(!NET)return;
   if(!('st' in d)){c.send({t:'full',why:'ゲームの版が古いため入れません。トップの［更新］を押して新しい版にしてから入ってください'});setTimeout(()=>c.close(),300);return}   // 選手紹介のない古い版が入ると、スタートの時間がずれるため            // 同じ接続から2回目の「入ります」
   const key=String(d.key||'');if(key&&key==NET.keys.H){c.send({t:'full',why:'同じ選手が、この部屋を作った人として入っています'});setTimeout(()=>c.close(),300);return}
   if(key)for(const pid in NET.keys)if(pid!='H'&&NET.keys[pid]==key){const oc=NET.conns[pid];if(oc){oc.pid=null;try{oc.close()}catch(e){}}delete NET.conns[pid];delete NET.keys[pid];NET.players=NET.players.filter(q=>q.id!=pid)}
-  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;if(key)NET.keys[id]=key;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,14),skin:okSkin(d.skin),st:stClean(d.st)});c.send({t:'welcome',id});sendLobby();return}
+  const id='P'+(++NET.n);c.pid=id;NET.conns[id]=c;if(key)NET.keys[id]=key;NET.players.push({id,name:String(d.name||'PLAYER').slice(0,24),skin:okSkin(d.skin),st:stClean(d.st)});c.send({t:'welcome',id});sendLobby();return}
  if(d.t=='s'){netApply(d);hbcast(d,d.id)}
  if(d.t=='rx'){rxApply(d);hbcast(d,d.id)}
  if(d.t=='st'&&c.pid){const q=NET.players.find(q=>q.id==c.pid);if(q){q.st=stClean(d.st);if(!NET.racing)sendLobby()}}}
@@ -4445,7 +4445,7 @@ function netCpuRunner(q){const host=NET&&NET.host,e=q.e||{n:q.name},p=q.p||{},la
  return{lane,me:false,net:!host,cpu:1,rxp:p.react>0?+p.react:null,ttl:Array.isArray(q.ttl)?q.ttl.slice(0,3).map(String):cpuTitles(e,q.cat),pid:q.id,ps:stClean(q.st),e,name:q.name,cc:'',col:COLS[lane-1],skin:S?S.skin:SKIN[lane-1],shoe:rndShoe(),face:S?S.face:rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
   knock:new Set(),fin:null,react:host?(p.react||.15):99,vtop:p.vtop||8.2,k:p.k||1.25,hit:p.hit||.08,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-(p.dip||2.5),fo:0,dq:false,ns:null}}
 // ===== オンライン対戦成績：レースごとに、相手（人）ひとりずつとの勝ち負けを残す（個人記録 h110-stats の on と h2h。同期される）。CPUライバルとの成績は残さない・出さない =====
-function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(NET){NET.obNew=0;NET.fsN=0}if(mi<0)return;S.h2h=S.h2h||{};for(const k in S.h2h)if(k.slice(0,2)=='c:'||S.h2h[k]&&S.h2h[k].cpu)delete S.h2h[k];
+function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);h2hFix(S);if(NET){NET.obNew=0;NET.fsN=0}if(mi<0)return;S.h2h=S.h2h||{};for(const k in S.h2h)if(k.slice(0,2)=='c:'||S.h2h[k]&&S.h2h[k].cpu)delete S.h2h[k];
  if(!done.some(r=>r!==me&&!r.cpu)){try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}return}S.on=S.on||{n:0,w:0,p3:0};
  S.on.n++;if(!me.dq&&mi==0)S.on.w++;if(!me.dq&&mi<3)S.on.p3++;
  {const vk=NET&&NETV[NET.venue]?NET.venue:'online',vn=NETV[vk].n,dt=new Date(),ds=`${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()}`;
@@ -4456,7 +4456,11 @@ function h2hAdd(done){const S=stGet(),mi=done.indexOf(me);if(NET){NET.obNew=0;NE
  for(const r of done){if(r===me||r.cpu||r.dq&&me.dq)continue;const win=!me.dq&&(r.dq||done.indexOf(r)>mi),key=(r.cpu?'c:'+(r.e&&r.e.n||r.name):'p:'+r.name).slice(0,40);
   const o=S.h2h[key]||(S.h2h[key]={n:'',cpu:r.cpu?1:0,w:0,l:0});o.n=String(r.name||'').slice(0,24);if(win)o.w++;else o.l++;o.d=Date.now()}
  try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
-function h2hHTML(){const S=stGet(),O=S.on,H=Object.values(S.h2h||{}).filter(o=>o&&!o.cpu).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.d||0)-(a.d||0));
+// 前は部屋に入った人の名前が14文字で切れていた（YOSHIHITO TOGURO → YOSHIHITO TOGU）。切れた名前の成績を、同じ名前で始まる長い名前の成績に足して1つにする
+const H2H_REN={'yoshihito togu':'YOSHIHITO TOGURO'};   // 切れた名前 → 本当の名前（足す相手がまだないとき用）
+function h2hFix(S){const H=S&&S.h2h;if(!H)return 0;let ch=0;for(const k of Object.keys(H)){const o=H[k],nn=o&&!o.cpu&&H2H_REN[String(o.n||'').toLowerCase()];if(!nn)continue;const nk='p:'+nn;if(!H[nk])H[nk]={n:nn,cpu:0,w:0,l:0};else continue;H[nk].w+=o.w||0;H[nk].l+=o.l||0;H[nk].d=o.d;delete H[k];ch=1}for(const k of Object.keys(H)){const o=H[k];if(!o||o.cpu||k.slice(0,2)!='p:'||String(o.n||'').length!=14)continue;const lk=k.toLowerCase();
+  const to=Object.keys(H).filter(j=>j!==k&&H[j]&&!H[j].cpu&&j.toLowerCase().startsWith(lk));if(to.length!=1)continue;const t=H[to[0]];t.w=(t.w||0)+(o.w||0);t.l=(t.l||0)+(o.l||0);t.d=Math.max(t.d||0,o.d||0);delete H[k];ch=1}return ch}
+function h2hHTML(){const S0=stGet();if(h2hFix(S0))try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S0))}catch(e){}const S=S0,O=S.on,H=Object.values(S.h2h||{}).filter(o=>o&&!o.cpu).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.d||0)-(a.d||0));
  const hd='<h3 style="margin:12px 0 4px;font-size:15px">オンライン対戦成績（相手ごと）</h3>';if(!O||!O.n)return hd+'<p style="font-size:13px">まだありません</p>';
  const fl=(O.fl||[]).slice().reverse();
  return hd+`<p style="font-size:13px;margin:0 0 4px">${O.n}レース　優勝 ${O.w}回　3着以内 ${O.p3}回　フライング ${O.fs||0}回</p>`
