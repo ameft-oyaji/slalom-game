@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.70（2026-12-30）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.71（2026-12-30）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -3315,7 +3315,7 @@ function anthemPlay(){if(!ac)return null;try{ac.resume&&ac.resume()}catch(e){}
  return out}
 function anthemStop(o){if(o&&o.kimi){bgmPlay(BGM5,false);return}if(!o||!ac)return;try{o.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>{try{o.disconnect()}catch(e){}},1800)}catch(e){}}
 function cerStart(fn){cerPreload();const top=runners.filter(r=>r.fin!=null&&!r.dq).sort((a,b)=>a.fin-b.fin).slice(0,3);
- const an=!!((FLAGS||BRD.world)&&top[0]&&ccOf({me:top[0].me,c:top[0].cc})=='JPN'),al=an?(BGM_ON&&!BGM5._err?kimiLen():KMG_LEN):4;
+ const an=!!(!NET&&(FLAGS||BRD.world)&&top[0]&&ccOf({me:top[0].me,c:top[0].cc})=='JPN'),al=an?(BGM_ON&&!BGM5._err?kimiLen():KMG_LEN):4;
  CER={t:0,fn,top,cf:[],nm:BRD.a||'',an,a0:5,alen:al,end:an?5+al+2:CER_T,ao:null};floats=[];state='cer';skipBtn(true)}
 function cerEnd(){if(!CER)return;const fn=CER.fn;anthemStop(CER.ao);CER=null;skipBtn(false);state='race';fn()}
 function cerStep(dt){const C=CER;C.t+=dt;if(C.an&&C.ao&&!C.ao.kimi&&C.alen>KMG_LEN+1){C.alen=KMG_LEN;C.end=C.a0+KMG_LEN+2}if(C.an&&!C.ao&&C.t>=C.a0)C.ao=kimiPlay()||anthemPlay()||1;
@@ -4188,7 +4188,7 @@ function rpSnap(){const d=[];for(const q of dust)d.push(q.x,q.y,q.z,q.l);
  return{t,cam,d,r:runners.map(r=>{let k=0;for(const i of r.knock)k|=1<<i;return[r.x,r.y,r.v,r.air?1:0,r.ph,r.st,r.dipT,r.fin,r.af||0,r.react,k,r.fs]})}}
 // スタート（号砲の0.6秒前〜1.7秒）、中盤（先頭のタイムの45%あたりから1.5秒）、フィニッシュ（先頭がゴールする1.15秒前〜自分のゴールの0.5秒あと）を、0.3倍のスローで
 // 表彰式の曲は、レースが終わったところで読み込みを始める（スローのリプレイの間に届く）
-function cerPreload(){if(!BGM_ON)return;const L=[cerBig()?BGM4:BGM3];if(FLAGS||BRD&&BRD.world)L.push(BGM5);for(const A of L)if(A.preload!='auto'&&!A._err){A.preload='auto';try{A.load()}catch(e){}}}
+function cerPreload(){if(!BGM_ON)return;const L=[cerBig()?BGM4:BGM3];if(!NET&&(FLAGS||BRD&&BRD.world))L.push(BGM5);for(const A of L)if(A.preload!='auto'&&!A._err){A.preload='auto';try{A.load()}catch(e){}}}
 function endRace(){if(DEMO){demoStart();return}if(EV||SEAR)cerPreload();LASTR=RPF&&RPF.length>=30?{rs:runners.slice(),F:RPF,wind,brd:BRD}:null;if(!RPF||RPF.length<30||REACT){result();return}if(NET)netFin();
  const F=RPF,last=F[F.length-1].t,fins=runners.filter(r=>r.fin!=null&&!r.dq).map(r=>r.fin),segs=[{a:-.6,b:Math.min(1.7,last),sp:.3,nm:'スタート',bk:OGB()&&Math.random()<.5}];
  if(fins.length){const fl=Math.min(...fins),mf=me.fin??fl,fa=Math.max(1.8,fl-1.15),ma=Math.max(2.4,fl*.45),mb=Math.min(ma+1.5,fa-.4,last);
@@ -4577,7 +4577,7 @@ const bgmPlay=(A,w,rew)=>{if(A._v0==null)A._v0=A.volume;
 const BGM3=new Audio('ceremony.mp3');BGM3.loop=false;BGM3.volume=.5;BGM3.preload='none';BGM3.setAttribute('playsinline','');BGM3.addEventListener('ended',()=>{BGM3._done=true});
 // 五輪・世界選手権の表彰式は Triumphal Procession（ceremony_world.mp3）。どちらもくり返さない
 const BGM4=new Audio('ceremony_world.mp3');BGM4.loop=false;BGM4.volume=.5;BGM4.preload='none';BGM4.setAttribute('playsinline','');BGM4.addEventListener('ended',()=>{BGM4._done=true});
-// 国際大会で日本の選手が優勝したときの表彰式は、君が代（kimi.m4a・約81秒）を1回だけ流す（くり返さない）。読み込めないときや BGM オフのときは、これまでの電子音の君が代
+// 国際大会で日本の選手が優勝したときの表彰式は（オンライン対決ではかけない）、君が代（kimi.m4a・約81秒）を1回だけ流す（くり返さない）。読み込めないときや BGM オフのときは、これまでの電子音の君が代
 const BGM5=new Audio('kimi.m4a');BGM5.loop=false;BGM5.volume=.7;BGM5.preload='none';BGM5.setAttribute('playsinline','');BGM5.addEventListener('error',()=>{BGM5._err=true});
 const kimiLen=()=>isFinite(BGM5.duration)&&BGM5.duration>10?BGM5.duration:81.3;
 function kimiPlay(){if(!BGM_ON||BGM5._err||document.hidden)return null;const o={kimi:1};bgmFadeEnd(BGM5);BGM5.pause();try{BGM5.currentTime=0}catch(e){}
