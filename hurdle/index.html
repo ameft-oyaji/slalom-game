@@ -392,7 +392,7 @@ function drawPrac(){if(!PRAC||!me||(state!='race'&&state!='result'))return;
  // 画面の上の中央、［一時停止］ボタンのすぐ下に出す（左上の情報・右上の時計と重ならない幅）
  const bw=436,bh=78,bx=W/2-bw/2,N=4;let by=Math.round(H*.02+PZH*H/Math.max(1,cv.offsetHeight)+6);if(bx<270||bx+bw>W-140)by=Math.max(by,104);   /* 画面が細いときは、左上の情報・右上の時計より下に */cx.fillStyle='#0b0a1acc';cx.fillRect(bx,by,bw,bh);
  const rt=me.react!=null&&me.react>=.1?me.react:null,
-  cols=[['反応タイム',rt==null?null:rt<.12?'完璧':rt<.15?'良い':rt<.18?'可':'遅い',rt==null?'':rt.toFixed(3)+'秒'],
+  cols=[['反応タイム',rt==null?null:rxG(rt),rt==null?'':rt.toFixed(3)+'秒'],
    [PRAC.tk?`踏み切り（${PRAC.tk.i}台目）`:'踏み切り',PRAC.tk&&PRAC.tk.g,PRAC.tk?`ハードルの ${PRAC.tk.d.toFixed(2)}m 手前`:''],
    [PRAC.ld?`着地（${PRAC.ld.i}台目）`:'着地',PRAC.ld&&PRAC.ld.g,PRAC.ld?(PRAC.ld.d==null?'空中で押した':PRAC.ld.d<=0?'着地と同時':`${PRAC.ld.d.toFixed(2)}秒後`):''],
    ['トルソー',PRAC.to&&PRAC.to.g,PRAC.to?(PRAC.to.none?'押していない':`胸の出 ${Math.round(PRAC.to.o/.4*100)}%`):'']];
@@ -402,14 +402,16 @@ function drawPrac(){if(!PRAC||!me||(state!='race'&&state!='result'))return;
   if(sub){cx.fillStyle='#ffffffcc';cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillText(sub,x,by+69)}});
  cx.fillStyle='#ffffff22';for(let k=1;k<N;k++)cx.fillRect(bx+k*bw/N,by+12,1,bh-24)}
 // ===== 練習モードの総合評価：5項目×20点＝100点満点。結果画面にレーダーチャートで =====
-// 反応：0.110秒以下で20点、0.300秒で0点。踏み切り・着地：10台の平均（完璧20・良い16・可11・早い/遅い4・なし0）。トルソー：同じ点の付け方。タイム：12.40秒以下で20点、14.40秒で0点（ユーザーの記録が12秒台になったので ver 22.67 で引き上げ。もとは13.00〜17.00秒）
+// 反応：0.120秒以下で20点、0.360秒で0点（もとは0.110〜0.300秒）。踏み切り・着地：10台の平均（完璧20・良い16・可11・早い/遅い4・なし0）。トルソー：同じ点の付け方。タイム：12.40秒以下で20点、14.40秒で0点（ユーザーの記録が12秒台になったので ver 22.67 で引き上げ。もとは13.00〜17.00秒）
+// 反応の判定（ver 22.67 でユーザーの記録に合わせて見直し。平均は0.23〜0.31秒、トップ10は0.10〜0.15秒）：0.140秒未満＝完璧、0.180秒未満＝良い、0.240秒未満＝可、それより遅い＝遅い
+const rxG=rt=>rt<.14?'完璧':rt<.18?'良い':rt<.24?'可':'遅い';
 const PPT={'完璧':20,'良い':16,'可':11,'早い':4,'遅い':4};
 function pracScore(){const P=PRAC||{tkA:[],ldA:[]},cl=v=>Math.max(0,Math.min(20,v)),avg=A=>{let s=0;for(let i=0;i<10;i++)s+=PPT[A[i]]||0;return s/10};
- const rt=me.react!=null?me.react:.3,ax=[['反応',cl((.3-rt)/(.3-.11)*20)],['踏み切り',avg(P.tkA)],['着地',avg(P.ldA)],['トルソー',P.to?PPT[P.to.g]||0:0],['タイム',me.fin!=null?cl((14.4-me.fin)/2*20):0]];
+ const rt=me.react!=null?me.react:.36,ax=[['反応',cl((.36-rt)/(.36-.12)*20)],['踏み切り',avg(P.tkA)],['着地',avg(P.ldA)],['トルソー',P.to?PPT[P.to.g]||0:0],['タイム',me.fin!=null?cl((14.4-me.fin)/2*20):0]];
  return{ax:ax.map(([n,v])=>[n,Math.round(v*10)/10]),total:Math.round(ax.reduce((a,b)=>a+b[1],0))}}
 // 練習の集計：スタートの精度・左右ボタンの回数（合計と区間ごと）・スピードの変化のグラフ
 function pracStats(){const P=PRAC;if(!P)return'';const rt=me.react,rb=me.rb||'L',f1=me.fs1;
- const rtG=rt==null?'―':rt<.12?'完璧':rt<.15?'良い':rt<.18?'可':'遅い',f1G=f1==null?'―':f1==rb?'正しい足':'逆の足',ft=x=>`<b style="color:${PGC[x]||(x=='正しい足'?'#7dffb0':x=='逆の足'?'#ff8a70':'#fff')}">${x}</b>`;
+ const rtG=rt==null?'―':rxG(rt),f1G=f1==null?'―':f1==rb?'正しい足':'逆の足',ft=x=>`<b style="color:${PGC[x]||(x=='正しい足'?'#7dffb0':x=='逆の足'?'#ff8a70':'#fff')}">${x}</b>`;
  const nm=i=>i==0?'スタート〜1台目':i==10?'10台目〜ゴール':`${i}〜${i+1}台目`;
  // 区間の歩数（左右ボタンの回数）に、その区間の終わりのハードルの踏み切り・着地の評価を並べる
  const gc=(g,sub)=>g?`<b style="color:${PGC[g]||'#fff'}">${g}</b>${sub?`<span style="font-size:11px;color:#9fb0c8"> ${sub}</span>`:''}`:'<span style="color:#ffffff55">―</span>',TD='style="text-align:left;padding:2px 8px;white-space:nowrap"';
