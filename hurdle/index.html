@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.97（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.98（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -311,7 +311,7 @@ const okSkin=c=>SKINS.includes(c)||MONT_SK.includes(c)?c:null;
 const roomName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
 // オンラインで受け取った個人記録（数字と短い文字だけ通す）
 const stClean=o=>{if(!o||typeof o!='object')return null;const nu=v=>typeof v=='number'&&isFinite(v)?v:null,tx=v=>String(v||'').slice(0,24);
- return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),b5:nu(o.b5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),tm:tx(o.tm),lk:Array.isArray(o.lk)?[o.lk[0]|0,o.lk[1]|0,o.lk[2]|0,tx(o.lk[3]).slice(0,12),o.lk[4]|0]:null,cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,pn:nu(o.pn)||0,mn:nu(o.mn)||0,mm:nu(o.mm),pm:nu(o.pm),onn:nu(o.onn)||0,fs:nu(o.fs)||0,ps:nu(o.ps),pa:nu(o.pa),pp:nu(o.pp),mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
+ return{n:nu(o.n)||0,avg:nu(o.avg),l5:nu(o.l5),b5:nu(o.b5),ln:nu(o.ln)||0,rx:nu(o.rx),w:nu(o.w)||0,pb:nu(o.pb),mb:Array.isArray(o.mb)?o.mb.slice(0,3).map(x=>[tx(x&&x[0]),nu(x&&x[1])]).filter(x=>x[1]!=null):[],k:tx(o.k),u:tx(o.u),tm:tx(o.tm),lk:Array.isArray(o.lk)?[o.lk[0]|0,o.lk[1]|0,o.lk[2]|0,tx(o.lk[3]).slice(0,12),o.lk[4]|0,okSkin(o.lk[5])||'']:null,cc:tx(o.cc).slice(0,3),who:tx(o.who),wd:o.wd?1:0,ow:nu(o.ow)||0,pn:nu(o.pn)||0,mn:nu(o.mn)||0,mm:nu(o.mm),pm:nu(o.pm),onn:nu(o.onn)||0,fs:nu(o.fs)||0,ps:nu(o.ps),pa:nu(o.pa),pp:nu(o.pp),mw:(m=>{const r={};if(m&&typeof m=='object')for(const k of['og','wc','jc','uni','ggp','oda','ic','gk','regkansai','regkanto','on'])if(nu(m[k])>0)r[k]=Math.min(999,nu(m[k]));return r})(o.mw)}};
 // 異名「（◇◇が生んだ）〇〇の▽▽」：◇◇は出身大学、〇〇は大会の優勝 → 記録と創設者の言葉からランダム（大学もなければ国）、▽▽は試合数×自己ベスト
 const ALI_U=[[/関西学院/,'空の翼'],[/同志社/,'御所'],[/立命館/,'金閣'],[/京都産業|京産/,'星'],[/龍谷/,'本願寺'],[/京都教育/,'伏見'],[/関西大/,'千里山'],[/大阪公立|大阪市立|大阪府立/,'百舌鳥'],[/大阪体育/,'泉州'],[/桃山学院/,'和泉'],[/大阪教育/,'河内'],[/大阪国際/,'守口'],[/大阪大/,'適塾'],[/近畿大/,'マグロ'],[/摂南/,'淀川'],[/天理/,'まほろば'],[/神戸大/,'六甲'],[/びわ/,'湖国'],[/関西福祉/,'義士'],
  [/早稲田/,'都の西北'],[/慶應|慶応/,'若き血'],[/明治大/,'白雲'],[/中央大/,'草のみどり'],[/東洋大/,'鉄紺'],[/青山学院/,'緑'],[/法政/,'オレンジ'],[/立教/,'赤レンガ'],[/日本体育|日体大/,'エッサッサ'],[/国士舘/,'国士'],[/日本大/,'マンモス'],[/順天堂/,'蘭方'],[/筑波/,'学園都市'],[/東海大/,'湘南'],[/城西/,'武蔵野'],[/駿河台/,'奥武蔵'],[/山梨学院/,'風林火山']];
@@ -1286,7 +1286,7 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
    if(q.cpu){runners.push(netCpuRunner(q));continue}
    // オンラインの相手：個人記録（st）についてくる見た目（髪型・ひげ・目の色・スパイク）と、所属（実業団のチーム、なければ大学）のユニフォームで描く。古い版の相手は今までどおり
    const ps=isMe?stSum():stClean(q.st),lk=!isMe&&ps&&ps.lk;
-   const r={lane,me:isMe,net:!isMe,pid:q.id,ps,e:{n:q.name,c:''},name:q.name,cc:isMe?'':ps&&(ps.tm||ps.u)||'',col:isMe?'#e5322b':COLS[lane-1],skin:okSkin(q.skin)||SKIN[lane-1],shoe:isMe?PSHOE():lk?shoeOf(lk[3],lk[4]):rndShoe(),face:isMe?PFACE():lk?lkFace(lk):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+   const r={lane,me:isMe,net:!isMe,pid:q.id,ps,e:{n:q.name,c:''},name:q.name,cc:isMe?'':ps&&(ps.tm||ps.u)||'',col:isMe?'#e5322b':COLS[lane-1],skin:isMe?PSKIN():okSkin(q.skin)||lk&&okSkin(lk[5])||SKIN[lane-1],shoe:isMe?PSHOE():lk?shoeOf(lk[3],lk[4]):rndShoe(),face:isMe?PFACE():lk?lkFace(lk):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
     knock:new Set(),fin:null,react:isMe?null:99,vtop:0,k:1,hit:0,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:999,fo:0,dq:false,ns:null};
    runners.push(r);if(isMe)me=r}
   t=0;cam=0;floats=[];endT=0;dust=[];return}
@@ -1294,7 +1294,7 @@ function setup(opp){if(opp&&opp.net){runners=[];wind=opp.net.wind;
  const L=LV[lv],pool=NAMES.slice().sort(()=>Math.random()-.5),ln=Array.isArray(opp)&&Array.isArray(opp.ln)&&opp.ln.length==opp.length?opp.ln:shuffle([1,2,3,4,5,6,7,8].filter(l=>l!=PL));runners=[];wind=Math.round(rnd(-1.2,2.4)*10)/10;
  const W8=Array.isArray(opp)&&opp.length==8;   // W8：8人ぜんぶCPU（ほかの組のレース）
  for(let lane=1;lane<=8;lane++){if(opp=='solo'&&lane!=PL)continue;const isMe=lane==PL&&!W8,nm=pool[lane],e=opp&&!isMe?(W8?opp[lane-1]:opp[ln.indexOf(lane)]):null,cp=e?cpuFromT(e):{react:rnd(...L.re),vtop:rnd(...L.v),k:rnd(1.15,1.35),hit:L.hit};
-  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe&&PSKIN()||(e&&STAR[e.n]?STAR[e.n].skin:SKIN[lane-1]),shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():e&&STAR[e.n]?STAR[e.n].face:e&&(e.g||BRD&&BRD.kanji)?mkFace(rndHair(),0):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
+  const r={lane,me:isMe,e,name:isMe?(SEAR?SEA.name:PNAME()):e?e.n:nm[0],cc:isMe?'':e?e.c:nm[1],col:isMe?'#e5322b':COLS[lane-1],skin:isMe?PSKIN():(e&&STAR[e.n]?STAR[e.n].skin:SKIN[lane-1]),shoe:isMe?PSHOE():rndShoe(),face:isMe?PFACE():e&&STAR[e.n]?STAR[e.n].face:e&&(e.g||BRD&&BRD.kanji)?mkFace(rndHair(),0):rndFace(),x:0,v:0,y:0,vy:0,air:false,ph:4.1,pf:0,
    knock:new Set(),fin:null,react:isMe?null:cp.react,vtop:cp.vtop,k:cp.k,hit:cp.hit,slow:0,pow:0,last:null,st:0,dipT:null,dipDone:false,dipAt:FIN-rnd(2.1,2.9),fo:0};
   runners.push(r);if(isMe)me=r}
  t=0;cam=0;floats=[];endT=0;dust=[]}
@@ -1749,7 +1749,7 @@ function dfx(lb,d){if(d==null)return`<span class="df">${lb} —</span>`;const v=
 function stRx(vals){if(DEMO||!vals||!vals.length)return;const S=stGet();for(const v of vals)if(v>=.1&&v<3){S.rn=(S.rn||0)+1;S.rs=+((S.rs||0)+v).toFixed(3)}try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}
 function stSum(S){S=S||stGet();const L=S.last||[],mb=Object.entries(S.mb||{}).sort((a,b)=>a[1]-b[1]);if(!S.mv)mvInit(S);const mw={};for(const[k,v]of Object.entries(S.mv||{})){const c=RBK[k]||(/^オンライン/.test(k)?'on':'');if(c&&v>0)mw[c]=(mw[c]||0)+v}
  return{n:S.n||0,avg:S.n?+(S.sum/S.n).toFixed(2):null,l5:L.length?+(L.reduce((p,q)=>p+q,0)/L.length).toFixed(2):null,b5:L.length?Math.min(...L):null,ln:L.length,
-  rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PALMA()||'',tm:prof().aff=='corp'?String(prof().univ||'').slice(0,24):'',lk:(P=>[pHair(P),pBeard(P),P.eye!=null?P.eye|0:-1,String(P.sd||''),P.sc|0])(prof()),cc:PCC()||'',who:PKANJI()||PNAME()||'',mw,wd:mb.some(([k])=>RBK[k]=='wc'||RBK[k]=='og')?1:0,ow:(S.on&&S.on.w)||0,...prSum(S),...(()=>{const E=Object.entries(S.mb||{}).filter(([k])=>k!='練習モード'&&!/^オンライン/.test(k));return{mn:E.length,mm:E.length?Math.min(...E.map(x=>+x[1])):null,pm:S.mb&&S.mb['練習モード']!=null?+S.mb['練習モード']:null,onn:(S.on&&S.on.n)||0,fs:(S.on&&S.on.fs)||0}})()}}
+  rx:S.rn?+(S.rs/S.rn).toFixed(3):null,w:S.w||0,pb:mb.length?mb[0][1]:null,mb:mb.slice(0,3),k:PKANJI()||'',u:PALMA()||'',tm:prof().aff=='corp'?String(prof().univ||'').slice(0,24):'',lk:(P=>{const L=pLook(P);return[L.h,L.b,L.e,String(P.sd||''),P.sc|0,L.sk]})(prof()),cc:PCC()||'',who:PKANJI()||PNAME()||'',mw,wd:mb.some(([k])=>RBK[k]=='wc'||RBK[k]=='og')?1:0,ow:(S.on&&S.on.w)||0,...prSum(S),...(()=>{const E=Object.entries(S.mb||{}).filter(([k])=>k!='練習モード'&&!/^オンライン/.test(k));return{mn:E.length,mm:E.length?Math.min(...E.map(x=>+x[1])):null,pm:S.mb&&S.mb['練習モード']!=null?+S.mb['練習モード']:null,onn:(S.on&&S.on.n)||0,fs:(S.on&&S.on.fs)||0}})()}}
 // トレーニングのまとめ：pn＝回数、ps＝最近5回の総合点の平均、pa＝踏み切り・着地が「良い」以上の割合、pp＝「完璧」の割合
 function prSum(S){const P=S&&S.pr;if(!P||!P.n)return{pn:0};const L=P.sc||[];return{pn:P.n,ps:L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null,pa:P.tot?+(P.ok/P.tot).toFixed(3):null,pp:P.tot?+(P.pf/P.tot).toFixed(3):null}}
 function showStats(){loadTop4();aliRoll();const X=stSum(),f=(v,d)=>v==null?'—':v.toFixed(d),S=stGet();if(!S.mv){mvInit(S);try{localStorage.setItem(UK('h110-stats'),JSON.stringify(S))}catch(e){}}const mb=Object.entries(S.mb||{}).sort((a,b)=>meetRank(a[0])-meetRank(b[0])||a[1]-b[1]);   // 大会の格の高い順（同じ格ならタイム順）
@@ -3258,10 +3258,12 @@ function PKANJI(){return prof().kanji||PNAME()}
 const FW=s=>String(s).replace(/[0-9A-Z]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)),GRS=g=>g?'（'+FW(g)+'）':'';
 function PGR(){if(SEAR&&SEA&&SEA.g0){const m=MEETS[SEA.mi];return m?String(SEA.g0+m.y-2027):''}return prof().gr||''}
 const grOf=e=>e&&(e.me?PGR():e.g)||'';
-function PSKIN(){return okSkin(prof().skin)}
+// 見た目は選手情報の画面と同じ決め方にそろえる：肌はモンタージュの5色のどれか（未設定はふつうの肌）、髪はモンタージュの髪型、目の色は肌から（選手情報の画面と同じ）、ひげは保存されたまま
+function pLook(p){p=p||{};const sk=MONT_SK[montBase(okSkin(p.skin)||'#e0b08a')],h0=pHair(p),h=MONT_HF.includes(h0)?h0:0,e=montBase(sk)==2?2:0;return{sk,h,b:pBeard(p),e}}
+function PSKIN(){return pLook(prof()).sk}
 function PSHOE(){const p=prof();return shoeOf(p.sd,p.sc)}
 function lkFace(lk){const F=mkFace(lk[0],lk[1]);if(lk[2]>=0&&MONT_EY[lk[2]])F.ey=MONT_EY[lk[2]];return F}
-function PFACE(){const p=prof(),F=mkFace(pHair(p),pBeard(p));if(p&&p.eye!=null&&MONT_EY[p.eye|0])F.ey=MONT_EY[p.eye|0];return F}
+function PFACE(){const L=pLook(prof()),F=mkFace(L.h,L.b);F.ey=MONT_EY[L.e];return F}
 function PCC(){const c=prof().cc;return/^[A-Z]{3}$/.test(c||'')?c:'JPN'}
 // 大学名は掲示板では短く（〇〇大学 → 〇〇大）
 // 出身の大学：実業団の選手は卒業大学（異名の「〇〇が生んだ」に使う）
@@ -3451,10 +3453,11 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
  const $=id=>document.getElementById(id),say2=m=>{$('rmsg').textContent=m};
  if($('rnew'))$('rnew').onclick=()=>showReg('new');
  if($('rs'))for(const b of $('rs').children)b.onclick=()=>{for(const x of $('rs').children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}};
- const fcSel=()=>{const b=document.querySelector('#rf [aria-pressed="true"]');return b?+b.dataset.face:0},bdSel=()=>{const b=document.querySelector('#rbd [aria-pressed="true"]');return b?+b.dataset.beard:0};
+ const fcSel=()=>{const b=document.querySelector('#rf [aria-pressed="true"]');return b?+b.dataset.face:0},bdSel=()=>{const b=document.querySelector('#rbd [aria-pressed="true"]');return b?+b.dataset.beard:mode=='edit'?pBeard(prof()):0};
  const eySel=()=>{const b=document.querySelector('#rey [aria-pressed="true"]');return b?+b.dataset.eye:0};
+ const eyOf=sk=>$('rey')?eySel():montBase(sk)==2?2:0;   // 目の色：選ぶボタンが無いので肌から決める（レースの pLook と同じ）
  const regTeam=()=>{const corp=!!document.querySelector('#raf [data-aff="corp"][aria-pressed="true"]'),id=corp?'rt':'rv',el=$(id);if(!el)return'';return el.value=='__other'?(($(id+'x')||{}).value||''):el.value};
- const fcDraw=()=>{if(!$('rf'))return;const sb=document.querySelector('#rs [aria-pressed="true"]'),sk=sb&&okSkin(sb.dataset.skin)||MONT_SK[0],hr=fcSel(),ei=montBase(sk)==2?2:0,jc=teamJC(regTeam()),F=Object.assign(mkFace(hr,0),{ey:MONT_EY[ei],jc}),hi=Math.max(0,MONT_HF.indexOf(hr)),bi=montBase(sk);
+ const fcDraw=()=>{if(!$('rf'))return;const sb=document.querySelector('#rs [aria-pressed="true"]'),sk=sb&&okSkin(sb.dataset.skin)||MONT_SK[0],hr=fcSel(),ei=eyOf(sk),jc=teamJC(regTeam()),F=Object.assign(mkFace(hr,bdSel()),{ey:MONT_EY[ei],jc}),hi=Math.max(0,MONT_HF.indexOf(hr)),bi=montBase(sk);
   {const cv=$('rmp'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);drawFace(g,120,128,62,F,sk,'calm');drawMont(g,320,128,62,F,sk,'calm')}
   for(const b of $('rf').children){const cv=b.querySelector('canvas'),g=cv.getContext('2d'),fh=faceOf(+b.dataset.face);g.clearRect(0,0,cv.width,cv.height);g.save();g.beginPath();g.rect(0,0,cv.width,cv.height);g.clip();drawFace(g,cv.width/2,cv.height*.52,cv.width*.3,Object.assign({},fh,{jc}),sk,'calm');g.restore()}
   for(const b of $('rs').children){const cv=b.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.save();g.beginPath();g.rect(0,0,cv.width,cv.height);g.clip();drawFace(g,cv.width/2,cv.height*.5,cv.width*.3,Object.assign({},faceOf(hr),{jc}),b.dataset.skin,'calm');g.restore()}
@@ -3469,7 +3472,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   drawShoe(g,[24,30],[140,36],34,16,S);$('rscn').textContent=SHOE_D.find(x=>x[0]==S.d)[1]+(S.gr?'（色は決まっています）':'・'+S.n);$('rsc').style.display=S.gr?'none':'inline-flex'};
  for(const id of['rsd','rsc'])if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children){const on=x==b;x.setAttribute('aria-pressed',on);x.style.borderColor=on?'#fff':'transparent'}shPrev()};
  shPrev();
- RPV_GET=()=>{const sb=document.querySelector('#rs [aria-pressed="true"]'),sk=sb&&okSkin(sb.dataset.skin)||MONT_SK[0],F=mkFace(fcSel(),bdSel()),e=$('rey')?eySel():montBase(sk)==2?2:0;if(MONT_EY[e])F.ey=MONT_EY[e];const v=shSel();return{sk,F,team:regTeam().replace(/大学$/,'大'),shoe:shoeOf(v.sd,v.sc)}};   // 全身プレビュー（regPvTick）が毎コマ読む
+ RPV_GET=()=>{const sb=document.querySelector('#rs [aria-pressed="true"]'),sk=sb&&okSkin(sb.dataset.skin)||MONT_SK[0],F=mkFace(fcSel(),bdSel()),e=eyOf(sk);if(MONT_EY[e])F.ey=MONT_EY[e];const v=shSel();return{sk,F,team:regTeam().replace(/大学$/,'大'),shoe:shoeOf(v.sd,v.sc)}};   // 全身プレビュー（regPvTick）が毎コマ読む
  if($('rback'))$('rback').onclick=()=>mode=='edit'?(hide('reg'),goTop()):showReg('login');
  for(const id of['rv','ra','rt'])if($(id))$(id).onchange=()=>{const o=$(id).value=='__other';$(id+'o').style.display=o?'':'none';if(o)$(id+'x').focus()};
  const tg=(id,f)=>{if($(id))for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children)x.setAttribute('aria-pressed',x==b);if(f)f(b)}};
@@ -3479,7 +3482,7 @@ function showReg(mode,msg){state='menu';hide('menu');hide('top');hide('setp');hi
   const pv=()=>{const kanji=$('rk').value.trim().replace(/\s+/g,'\u3000').slice(0,12),name=$('rn').value.trim().replace(/\s+/g,' '),corp=!!document.querySelector('#raf [data-aff="corp"][aria-pressed="true"]'),sv=id=>($(id).value=='__other'?$(id+'x').value:$(id).value).trim().slice(0,20),univ=corp?sv('rt'):sv('rv'),alma=corp?sv('ra'):'',rbB=document.querySelector('#rrb [aria-pressed="true"]'),cc=CCN[$('rc').value]?$('rc').value:'JPN';
    if(!kanji)return say2('選手名（漢字）を入れてください');
    if(!/^[A-Za-z][A-Za-z .'\-]{1,15}$/.test(name))return say2('選手名（ローマ字）は半角の英字で入れてください（例：Taro YAMADA）');
-   if(!univ)return say2(corp?'実業団（チーム名）を入れてください':'大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:0,eye:montBase(sb&&okSkin(sb.dataset.skin)||'')==2?2:0,gr:corp?'':$('rgr').value,aff:corp?'corp':'',alma,rb:rbB?rbB.dataset.rb:'L',av:(document.querySelector('#rav [aria-pressed="true"]')||{dataset:{av:0}}).dataset.av==1?1:0,...shSel()}};
+   if(!univ)return say2(corp?'実業団（チーム名）を入れてください':'大学を入れてください');const sb=document.querySelector('#rs [aria-pressed="true"]');return{kanji,name,univ,cc,by:+$('ry').value||0,skin:sb&&okSkin(sb.dataset.skin)||'',face:fcSel(),hair:fcSel(),beard:mode=='edit'?pBeard(prof()):0,eye:eyOf(sb&&okSkin(sb.dataset.skin)||MONT_SK[0]),gr:corp?'':$('rgr').value,aff:corp?'corp':'',alma,rb:rbB?rbB.dataset.rb:'L',av:(document.querySelector('#rav [aria-pressed="true"]')||{dataset:{av:0}}).dataset.av==1?1:0,...shSel()}};
   if(mode=='edit'){const v=pv();if(!v)return;const U=users();U[USER]={...U[USER],...v,pt:Date.now()};saveUsers(U);try{localStorage.setItem(UK('h110-rb'),v.rb)}catch(e){}hide('reg');goTop();syncNow();return}
   const u=$('ru').value.trim(),pw=$('rp').value.trim(),U=users(),key=Object.keys(U).find(k=>k.toLowerCase()==u.toLowerCase());
   if(mode=='login'){
@@ -5187,7 +5190,7 @@ const BGM9=new Audio('worlds_entry.mp4');BGM9.loop=false;BGM9.volume=.45;BGM9.pr
 const BGM11=new Audio('og_fanfare.mp4');BGM11.loop=false;BGM11.volume=.5;BGM11.preload='none';BGM11.setAttribute('playsinline','');BGM11.addEventListener('ended',()=>{BGM11._done=true});
 const BGM10=new Audio('results_fanfare.mp4');   // 設定・レコード画面の曲（Results Fanfare）
 BGM10.loop=true;BGM10.volume=.5;BGM10.preload='none';BGM10.setAttribute('playsinline','');
-const recWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(v('setp'))return true;if(!v('res'))return false;const h=document.querySelector('#rescard>h2');return!!(h&&/^(レコード|個人記録|全ユーザーの記録)$/.test(h.textContent))};   // レコード・個人記録（とそこから開く全ユーザーの記録）
+const recWant=()=>{if(!BGM_ON||document.hidden)return false;const v=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(v('setp'))return true;if(v('reg')){const h2=document.querySelector('#regcard>h2');if(h2&&h2.textContent=='選手情報')return true}if(!v('res'))return false;const h=document.querySelector('#rescard>h2');return!!(h&&/^(レコード|個人記録|全ユーザーの記録)$/.test(h.textContent))};   // レコード・個人記録（とそこから開く全ユーザーの記録）・選手情報（設定と同じ曲）
 function bgmTick(){{const w=recWant();if(w&&BGM10.preload!='auto'){BGM10.preload='auto';try{BGM10.load()}catch(e){}}bgmPlay(BGM10,w,BGM10._was!==true);BGM10._was=w}if(BGM11.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM11.preload='auto';try{BGM11.load()}catch(e){}ogImgLoad()}if(BGM7.preload!='auto'&&SEA&&MEETS[SEA.mi]&&MEETS[SEA.mi].id=='og28'){BGM7.preload='auto';try{BGM7.load()}catch(e){}}{const ow=ogWant()||BGM_ON&&!document.hidden&&state=='ending'&&!!END&&END.au===BGM6&&END.out==null&&END.t>=MUS0&&!BGM6.ended;if(!ow&&BGM6.preload!='auto'&&SEA&&SEA.res&&SEA.res.og28&&SEA.res.og28.place&&SEA.res.og28.place<=3){BGM6.preload='auto';try{BGM6.load()}catch(e){}}if(ow&&BGM6.preload!='auto'){BGM6.preload='auto';try{BGM6.load()}catch(e){}}bgmPlay(BGM6,ow,BGM6._was!==true);BGM6._was=ow}{const ww=seaNext('wc27');if(ww&&BGM8.preload!='auto'){BGM8.preload='auto';try{BGM8.load()}catch(e){}}bgmPlay(BGM8,ww,BGM8._was!==true);BGM8._was=ww}{const inC=state=='cer'&&!(CER&&CER.an),big=inC&&cerBig();
   for(const[A,w]of[[BGM3,inC&&!big],[BGM4,big]]){if(w&&A._was!==true)A._done=false;bgmPlay(A,BGM_ON&&!document.hidden&&w&&!A._done,A._was!==true);A._was=w}}
 {const bw=bgmWant();bgmPlay(BGM,bw,BGM._was!==true);BGM._was=bw}/* オープニング：メニューに戻るたびに曲の頭から、フェードインで */const ogT=state=='title'&&!!(TITLE&&TITLE.og)||state=='praise';if(ogT&&BGM11._was!==true)BGM11._done=false;bgmPlay(BGM11,BGM_ON&&!document.hidden&&ogT&&!BGM11._done,BGM11._was!==true);BGM11._was=ogT;   // 五輪のタイトルは BGM11（スタートリストの曲は、リストが出てから）
