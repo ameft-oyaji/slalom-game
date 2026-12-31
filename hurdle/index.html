@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.99（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 23.00（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2164,7 +2164,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;if(pose!='kab')r.kab=false;c
   const tl=r.tilt||0,ck=r.clk;   // tl：首をかしげる角度、ck：この選手だけの時計（エンディングのスロー再生用）
  if(h){if(kd>0||tl){cx.save();cx.translate(h[0],h[1]);cx.rotate((bkView()&&!CM.rail?0:.6*kd)+tl);cx.translate(-h[0],-h[1])}   // 用意：顔を下（トラック）へ向ける
   const T=ck!=null?ck*1000:performance.now(),mx=ex=='max',hr=(r.evoOld?.185:HDR)*h[2],hx=h[0]+(mx?Math.sin(T*.11+r.lane)*hr*.07:0),hy=h[1]+(mx?Math.cos(T*.13+r.lane)*hr*.05:0);   // 全力は頭が震える
-  if(hr>=H3MIN&&kd<=.55&&!r.flat&&!r.kab&&!r.evoHead&&!r.no3d){   // 立体の頭：頭の前・上・左の向きを画面に写して、見る向きを決める
+  if(hr>=H3MIN&&!r.flat&&!r.kab&&!r.evoHead&&!r.no3d){   // 立体の頭：頭の前・上・左の向きを画面に写して、見る向きを決める
    const ub0=bu0/bl,ub1=bu1/bl,c0=hd[0]+ub0*ho,c1=hd[1]+ub1*ho,e=.05,pf=pr(...J([c0+ub1*e,c1-ub0*e],0)),pu=pr(...J([c0+ub0*e,c1+ub1*e],0)),pl=pr(...J([c0,c1],-e));
    if(pf&&pu&&pl){const k=e*h[2],V=H3D.basis([(pl[0]-h[0])/k,(pu[0]-h[0])/k,(pf[0]-h[0])/k],[-(pl[1]-h[1])/k,-(pu[1]-h[1])/k,-(pf[1]-h[1])/k]);
     BLINK=blinkK(r,RPON?t+50:ck!=null?ck:performance.now()/1000,RPON);if(r.eyeC!=null)BLINK=Math.min(BLINK,1-r.eyeC);
