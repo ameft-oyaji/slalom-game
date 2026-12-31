@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.95（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.96（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1120,11 +1120,12 @@ function drawFace(g,x,y,R,F,skin,ex){if(F&&F.h=='waveb'){H3D.draw(g,x,y,R*.92,F,
   else if(ex=='focus'){g.moveTo(x-.15*R,y+.48*R);g.lineTo(x+.15*R,y+.48*R)}
   else{g.lineWidth=Math.max(1,.035*R);g.strokeStyle='#7a3a30';g.moveTo(x-.15*R,y+.48*R);g.quadraticCurveTo(x,y+.5*R,x+.15*R,y+.47*R)}g.stroke()}}
 // スパイク：デザイン（形の塗り分け）×色。b＝本体、a＝差し色、s＝底
-const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ'],['niku','NIKU'],['onia','ONIA'],['adod','ADOD'],['pumu','PUMU']];
+const SHOE_D=[['plain','ワンカラー'],['line','ライン'],['two','ツートン'],['toe','つま先'],['fade','グラデ'],['niku','NIKU'],['onia','ONIA'],['adod','ADOD'],['pumu','PUMU'],['adow','ADOW']];
 // モデル：色は決まっている（gr＝本体、sg＝底、どちらも かかと0→つま先1 のグラデ。mk＝横の模様）。実在のロゴはまねせず、配色と雰囲気だけ
 const SHOE_M={niku:{ln:'#5a1838',lc:'#5a1838',gr:[[0,'#45102a'],[.35,'#8e2450'],[.72,'#ff5a5f'],[1,'#ff7a45']],sg:[[0,'#5a1838'],[.45,'#ff5a1f'],[1,'#ff5a1f']],mk:'streak',a:'#ffffff'},
  onia:{ln:'#e6e6e2',lc:'#d8d8d4',gr:[[0,'#ecece8'],[1,'#ffffff']],sg:[[0,'#efe6cc'],[.55,'#efe6cc'],[.6,'#1b1b22'],[.66,'#4a3ff0'],[1,'#4a3ff0']],mk:'line',a:'#2a2a30'},
  adod:{ln:'#ffffff',lc:'#ff4a6e',gr:[[0,'#f7e1e8'],[.3,'#ff9db5'],[.55,'#ff2f5f'],[1,'#ff2f5f']],sg:[[0,'#ffffff'],[.45,'#ffd0dc'],[.5,'#ff3a64'],[1,'#ff3a64']],mk:'diag',a:'#16161c'},
+ adow:{ln:'#ffffff',lc:'#ff6f6a',gr:[[0,'#e9eaec'],[.35,'#f4f4f4'],[1,'#fbfbfb']],sg:[[0,'#ffffff'],[.42,'#f2f0ec'],[.5,'#ff8f86'],[1,'#ff6f6a']],mk:'band',a:'#1d1d22',in:'#f6a49a',pl:'#ff7f78',fm:[[0,'#f7f5f0'],[1,'#f2efe8']]},
  pumu:{ln:'#ff8a3a',lc:'#ffc46a',gr:[[0,'#ffa928'],[1,'#ffb83e']],sg:[[0,'#1b1b22'],[.5,'#1b1b22'],[.55,'#d93cc8'],[.85,'#ff6aa8'],[1,'#ff8a3a']],mk:'wedge',a:'#16161c',pl:'#e2b86e',fm:[[0,'#ff9a2a'],[.4,'#ff8a3a'],[.55,'#ff4fa0'],[.7,'#c23cc8'],[1,'#ff9a2a']]}};
 const SHOE_C=[{n:'ボルト',b:'#e6f03c',a:'#1b1b22',s:'#ffffff'},{n:'ネオンピンク',b:'#ff3d8b',a:'#ffffff',s:'#2a1030'},{n:'オレンジ',b:'#ff7a1a',a:'#1a2c5b',s:'#ffffff'},
  {n:'ブルー',b:'#2f6bff',a:'#c8ff3c',s:'#ffffff'},{n:'ミント',b:'#5ef2c3',a:'#1b2333',s:'#ffffff'},{n:'パープル',b:'#8a4dff',a:'#ffd24a',s:'#1b1030'},
@@ -1177,7 +1178,7 @@ function draw(g,P,S,q){q=q||1;const NU=Math.max(8,Math.round(20*q)),NT=Math.max(
   for(let j=0;j<NT;j++){const t0=j/NT*Math.PI,t1=(j+1)/NT*Math.PI,tm=(t0+t1)/2,a=surf(u0,t0),b=surf(u1,t0),c=surf(u1,t1),d=surf(u0,t1);
    const top=Math.abs(tm-Math.PI/2)<Math.PI*.2,open=top&&um>.1&&um<.4;   // 履き口：上の帯の かかと寄りは中の暗い色
    const ny=Math.sin(tm),nz=Math.cos(tm),nx=um>.9?.6:um<.05?-.6:0,nl=Math.hypot(nx,ny,nz);
-   F.length;face([a,b,c,d],open?mixA(col,[30,8,16],.78):col,[nx/nl,ny/nl,nz/nl],open?'open':'up')}}
+   F.length;face([a,b,c,d],open?(S.in?hex(S.in):mixA(col,[30,8,16],.78)):col,[nx/nl,ny/nl,nz/nl],open?'open':'up')}}
  // かかとの後ろ・つま先の先をふさぐ
  for(const u of[0,1]){const pts=[];for(let j=0;j<=NT;j++)pts.push(surf(u,j/NT*Math.PI));face(pts,upC(S,u),[u?1:-1,0,0],'up')}
  // ソール（横・底）。前足部（u .4〜.74）の横は透明なエア（明るいグレー）
@@ -1212,6 +1213,7 @@ function draw(g,P,S,q){q=q||1;const NU=Math.max(8,Math.round(20*q)),NT=Math.max(
   if(S.mk=='streak')sidePath(s,[[.9,.4],[.72,.47],[.52,.55],[.32,.65],[.16,.74]],.0042,.0008,A);
   else if(S.mk=='line'){sidePath(s,[[.12,.35],[.5,.32],[.88,.3]],.002,.002,A);sidePath(s,[[.3,.75],[.7,.7]],.0015,.0015,'#bfc3cc')}
   else if(S.mk=='diag'){for(const u of[.34,.52])sidePath(s,[[u+.06,.18],[u-.06,1.05]],.006,.006,A)}
+  else if(S.mk=='band'){for(const u of[.74,.56])sidePath(s,[[u,.06],[u-.07,.6],[u-.13,1.22]],.0078,.0068,A)}
   else if(S.mk=='wedge'){const W=[[.74,.22],[.56,.42],[.38,.58],[.2,.74],[.1,.82]];sidePath(s,W,.0105,.0022,'#c8ccd4');sidePath(s,W,.0085,.0009,A)}
   else if(S.d=='line')sidePath(s,[[.24,.9],[.62,.35]],.0045,.0045,A)}
  // ひも：甲の上をジグザグ（上の面が見えるときだけ）
@@ -1242,6 +1244,7 @@ function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx
  if(S.mk=='streak')cap(at(.86,.02),at(.12,-.22),W(.86)*.11,W(.12)*.025,S.a);                           // NIKU：つま先から かかとへ細くなる一本の白い流れ線
  if(S.mk=='line'){cap(at(.12,.12),at(.86,.1),W(.12)*.045,W(.86)*.045,S.a);cap(at(.3,-.12),at(.7,-.14),W(.3)*.03,W(.7)*.03,'#bfc3cc')}   // ONIA：細い黒の線と薄いグレーの線
  if(S.mk=='diag')for(const t0 of[.34,.56])cap(at(t0-.06,.3),at(t0+.06,-.34),W(t0)*.08,W(t0)*.08,S.a);   // ADOD：太い黒の斜め帯を2本
+ if(S.mk=='band')for(const t0 of[.62,.42])cap(at(t0+.09,-.36),at(t0-.08,.3),W(t0)*.11,W(t0)*.1,S.a);   // ADOW：白地に太い黒の斜め帯を2本（後ろへ傾く）
  if(S.mk=='wedge'){const p=[at(.72,.28),at(.2,-.18),at(.24,.3)];g.fillStyle=S.a;g.beginPath();g.moveTo(...p[0]);g.lineTo(...p[1]);g.lineTo(...p[2]);g.closePath();g.fill()}   // PUMU：黒い三角のくさび
  // 底：前足部が厚いソール（プレート）、上との境に細い線
  const SOL=[[-.2,.56],[.3,.62],[.62,.5],[.9,.36],[1.2,.3],[1.2,1.5],[-.2,1.5]];
