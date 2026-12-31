@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.91（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.92（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -2020,7 +2020,7 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;if(pose!='kab')r.kab=false;c
   {const c=pose=='kneelcry'?-1:Math.cos(th),sn=pose=='kneelcry'?0:Math.sin(th),qa=pr(...J([l[1][0]-.05*c,l[1][1]-.05*sn],fz)),qt=pr(...J([l[1][0]+.216*c,l[1][1]+.216*sn+.013],fz));if(qa&&qt)drawShoe(cx,qa,qt,.165*qa[2],.102*qt[2],r.shoe||(r.shoe=rndShoe()))}};
  const arm=(a1,s)=>{const dx=s*.19*Math.sin(Y3s),sh=[SH0[0]+dx,SH0[1]],a0=[[a1[0][0]+dx*.8,a1[0][1]],[a1[1][0]+dx*.6,a1[1][1]]],gnd=crouch&&a0[1][1]<=.06,a=gnd?[a0[0],[a0[1][0],.12]]:a0,hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,cl3=x=>Math.max(0,Math.min(1,x)),fw=Y3D*cl3((a[1][0]-sh[0])/.35),bk=Y3D*cl3((sh[0]-a[0][0])/.25),z0a=s*.19,z1a=s*(.22+.12*abA+.08*bk-.04*fw),z2a=s*(hz+.1*abA-.17*fw),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
-  tp([J(sh,z0a),J(mix(sh,a[0],.45),(z0a+z1a)/2),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],[.14,.125,.092,.09,.064].map(v=>v*(r.thin||1)),c);
+  tp([J(sh,z0a),J(mix(sh,a[0],.3),z0a*.7+z1a*.3),J(mix(sh,a[0],.62),z0a*.38+z1a*.62),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],(r.evoOld||r.no3d?[.14,.13,.12,.092,.09,.064]:[.145,.152,.134,.088,.088,.062]).map(v=>v*(r.thin||1)),c);   // 上腕：肩（三角筋）から力こぶへふくらみ、ひじで細く
   if(r.kab){const e2=mix(a[0],a[1],.75),q=[pr(...J([sh[0],sh[1]+.08],z0a)),pr(...J([e2[0],e2[1]+.08],z2a)),pr(...J([e2[0]-.02,e2[1]-.42],z2a)),pr(...J([sh[0]-.04,sh[1]-.48],z0a))];   // 歌舞伎の姿：腕から大きく垂れる袖
    if(q.every(Boolean)){cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=kabPat();cx.fill();if(s<0){cx.fillStyle='#0002';cx.fill()}cx.strokeStyle='#0004';cx.lineWidth=1;cx.stroke()}}
   // 手：地面についているとき（手首が地面の近く）だけ、地面に置いた拳。まだ下ろしている途中は手首の先に丸い手（拳だけ先に地面に描かない）
@@ -3836,8 +3836,8 @@ function drawCer(){const C=CER,T=C.t;cx.save();cx.textBaseline='middle';
   const k=Math.min(1,(T-at)/.5);cx.fillStyle='#1b1030';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.globalAlpha=k;cx.fillText(cerName(r),x,ty+76);
   cx.font='500 12px "Zen Kaku Gothic New",sans-serif';cx.fillStyle='#4a4560';cx.fillText(`${cerAff(r)}　${r.fin.toFixed(2)}${tieK(r.fin,runners.filter(q=>!q.dq).map(q=>q.fin))?` (${r.fin.toFixed(3)})`:''}`,x,ty+96);
   const inA=C.an&&T>C.a0-.3&&T<C.a0+C.alen+.3,hop=0;
-  {const ps=inA?'smile':pl==1&&T>3.4?'hop':T>6?'wave':'smile';figEnd(x,ty-(1-k)*30-hop,1,uniOf(r),r,ps,ps=='hop'?T-3.4:T,T>4?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null,1,cerCol(r))}   // エンディングと同じ立ち姿（肌の色・体つきをそろえる）
-  if(r.me){cx.fillStyle='#ffd24a';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=4;cx.strokeStyle='#1b1030';const yy=ty-(1-k)*30-hop-(pl==1&&T>3.4&&!inA?166:152);cx.strokeText(FLAGS?'YOU':'あなた',x,yy);cx.fillText(FLAGS?'YOU':'あなた',x,yy)}
+  {const ps=inA?'smile':pl==1&&T>3.4&&T<6.5?'hop':T>(pl==1?6.5:5.2)?'cerw':'smile';r.bq=T>4;figEnd(x,ty-(1-k)*30-hop,1,uniOf(r),r,ps,ps=='hop'?T-3.4:T,T>4?['#e8b923','#c9ccd3','#c88a4a'][pl-1]:null,1,cerCol(r))}   // エンディングと同じ立ち姿（肌の色・体つきをそろえる）
+  if(r.me){cx.fillStyle='#ffd24a';cx.font='700 15px "Zen Kaku Gothic New",sans-serif';cx.lineWidth=4;cx.strokeStyle='#1b1030';const yy=ty-(1-k)*30-hop-(pl==1&&T>3.4&&T<6.5&&!inA?166:152);cx.strokeText(FLAGS?'YOU':'あなた',x,yy);cx.fillText(FLAGS?'YOU':'あなた',x,yy)}
   cx.globalAlpha=1}
  for(const p of C.cf){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-4,-2,8,4);cx.restore()}
  if(T>3.2&&T<5.6){const k=Math.min(1,(T-3.2)/.4),s=1+.4*(1-k);cx.save();cx.globalAlpha=k*Math.min(1,(5.6-T)/.4);cx.translate(480,170);cx.scale(s,s);cx.textAlign='center';cx.font='400 58px "Dela Gothic One",sans-serif';cx.lineWidth=10;cx.strokeStyle='#1b1030';cx.strokeText('優勝！',0,0);cx.fillStyle='#ffd24a';cx.fillText('優勝！',0,0);cx.restore()}
@@ -4378,6 +4378,15 @@ function jpFx(P,p,front){const c=[P.x,P.y],q=P.q,Wd=cv.width,Hd=cv.height,RR=Mat
 function jpChime(){if(!ac)try{audioKick()}catch(e){}if(!ac)return;try{if(ac.state!='running')ac.resume();const n0=ac.currentTime;
  [1318.5,1568,2093,2637,3136,3951,4186,5274].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),n=n0+.06+i*.07;o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.05,n+.01);g.gain.exponentialRampToValueAtTime(.0008,n+1.1);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+1.2)})}catch(e){}}
+// 表彰式で手を振る向き（-1＝左の観客、1＝右の観客）。選手ごとに時間をずらし、向きを変えるときはなめらかに
+function cerD(T,r){const ph=((r.lane||((r.name||'').length%8))*1.7),u=Math.sin(T*.62+ph);return Math.max(-1,Math.min(1,u*1.6))}
+// ブーケ：手の位置（x,y）に、包み紙（円すい）と花。花は少しゆれる
+function bouquet(x,y,T){cx.save();cx.translate(x,y);cx.rotate(-.25+.04*Math.sin(T*2.2));
+ cx.fillStyle='#3f8f3a';for(const a of[-.9,-.4,.3,.8]){cx.beginPath();cx.ellipse(Math.sin(a)*9,-14-Math.cos(a)*6,2.6,6,a,0,7);cx.fill()}   // 葉
+ const fl=[[-6,-17,'#ff6f91'],[0,-20,'#fff3f6'],[6,-17,'#ff9eb6'],[-3,-23,'#ffd24a'],[4,-24,'#ff6f91'],[-8,-22,'#fff3f6'],[9,-22,'#e8436a'],[0,-15,'#ff9eb6']];
+ for(const[fx,fy,c]of fl){cx.fillStyle=c;cx.beginPath();cx.arc(fx,fy,4.1,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.arc(fx+1,fy+1,1.6,0,7);cx.fill()}
+ cx.fillStyle='#f3efe6';cx.beginPath();cx.moveTo(-11,-15);cx.lineTo(11,-15);cx.lineTo(2.2,6);cx.lineTo(-2.2,6);cx.closePath();cx.fill();cx.strokeStyle='#0002';cx.lineWidth=.8;cx.stroke();   // 包み紙
+ cx.fillStyle='#d6336c';cx.fillRect(-4,-4,8,3.4);cx.restore()}   // リボン
 // 正面の立ち姿（表彰式の絵と同じ作り）。pose：smile 笑顔／jump 飛び上がる／wave 両手を振る／guts ガッツポーズ／cry 泣く／frus 悔しがる
 function figEnd(x,y,sc,U,r,pose,T,medal,nol,jc){const sk=r.skin||'#c68a5e',S=Math.sin,L=(a,b,c,d)=>{cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()};
  let lift=0,sh=0,ex='smile';if(pose=='jump'){const u=(T*1.4)%1;lift=Math.max(0,S(Math.PI*u))*46}if(pose=='cry')sh=S(T*18)*1.2;if(pose=='frus')sh=S(T*25)*1.5;
@@ -4439,20 +4448,22 @@ function figEnd(x,y,sc,U,r,pose,T,medal,nol,jc){const sk=r.skin||'#c68a5e',S=Mat
      am=.55+.45*Math.max(0,S(T*1.1+ph)),ww=S(T*sp+ph)*am,both=S(T*.7+ph*1.3)>.75;   // ときどき両手で振る
     if(sd==hs||both)return[[27+2*am,-118-4*am],[30+11*ww*sd,-145+3*Math.abs(ww)]];   // ひじを支点に、前腕を左右にふる
     return[[20,-82],[22+1.5*S(T*1.7+ph),-61]]}
+   case'cerw':{const d=cerD(T,r);if(sd>0){const ww=S(T*7.5),am=.6+.4*Math.abs(d);return[[26+3*d,-119-3*am],[29+8*d+10*ww*am,-146+2.5*Math.abs(ww)]]}return[[21,-84],[16,-91]]}   // 表彰式：右手を観客の方へ振り、左手でブーケを胸の前に
    case'guts':return sd>0?[[37,-100+3*q],[37,-130+8*q]]:[[21,-82],[20,-62]];
    case'cry':return[[26,-88],[11,-114]];
    case'frus':return sd>0?[[31,-128],[7,-144]]:[[21,-82],[19,-60]];
    default:return[[20,-80],[22+2*S(T*2),-60]]}};
- for(const sd of[-1,1]){const[e,h]=arm(sd),so=[sd*16,-100],el=[sd*e[0],e[1]],ha=[sd*h[0],h[1]];cx.fillStyle=jc||sk;cx.beginPath();cx.ellipse(sd*16.5,-100,jc?8:6.5,jc?7:5.5,0,0,7);cx.fill();   // 肩（三角筋）
+ for(const sd of[-1,1]){const[e,h]=arm(sd),so=[sd*16,-100],el=[sd*e[0],e[1]],ha=[sd*h[0],h[1]];cx.fillStyle=jc||sk;cx.beginPath();cx.ellipse(sd*16.5,-100,jc?8:7,jc?7:5.9,0,0,7);cx.fill();   // 肩（三角筋）
   if(jc){const wb=[el[0]+(ha[0]-el[0])*.8,el[1]+(ha[1]-el[1])*.8];limb(el,ha,7.5,9.5,5.2);limb(so,el,13,14,11,jc);limb(el,wb,11,11.5,10,jc);cx.strokeStyle='#fff';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(so[0]+sd*5,so[1]);cx.lineTo(el[0]+sd*4.6,el[1]);cx.lineTo(wb[0]+sd*4,wb[1]);cx.stroke()}   // 袖（白いライン）
-  else{limb(so,el,10,12.5,7.5);limb(el,ha,7.5,9.5,5.2)}
+  else{limb(so,el,10.5,13.8,7.4);limb(el,ha,7.4,9.2,5);{const m=[so[0]*.45+el[0]*.55,so[1]*.45+el[1]*.55];cx.save();cx.globalAlpha*=.22;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(m[0]-sd*1.5,m[1]-1,2.2,4.5,Math.atan2(el[1]-so[1],el[0]-so[0])+Math.PI/2,0,7);cx.fill();cx.restore()}}   // 上腕を太く（力こぶに光）
   {const an=Math.atan2(ha[1]-el[1],ha[0]-el[0]),wb=[el[0]+(ha[0]-el[0])*.84,el[1]+(ha[1]-el[1])*.84];
    if(sd>0&&!jc){cx.strokeStyle=U&&U.ss||'#ffffff';cx.lineWidth=3.2;cx.lineCap='butt';cx.beginPath();cx.moveTo(wb[0]-Math.sin(an)*3,wb[1]+Math.cos(an)*3);cx.lineTo(wb[0]+Math.sin(an)*3,wb[1]-Math.cos(an)*3);cx.stroke();cx.lineCap='round'}   // リストバンド
    cx.save();cx.translate(ha[0]+Math.cos(an)*2,ha[1]+Math.sin(an)*2);cx.rotate(an);cx.fillStyle=sk;cx.beginPath();cx.ellipse(0,0,5.6,4.4,0,0,7);cx.fill();cx.strokeStyle=dk;cx.lineWidth=.9;cx.stroke();
    cx.beginPath();cx.ellipse(-1.5,sd*3.6,2.6,1.7,-.5*sd,0,7);cx.fillStyle=sk;cx.fill();cx.stroke();   // にぎった手と親指
    cx.beginPath();for(const k of[-2,0,2]){cx.moveTo(3.2,k);cx.lineTo(4.6,k)}cx.stroke();cx.restore()}}   // 指のすじ   // 腕：力こぶと前腕のふくらみ、手
  ex=pose=='guts'?'max':pose=='cry'?'sad':pose=='frus'?'push':'smile';
- drawFace(cx,0,-122,12.8,r.face||(r.face=rndFace()),sk,ex);   // 頭を少し小さく（8頭身に近く）
+ if(r.bq&&(pose=='cerw'||pose=='smile'||pose=='hop')){const[e,h]=arm(-1);bouquet(-h[0],h[1],T)}   // ブーケ（左手）。頭より先に描く
+ {const F=r.face||(r.face=rndFace()),yw=pose=='cerw'?.8*cerD(T,r):.22*S(T*.7+(r.lane||0));H3D.draw(cx,0,-122,12.8*.92,F,sk,ex,H3D.view(yw,.1),{nb:-1.45})}   // 立体の頭（表彰式で手を振るときは観客の方を向く）
  if(pose=='cry'||pose=='frus'){cx.fillStyle=sk;for(const sd of[-1,1]){const[,h]=arm(sd);if(pose=='cry'||sd<0){cx.beginPath();cx.arc(sd*h[0],h[1],5.5,0,7);cx.fill()}}}   // 手（にぎりこぶし）
  if(pose=='guts'){cx.fillStyle=sk;const[,h]=arm(1);cx.beginPath();cx.arc(h[0],h[1],6,0,7);cx.fill()}
  if(pose=='cry'){cx.fillStyle='#7cc8ff';for(const sd of[-1,1])for(let k=0;k<2;k++){const u=((T*1.3+k*.5+(sd>0?.25:0))%1);cx.globalAlpha=1-u;cx.beginPath();cx.ellipse(sd*9,-118+u*26,2.2,3.4,0,0,7);cx.fill()}cx.globalAlpha=1}
