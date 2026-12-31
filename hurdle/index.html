@@ -252,7 +252,7 @@ table.allt{font-size:13px}table.allt td,table.allt th{padding:4px 6px}
 <div id="who" class="who"></div>
 <div class="tgrid"><button id="tSea" class="tsea"><b>シーズンモード</b><small>2027年春〜ロサンゼルス五輪</small></button><button id="tMeet"><b>個別大会</b><small>大会を選んで走る</small></button><button id="tOn"><b>オンライン対決</b><small>最大8人で同時に</small></button><button id="tPrac"><b>トレーニング</b><small>タイムトライアル・反応の練習</small></button><button id="tSet"><b>設定</b><small>ボタン・スタート・号令・BGM</small></button><button id="tHelp"><b>操作方法</b><small>走る・跳ぶ・トルソー・スタート</small></button></div>
 <p class="pb" id="topNote" style="margin:0"></p>
-<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.93（2026-12-31）</span></p>
+<p class="mfoot"><span id="syncSt" style="display:block;margin-bottom:4px"></span>Setのあと号砲の前に動く・反応0.100秒未満はフライング（1回で失格）　<span>ver 22.94（2026-12-31）</span></p>
 </div></div>
 <div class="ov" id="helpov" hidden><div class="card wide"><h2>操作方法</h2><div class="help">
 <div><b>走る</b><kbd>Q</kbd><kbd>[</kbd>、<kbd>←</kbd><kbd>→</kbd>、<kbd>Z</kbd><kbd>X</kbd> のどれかの左右を交互に連打。スマホは画面の［左］［右］ボタンを交互にタップ（はじめは右側に並ぶので、右手の人差し指と中指で。ジャンプ・トルソーは左手で。設定画面の「スマホのボタン：」で左右逆などに変えられます）。同じ側を続けると失速します。</div>
@@ -1145,6 +1145,77 @@ function shoeFront(g,x,y,s2,S){const c=S.b||'#f2f2f2',sc=S.s||'#222';g.save();g.
  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.9;for(const ly of[-8,-6.4,-4.8]){g.beginPath();g.moveTo(-2.2,ly);g.lineTo(2.2,ly);g.stroke()}   // ひも
  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(-s2*3.4,-5,1.2,2.6,-s2*.3,0,7);g.fill();   // 光
  g.restore()}
+// 立体のスパイク（SH3D）：かかと→つま先を x（メートル、0〜.27）、上を y、外側を z とした小さなモデルを、P(x,y,z)→[画面x,画面y,大きさ] で写して描く
+// 写真（細身のスプリント用スパイク）の形だけを写す：低いつま先・少し高いかかとと履き口・前足部の透明なエア・底のプレートとピン・斜めの細い筋。ロゴや文字は描かない
+const SH3D=(()=>{
+const LEN=.27;
+// u（0＝かかと〜1＝つま先）ごとの 甲の高さ・ソールの上・底・半分の幅（メートル。A→T の線が y=0）
+const TU=[0,.03,.08,.16,.3,.45,.6,.75,.88,.96,1],
+ TOP=[.026,.034,.036,.024,.013,.004,-.006,-.016,-.024,-.028,-.031],
+ SUP=[-.042,-.045,-.047,-.05,-.046,-.044,-.046,-.05,-.044,-.037,-.031],
+ BOT=[-.05,-.055,-.058,-.06,-.062,-.063,-.062,-.058,-.05,-.041,-.033],
+ HW=[.008,.021,.029,.033,.036,.04,.042,.04,.032,.02,.006];
+const itp=(T,u)=>{if(u<=0)return T[0];if(u>=1)return T[T.length-1];let i=1;while(TU[i]<u)i++;const a=TU[i-1],b=TU[i],k=(u-a)/(b-a),s=k*k*(3-2*k);return T[i-1]+(T[i]-T[i-1])*s};
+const hex=c=>{c=c.replace('#','');if(c.length==3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return[n>>16&255,n>>8&255,n&255]};
+const rgb=(a,k)=>'rgb('+a.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')+')';
+const mixA=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const grS=(st,u)=>{if(u<=st[0][0])return hex(st[0][1]);for(let i=1;i<st.length;i++)if(u<=st[i][0]){const t=(u-st[i-1][0])/Math.max(1e-6,st[i][0]-st[i-1][0]);return mixA(hex(st[i-1][1]),hex(st[i][1]),t)}return hex(st[st.length-1][1])};
+// 甲の色（デザインごと）
+const upC=(S,u)=>S.gr?grS(S.gr,u):S.d=='fade'?grS([[0,S.a],[.25,S.a],[.85,S.b],[1,S.b]],u):S.d=='two'&&u<.45?hex(S.a):S.d=='toe'&&u>.74?hex(S.a):hex(S.b||'#f2f2f2');
+const soC=(S,u)=>S.sg?grS(S.sg,u):hex(S.s||'#222222');
+const L0=(()=>{const l=[.25,.85,.45],n=Math.hypot(...l);return l.map(v=>v/n)})();
+// 甲の表面：th＝0 外側の下 → π/2 上 → π 内側の下
+function surf(u,th){const w=itp(HW,u),t=itp(TOP,u),b=itp(SUP,u),c=Math.cos(th),s=Math.sin(th);
+ const hy=Math.pow(Math.abs(s),.75);return[u*LEN-.012*hy*Math.max(0,1-u/.14),b+(t-b)*hy,w*Math.sign(c)*Math.pow(Math.abs(c),.7)]}
+function draw(g,P,S,q){q=q||1;const NU=Math.max(8,Math.round(20*q)),NT=Math.max(6,Math.round(12*q)),F=[],V=new Map();
+ const pt=(x,y,z)=>{const k=x.toFixed(4)+','+y.toFixed(4)+','+z.toFixed(4);let p=V.get(k);if(!p){p=P(x,y,z);V.set(k,p)}return p};
+ const face=(pts,col,nrm,ex)=>{const ps=pts.map(p=>pt(...p));if(ps.some(p=>!p))return;let d=0;for(const p of ps)d+=1/p[2];
+  const lt=nrm?Math.max(0,nrm[0]*L0[0]+nrm[1]*L0[1]+nrm[2]*L0[2]):.6;F.push({ps,d:d/ps.length,c:col,k:.6+.5*lt,ex})};
+ const ln=(u)=>{const n=[];return n};
+ // 甲
+ for(let i=0;i<NU;i++){const u0=i/NU,u1=(i+1)/NU,um=(u0+u1)/2,col=upC(S,um);
+  for(let j=0;j<NT;j++){const t0=j/NT*Math.PI,t1=(j+1)/NT*Math.PI,tm=(t0+t1)/2,a=surf(u0,t0),b=surf(u1,t0),c=surf(u1,t1),d=surf(u0,t1);
+   const top=Math.abs(tm-Math.PI/2)<Math.PI*.2,open=top&&um>.1&&um<.4;   // 履き口：上の帯の かかと寄りは中の暗い色
+   const ny=Math.sin(tm),nz=Math.cos(tm),nx=um>.9?.6:um<.05?-.6:0,nl=Math.hypot(nx,ny,nz);
+   F.length;face([a,b,c,d],open?mixA(col,[30,8,16],.78):col,[nx/nl,ny/nl,nz/nl],open?'open':'up')}}
+ // かかとの後ろ・つま先の先をふさぐ
+ for(const u of[0,1]){const pts=[];for(let j=0;j<=NT;j++)pts.push(surf(u,j/NT*Math.PI));face(pts,upC(S,u),[u?1:-1,0,0],'up')}
+ // ソール（横・底）。前足部（u .4〜.74）の横は透明なエア（明るいグレー）
+ for(let i=0;i<NU;i++){const u0=i/NU,u1=(i+1)/NU,um=(u0+u1)/2,x0=u0*LEN,x1=u1*LEN,col=soC(S,um),air=um>.4&&um<.74;
+  for(const s of[1,-1]){const w0=itp(HW,u0)*s,w1=itp(HW,u1)*s;
+   face([[x0,itp(SUP,u0),w0],[x1,itp(SUP,u1),w1],[x1,itp(BOT,u1),w1],[x0,itp(BOT,u0),w0]],air?[214,214,224]:col,[0,-.1,s],air?'air':'sole')}
+  face([[x0,itp(BOT,u0),itp(HW,u0)],[x1,itp(BOT,u1),itp(HW,u1)],[x1,itp(BOT,u1),-itp(HW,u1)],[x0,itp(BOT,u0),-itp(HW,u0)]],mixA(col,[20,20,26],.35),[0,-1,0],'bot')}
+ for(const u of[0,1])face([[u*LEN,itp(SUP,u),itp(HW,u)],[u*LEN,itp(SUP,u),-itp(HW,u)],[u*LEN,itp(BOT,u),-itp(HW,u)],[u*LEN,itp(BOT,u),itp(HW,u)]],soC(S,u),[u?1:-1,0,0],'sole');
+ const px=(F[0]&&F[0].ps[0])?F[0].ps[0][2]:1,lw=v=>Math.max(.5,v*px);
+ // ピン：前足部の底から下へ（靴より先に描いて、上からは隠れる）
+ g.save();g.lineCap='round';g.strokeStyle='#c9ced8';
+ for(const[u,zk]of[[.5,.6],[.62,-.6],[.72,.62],[.8,-.6],[.88,.55],[.94,-.4],[.56,-.1],[.84,.05]]){const x=u*LEN,y=itp(BOT,u),z=itp(HW,u)*zk,a=pt(x,y,z),b=pt(x+.004,y-.017,z);if(a&&b){g.lineWidth=lw(.006);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+ g.restore();
+ // 奥から順に
+ F.sort((a,b)=>b.d-a.d);
+ g.save();g.lineJoin='round';
+ for(const f of F){const c=f.ex=='air'?f.c:f.c,fs=f.ex=='air'?rgb(c,.82+.18*f.k):rgb(c,f.k);g.fillStyle=fs;g.strokeStyle=fs;g.lineWidth=lw(.0025);g.beginPath();f.ps.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.stroke();
+}
+ for(const s of[1,-1]){const a=pt(.42*LEN,-.051,itp(HW,.42)*s*1.01),b=pt(.73*LEN,-.051,itp(HW,.73)*s*1.01),c0=P(.57*LEN,-.051,itp(HW,.57)*s+.03*s),m=pt(.57*LEN,-.051,itp(HW,.57)*s);if(a&&b&&c0&&m&&c0[2]>m[2]){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=lw(.0022);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}   // エアの光
+ // 面がカメラを向いているか（法線の先の点の方が近い）
+ const faces=(p,n,m)=>{const a=pt(...p),b=P(p[0]+n[0]*.03,p[1]+n[1]*.03,p[2]+n[2]*.03);return a&&b&&b[2]>a[2]*(1+(m||0))};
+ // 横の筋（写真の細い斜めのリブ）と、デザインの模様
+ const sidePath=(s,pts,w0,w1,col)=>{const sp=pts.map(([u,th])=>pt(...surf(u,s>0?th:Math.PI-th)));if(sp.some(p=>!p))return;
+  const n=sp.length;g.fillStyle=col;g.beginPath();for(let i=0;i<n;i++){const p=sp[i],q2=sp[Math.min(n-1,i+1)],r2=sp[Math.max(0,i-1)],dx=q2[0]-r2[0],dy=q2[1]-r2[1],l=Math.hypot(dx,dy)||1,w=lw(w0+(w1-w0)*i/(n-1));i?g.lineTo(p[0]-dy/l*w,p[1]+dx/l*w):g.moveTo(p[0]-dy/l*w,p[1]+dx/l*w)}
+  for(let i=n-1;i>=0;i--){const p=sp[i],q2=sp[Math.min(n-1,i+1)],r2=sp[Math.max(0,i-1)],dx=q2[0]-r2[0],dy=q2[1]-r2[1],l=Math.hypot(dx,dy)||1,w=lw(w0+(w1-w0)*i/(n-1));g.lineTo(p[0]+dy/l*w,p[1]-dx/l*w)}g.closePath();g.fill()};
+ for(const s of[1,-1]){if(!faces(surf(.5,s>0?.5:Math.PI-.5),[0,.3,s],.004))continue;
+  if(px*LEN>40){g.globalAlpha=.16;for(let k=0;k<9;k++){const u=.2+k*.075;sidePath(s,[[u,.15],[u+.05,.95]],.0006,.0006,'#000')}g.globalAlpha=1}
+  const A=S.a||'#fff';
+  if(S.mk=='streak')sidePath(s,[[.9,.4],[.72,.47],[.52,.55],[.32,.65],[.16,.74]],.0042,.0008,A);
+  else if(S.mk=='line'){sidePath(s,[[.12,.35],[.5,.32],[.88,.3]],.002,.002,A);sidePath(s,[[.3,.75],[.7,.7]],.0015,.0015,'#bfc3cc')}
+  else if(S.mk=='diag'){for(const u of[.34,.52])sidePath(s,[[u+.06,.18],[u-.06,1.05]],.006,.006,A)}
+  else if(S.mk=='wedge')sidePath(s,[[.72,.3],[.45,.55],[.2,.9]],.008,.001,A);
+  else if(S.d=='line')sidePath(s,[[.24,.9],[.62,.35]],.0045,.0045,A)}
+ // ひも：甲の上をジグザグ（上の面が見えるときだけ）
+ if(faces(surf(.6,Math.PI/2),[0,1,0])){g.strokeStyle=S.ln||S.a||'#ffffff';g.lineWidth=lw(.0035);g.lineCap='round';g.beginPath();
+  for(let k=0;k<=8;k++){const u=.42+k*.04,a=pt(...surf(u,Math.PI/2-.42)),b=pt(...surf(u+.02,Math.PI/2+.42));if(a&&b){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}}g.stroke()}
+ g.restore()}
+return{draw,LEN}})();
 function drawShoe(g,A,T,wa,wt,S){const dx=T[0]-A[0],dy=T[1]-A[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;let nx=-uy,ny=ux;
  if(Math.abs(ny)<.2?nx>0:ny<0){nx=-nx;ny=-ny}   // n＝底の向き（ふつうは画面の下、つま先が下を向くときは後ろ）
  const P=t=>[A[0]+dx*t,A[1]+dy*t],W=t=>wa+(wt-wa)*t,H=wa/2;
@@ -2017,7 +2088,9 @@ function fig3(r,pose,mu){let hip,sh,legs,arms,abA=0;if(pose!='kab')r.kab=false;c
   // 足先：すねの向きに合わせる（かかとを上げると つま先が下、接地前は つま先を上げる）。地面より下には入れない
   let th=0;if(!crouch){const sb=Math.atan2(l[1][0]-l[0][0],l[0][1]-l[1][1]);th=Math.max(-1.45,Math.min(.3,sb));th=Math.max(th,-Math.asin(Math.min(1,Math.max(0,l[1][1]-.005)/.216)))}
   // 靴は見やすいように実際より少し大きめ（足首の4.6cm後ろ〜20cm先、かかとの厚み15.3cm）
-  {const c=pose=='kneelcry'?-1:Math.cos(th),sn=pose=='kneelcry'?0:Math.sin(th),qa=pr(...J([l[1][0]-.05*c,l[1][1]-.05*sn],fz)),qt=pr(...J([l[1][0]+.216*c,l[1][1]+.216*sn+.013],fz));if(qa&&qt)drawShoe(cx,qa,qt,.165*qa[2],.102*qt[2],r.shoe||(r.shoe=rndShoe()))}};
+  {const c=pose=='kneelcry'?-1:Math.cos(th),sn=pose=='kneelcry'?0:Math.sin(th),qa=pr(...J([l[1][0]-.05*c,l[1][1]-.05*sn],fz)),qt=pr(...J([l[1][0]+.216*c,l[1][1]+.216*sn+.013],fz));if(qa&&qt){const SL=Math.hypot(qt[0]-qa[0],qt[1]-qa[1]),Sh=r.shoe||(r.shoe=rndShoe());
+   if(SL>=14&&!r.evoOld&&!r.no3d&&!r.flat&&pose!='kneelcry'){const hx=l[1][0]-.05*c,hy=l[1][1]-.05*sn;SH3D.draw(cx,(x,y,z)=>{y-=.022;return pr(...J([hx+c*x-sn*y,hy+sn*x+c*y],fz+z))},Sh,SL<30?.5:SL<60?.75:1)}   // 立体のスパイク（大きく映るとき）
+   else drawShoe(cx,qa,qt,.165*qa[2],.102*qt[2],Sh)}}};
  const arm=(a1,s)=>{const dx=s*.19*Math.sin(Y3s),sh=[SH0[0]+dx,SH0[1]],a0=[[a1[0][0]+dx*.8,a1[0][1]],[a1[1][0]+dx*.6,a1[1][1]]],gnd=crouch&&a0[1][1]<=.06,a=gnd?[a0[0],[a0[1][0],.12]]:a0,hz=crouch?.24:.2,c=s<0?shade(r.skin):r.skin,cl3=x=>Math.max(0,Math.min(1,x)),fw=Y3D*cl3((a[1][0]-sh[0])/.35),bk=Y3D*cl3((sh[0]-a[0][0])/.25),z0a=s*.19,z1a=s*(.22+.12*abA+.08*bk-.04*fw),z2a=s*(hz+.1*abA-.17*fw),hd2=[a[1][0]+(a[1][0]-a[0][0])*.18,a[1][1]+(a[1][1]-a[0][1])*.18];
   // 肩 → 上腕 → ひじ → 前腕 → 手首、先に手（丸）
   tp([J(sh,z0a),J(mix(sh,a[0],.3),z0a*.7+z1a*.3),J(mix(sh,a[0],.62),z0a*.38+z1a*.62),J(a[0],z1a),J(mix(a[0],a[1],.4),(z1a+z2a)/2),J(a[1],z2a)],(r.evoOld||r.no3d?[.14,.13,.12,.092,.09,.064]:[.145,.152,.134,.088,.088,.062]).map(v=>v*(r.thin||1)),c);   // 上腕：肩（三角筋）から力こぶへふくらみ、ひじで細く
